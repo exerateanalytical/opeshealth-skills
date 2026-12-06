@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
@@ -37,6 +37,43 @@
         "cancel_remainder"
       ],
       "expected_state": "cancelled"
+    },
+    {
+      "id": "pharmacy-management-04",
+      "name": "Partial pickup with an open balance",
+      "initial": "received",
+      "actions": [
+        "review_order",
+        "dispense_partial",
+        "record_partial_pickup"
+      ],
+      "expected_state": "partial"
+    },
+    {
+      "id": "pharmacy-management-05",
+      "name": "Delayed partial receipt after cancellation",
+      "initial": "received",
+      "actions": [
+        "review_order",
+        "dispense_partial",
+        "cancel_remainder",
+        "record_partial_pickup"
+      ],
+      "expected_state": "cancelled"
+    },
+    {
+      "id": "pharmacy-management-06",
+      "name": "Delayed partial receipt after final collection",
+      "initial": "received",
+      "actions": [
+        "review_order",
+        "dispense_partial",
+        "review_order",
+        "dispense_balance",
+        "record_pickup",
+        "record_partial_pickup"
+      ],
+      "expected_state": "completed"
     }
   ],
   "port_to_target": [

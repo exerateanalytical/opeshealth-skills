@@ -311,6 +311,19 @@
       "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
       "path": "registers/m17-package-drafts-v1/M17-P20-r1.json",
       "observed": "Palliative medicine (PALLIATIVE_MEDICINE) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "reconciliation_replay": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/AuditMedicationReconciliation.java",
+      "observed": "Using three different synthetic actors, the live M08 HTTP adapter refused confirmation with 409 unresolved_lines. A read-only patient-scoped reviewer saw the reported home drug and source plus the separate actual receiving order in one comparison. A prescriber rejected the unresolved record, reviewed a replacement and confirmed it. A new read returned STOP, the exact rationale, original source, deciding prescriber and original rejected comparison, with no extra order.",
+      "replayed_case": "medication-reconciliation-at-transitions/1",
+      "oracle_observed": "The discrepancy stays visible against both records. After prescriber review the retained action, reason and source are independently retrievable.",
+      "output": [
+        "unresolved_signature=409 comparison_sources=2",
+        "independent_read=confirmed action=STOP rationale=matched home_source=matched reviewing_prescriber=matched",
+        "original_comparison=retained receiving_orders=1 home_item_in_receiving_orders=0"
+      ]
     }
   },
   "native_test_runs": {
@@ -558,11 +571,12 @@
       "given": "A reported home medication is absent from the receiving orders.",
       "when": "The reviewer attempts to sign the comparison without a disposition.",
       "then": "The discrepancy stays visible against both records. After prescriber review the retained action, reason and source are independently retrievable.",
-      "disposition": "partial",
+      "disposition": "verified",
       "evidence_refs": [
+        "reconciliation_replay",
         "medrec"
       ],
-      "boundary": "Independent review rejected an unresolved reconciliation line. A reviewer still needs to recover the reported home drug, current order, clinical rationale and source together after resolution."
+      "boundary": "Exact synthetic service-level case on Java 25/PostgreSQL 18.6, including M08 HTTP writes and fresh HTTP reads by an independent patient-scoped actor. The initial active order was created through the prescribing service. The identities, history report, formulary and rule evaluator were synthetic. A facility EHR screen, production identity provider and external pharmacy were outside this case."
     },
     {
       "id": "medication-reconciliation-at-transitions/2",
@@ -2065,8 +2079,9 @@
     "cases": 103,
     "dispositions": {
       "not_replayed": 45,
-      "partial": 57,
-      "subcheck_failed": 1
+      "partial": 56,
+      "subcheck_failed": 1,
+      "verified": 1
     }
   }
 }

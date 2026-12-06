@@ -1,12 +1,13 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "defined_events": [
     "pharmacy-management.review_order",
     "pharmacy-management.hold_order",
     "pharmacy-management.dispense_partial",
     "pharmacy-management.dispense_balance",
     "pharmacy-management.record_pickup",
-    "pharmacy-management.cancel_remainder"
+    "pharmacy-management.cancel_remainder",
+    "pharmacy-management.record_partial_pickup"
   ],
   "handoffs": [
     {

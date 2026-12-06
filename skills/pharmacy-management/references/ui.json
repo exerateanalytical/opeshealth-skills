@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "screens": [
     {
       "title": "Dispense verification and lot selection",
@@ -34,12 +34,17 @@
       "role": "pharmacy operator",
       "fields": [
         "issue_id",
-        "receipt_id"
+        "receipt_id",
+        "collector_evidence_id",
+        "occurred_at",
+        "fill",
+        "quantity_unit"
       ],
       "actions": [
-        "record_pickup"
+        "record_pickup",
+        "record_partial_pickup"
       ],
-      "interaction": "Reconcile handover evidence to the committed inventory movement. Surface duplicates and failed downstream acknowledgment in a retry queue."
+      "interaction": "Show each physical issue and its own pickup evidence, original handover time, quantity and recipient verification. The partial receipt preserves the current supply state, including a later hold, final supply or cancellation."
     }
   ],
   "service_actions": [],
@@ -120,7 +125,8 @@
       "required_by": [
         "review_order",
         "dispense_partial",
-        "dispense_balance"
+        "dispense_balance",
+        "record_partial_pickup"
       ]
     },
     "available": {
@@ -162,7 +168,8 @@
       },
       "required_by": [
         "dispense_partial",
-        "dispense_balance"
+        "dispense_balance",
+        "record_partial_pickup"
       ]
     },
     "lot_releasable": {
@@ -202,7 +209,8 @@
       "required_by": [
         "dispense_partial",
         "dispense_balance",
-        "record_pickup"
+        "record_pickup",
+        "record_partial_pickup"
       ]
     },
     "reason": {
@@ -230,7 +238,8 @@
         "maxLength": 160
       },
       "required_by": [
-        "record_pickup"
+        "record_pickup",
+        "record_partial_pickup"
       ]
     },
     "same_unit": {
@@ -259,6 +268,33 @@
         "dispense_partial",
         "dispense_balance",
         "cancel_remainder"
+      ]
+    },
+    "collector_evidence_id": {
+      "label": "Recipient verification",
+      "definition": "Opaque evidence reference for checking the intended patient or authorized collector at physical handover.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_partial_pickup"
+      ]
+    },
+    "occurred_at": {
+      "label": "Actual handover time",
+      "definition": "Time witnessed or recorded at the physical handover. The event commit timestamp records later entry separately.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_partial_pickup"
       ]
     }
   },
@@ -434,6 +470,30 @@
         "partial"
       ],
       "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_partial_pickup",
+      "role": "pharmacy operator",
+      "required": [
+        "issue_id",
+        "receipt_id",
+        "collector_evidence_id",
+        "occurred_at",
+        "fill",
+        "quantity_unit"
+      ],
+      "available_from": [
+        "partial",
+        "reviewed",
+        "held",
+        "supplied",
+        "completed",
+        "cancelled"
+      ],
+      "result_state": "same as current state",
       "server_rules": [],
       "actor_bound_field": null,
       "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."

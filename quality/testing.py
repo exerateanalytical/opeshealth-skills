@@ -4,6 +4,7 @@ from datetime import date
 from decimal import Decimal
 from functools import lru_cache
 from itertools import product
+import json
 import re
 
 from jsonschema import Draft202012Validator, FormatChecker
@@ -56,7 +57,7 @@ def paths(module, start=None):
     while pending:
         state = pending.popleft()
         for action, sources, target, _, _ in module["actions"]:
-            if state in sources and target not in found:
+            if target is not None and state in sources and target not in found:
                 found[target] = [*found[state], action]
                 pending.append(target)
     return found
@@ -242,6 +243,15 @@ class Record:
                 ORDER BY version DESC LIMIT 1""", (scope["tenant"],scope["facility"],self.name,scope["record"])).fetchone()
             if receipt:
                 command["payload"]["issue_id"] = receipt[0]
+        if self.name == "pharmacy-management" and action == "record_partial_pickup":
+            # Build a receipt for an actual prior issue in this record.
+            partial = self.db.execute("""SELECT signature FROM events
+                WHERE tenant=? AND facility=? AND module=? AND record=? AND action='dispense_partial'
+                ORDER BY version DESC LIMIT 1""", (scope["tenant"],scope["facility"],self.name,scope["record"])).fetchone()
+            if partial:
+                item = json.loads(partial[0])[2]
+                command["payload"].update({key:item[key] for key in ("issue_id","fill","quantity_unit")})
+            command["payload"]["receipt_id"] = f"partial-receipt-{self.version + 1}"
         return grant, command
 
     def call(self, grant, command):
@@ -269,6 +279,8 @@ class Record:
 
 
 def shortest_path_to_action(module, action):
+    if action == "record_partial_pickup":
+        return [*shortest_path_to_action(module, "dispense_partial"), "dispense_partial"]
     options = paths(module)
     return min((options[s] for s in transitions(module)[action][1] if s in options), key=len)
 

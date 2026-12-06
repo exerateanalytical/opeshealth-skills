@@ -1,5 +1,11 @@
 # Changes
 
+## 3.3.1
+
+Added an independently attributable pickup receipt for a partial pharmacy issue. A synthetic MEDICURIA test reproduced a lost reply, a four-unit issue from a ten-unit prescription, a subsequent six-unit fill and an uncollected control order. The pharmacy skill now asks for the same evidence after a partial fill or a later cancellation. [Reproduction and scope](INTEGRATION-EVIDENCE.md#partial-dispensing-after-a-lost-acknowledgment)
+
+Published the case-by-case MEDICURIA register and a repeatable medication-reconciliation check using the application's HTTP handler and PostgreSQL. [Target audit](examples/medicuria-target-audit/)
+
 ## 3.3.0
 
 Added dedicated pathways for all sixteen services identified in the 3.2.0 specialty gap register. Publish the appropriate paths with each relevant domain skill and check that all declared edges and outcomes are exercised. The existing 40 domain commands, exchange contracts and product profiles retain their prior versions.

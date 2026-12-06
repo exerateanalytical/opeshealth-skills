@@ -1,7 +1,9 @@
 """Synthetic regressions for physical business effects and independent pharmacy feeds."""
+import json
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
+from copy import copy
 from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -9,7 +11,7 @@ from threading import Barrier
 import unittest
 
 from . import business, reference
-from .testing import CATALOG, Record
+from .testing import CATALOG, Record, validators
 
 
 class BusinessEffectsTests(unittest.TestCase):
@@ -31,7 +33,9 @@ class BusinessEffectsTests(unittest.TestCase):
         scope_keys = ("tenant","facility","order_version","unit","line_id","prescription_id","product")
         override = {k:payload.pop(k) for k in scope_keys if k in payload}
         order = {**self.order, **override}
-        grant, cmd = self.form.build(action, actor=actor, record=record, tenant=order["tenant"], facility=order["facility"])
+        form = copy(self.form)
+        form.db = connection or self.db
+        grant, cmd = form.build(action, actor=actor, record=record, tenant=order["tenant"], facility=order["facility"])
         cmd["expected_version"] = version
         cmd["command_id"] = f"{record}-{version}-{action}"
         defaults = dict(prescription_id=order["prescription_id"], line_id=order["line_id"],
@@ -90,6 +94,83 @@ class BusinessEffectsTests(unittest.TestCase):
         self.assertEqual(len(self.pending()),before)
         first = self.command("first",4,"record_pickup",issue_id="final_1",receipt_id="ack1")
         self.assertEqual(first,self.command("first",4,"record_pickup",issue_id="final_1",receipt_id="ack1"))
+
+    def partial_receipt(self, record, version, **changes):
+        details = dict(issue_id="issue_1", receipt_id="pickup_1", collector_evidence_id="verified-collector",
+                       occurred_at="2026-05-05T08:00:00Z", fill="3", quantity_unit="EACH")
+        return self.command(record, version, "record_partial_pickup", **{**details, **changes})
+
+    def test_partial_receipt_reconciles_exact_issue_without_consuming_again(self):
+        self.command("first", 0, "review_order")
+        self.supply()
+        self.command("other", 0, "review_order")
+        self.supply("other", available="9", outstanding="7", issue_id="different_partial")
+        before = (self.pending(), self.db.execute("SELECT available FROM pharmacy_lots WHERE lot_id='LOT1'").fetchone())
+        for wrong in (dict(issue_id="different_partial"), dict(issue_id="unknown"), dict(fill="2"), dict(quantity_unit="PACK")):
+            self.assert_rejected(422, self.partial_receipt, "first", 2, **wrong)
+        event = self.partial_receipt("first", 2, fill="3.00")
+        self.assertEqual(event["from_state"], "partial")
+        self.assertEqual(event["to_state"], "partial")
+        self.assertEqual(event, self.partial_receipt("first", 2, fill="3.00"))
+        self.assert_rejected(409, self.partial_receipt, "first", 3, receipt_id="another_receipt")
+        self.assert_rejected(409, self.partial_receipt, "other", 2, issue_id="different_partial")
+        self.assertEqual(before, (self.pending(), self.db.execute("SELECT available FROM pharmacy_lots WHERE lot_id='LOT1'").fetchone()))
+        self.command("first", 3, "review_order")
+        self.supply("first", "dispense_balance", ver=4, available="6", outstanding="4", fill="4", issue_id="final")
+        self.assert_rejected(422, self.partial_receipt, "first", 5, issue_id="final", receipt_id="partial_for_final", fill="4")
+        self.assert_rejected(409, self.command, "first", 5, "record_pickup", issue_id="final", receipt_id="pickup_1")
+        self.command("first", 5, "record_pickup", issue_id="final", receipt_id="final_receipt")
+
+    def test_pending_partial_receipt_survives_hold_cancel_final_and_competing_review(self):
+        self.command("first", 0, "review_order")
+        self.supply()
+        self.command("first", 2, "hold_order")
+        barrier = Barrier(2)
+        def race(action):
+            with closing(reference.connect(self.path)) as db:
+                barrier.wait()
+                try:
+                    return action(db)
+                except reference.Rejected as exc:
+                    return exc.code
+        def review(db):
+            return self.command("first", 3, "review_order", connection=db)
+        def collect(db):
+            return self.partial_receipt("first", 3, connection=db)
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            a, b = executor.map(race, (review, collect))
+        self.assertEqual(sum(isinstance(value, dict) for value in (a,b)), 1)
+        if a == 409:
+            self.assertEqual(b["to_state"], "held")
+            self.command("first", 4, "review_order")
+        else:
+            self.assertEqual(b, 409)
+            self.assertEqual(self.partial_receipt("first", 4)["to_state"], "reviewed")
+        self.supply("first", ver=5, available="9", outstanding="7", fill="2", issue_id="later_partial")
+        self.command("first", 6, "cancel_remainder")
+        ack = self.partial_receipt("first", 7, fill="2", issue_id="later_partial", receipt_id="later_receipt")
+        self.assertEqual(ack["to_state"], "cancelled")
+        self.assert_rejected(409, self.command, "first", 8, "review_order")
+
+    def test_legacy_issues_do_not_acquire_a_receipt_until_observed(self):
+        self.command("first", 0, "review_order")
+        old = self.supply()
+        historical = {**old, "schema_version":"2.0.0"}
+        self.db.execute("UPDATE events SET event=? WHERE version=2", (json.dumps(historical),))
+        self.assertEqual(historical, self.supply())
+        validators("pharmacy-management")[1].validate(historical)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM events WHERE action='record_partial_pickup'").fetchone()[0], 0)
+        self.command("first", 2, "review_order")
+        self.supply("first", "dispense_balance", ver=3, outstanding="7", available="9", fill="7", issue_id="final")
+        self.command("first", 4, "record_pickup", issue_id="final", receipt_id="previous_final_receipt")
+        self.assert_rejected(409, self.partial_receipt, "first", 5, receipt_id="previous_final_receipt")
+        late = self.partial_receipt("first", 5)
+        self.assertEqual(late["to_state"], "completed")
+        self.assertEqual(late["schema_version"], "2.1.0")
+        schema = validators("pharmacy-management")[1]
+        schema.validate(late)
+        self.assertFalse(schema.is_valid({**late, "to_state": "reviewed"}))
+        self.assertFalse(schema.is_valid({**late, "schema_version": "2.0.0"}))
 
     def test_trusted_version_replacement_carries_previous_fills_and_old_feed_is_harmless(self):
         self.command("first",0,"review_order")

@@ -131,7 +131,7 @@ def execute(db, catalog, grant, *, module, record, tenant, facility, command_id,
                  "tenant_id":tenant,"facility_id":facility,"record_id":record,"record_version":version+1,
                  "command_id":command_id,"correlation_id":correlation_id,
                  "occurred_at":datetime.now(timezone.utc).isoformat(),
-                 "from_state":state,"to_state":step[2]}
+                 "from_state":state,"to_state":step[2] or state}
         body = json.dumps(event,separators=(",",":"))
         db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?)",
                    (*scope,version+1,action,grant.actor,command_id,signature,body))

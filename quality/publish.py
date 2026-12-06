@@ -3,7 +3,7 @@ import argparse
 import json
 from .audit_guide import audit_files
 from .clinical_pathways import collections, entry_points
-from .contracts import ROOT, VERSION, DEFAULT_EVENT_VERSION, actions_schema, event_schema, field_schema, load_json, modules, openapi_path
+from .contracts import ROOT, VERSION, DEFAULT_EVENT_VERSION, actions_schema, event_schema, field_schema, load_json, modules, openapi_path, transition_groups
 
 VISIT_TASKS = {
     "patient-registration": "front-desk intake, patient registration and check-in",
@@ -34,9 +34,9 @@ def skill_files(name, m, clinical_paths=()):
     contract_version = m.get("contract_version", DEFAULT_EVENT_VERSION)
     actions = m["actions"]
     roles = sorted({a[3] for a in actions})
-    states = sorted({s for _,src,dst,_,_ in actions for s in [*src,dst]})
+    states = sorted({state for _,src,dst,_,_ in actions for state in [*src,dst] if state is not None})
     steps = [{"action":act,"from":src,"to":dst,"role":role,"required_fields":fields,
-              "guards":m.get("guards",{}).get(act,[])} for act,src,dst,role,fields in actions]
+              "guards":m.get("guards",{}).get(act,[])} for act,sources,target,role,fields in actions for src,dst in transition_groups(sources, target)]
     landing = m["screens"][0][0]
     sample = ", ".join(a[0].replace("_"," ") for a in actions[:3])
     description = f"Design, implement or audit {m['title'].lower()} in hospital software. Use for {m['entity']} records, {landing.lower()}, or tasks such as {sample}."
@@ -73,7 +73,7 @@ def skill_files(name, m, clinical_paths=()):
     files["references/ui.json"]=as_json({
         "version":contract_version,"screens":[{"title":title,"role":role,"fields":keys,"actions":acts,"interaction":notes} for title,role,keys,acts,notes in m["screens"]],
         "service_actions":m.get("service_actions",[]),"field_dictionary":fields,
-        "forms":[{"action":a,"role":role,"required":required,"available_from":src,"result_state":dst,
+        "forms":[{"action":a,"role":role,"required":required,"available_from":src,"result_state":dst if dst is not None else "same as current state",
                   "server_rules":m.get("guards",{}).get(a,[]),"actor_bound_field":m.get("actor_fields",{}).get(a),
                   "feedback":"Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."}
                  for a,src,dst,role,required in actions],

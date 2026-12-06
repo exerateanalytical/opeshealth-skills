@@ -10,6 +10,7 @@ Inspect the existing Dispense model, its users and downstream systems. Map the a
 ## Decisions to preserve
 
 - Stock availability, lot status and outstanding authorization must be read from authoritative records within the issue transaction. Ignore client assertions for these fields.
+- Record pickup of each partial issue against its own scoped issue ID, quantity, unit, recipient-verification evidence, actual handover time and unique receipt. Supply status and stock stay as recorded when the receipt arrives. A hold, cancellation or final pickup still permits a missing partial receipt to arrive. On a version conflict, refresh and reconcile the original command before retrying. No pickup is inferred from historical issue rows. The final pickup references the issue that exhausted the balance.
 - Use exact decimal arithmetic in a common validated unit. Update stock, cumulative supplies and outbox atomically; reject parallel overfill and replay a duplicate issue without additional movement.
 - Request a reviewed order amendment for substitutions outside approved scope. A returned or recalled item follows a linked quarantine or credit movement preserving the issue history.
 - This episode models one order line, with one lot per issue. Use separate traced issue lines for multiple lots and retain cumulative authority across them.

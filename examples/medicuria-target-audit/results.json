@@ -395,5 +395,23 @@
       "module_matrix": "https://github.com/opeshealth/medicuria/actions/runs/47697300708",
       "these_jobs": "passed"
     }
+  },
+  "partial_dispense_probe": {
+    "entry_point": "Pharmacy dispense, handover, retry, read and reservation release service methods",
+    "probe": "PartialDispenseAuditTest.java",
+    "java": "25.0.1",
+    "postgresql": "18.6",
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "authorized_units": 10,
+    "first_supply_units": 4,
+    "original_issue_handover_records_after_retry": 1,
+    "original_issue_dispensing_movements_after_retry": 1,
+    "additional_authorized_units": 6,
+    "opening_stock_units": 20,
+    "closing_stock_units": 10,
+    "uncollected_control_handover_records": 0,
+    "boundary": "Synthetic M13 actors and real pharmacy database. The M08 authority is the upstream test double. The recipient is synthetic and the prescriber-facing screen was outside this probe."
   }
 }

@@ -7,7 +7,7 @@ from decimal import Decimal
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.3.0"
+VERSION = "3.3.1"
 DEFAULT_EVENT_VERSION = "2.0.0"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 SLUG = r"^[a-z][a-z0-9_]*$"
@@ -101,6 +101,12 @@ def modules():
 def transitions(module):
     return {row[0]: row for row in module["actions"]}
 
+def transition_groups(sources, target):
+    """A null target records evidence while preserving the current state."""
+    if target is None:
+        return [([source], source) for source in sources]
+    return [(sources, target)]
+
 def actions_schema(module):
     return {"$schema":DIALECT, "title":"OPES workflow command", "oneOf":[
         object_schema({"action":{"const":action}, "expected_version":{"type":"integer","minimum":0},
@@ -118,7 +124,8 @@ def event_schema(name, module):
              "from_state":{"type":"string"}, "to_state":{"type":"string"}}
     branches = [{"properties":{"event_type":{"const":name+"."+action},
                                "from_state":{"enum":src}, "to_state":{"const":dst}}}
-                for action,src,dst,_,_ in module["actions"]]
+                for action,sources,target,_,_ in module["actions"]
+                for src,dst in transition_groups(sources, target)]
     current = {"$schema":DIALECT,"title":name+" committed event",**object_schema(props),"oneOf":branches}
     if "historical_event_schema" in module:
         historical = load_json(ROOT / "skills" / name / "references" / module["historical_event_schema"])

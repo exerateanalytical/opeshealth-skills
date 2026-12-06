@@ -41,13 +41,17 @@ def check_module(name, m, catalog):
     check(len(actions)==len(m["actions"]), "duplicate action")
     graph={}; backwards={}; states=set(); used=set()
     for action,src,dst,role,required in actions.values():
-        check(all(re.fullmatch(SLUG,x) for x in [action,dst,*src]) and src and role.strip(), "invalid transition")
+        check(all(re.fullmatch(SLUG,x) for x in [action,*src] + ([] if dst is None else [dst])) and src and role.strip(), "invalid transition")
         check(len(src)==len(set(src)) and len(required)==len(set(required)), f"duplicate state or required key in {action}")
         check(set(required)<=set(fields), f"unknown field in {action}")
         for state in src:
-            graph.setdefault(state,set()).add(dst)
-            backwards.setdefault(dst,set()).add(state)
-        states.update([dst,*src]); used.update(required)
+            target = dst if dst is not None else state
+            graph.setdefault(state,set()).add(target)
+            backwards.setdefault(target,set()).add(state)
+        states.update(src)
+        if dst is not None:
+            states.add(dst)
+        used.update(required)
     terminals=m["terminal"]
     check(terminals and len(set(terminals))==len(terminals) and set(terminals)<=states, "unknown or repeated outcome")
     check(visit([m["initial"]],graph)==states, "unreachable state")
@@ -67,7 +71,7 @@ def check_module(name, m, catalog):
         state=m["initial"]
         for a in path:
             check(a in actions and state in actions[a][1], f"unexecutable scenario {label} at {a}")
-            state=actions[a][2]
+            state=actions[a][2] or state
         check(path and state==end, f"scenario ends in {state} instead of {end}")
     for a,guards in m.get("guards",{}).items():
         check(a in actions, f"unknown guarded action {a}")

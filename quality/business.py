@@ -165,6 +165,21 @@ def apply(db, contract, scope, action, payload):
                        (scope[0], scope[1], family, payload[field], scope[2], scope[3]))
         except sqlite3.IntegrityError as exc:
             raise BusinessError(409, "Physical or financial transaction identifier already committed") from exc
+    if scope[2] == "pharmacy-management" and action in {"record_partial_pickup", "record_pickup"}:
+        # New partial pickup receipts are unique per witnessed issue. Check the
+        # event history too, so previously recorded final receipts remain attributable.
+        prior_receipt = db.execute("""SELECT 1 FROM events WHERE tenant=? AND facility=? AND module=?
+            AND (action='record_partial_pickup' OR (? AND action='record_pickup'))
+            AND json_extract(signature,'$[2].receipt_id')=? LIMIT 1""",
+            (*scope[:3], action == "record_partial_pickup", payload["receipt_id"])).fetchone()
+        if prior_receipt:
+            raise BusinessError(409, "Receipt already attached to a pickup")
+    if scope[2] == "pharmacy-management" and action == "record_partial_pickup":
+        issued = db.execute("""SELECT json_extract(signature,'$[2].fill'), json_extract(signature,'$[2].quantity_unit')
+            FROM events WHERE tenant=? AND facility=? AND module=? AND record=? AND action='dispense_partial'
+            AND json_extract(signature,'$[2].issue_id')=?""", (*scope, payload["issue_id"])).fetchone()
+        if not issued or (Decimal(issued[0]), issued[1]) != (Decimal(payload["fill"]), payload["quantity_unit"]):
+            raise BusinessError(422, "Pickup must match a committed partial issue, amount and unit in this record")
     if scope[2] == "pharmacy-management" and action == "record_pickup":
         # The final handover must refer to the supply that exhausted this
         # record's authorization, even if the same record has earlier partial fills.

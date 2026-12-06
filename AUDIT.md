@@ -2,6 +2,10 @@
 
 Reviewed on 6 December 2026. This release qualifies the published engineering library within the scope below. The evidence includes independent specification validation, a clean native Claude Code installation, database and wire-level execution, and selected upstream MEDICURIA tests with synthetic records.
 
+## Pharmacy handover in 3.3.1
+
+The outpatient guide asked whether the first partial issue retained its own pickup receipt. On 3.3.0 the pharmacy reference could attach a pickup receipt only to the final issue. In the corrected flow an authorized operator can acknowledge an earlier partial issue by its own identity after the remaining order has moved on. Check the stock ledger, remaining authorized balance, per-issue receipt and order state separately. The [target pharmacy probe](examples/medicuria-target-audit/PartialDispenseAuditTest.java) exercises the product side of the four-plus-six case.
+
 ## Clinical coverage in 3.3.0
 
 The sixteen specialty services listed as open in 3.2.0 now have dedicated source-mapped pathways. They add 276 distinct source-state/action transitions, 125 replay scenarios and 51 target acceptance probes. Combined with the first expansion, the 31 clinical reference pathways cover 447 transitions, 204 scenarios and 103 target checks. The publisher includes the applicable pathways in 23 individual domain skills. The library still has 40 installable skills. The [service index](skills/clinical-workflow-testing/references/clinical-coverage.md) identifies the initiating case, scope and responsible reviewers.

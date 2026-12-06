@@ -44,7 +44,10 @@ class WorkflowTests(unittest.TestCase):
 
     def edge(self, name, action, source):
         rec = self.open_record(name)
-        rec.replay(paths(rec.module)[source])
+        if name == "pharmacy-management" and action == "record_partial_pickup":
+            rec.replay(["review_order", "dispense_partial", *paths(rec.module, "partial")[source]])
+        else:
+            rec.replay(paths(rec.module)[source])
         if name == "outpatient-encounter" and action == "sign_and_close":
             for accounted in list(rec.test_orders.values()):
                 if not accounted:
@@ -52,7 +55,7 @@ class WorkflowTests(unittest.TestCase):
         version = rec.version
         event = rec.advance(action)
         self.assertEqual((event["from_state"], event["to_state"], event["record_version"]),
-                         (source, transitions(rec.module)[action][2], version + 1))
+                         (source, transitions(rec.module)[action][2] or source, version + 1))
         command = rec.last_command
         cmd_validator, event_validator = validators(name)
         cmd_validator.validate({k: command[k] for k in ("action", "expected_version", "payload")})

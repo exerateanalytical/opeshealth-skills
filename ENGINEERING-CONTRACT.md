@@ -24,3 +24,5 @@ Keep patient and encounter identity visible in patient-facing workspaces. Displa
 ## Evidence
 
 Use synthetic cases for development, record actual fixture/build identifiers and retain durable results for executed checks. Distinguish an accepted referral from treatment, an issued unit from a transfusion, and an authorized claim from received cash. A reference-model pass establishes only the behavior exercised by that test.
+
+A pharmacy partial pickup is a state-preserving evidence command. In the authored module a null action destination means keep the current state. Published workflows and event schemas enumerate the permitted same-state transitions. Pharmacy event version 2.1.0 accepts earlier 2.0.0 events via the preserved schema. A past issue with no explicit pickup evidence remains unconfirmed.
