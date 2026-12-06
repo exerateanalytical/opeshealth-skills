@@ -13,6 +13,8 @@ VISIT_TASKS = {
     "pharmacy-management": "dispensing, partial fills, pharmacy pickup and uncollected medicines",
 }
 
+CARE_PLAN_SKILLS = {"nursing-workflows", "inpatient-management", "clinical-documentation", "clinical-workflow-testing"}
+
 
 def as_json(value):
     return json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
@@ -45,6 +47,8 @@ def skill_files(name, m, clinical_paths=()):
         description += " Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention, diagnostic follow-up, maternity and neonatal care, anaesthesia and recovery, oncology, dialysis, HIV/TB, outbreak management, nutrition, wounds, dental care, transport, transplantation and forensic care."
     if name in VISIT_TASKS:
         description += f" Use for {VISIT_TASKS[name]}."
+    if name in CARE_PLAN_SKILLS:
+        description += " Use to audit a bedside care plan, signed revisions, draft approval and responsibility for clinical activities."
     if profile:
         description += f" Use for {profile['name']} workflows covering {profile['topics']}."
     cmd = actions_schema(m)
@@ -131,6 +135,9 @@ def skill_files(name, m, clinical_paths=()):
         files["scripts/check_consultation_queue.py"] = (ROOT / "quality/consultation_queue.py").read_text(encoding="utf-8")
         files["references/ambulatory-visit.md"] = (ROOT / "quality/ambulatory-visit.md").read_text(encoding="utf-8")
         body+="\nFor intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including high-census ranking and visibility, missed calls, partial supply, late results and interrupted writes.\n"
+    if name in CARE_PLAN_SKILLS:
+        files["references/bedside-care-plan.md"] = (ROOT / "quality/bedside-care-plan.md").read_text(encoding="utf-8")
+        body += "\nFor signed care plans, use the [bedside care-plan audit](references/bedside-care-plan.md) to trace the approved plan, pending revisions, activity owners and the receiving nurse's view.\n"
     local_paths = [p for p in clinical_paths if name in entry_points(p)]
     if local_paths:
         body+="\n## Additional clinical pathways to audit\n\nUse these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.\n\n"

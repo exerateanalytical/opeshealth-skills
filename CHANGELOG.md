@@ -1,5 +1,9 @@
 # Changes
 
+## 3.3.6
+
+Added a signed care-plan audit to the nursing, inpatient, clinical documentation and workflow testing skills. It exercises preservation of activity owners across edits, active versus proposed revisions, explicit reassignment, rejection and the receiving nurse's independent read. [Bedside care-plan procedure](skills/nursing-workflows/references/bedside-care-plan.md)
+
 ## 3.3.5
 
 All 40 audit procedures now exercise calendar dates across time zones, isolation between two populated clinics and outbound delivery after an authorization change. The six ambulatory guides link a real consultation, prescription, single pharmacy issue after retry and follow-up contact. The MEDICURIA audit gained evidence for nine specialty scenarios, including a defect involving the day shown to staff. [Results and reproduction](examples/medicuria-target-audit/README.md#nine-specialty-cases-and-the-follow-up-date-shown-to-staff)

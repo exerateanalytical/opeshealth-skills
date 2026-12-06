@@ -1,6 +1,6 @@
 ---
 name: nursing-workflows
-description: "Design, implement or audit nursing workflows in hospital software. Use for NursingTask records, my ward tasks, or tasks such as accept task, verify context, record observation."
+description: "Design, implement or audit nursing workflows in hospital software. Use for NursingTask records, my ward tasks, or tasks such as accept task, verify context, record observation. Use to audit a bedside care plan, signed revisions, draft approval and responsibility for clinical activities."
 ---
 
 # Nursing Workflows
@@ -23,6 +23,8 @@ Inspect the existing NursingTask model, its users and downstream systems. Map th
 ## Audit and improve a workflow
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
+For signed care plans, use the [bedside care-plan audit](references/bedside-care-plan.md) to trace the approved plan, pending revisions, activity owners and the receiving nurse's view.
 
 ## Additional clinical pathways to audit
 

@@ -92,11 +92,11 @@ class AuditSpecialtyEpisodeCases extends SpecialtyJwtHttpIntegrationTest {
         assertEquals(expected,represented);
         System.out.println("M17_DATE zone="+ZoneId.systemDefault()+" sql="+stored+" api="+wire);
     }
-    void capture(JsonNode worklist,JsonNode detail,String expected) throws Exception {
+    void capture(String name,String purpose,JsonNode worklist,JsonNode detail,String expected) throws Exception {
         String root=System.getenv("M17_AUDIT_OUTPUT");
         if(root==null)return;
-        Path file=Path.of(root,"calendar.json");
-        Files.writeString(file,JSON.writeValueAsString(Map.of("worklist",worklist,"detail",detail,"expected",expected)));
+        Path file=Path.of(root,name);
+        Files.writeString(file,JSON.writeValueAsString(Map.of("worklist",worklist,"detail",detail,"expected",expected,"purpose",purpose)));
     }
     static String episodeId(String url) { return url.substring(url.lastIndexOf('/')+1); }
     ConfigurableApplicationContext server() {
@@ -132,7 +132,7 @@ class AuditSpecialtyEpisodeCases extends SpecialtyJwtHttpIntegrationTest {
                 assertEquals("SCHEDULED",dueTask.get("status").asString());
                 assertEquals("CLINICAL_REVIEW",dueTask.get("purpose_code").asString());
                 storedDate(overdue,day.minusDays(2),dueTask.get("due_on"));
-                capture(due(),get(path),day.minusDays(2).toString());
+                capture("calendar.json","CLINICAL_REVIEW",due(),get(path),day.minusDays(2).toString());
                 control();
             }
         } finally { port=originalPort; }
@@ -155,6 +155,7 @@ class AuditSpecialtyEpisodeCases extends SpecialtyJwtHttpIntegrationTest {
         assertEquals(CHECKER.toString(),content(alt).get("revisedProvider").asString());
         storedDate(next,day.plusDays(4),row(chart.get("followups"),next).get("due_on"));
         assertEquals(CLINICIAN.toString(),chart.get("responsible_clinician").asString());
+        capture("rehab-calendar.json","ACCESSIBLE_REASSESSMENT",get("/episodes?package="+pkg),chart,day.plusDays(4).toString());
         control();
     }
 

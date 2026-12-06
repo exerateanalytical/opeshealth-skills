@@ -1,6 +1,6 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.3.5** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.3.6** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
 
 ## Find a skill for an ordinary clinic visit
 
@@ -22,12 +22,14 @@ The [MEDICABRIA same-visit audit](examples/medicabria-outpatient-visit/) follows
 
 The shared audit procedure now covers how to preserve clinical calendar days across time zones, confirm each clinic can see its own work while other records remain inaccessible, and trace permission changes all the way to an outbound clinical reminder. [Shared audit procedure](skills/clinical-workflow-testing/references/audit-workflow.md#check-what-the-receiving-user-can-see) · [Specialty case results](examples/medicuria-target-audit/README.md#nine-specialty-cases-and-the-follow-up-date-shown-to-staff)
 
+The nursing, inpatient, clinical documentation and workflow testing skills include a [bedside care-plan audit](skills/nursing-workflows/references/bedside-care-plan.md). It follows a routine edit through approval and a fresh bedside read, checking the effective revision and the person responsible for each activity.
+
 ## Clinical coverage
 
 Start with the services a facility delivers and the clinical outcome each one owes the patient. The library includes 31 source-mapped clinical reference pathways. The first 15 cover previously missing or fragmented journeys. They include workflows for transitions of medication care, allergies, diagnostic follow-up, ward deterioration, infection prevention, antibiotic stewardship, child safeguarding, chronic care, screening, immunization, child development, mental-health crisis continuity, palliative home care and rehabilitation. Each path links its authority, local decisions, accountable roles, failure cases and observable acceptance criteria. The next 16 pathways cover anaesthesia and recovery, neonatal, antenatal and postnatal care, oncology, dialysis, HIV, TB, outbreak investigation, nutrition, wounds, dental care, prehospital transport, organ donation, transplant recipients, and sexual-violence care. Each adopting facility verifies its service scope, clinical policy, accountable staff and real application behavior.
 
 - [MEDICURIA audit by pathway, including all 103 case results and remaining checks](examples/medicuria-target-audit/coverage.md)
-- [The next record, receiver or facility observation needed for each of the 37 MEDICURIA cases awaiting replay](examples/medicuria-target-audit/remaining-evidence.md)
+- [The next record, receiver or facility observation needed for each of the 35 MEDICURIA cases awaiting replay](examples/medicuria-target-audit/remaining-evidence.md)
 - [Clinical coverage and target audit cases](skills/clinical-workflow-testing/references/clinical-coverage.md)
 - [Hospital safety pathways](skills/clinical-workflow-testing/references/hospital-safety-pathways.json) and [continuity of care pathways](skills/clinical-workflow-testing/references/continuity-pathways.json)
 - [Acute specialties](skills/clinical-workflow-testing/references/acute-specialty-pathways.json) and [programme and specialty services](skills/clinical-workflow-testing/references/programme-specialty-pathways.json)

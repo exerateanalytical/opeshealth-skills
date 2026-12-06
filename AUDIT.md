@@ -2,6 +2,10 @@
 
 Reviewed on 6 and 7 December 2026. The version-specific evidence below covers the engineering library, its reference adapter and selected target application workflows. Tests used synthetic records.
 
+## Signed bedside care plans in 3.3.6
+
+Three staff sessions and independent database reads established which approval was in effect and when the assigned activity owner was lost. Four skills now include a bedside procedure for retaining responsible people or teams across revisions, preserving signed history and verifying the receiving nurse's current view. [Audit and scope](examples/medicuria-target-audit/bedside-care-plan.md)
+
 ## Cross-clinic isolation, clinical dates and outbound contact in 3.3.5
 
 The specialty replay retained clinician ownership and a durable SQL date while exposing a different calendar day on the actual receiving screens. A separate two-clinic pharmacy case showed why each clinic's own prescription belongs in an isolation test. Reminder checks identified the unavailable scheduling channel and the separate authority required to resolve a patient contact. [Specialty audit](examples/medicuria-target-audit/coverage.md) · [Pharmacy control](examples/medicabria-outpatient-visit/#verify-isolation-with-two-populated-clinics)

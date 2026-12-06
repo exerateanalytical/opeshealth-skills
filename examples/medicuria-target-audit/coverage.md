@@ -8,7 +8,7 @@ Application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. The 103 cases b
 | [Longitudinal drug allergy and adverse reaction record](#drug-allergy-and-adverse-reaction-record) | 1 | 2 | 0 | 0 |
 | [Expected diagnostic result through clinical follow-up across a change of care](#diagnostic-order-to-followup) | 0 | 4 | 1 | 0 |
 | [Acute deterioration, rapid response and reassessment on the ward](#ward-deterioration-and-rapid-response) | 0 | 2 | 0 | 1 |
-| [Transmission-based precautions through transport, transfer and discontinuation](#transmission-precautions-and-transfer) | 0 | 1 | 0 | 3 |
+| [Transmission-based precautions through transport, transfer and discontinuation](#transmission-precautions-and-transfer) | 0 | 1 | 1 | 2 |
 | [Healthcare-associated infection surveillance, validation and feedback](#healthcare-associated-infection-surveillance) | 0 | 3 | 0 | 0 |
 | [Child safeguarding concern, safe contact and interagency referral](#child-safeguarding-and-safe-referral) | 0 | 1 | 0 | 3 |
 | [Inpatient antibiotic review through orders, administration and transfer](#inpatient-antibiotic-stewardship-review) | 0 | 2 | 0 | 1 |
@@ -19,7 +19,7 @@ Application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. The 103 cases b
 | [Mental-health crisis handover and continuity after the encounter](#mental-health-crisis-continuity) | 0 | 1 | 0 | 3 |
 | [Palliative and home-care plan through delivered care and escalation](#home-palliative-continuity) | 0 | 2 | 0 | 1 |
 | [Rehabilitation goals, delivered interventions and functional reassessment](#rehabilitation-functional-review) | 0 | 2 | 1 | 0 |
-| [Anaesthetic assessment, monitored recovery and onward transfer](#anaesthesia-and-post-anaesthetic-recovery) | 0 | 2 | 0 | 1 |
+| [Anaesthetic assessment, monitored recovery and onward transfer](#anaesthesia-and-post-anaesthetic-recovery) | 0 | 3 | 0 | 0 |
 | [Small or sick newborn admission, neonatal-unit care and transition](#small-sick-newborn-unit) | 0 | 3 | 0 | 0 |
 | [Antenatal enrolment, time-bound investigations and pregnancy disposition](#antenatal-programme-to-birth-handover) | 0 | 2 | 0 | 2 |
 | [Postnatal maternal and newborn care with independent destinations](#postnatal-dyad-and-separate-dispositions) | 0 | 2 | 0 | 1 |
@@ -35,7 +35,7 @@ Application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. The 103 cases b
 | [Donor referral, independent authorization and traceable disposition](#organ-donation-coordination) | 0 | 0 | 0 | 3 |
 | [Transplant candidacy, offer verification, surgery and lifelong follow-up](#transplant-recipient-continuity) | 0 | 1 | 0 | 2 |
 | [Survivor-centred clinical care, optional forensic services and safe follow-up](#sexual-violence-care-and-forensic-continuity) | 0 | 0 | 0 | 3 |
-| **All pathways** | 2 | 61 | 3 | 37 |
+| **All pathways** | 2 | 62 | 4 | 35 |
 
 Verified denotes a complete replay of the stated synthetic case at its recorded boundary. Partial denotes observed component behavior. A failed subcheck records a specific discrepancy. Awaiting replay identifies cases for which the target scenario still needs execution. The source register lists the evidence artifacts and proposed clinical reviewers. [Next evidence for the cases awaiting replay](remaining-evidence.md) · [Machine-readable register](clinical-acceptance-register.json) · [Application repairs and reproduction instructions](README.md)
 
@@ -179,13 +179,13 @@ A transfer request is declined or delayed because there is no staffed bed. The w
 
 ## Transmission-based precautions through transport, transfer and discontinuation
 
-**Case 1 · Awaiting replay**
+**Case 1 · Failed subcheck**
 
 A patient requires precautions on clinical suspicion while testing is pending and isolation capacity is constrained. The assigned clinician records the plan.
 
 **Expected outcome.** The bedside team can see active requirements, the placement exception, interim measures and a responsible reviewer without waiting for a positive test.
 
-**Target evidence.** A generic care plan and placement are available. Creating isolation precautions on suspicion with a documented capacity exception has no replay here.
+**Target evidence.** M04 showed one occupied isolation place and zero available. M11 showed a requested diagnostic order with zero released reports. A separate, correlated three-session workbench fixture exercised an M10 signed interim plan. The bedside workbench omitted the named activity reviewer, presented a proposed revision as current before lead approval and submitted a routine text edit without the existing structured owner. SQL retained the owner on the old signed revision only. Physical delivery of precautions was outside the test.
 
 **Case 2 · Partial**
 
@@ -505,7 +505,7 @@ A person requires an accessible delivery arrangement. Record a missed appointmen
 
 **Expected outcome.** The missed session never counts as therapy delivered. The accommodation, revised owner and future review can be recovered after reload.
 
-**Target evidence.** A missed session remained missed, and a request to change it to completed was refused. The replacement follow-up and documented accommodation could be reloaded. The SQL date was 11 December. The API supplied the same shared display field beginning 10 December in UTC, failing the calendar-date projection seen in the chronic worklist. No therapy delivery or dedicated rehabilitation screen observation was inferred.
+**Target evidence.** A missed session remained missed, and a request to change it to completed was refused. The replacement follow-up and documented accommodation could be reloaded. SQL retained 11 December, but the API and both the Chromium worklist and detail screen displayed a timestamp beginning 10 December in the UTC+1 case. Physical therapy delivery remains unverified.
 
 **Case 3 · Partial**
 
@@ -519,13 +519,13 @@ An outgoing referral includes an assistive-device or community support need. Try
 
 ## Anaesthetic assessment, monitored recovery and onward transfer
 
-**Case 1 · Awaiting replay**
+**Case 1 · Partial**
 
 PACU signed for a patient who subsequently develops a new concern. An operator tries to reuse the earlier clearance for ward transfer.
 
 **Expected outcome.** The prior clearance is invalidated; timing, reassessment, accountable clinician and actual receipt can be retrieved.
 
-**Target evidence.** Bed decisions and observation primitives are available. No PACU revision invalidated an earlier transfer clearance after a new concern.
+**Target evidence.** A rostered ward receiver could retrieve a pending recovery handoff. A revoked grant prevented acknowledgment. The receiving action on the old request was refused while a recovery criterion was unmet, then accepted after actual reassessment. The test did not establish a new separately signed clearance that superseded the earlier clearance.
 
 **Case 2 · Partial**
 

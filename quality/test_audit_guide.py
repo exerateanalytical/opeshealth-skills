@@ -92,6 +92,16 @@ class AuditContractTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), canonical)
             self.assertIn("(references/ohn-triage-handoffs.md)", (path.parents[1] / "SKILL.md").read_text())
 
+    def test_bedside_plan_procedure_is_installed_and_linked_from_each_care_plan_skill(self):
+        root = Path(__file__).resolve().parents[1]
+        expected = {"nursing-workflows", "inpatient-management", "clinical-documentation", "clinical-workflow-testing"}
+        guide = (root / "quality/bedside-care-plan.md").read_bytes()
+        copies = list((root / "skills").glob("*/references/bedside-care-plan.md"))
+        self.assertEqual({path.parents[1].name for path in copies}, expected)
+        for path in copies:
+            self.assertEqual(path.read_bytes(), guide)
+            self.assertIn("(references/bedside-care-plan.md)", (path.parents[1] / "SKILL.md").read_text())
+
     def test_generated_reference_is_portable_and_the_schema_is_valid(self):
         files = audit_files()
         schema = json.loads(files["references/audit-report.schema.json"])

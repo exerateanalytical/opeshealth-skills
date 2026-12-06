@@ -392,6 +392,18 @@
       "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
       "local_path": "examples/medicuria-target-audit/AuditSpecialtyEpisodeCases.java",
       "observed": "Six authenticated specialty HTTP scenarios on PostgreSQL with the seven upstream M17 migrations, two synthetic patients and a separately authorized reader. An unrelated patient's episode stayed unchanged. The test separately inspects the calendar date in the database and its HTTP representation."
+    },
+    "bedside_plan_revision": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/bedside-care-plan.md",
+      "observed": "Chromium current-plan and approval screens, a separate database read, and three synthetic staff sessions. A pending proposal was presented as current before approval, and a routine edit dropped an activity owner. The original signed revision remained attributable."
+    },
+    "pacu_regression_review": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/bedside-care-plan.md",
+      "observed": "Fifteen native surgical PostgreSQL cases passed. A receiving ward user had to be rostered and authorized. A new unmet recovery criterion prevented receipt of the old pending handoff until reassessed. This verifies the transfer guard. Reissuance of a separately signed clearance was not shown."
     }
   },
   "native_test_runs": {
@@ -861,12 +873,13 @@
       "given": "A patient requires precautions on clinical suspicion while testing is pending and isolation capacity is constrained.",
       "when": "The assigned clinician records the plan.",
       "then": "The bedside team can see active requirements, the placement exception, interim measures and a responsible reviewer without waiting for a positive test.",
-      "disposition": "not_replayed",
+      "disposition": "subcheck_failed",
       "evidence_refs": [
         "nursingplan",
-        "adt"
+        "adt",
+        "bedside_plan_revision"
       ],
-      "boundary": "A generic care plan and placement are available. Creating isolation precautions on suspicion with a documented capacity exception has no replay here."
+      "boundary": "M04 showed one occupied isolation place and zero available. M11 showed a requested diagnostic order with zero released reports. A separate, correlated three-session workbench fixture exercised an M10 signed interim plan. The bedside workbench omitted the named activity reviewer, presented a proposed revision as current before lead approval and submitted a routine text edit without the existing structured owner. SQL retained the owner on the old signed revision only. Physical delivery of precautions was outside the test."
     },
     {
       "id": "transmission-precautions-and-transfer/2",
@@ -1381,7 +1394,7 @@
         "scheduling",
         "specialty_episode_cases"
       ],
-      "boundary": "A missed session remained missed, and a request to change it to completed was refused. The replacement follow-up and documented accommodation could be reloaded. The SQL date was 11 December. The API supplied the same shared display field beginning 10 December in UTC, failing the calendar-date projection seen in the chronic worklist. No therapy delivery or dedicated rehabilitation screen observation was inferred."
+      "boundary": "A missed session remained missed, and a request to change it to completed was refused. The replacement follow-up and documented accommodation could be reloaded. SQL retained 11 December, but the API and both the Chromium worklist and detail screen displayed a timestamp beginning 10 December in the UTC+1 case. Physical therapy delivery remains unverified."
     },
     {
       "id": "rehabilitation-functional-review/3",
@@ -1406,12 +1419,13 @@
       "given": "PACU signed for a patient who subsequently develops a new concern.",
       "when": "An operator tries to reuse the earlier clearance for ward transfer.",
       "then": "The prior clearance is invalidated; timing, reassessment, accountable clinician and actual receipt can be retrieved.",
-      "disposition": "not_replayed",
+      "disposition": "partial",
       "evidence_refs": [
         "adt",
-        "obs"
+        "obs",
+        "pacu_regression_review"
       ],
-      "boundary": "Bed decisions and observation primitives are available. No PACU revision invalidated an earlier transfer clearance after a new concern."
+      "boundary": "A rostered ward receiver could retrieve a pending recovery handoff. A revoked grant prevented acknowledgment. The receiving action on the old request was refused while a recovery criterion was unmet, then accepted after actual reassessment. The test did not establish a new separately signed clearance that superseded the earlier clearance."
     },
     {
       "id": "anaesthesia-and-post-anaesthetic-recovery/2",
@@ -2159,9 +2173,9 @@
     "pathways": 31,
     "cases": 103,
     "dispositions": {
-      "not_replayed": 37,
-      "partial": 61,
-      "subcheck_failed": 3,
+      "not_replayed": 35,
+      "partial": 62,
+      "subcheck_failed": 4,
       "verified": 2
     }
   }

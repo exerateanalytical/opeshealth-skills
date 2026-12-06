@@ -1,6 +1,6 @@
 ---
 name: clinical-documentation
-description: "Design, implement or audit clinical documentation in hospital software. Use for ClinicalNote records, clinical note editor, or tasks such as start draft, open signed amendment, save draft."
+description: "Design, implement or audit clinical documentation in hospital software. Use for ClinicalNote records, clinical note editor, or tasks such as start draft, open signed amendment, save draft. Use to audit a bedside care plan, signed revisions, draft approval and responsibility for clinical activities."
 ---
 
 # Clinical Documentation
@@ -23,6 +23,8 @@ Inspect the existing ClinicalNote model, its users and downstream systems. Map t
 ## Audit and improve a workflow
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
+For signed care plans, use the [bedside care-plan audit](references/bedside-care-plan.md) to trace the approved plan, pending revisions, activity owners and the receiving nurse's view.
 
 ## Additional clinical pathways to audit
 

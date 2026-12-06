@@ -1,6 +1,6 @@
-# Next evidence for 37 MEDICURIA cases awaiting replay
+# Next evidence for 35 MEDICURIA cases awaiting replay
 
-Each row points to the original case and identifies the next record, receiver or observation to obtain. All 37 retain their existing status in the [case register](coverage.md). The five groups describe the next test to run. A proposed endpoint or facility witness does not establish that an entire service is present or absent. Source links refer to application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`.
+Each row points to the original case and identifies the next record, receiver or observation to obtain. All 35 retain their existing status in the [case register](coverage.md). The five groups describe the next test to run. A proposed endpoint or facility witness does not establish that an entire service is present or absent. Source links refer to application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`.
 
 ## Protected contact and queued communications · 8
 
@@ -19,18 +19,17 @@ Three unchanged native methods passed individually on disposable PostgreSQL 18.6
 
 A separate test followed a confirmed appointment through the real reminder URL. An authorized caller received a channel-unavailable response, no reminder was queued, and the independently exercised communications dispatcher withheld a patient SMS without an authorized contact mapping. Re-evaluation of a queued reminder still requires that connection. [Actual reminder routes and proposed recovery](protected-contact.md)
 
-## Urgent handoff, review and accountable receipt · 9
+## Urgent handoff, review and accountable receipt · 7
 
 The emergency intake route takes a provisional presentation. The nursing handover records a designated receiver and supports rejection or acknowledgment. The referrals service records acceptance, attendance and ownership separately. Exercise the recipient's own worklist with an earlier or unrelated event as the control. [Emergency intake](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/triage/EmergencyIntakeHttpHandler.java) · [Nursing handover](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/nursing/NursingHandoverJdbc.java) · [Referral history and ownership](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/referrals-core/src/main/java/org/medicuria/referrals/ReferralStore.java)
 
 | Pathway | Cases | Additional evidence |
 |---|---|---|
 | [Ward deterioration](coverage.md#ward-deterioration-and-rapid-response) | 1 | Match the offline family call, actual responder attendance and later entry in one response episode. |
-| [Transmission precautions](coverage.md#transmission-precautions-and-transfer) | 1, 3, 4 | Read the active precaution and placement exception after a wrong-encounter result or an in-transit revision. Check transport and ward receipts separately. |
+| [Transmission precautions](coverage.md#transmission-precautions-and-transfer) | 3, 4 | Read the active precaution and placement exception after a wrong-encounter result or an in-transit revision. Check transport and ward receipts separately. |
 | [Child safeguarding](coverage.md#child-safeguarding-and-safe-referral) | 2 | Observe the approved immediate call while the form is incomplete, then recover the original time and protection owner. |
 | [Antibiotic stewardship](coverage.md#inpatient-antibiotic-stewardship-review) | 1 | Retry one offline recommendation. Read its decision queue, dispensing and administration for the same order. |
 | [Mental-health crisis](coverage.md#mental-health-crisis-continuity) | 2 | Verify that the emergency receiver sees the assessment limitations on the actual handover. |
-| [Anaesthetic recovery](coverage.md#anaesthesia-and-post-anaesthetic-recovery) | 1 | Present a new concern after signed clearance and check the version accepted at ward transfer. |
 | [Outbreak response](coverage.md#public-health-outbreak-investigation) | 3 | Stand down one incident and read both post-incident surveillance and outstanding individual follow-up. |
 
 ## Specialty episodes with installed legacy definitions · 2
