@@ -4,10 +4,10 @@ The repository provides one plugin called `opes-health`. Its marketplace is `ope
 
 ## Install in an application project
 
-Open a terminal at the application repository root. The commands below work in Bash and PowerShell. The commands install the marketplace. Claude Code 2.1.324 or later can pin an audited revision by appending its full commit to the marketplace source with `#<commit>`.
+Open a terminal at the application repository root. The commands below work in Bash and PowerShell. The commands pin the audited 3.1.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#13f1968abf1df3721465ee0b8818c54cddcedcad' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -46,7 +46,7 @@ Use `python3` where that is the installed executable. The inventory command load
 To upgrade an existing project pinned to an earlier release, run these commands from the project root. The first changes the marketplace revision and the second upgrades the installed plugin. Start a new Claude Code session to load the new version.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#13f1968abf1df3721465ee0b8818c54cddcedcad' --scope project
 claude plugin update opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```

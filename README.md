@@ -30,10 +30,10 @@ For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES 
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. The commands install the marketplace. Claude Code 2.1.324 or later can pin an audited revision by appending its full commit to the marketplace source with `#<commit>`.
+Run these commands in the application repository where you use Claude Code. The commands pin the audited 3.1.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#13f1968abf1df3721465ee0b8818c54cddcedcad' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
