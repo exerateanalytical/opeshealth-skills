@@ -13,6 +13,10 @@ The MEDICABRIA doctor’s desk uses first-in, first-out order, with a stable ite
 
 The database contained 209 entries. One closed item, one item from a different desk, one from another tenant and one from another facility fell outside this doctor's queue. The API returned two pages of 200 and five in the expected order. A pharmacist could not open the doctor endpoint. Chromium 149 opened the actual React component through a same-origin proxy to the Java worklist endpoint, with a fixed synthetic staff session and PostgreSQL row-level access controls. The baseline offered ten pages, stopped at item 200 and returned no search result for item 205. On the candidate, page 11 included items 201–205. Searching for the last immediate case opened the expected synthetic patient. Test controls also cover a failed continuation, a repeated cursor, a changed roster on retry and a session change during loading.
 
+A second Chromium run used a different disposable database. A simulated HTTP 503 on a continuation kept the known first twenty patients visible, marked the queue incomplete and withheld all three totals. Retry restored 205 waiting, one immediate and one urgent. Staff then closed two items and added an earlier-arriving urgent patient. A refresh correctly showed that patient first, removed the completed immediate case from search, and matched the new independent census of 204 waiting, zero immediate and two urgent. After the native endpoint denied permission on a subsequent continuation, the desk removed the rows and counts.
+
+For the clinical work that follows the queue, the [same-visit outpatient audit](../medicabria-outpatient-visit/) traces an examination, clinician-signed note, prescription, issue and follow-up contact for one patient. Queue visibility, clinical attendance, supply and physical collection have separate evidence.
+
 ## Repeat the comparison
 
 Run these commands from the skills checkout with Python 3. The baseline prints three findings and exits with status 1. The candidate exits with status 0. Both read the same independently captured census and the separately captured screen for their revision.
