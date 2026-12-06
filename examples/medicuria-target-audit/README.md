@@ -4,6 +4,8 @@ The clinical implementation reviewed was [opeshealth/medicuria at 7318e87](https
 
 ## Coverage of the 103 clinical acceptance cases
 
+Open the [readable audit by pathway](coverage.md) to see all 103 cases, including which checks remain outstanding. Each entry gives the expected result and the observed boundary. Regenerate it from the register with `python3 examples/medicuria-target-audit/render_coverage.py`.
+
 The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, two cases met their full synthetic service-level oracles, 56 have an exercised component, 44 specific clinical scenarios were not replayed, and one produced an observed failing subcheck after a ward transfer. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
 
 Additional native runs passed 76 nutrition tests, 69 programmes tests and 75 further clinical-core tests covering allergies, medication reconciliation, observations and nursing. The default specialty suite passed 23 cases and skipped three opt-in tests. In four additional PostgreSQL runs, all three then passed, with typed records exercised under two database owners. The register separates these repeats. It also identifies which specialty packages appear as design-only definitions.

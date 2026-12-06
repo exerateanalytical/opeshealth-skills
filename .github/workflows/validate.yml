@@ -28,6 +28,7 @@ jobs:
           source "$RUNNER_TEMP/opes-validation/bin/activate"
           python -m pip install --disable-pip-version-check jsonschema==4.25.1 PyYAML==6.0.3 openapi-spec-validator==0.7.2
           python validate.py
+          python examples/medicuria-target-audit/render_coverage.py --check
           python model_tests.py
           python -m quality.test_product_workflows
           python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results quality.test_consultation_queue
