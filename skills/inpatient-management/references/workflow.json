@@ -1,184 +1,215 @@
 {
+  "version": "2.0.0",
   "entity": "Admission",
-  "actor": "ward clinician",
+  "initial_state": "requested",
+  "outcomes": [
+    "departed",
+    "cancelled",
+    "death_recorded"
+  ],
   "states": [
-    "draft",
-    "review_admission_order",
-    "allocate_bed",
-    "admit",
-    "record_daily_rounds",
-    "review_care_plan",
-    "prepare_discharge"
+    "cancelled",
+    "death_recorded",
+    "departed",
+    "discharge_pending",
+    "on_ward",
+    "placed",
+    "placement_pending",
+    "post_death_care",
+    "requested",
+    "transfer_pending"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "review_admission_order",
-      "action": "review admission order",
-      "actor": "ward clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "inpatient-management.review_admission_order",
-      "permission": "inpatient-management.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "accept_admission",
+      "from": [
+        "requested"
       ],
-      "policy_required": true
+      "to": "placement_pending",
+      "role": "ward clinician",
+      "required_fields": [
+        "admission_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "review_admission_order",
-      "to_state": "allocate_bed",
-      "action": "allocate bed",
-      "actor": "ward clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "inpatient-management.allocate_bed",
-      "permission": "inpatient-management.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_capacity_delay",
+      "from": [
+        "placement_pending"
       ],
-      "policy_required": true
+      "to": "placement_pending",
+      "role": "bed manager",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "allocate_bed",
-      "to_state": "admit",
-      "action": "admit",
-      "actor": "ward clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "inpatient-management.admit",
-      "permission": "inpatient-management.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "confirm_placement",
+      "from": [
+        "placement_pending"
       ],
-      "policy_required": true
+      "to": "placed",
+      "role": "bed manager",
+      "required_fields": [
+        "assignment_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "admit",
-      "to_state": "record_daily_rounds",
-      "action": "record daily rounds",
-      "actor": "ward clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "inpatient-management.record_daily_rounds",
-      "permission": "inpatient-management.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "receive_patient",
+      "from": [
+        "placed"
       ],
-      "policy_required": true
+      "to": "on_ward",
+      "role": "ward nurse",
+      "required_fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "record_daily_rounds",
-      "to_state": "review_care_plan",
-      "action": "review care plan",
-      "actor": "ward clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "inpatient-management.review_care_plan",
-      "permission": "inpatient-management.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "review_round",
+      "from": [
+        "on_ward"
       ],
-      "policy_required": true
+      "to": "on_ward",
+      "role": "ward clinician",
+      "required_fields": [
+        "round_id",
+        "care_plan_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "review_care_plan",
-      "to_state": "prepare_discharge",
-      "action": "prepare discharge",
-      "actor": "ward clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "inpatient-management.prepare_discharge",
-      "permission": "inpatient-management.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "propose_transfer",
+      "from": [
+        "on_ward"
       ],
-      "policy_required": true
+      "to": "transfer_pending",
+      "role": "ward clinician",
+      "required_fields": [
+        "transfer_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "receive_transfer",
+      "from": [
+        "transfer_pending"
+      ],
+      "to": "on_ward",
+      "role": "receiving ward clinician",
+      "required_fields": [
+        "transfer_id",
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "cancel_transfer",
+      "from": [
+        "transfer_pending"
+      ],
+      "to": "on_ward",
+      "role": "ward clinician",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "start_discharge_plan",
+      "from": [
+        "on_ward"
+      ],
+      "to": "discharge_pending",
+      "role": "ward clinician",
+      "required_fields": [
+        "care_plan_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "withdraw_readiness",
+      "from": [
+        "discharge_pending"
+      ],
+      "to": "on_ward",
+      "role": "ward clinician",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_departure",
+      "from": [
+        "discharge_pending"
+      ],
+      "to": "departed",
+      "role": "ward nurse",
+      "required_fields": [
+        "summary_id",
+        "departure_id",
+        "occurred_at"
+      ],
+      "guards": []
+    },
+    {
+      "action": "cancel_admission",
+      "from": [
+        "requested",
+        "placement_pending",
+        "placed"
+      ],
+      "to": "cancelled",
+      "role": "ward clinician",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "verify_death",
+      "from": [
+        "on_ward",
+        "transfer_pending",
+        "discharge_pending"
+      ],
+      "to": "post_death_care",
+      "role": "ward clinician",
+      "required_fields": [
+        "verification_id",
+        "occurred_at"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_post_death_handover",
+      "from": [
+        "post_death_care"
+      ],
+      "to": "death_recorded",
+      "role": "custody handover officer",
+      "required_fields": [
+        "mortuary_handover_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "A reservation creates no physical occupancy. If admission is cancelled after reservation, issue a release to ADT; never silently free an occupied bed.",
+    "A ward location or level of care change retains clinical history. Care ownership transfers only after receiving handover and actual movement are reconciled.",
+    "Admit urgent cases to documented safe temporary locations under local policy when routine bed allocation is unavailable.",
+    "Use a locally authorized verifying professional. Recording a verified death, certification of cause, custody transfer, notifications and physical bed release are distinct responsibilities. Never infer death from inactivity or an absent patient."
+  ],
+  "inherited_requirements": [
     "No double bed occupancy",
     "handover required",
     "track observation frequency per approved policy",
     "Reserve capacity atomically; no double occupancy; keep current placement until transfer is acknowledged."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "bed_conflict",
-    "resolution": "allocate_alternative",
-    "reporter_role": "ward clinician",
-    "reviewer_role": "bed manager",
-    "required_resolution_fields": [
-      "admission_id",
-      "bed_id",
-      "reservation_id",
-      "version"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "review_admission_order",
-      "allocate_bed",
-      "admit",
-      "record_daily_rounds",
-      "review_care_plan",
-      "prepare_discharge"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Reserve capacity atomically; no double occupancy; keep current placement until transfer is acknowledged."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

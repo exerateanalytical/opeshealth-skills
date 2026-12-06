@@ -1,92 +1,150 @@
 {
-  "primary_role": "blood bank technologist",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "blood-bank-management.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "blood-bank-management.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "blood-bank-management.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "blood-bank-management.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "receive request",
-      "permission": "blood-bank-management.t01",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "verify specimen",
-      "permission": "blood-bank-management.t02",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "record compatibility testing",
-      "permission": "blood-bank-management.t03",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "reserve unit",
-      "permission": "blood-bank-management.t04",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "issue",
-      "permission": "blood-bank-management.t05",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "trace outcome",
-      "permission": "blood-bank-management.t06",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "compatibility_mismatch",
-      "permission": "blood-bank-management.report_exception",
-      "role": "blood bank technologist"
-    },
-    {
-      "action": "resolve_compatibility_hold",
-      "permission": "blood-bank-management.resolve_exception",
-      "role": "transfusion specialist"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "authorized transfusion clinician",
+    "blood bank technologist",
+    "transfusion clinician",
+    "transfusion specialist"
+  ],
+  "permissions": [
+    {
+      "action": "verify_request",
+      "permission": "blood-bank-management.verify_request",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "hold_unit",
+      "permission": "blood-bank-management.hold_unit",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "reserve_compatible",
+      "permission": "blood-bank-management.reserve_compatible",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "issue_routine",
+      "permission": "blood-bank-management.issue_routine",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "issue_emergency",
+      "permission": "blood-bank-management.issue_emergency",
+      "role": "authorized transfusion clinician"
+    },
+    {
+      "action": "record_transfusion",
+      "permission": "blood-bank-management.record_transfusion",
+      "role": "transfusion clinician"
+    },
+    {
+      "action": "report_reaction",
+      "permission": "blood-bank-management.report_reaction",
+      "role": "transfusion clinician"
+    },
+    {
+      "action": "reconcile_reaction",
+      "permission": "blood-bank-management.reconcile_reaction",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "confirm_disposition",
+      "permission": "blood-bank-management.confirm_disposition",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "return_to_quarantine",
+      "permission": "blood-bank-management.return_to_quarantine",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "accept_return",
+      "permission": "blood-bank-management.accept_return",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "discard_component",
+      "permission": "blood-bank-management.discard_component",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "cancel_request",
+      "permission": "blood-bank-management.cancel_request",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "issue_with_specimen_deferred",
+      "permission": "blood-bank-management.issue_with_specimen_deferred",
+      "role": "authorized transfusion clinician"
+    },
+    {
+      "action": "resolve_deferred_review",
+      "permission": "blood-bank-management.resolve_deferred_review",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "trace_emergency_disposition",
+      "permission": "blood-bank-management.trace_emergency_disposition",
+      "role": "transfusion clinician"
+    },
+    {
+      "action": "close_deferred_outcome",
+      "permission": "blood-bank-management.close_deferred_outcome",
+      "role": "transfusion specialist"
+    },
+    {
+      "action": "report_pending_reaction",
+      "permission": "blood-bank-management.report_pending_reaction",
+      "role": "transfusion clinician"
+    },
+    {
+      "action": "resolve_deferred_investigation",
+      "permission": "blood-bank-management.resolve_deferred_investigation",
+      "role": "transfusion specialist"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "patient_id",
+    "request_id",
+    "unit_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {
+    "issue_routine": [
+      "blood_component_issue",
+      "issue_id"
+    ],
+    "issue_emergency": [
+      "blood_component_issue",
+      "issue_id"
+    ],
+    "issue_with_specimen_deferred": [
+      "blood_component_issue",
+      "issue_id"
+    ]
+  },
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

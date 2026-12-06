@@ -1,150 +1,376 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "accountant sees authorized pending Journal records",
+      "title": "Journal preparation",
+      "role": "accountant",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
+        "journal_id",
+        "source_event",
+        "period_id",
+        "currency",
+        "debit",
+        "credit",
+        "reason"
+      ],
+      "actions": [
+        "prepare_journal",
+        "submit_balanced",
+        "reject_draft"
+      ],
+      "interaction": "Display line details and the recomputed debit and credit totals in a fixed amount column. Flag an unknown account or closed period before submission."
     },
     {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive financial event",
-      "purpose": "Perform receive financial event on Journal",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate accounts",
-      "purpose": "Perform validate accounts on Journal",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "post balanced journal",
-      "purpose": "Perform post balanced journal on Journal",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile",
-      "purpose": "Perform reconcile on Journal",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "close period",
-      "purpose": "Perform close period on Journal",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Exact decimal balanced entries; closed periods protected; reverse rather than mutate posted journals; segregate posting and approval.",
+      "title": "Approval desk",
+      "role": "finance approver",
       "fields": [
         "journal_id",
         "period_id",
         "debit",
         "credit",
-        "currency"
+        "reason"
       ],
       "actions": [
-        "unbalanced_journal",
-        "review_correcting_entry"
+        "post_journal",
+        "return_for_correction"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show preparer identity, source evidence, open period status and prior versions next to approval controls."
+    },
+    {
+      "title": "Period and adjusting journals",
+      "role": "controller",
+      "fields": [
+        "period_id",
+        "evidence_id",
+        "reversal_id",
+        "reason",
+        "debit",
+        "credit"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "close_period_entry",
+        "post_reversal"
+      ],
+      "interaction": "Show original and compensating entries together. Posting an adjustment after closure requires a separately open period."
+    },
+    {
+      "title": "Source reconciliation",
+      "role": "reconciliation officer",
+      "fields": [
+        "evidence_id",
+        "journal_id"
+      ],
+      "actions": [
+        "reconcile_journal"
+      ],
+      "interaction": "Compare source event, posted lines and settlement references. Leave unexplained differences in the active queue."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "journal_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "journal_id": {
+      "label": "Journal",
+      "definition": "Stable posting identifier in the entity ledger.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "prepare_journal",
+        "post_journal"
+      ]
     },
-    {
-      "key": "period_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "source_event": {
+      "label": "Financial event",
+      "definition": "Unique source event including originating subsystem.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "prepare_journal"
+      ]
     },
-    {
-      "key": "debit",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "period_id": {
+      "label": "Accounting period",
+      "definition": "Entity accounting period selected by posting date.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "prepare_journal",
+        "post_journal",
+        "close_period_entry",
+        "post_reversal"
+      ]
     },
-    {
-      "key": "credit",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "currency": {
+      "label": "Ledger currency",
+      "definition": "Approved currency for the balanced postings.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "prepare_journal"
+      ]
     },
-    {
-      "key": "currency",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "debit": {
+      "label": "Total debit",
+      "definition": "Exact positive sum of debit lines calculated by the ledger.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "submit_balanced",
+        "post_journal",
+        "post_reversal"
+      ]
+    },
+    "credit": {
+      "label": "Total credit",
+      "definition": "Exact positive sum of credit lines calculated by the ledger.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "submit_balanced",
+        "post_journal",
+        "post_reversal"
+      ]
+    },
+    "evidence_id": {
+      "label": "Reconciliation evidence",
+      "definition": "Support for the independent reconciliation or period close.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reconcile_journal",
+        "close_period_entry"
+      ]
+    },
+    "reversal_id": {
+      "label": "Reversal journal",
+      "definition": "New balanced journal referring to the original entry.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "post_reversal"
+      ]
+    },
+    "reason": {
+      "label": "Decision reason",
+      "definition": "Explanation accompanying return, rejection or reversal.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "return_for_correction",
+        "post_reversal",
+        "reject_draft"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "prepare_journal",
+      "role": "accountant",
+      "required": [
+        "journal_id",
+        "source_event",
+        "period_id",
+        "currency"
+      ],
+      "available_from": [
+        "draft",
+        "returned"
+      ],
+      "result_state": "prepared",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "submit_balanced",
+      "role": "accountant",
+      "required": [
+        "debit",
+        "credit"
+      ],
+      "available_from": [
+        "prepared"
+      ],
+      "result_state": "in_review",
+      "server_rules": [
+        [
+          "same",
+          "debit",
+          "credit"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "return_for_correction",
+      "role": "finance approver",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "in_review"
+      ],
+      "result_state": "returned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "post_journal",
+      "role": "finance approver",
+      "required": [
+        "journal_id",
+        "period_id",
+        "debit",
+        "credit"
+      ],
+      "available_from": [
+        "in_review"
+      ],
+      "result_state": "posted",
+      "server_rules": [
+        [
+          "same",
+          "debit",
+          "credit"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_journal",
+      "role": "reconciliation officer",
+      "required": [
+        "evidence_id"
+      ],
+      "available_from": [
+        "posted"
+      ],
+      "result_state": "reconciled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close_period_entry",
+      "role": "controller",
+      "required": [
+        "period_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "reconciled"
+      ],
+      "result_state": "closed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "post_reversal",
+      "role": "controller",
+      "required": [
+        "reversal_id",
+        "period_id",
+        "reason",
+        "debit",
+        "credit"
+      ],
+      "available_from": [
+        "posted",
+        "reconciled",
+        "closed"
+      ],
+      "result_state": "reversed",
+      "server_rules": [
+        [
+          "same",
+          "debit",
+          "credit"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_draft",
+      "role": "accountant",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "prepared",
+        "returned"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

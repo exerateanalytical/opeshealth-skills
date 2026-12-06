@@ -1,183 +1,389 @@
 {
+  "version": "2.0.0",
   "entity": "BloodUnit",
-  "actor": "blood bank technologist",
+  "initial_state": "requested",
+  "outcomes": [
+    "traced",
+    "discarded",
+    "cancelled"
+  ],
   "states": [
-    "draft",
-    "receive_request",
-    "verify_specimen",
-    "record_compatibility_testing",
-    "reserve_unit",
-    "issue",
-    "trace_outcome"
+    "cancelled",
+    "discarded",
+    "held",
+    "investigating",
+    "investigating_pending_review",
+    "issued",
+    "issued_pending_review",
+    "pending_review_with_outcome",
+    "requested",
+    "reserved",
+    "returned",
+    "traced",
+    "transfused",
+    "verified"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "receive_request",
-      "action": "receive request",
-      "actor": "blood bank technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "blood-bank-management.receive_request",
-      "permission": "blood-bank-management.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "verify_request",
+      "from": [
+        "requested",
+        "held"
       ],
-      "policy_required": true
+      "to": "verified",
+      "role": "blood bank technologist",
+      "required_fields": [
+        "request_id",
+        "patient_id",
+        "specimen_id",
+        "identity_resolved"
+      ],
+      "guards": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ]
+      ]
     },
     {
-      "id": "T02",
-      "from_state": "receive_request",
-      "to_state": "verify_specimen",
-      "action": "verify specimen",
-      "actor": "blood bank technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "blood-bank-management.verify_specimen",
-      "permission": "blood-bank-management.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "hold_unit",
+      "from": [
+        "requested",
+        "verified",
+        "reserved"
       ],
-      "policy_required": true
+      "to": "held",
+      "role": "blood bank technologist",
+      "required_fields": [
+        "request_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "verify_specimen",
-      "to_state": "record_compatibility_testing",
-      "action": "record compatibility testing",
-      "actor": "blood bank technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "blood-bank-management.record_compatibility_testing",
-      "permission": "blood-bank-management.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reserve_compatible",
+      "from": [
+        "verified"
       ],
-      "policy_required": true
+      "to": "reserved",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "identity_resolved",
+        "routine_eligible"
+      ],
+      "guards": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "routine_eligible",
+          true
+        ]
+      ]
     },
     {
-      "id": "T04",
-      "from_state": "record_compatibility_testing",
-      "to_state": "reserve_unit",
-      "action": "reserve unit",
-      "actor": "blood bank technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "blood-bank-management.reserve_unit",
-      "permission": "blood-bank-management.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "issue_routine",
+      "from": [
+        "reserved"
       ],
-      "policy_required": true
+      "to": "issued",
+      "role": "blood bank technologist",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "issue_id",
+        "identity_resolved",
+        "routine_eligible"
+      ],
+      "guards": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "routine_eligible",
+          true
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "reserve_unit",
-      "to_state": "issue",
-      "action": "issue",
-      "actor": "blood bank technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "blood-bank-management.issue",
-      "permission": "blood-bank-management.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "issue_emergency",
+      "from": [
+        "verified"
       ],
-      "policy_required": true
+      "to": "issued",
+      "role": "authorized transfusion clinician",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "reason"
+      ],
+      "guards": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "emergency_eligible",
+          true
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "issue",
-      "to_state": "trace_outcome",
-      "action": "trace outcome",
-      "actor": "blood bank technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "blood-bank-management.trace_outcome",
-      "permission": "blood-bank-management.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_transfusion",
+      "from": [
+        "issued"
       ],
-      "policy_required": true
+      "to": "transfused",
+      "role": "transfusion clinician",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "report_reaction",
+      "from": [
+        "issued",
+        "transfused"
+      ],
+      "to": "investigating",
+      "role": "transfusion clinician",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "reaction_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "reconcile_reaction",
+      "from": [
+        "investigating"
+      ],
+      "to": "traced",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "unit_id",
+        "reaction_id",
+        "disposition_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_disposition",
+      "from": [
+        "transfused"
+      ],
+      "to": "traced",
+      "role": "blood bank technologist",
+      "required_fields": [
+        "unit_id",
+        "disposition_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "return_to_quarantine",
+      "from": [
+        "issued"
+      ],
+      "to": "returned",
+      "role": "blood bank technologist",
+      "required_fields": [
+        "unit_id",
+        "issue_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "accept_return",
+      "from": [
+        "returned"
+      ],
+      "to": "traced",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "unit_id",
+        "disposition_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "discard_component",
+      "from": [
+        "returned",
+        "held"
+      ],
+      "to": "discarded",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "unit_id",
+        "disposition_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "cancel_request",
+      "from": [
+        "requested",
+        "verified",
+        "held",
+        "reserved"
+      ],
+      "to": "cancelled",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "request_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "issue_with_specimen_deferred",
+      "from": [
+        "requested"
+      ],
+      "to": "issued_pending_review",
+      "role": "authorized transfusion clinician",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "request_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "deferred_specimen_record",
+        "reason"
+      ],
+      "guards": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "emergency_eligible",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "resolve_deferred_review",
+      "from": [
+        "issued_pending_review"
+      ],
+      "to": "issued",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "review_evidence"
+      ],
+      "guards": []
+    },
+    {
+      "action": "trace_emergency_disposition",
+      "from": [
+        "issued_pending_review"
+      ],
+      "to": "pending_review_with_outcome",
+      "role": "transfusion clinician",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "close_deferred_outcome",
+      "from": [
+        "pending_review_with_outcome"
+      ],
+      "to": "traced",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "disposition_id",
+        "review_evidence"
+      ],
+      "guards": []
+    },
+    {
+      "action": "report_pending_reaction",
+      "from": [
+        "issued_pending_review",
+        "pending_review_with_outcome"
+      ],
+      "to": "investigating_pending_review",
+      "role": "transfusion clinician",
+      "required_fields": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "reaction_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "resolve_deferred_investigation",
+      "from": [
+        "investigating_pending_review"
+      ],
+      "to": "investigating",
+      "role": "transfusion specialist",
+      "required_fields": [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "review_evidence"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Do not encode blood-group compatibility, testing protocols or release criteria from this package. Link local transfusion service approvals and signed decisions.",
+    "Urgent access may use an approved provisional patient identifier. A known identity mismatch, recalled unit or undocumented authorization cannot be cleared by setting an emergency flag.",
+    "Emergency release before a specimen is available uses the separate authorized specimen-deferred flow. Preserve recipient linkage and a named follow-up task through the bedside outcome, return, adverse-event investigation and closure.",
+    "Reconcile component/division identifiers, custody and final fate. Each return stays quarantined pending an explicit suitability decision. Maintain a separately reopenable haemovigilance case for late reactions and recalls.",
+    "Reserve each custody issue identifier once across routine, emergency and specimen-deferred routes. Check component availability independently in the authoritative blood inventory at release to prevent a second active custody issue for the same unit under a new identifier."
+  ],
+  "inherited_requirements": [
     "No release without approved compatibility or documented emergency exception",
     "chain of custody",
     "Hold mismatched units; trace issue, return, wastage, transfusion and reaction; emergency release only via approved authorized pathway."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "compatibility_mismatch",
-    "resolution": "resolve_compatibility_hold",
-    "reporter_role": "blood bank technologist",
-    "reviewer_role": "transfusion specialist",
-    "required_resolution_fields": [
-      "request_id",
-      "specimen_id",
-      "unit_id",
-      "compatibility_record_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_request",
-      "verify_specimen",
-      "record_compatibility_testing",
-      "reserve_unit",
-      "issue",
-      "trace_outcome"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Hold mismatched units; trace issue, return, wastage, transfusion and reaction; emergency release only via approved authorized pathway."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

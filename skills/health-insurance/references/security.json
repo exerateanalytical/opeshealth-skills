@@ -1,92 +1,79 @@
 {
-  "primary_role": "claims officer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "health-insurance.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "health-insurance.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "health-insurance.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "health-insurance.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "verify coverage",
-      "permission": "health-insurance.t01",
-      "role": "claims officer"
-    },
-    {
-      "action": "capture authorization",
-      "permission": "health-insurance.t02",
-      "role": "claims officer"
-    },
-    {
-      "action": "prepare claim",
-      "permission": "health-insurance.t03",
-      "role": "claims officer"
-    },
-    {
-      "action": "validate",
-      "permission": "health-insurance.t04",
-      "role": "claims officer"
-    },
-    {
-      "action": "submit",
-      "permission": "health-insurance.t05",
-      "role": "claims officer"
-    },
-    {
-      "action": "reconcile response",
-      "permission": "health-insurance.t06",
-      "role": "claims officer"
-    },
-    {
-      "action": "claim_denied",
-      "permission": "health-insurance.report_exception",
-      "role": "claims officer"
-    },
-    {
-      "action": "review_appeal",
-      "permission": "health-insurance.resolve_exception",
-      "role": "claims reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "claims officer",
+    "claims reviewer",
+    "reconciliation officer"
+  ],
+  "permissions": [
+    {
+      "action": "verify_coverage",
+      "permission": "health-insurance.verify_coverage",
+      "role": "claims officer"
+    },
+    {
+      "action": "record_authorization",
+      "permission": "health-insurance.record_authorization",
+      "role": "claims officer"
+    },
+    {
+      "action": "submit_claim",
+      "permission": "health-insurance.submit_claim",
+      "role": "claims officer"
+    },
+    {
+      "action": "record_denial",
+      "permission": "health-insurance.record_denial",
+      "role": "claims reviewer"
+    },
+    {
+      "action": "open_appeal",
+      "permission": "health-insurance.open_appeal",
+      "role": "claims reviewer"
+    },
+    {
+      "action": "record_award",
+      "permission": "health-insurance.record_award",
+      "role": "claims reviewer"
+    },
+    {
+      "action": "record_remittance",
+      "permission": "health-insurance.record_remittance",
+      "role": "reconciliation officer"
+    },
+    {
+      "action": "withdraw_claim",
+      "permission": "health-insurance.withdraw_claim",
+      "role": "claims officer"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "claim_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

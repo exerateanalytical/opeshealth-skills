@@ -1,0 +1,374 @@
+{
+  "initial": "planned",
+  "terminal": [
+    "reconciled",
+    "voided"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "movement_id": [
+      "id",
+      "Movement identifier",
+      "Immutable identity for one intended admit, transfer, or discharge."
+    ],
+    "movement_kind": [
+      "enum:admission|transfer|discharge",
+      "Movement kind",
+      "Determines whether origin, destination or both must be reconciled."
+    ],
+    "source_id": [
+      "id",
+      "Origin location",
+      "Location currently occupied by this patient, revalidated at transaction time."
+    ],
+    "destination_id": [
+      "id",
+      "Destination location",
+      "Receiving location checked for accepted capacity and availability."
+    ],
+    "reservation_id": [
+      "id",
+      "Reservation",
+      "Time-bounded destination hold belonging to this movement and current version."
+    ],
+    "census_id": [
+      "id",
+      "Census revision",
+      "Auditable snapshot or change set reconciling occupancy and signed physical movement."
+    ],
+    "correction_id": [
+      "id",
+      "Movement correction",
+      "Authorized compensating event linked to the erroneous event version."
+    ]
+  },
+  "actions": [
+    [
+      "reserve_admission",
+      [
+        "planned"
+      ],
+      "reserved",
+      "bed manager",
+      [
+        "movement_id",
+        "destination_id",
+        "reservation_id"
+      ]
+    ],
+    [
+      "reserve_transfer",
+      [
+        "planned"
+      ],
+      "reserved",
+      "bed manager",
+      [
+        "movement_id",
+        "source_id",
+        "destination_id",
+        "reservation_id"
+      ]
+    ],
+    [
+      "record_no_capacity",
+      [
+        "planned"
+      ],
+      "waitlisted",
+      "bed manager",
+      [
+        "destination_id",
+        "reason"
+      ]
+    ],
+    [
+      "reopen_request",
+      [
+        "waitlisted"
+      ],
+      "planned",
+      "bed manager",
+      [
+        "movement_id"
+      ]
+    ],
+    [
+      "release_reservation",
+      [
+        "reserved"
+      ],
+      "planned",
+      "bed manager",
+      [
+        "reservation_id",
+        "reason"
+      ]
+    ],
+    [
+      "confirm_inbound_movement",
+      [
+        "reserved"
+      ],
+      "occurred",
+      "receiving ward nurse",
+      [
+        "movement_id",
+        "reservation_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "confirm_discharge_departure",
+      [
+        "planned"
+      ],
+      "occurred",
+      "discharging ward nurse",
+      [
+        "movement_id",
+        "source_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_movement_correction",
+      [
+        "occurred",
+        "published"
+      ],
+      "occurred",
+      "ADT supervisor",
+      [
+        "movement_id",
+        "correction_id",
+        "reason"
+      ]
+    ],
+    [
+      "publish_census_change",
+      [
+        "occurred"
+      ],
+      "published",
+      "ADT service",
+      [
+        "movement_id",
+        "census_id"
+      ]
+    ],
+    [
+      "reconcile_census",
+      [
+        "published"
+      ],
+      "reconciled",
+      "ADT supervisor",
+      [
+        "receipt_id",
+        "census_id"
+      ]
+    ],
+    [
+      "cancel_before_movement",
+      [
+        "planned",
+        "waitlisted",
+        "reserved"
+      ],
+      "voided",
+      "bed manager",
+      [
+        "movement_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Bed and movement board",
+      "bed manager",
+      [
+        "movement_kind",
+        "movement_id",
+        "source_id",
+        "destination_id",
+        "reservation_id",
+        "reason"
+      ],
+      [
+        "reserve_admission",
+        "reserve_transfer",
+        "record_no_capacity",
+        "reopen_request",
+        "release_reservation",
+        "cancel_before_movement"
+      ],
+      "Show occupancy, reservation expiry and actual location together; permit movement cancellation until physical occurrence."
+    ],
+    [
+      "Ward arrival",
+      "receiving ward nurse",
+      [
+        "patient_id",
+        "encounter_id",
+        "reservation_id",
+        "occurred_at",
+        "movement_id"
+      ],
+      [
+        "confirm_inbound_movement"
+      ],
+      "Verify the patient and destination, then confirm actual arrival. A reservation alone leaves occupancy unchanged."
+    ],
+    [
+      "Ward departure",
+      "discharging ward nurse",
+      [
+        "source_id",
+        "movement_id",
+        "occurred_at"
+      ],
+      [
+        "confirm_discharge_departure"
+      ],
+      "Check discharge authority and document actual departure separately from discharge signature."
+    ],
+    [
+      "Reconciliation queue",
+      "ADT supervisor",
+      [
+        "movement_id",
+        "correction_id",
+        "reason",
+        "receipt_id",
+        "census_id"
+      ],
+      [
+        "record_movement_correction",
+        "reconcile_census"
+      ],
+      "Compare source, destination and downstream census for each revision; retain the original event in correction history."
+    ],
+    [
+      "Outgoing census changes",
+      "ADT service",
+      [
+        "movement_id",
+        "census_id"
+      ],
+      [
+        "publish_census_change"
+      ],
+      "Expose retry status and downstream acknowledgement without replaying the physical movement."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hl7-v2-integration",
+      "publish_census_change",
+      "Map the actual movement or correction to the agreed ADT trigger and acknowledgement mode. Preserve source event, sequence and replay identity."
+    ],
+    [
+      "inpatient-management",
+      "confirm_inbound_movement",
+      "Apply the confirmed location and reconcile receiving team responsibility. An out-of-order move requires review and must not release another patient's bed."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Admission",
+      [
+        "reserve_admission",
+        "confirm_inbound_movement",
+        "publish_census_change",
+        "reconcile_census"
+      ],
+      "reconciled"
+    ],
+    [
+      "Bed conflict recovered",
+      [
+        "record_no_capacity",
+        "reopen_request",
+        "reserve_transfer",
+        "confirm_inbound_movement",
+        "publish_census_change",
+        "reconcile_census"
+      ],
+      "reconciled"
+    ],
+    [
+      "Discharge and correction",
+      [
+        "confirm_discharge_departure",
+        "publish_census_change",
+        "record_movement_correction",
+        "publish_census_change",
+        "reconcile_census"
+      ],
+      "reconciled"
+    ],
+    [
+      "Cancelled reservation",
+      [
+        "reserve_transfer",
+        "cancel_before_movement"
+      ],
+      "voided"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ]
+  ],
+  "rules": [
+    "Derive and verify movement kind from the authoritative order. Require origin for transfer and discharge. Require destination for admission and transfer. Enforce different source and destination for transfers.",
+    "Use one atomic occupancy change for origin, destination and reservation consumption. Release only this patient's reservations on cancellation.",
+    "A correction after reconciliation is its own linked movement repair case and is re-published with a fresh event identifier. Retain sequence and reconcile consumer receipts independently."
+  ],
+  "guards": {
+    "reserve_transfer": [
+      [
+        "different",
+        "source_id",
+        "destination_id"
+      ]
+    ]
+  },
+  "entity": "ADTEvent",
+  "title": "Admission Discharge Transfer",
+  "inherited_requirements": [
+    "Atomic location transition",
+    "no overlapping active beds",
+    "cancel compensating event",
+    "Do not release source bed before actual movement; handle canceled transfer and census reconciliation."
+  ]
+}

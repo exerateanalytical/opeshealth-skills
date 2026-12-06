@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "intensive-care committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "intensive-care"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.accept_referral"
+        },
+        "from_state": {
+          "enum": [
+            "referred"
+          ]
+        },
+        "to_state": {
+          "const": "accepted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.decline_referral"
+        },
+        "from_state": {
+          "enum": [
+            "referred"
+          ]
+        },
+        "to_state": {
+          "const": "declined"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.activate_monitoring"
+        },
+        "from_state": {
+          "enum": [
+            "accepted"
+          ]
+        },
+        "to_state": {
+          "const": "monitored"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.record_observation"
+        },
+        "from_state": {
+          "enum": [
+            "monitored"
+          ]
+        },
+        "to_state": {
+          "const": "monitored"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.report_interruption"
+        },
+        "from_state": {
+          "enum": [
+            "monitored"
+          ]
+        },
+        "to_state": {
+          "const": "fallback"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.record_fallback"
+        },
+        "from_state": {
+          "enum": [
+            "fallback"
+          ]
+        },
+        "to_state": {
+          "const": "fallback"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.verify_restoration"
+        },
+        "from_state": {
+          "enum": [
+            "fallback"
+          ]
+        },
+        "to_state": {
+          "const": "monitored"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.review_course"
+        },
+        "from_state": {
+          "enum": [
+            "monitored"
+          ]
+        },
+        "to_state": {
+          "const": "monitored"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.initiate_handover"
+        },
+        "from_state": {
+          "enum": [
+            "monitored",
+            "fallback"
+          ]
+        },
+        "to_state": {
+          "const": "transferring"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.defer_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "transferring"
+          ]
+        },
+        "to_state": {
+          "const": "accepted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "intensive-care.receive_handover"
+        },
+        "from_state": {
+          "enum": [
+            "transferring"
+          ]
+        },
+        "to_state": {
+          "const": "handed_over"
+        }
+      }
+    }
+  ]
+}

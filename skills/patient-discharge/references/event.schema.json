@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "patient-discharge committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "patient-discharge"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.propose_discharge"
+        },
+        "from_state": {
+          "enum": [
+            "in_care"
+          ]
+        },
+        "to_state": {
+          "const": "preparing"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.reconcile_medication_list"
+        },
+        "from_state": {
+          "enum": [
+            "preparing"
+          ]
+        },
+        "to_state": {
+          "const": "medicines_reviewed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.coordinate_followup"
+        },
+        "from_state": {
+          "enum": [
+            "medicines_reviewed"
+          ]
+        },
+        "to_state": {
+          "const": "plan_ready"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.withdraw_readiness"
+        },
+        "from_state": {
+          "enum": [
+            "preparing",
+            "medicines_reviewed",
+            "plan_ready"
+          ]
+        },
+        "to_state": {
+          "const": "in_care"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.authorize_discharge"
+        },
+        "from_state": {
+          "enum": [
+            "plan_ready"
+          ]
+        },
+        "to_state": {
+          "const": "authorized"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.document_instructions"
+        },
+        "from_state": {
+          "enum": [
+            "authorized"
+          ]
+        },
+        "to_state": {
+          "const": "briefed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.confirm_departure"
+        },
+        "from_state": {
+          "enum": [
+            "briefed"
+          ]
+        },
+        "to_state": {
+          "const": "departed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.document_unplanned_departure"
+        },
+        "from_state": {
+          "enum": [
+            "in_care",
+            "preparing",
+            "medicines_reviewed",
+            "plan_ready",
+            "authorized",
+            "briefed"
+          ]
+        },
+        "to_state": {
+          "const": "unplanned_departure"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.switch_to_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "in_care",
+            "preparing",
+            "medicines_reviewed",
+            "plan_ready",
+            "authorized",
+            "briefed"
+          ]
+        },
+        "to_state": {
+          "const": "transfer_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.resume_inpatient_care"
+        },
+        "from_state": {
+          "enum": [
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "in_care"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.accept_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "transferred"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.verify_death"
+        },
+        "from_state": {
+          "enum": [
+            "in_care",
+            "preparing",
+            "medicines_reviewed",
+            "plan_ready",
+            "authorized",
+            "briefed",
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "post_death_care"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.record_post_death_handover"
+        },
+        "from_state": {
+          "enum": [
+            "post_death_care"
+          ]
+        },
+        "to_state": {
+          "const": "death_recorded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "patient-discharge.withdraw_signed_discharge"
+        },
+        "from_state": {
+          "enum": [
+            "authorized",
+            "briefed"
+          ]
+        },
+        "to_state": {
+          "const": "in_care"
+        }
+      }
+    }
+  ]
+}

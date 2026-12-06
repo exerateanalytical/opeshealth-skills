@@ -1,92 +1,86 @@
 {
-  "primary_role": "security engineer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-data-security.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-data-security.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-data-security.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-data-security.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "classify data",
-      "permission": "healthcare-data-security.t01",
-      "role": "security engineer"
-    },
-    {
-      "action": "model threats",
-      "permission": "healthcare-data-security.t02",
-      "role": "security engineer"
-    },
-    {
-      "action": "implement controls",
-      "permission": "healthcare-data-security.t03",
-      "role": "security engineer"
-    },
-    {
-      "action": "test",
-      "permission": "healthcare-data-security.t04",
-      "role": "security engineer"
-    },
-    {
-      "action": "monitor",
-      "permission": "healthcare-data-security.t05",
-      "role": "security engineer"
-    },
-    {
-      "action": "respond",
-      "permission": "healthcare-data-security.t06",
-      "role": "security engineer"
-    },
-    {
-      "action": "security_incident",
-      "permission": "healthcare-data-security.report_exception",
-      "role": "security engineer"
-    },
-    {
-      "action": "verify_containment",
-      "permission": "healthcare-data-security.resolve_exception",
-      "role": "security reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "incident commander",
+    "incident responder",
+    "privacy lead",
+    "recovery operator",
+    "recovery reviewer",
+    "security analyst",
+    "security reviewer"
+  ],
+  "permissions": [
+    {
+      "action": "open_case",
+      "permission": "healthcare-data-security.open_case",
+      "role": "security analyst"
+    },
+    {
+      "action": "dismiss_alert",
+      "permission": "healthcare-data-security.dismiss_alert",
+      "role": "security reviewer"
+    },
+    {
+      "action": "activate_continuity",
+      "permission": "healthcare-data-security.activate_continuity",
+      "role": "incident commander"
+    },
+    {
+      "action": "contain_incident",
+      "permission": "healthcare-data-security.contain_incident",
+      "role": "incident responder"
+    },
+    {
+      "action": "assess_exposure",
+      "permission": "healthcare-data-security.assess_exposure",
+      "role": "privacy lead"
+    },
+    {
+      "action": "start_restore",
+      "permission": "healthcare-data-security.start_restore",
+      "role": "recovery operator"
+    },
+    {
+      "action": "record_restore_failure",
+      "permission": "healthcare-data-security.record_restore_failure",
+      "role": "recovery operator"
+    },
+    {
+      "action": "verify_recovery",
+      "permission": "healthcare-data-security.verify_recovery",
+      "role": "recovery reviewer"
+    },
+    {
+      "action": "close_case",
+      "permission": "healthcare-data-security.close_case",
+      "role": "incident commander"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

@@ -1,0 +1,414 @@
+{
+  "initial": "requested",
+  "terminal": [
+    "closed",
+    "cancelled"
+  ],
+  "fields": {
+    "order_id": [
+      "id",
+      "Imaging order",
+      "Reference requester, encounter, indication and requested procedure."
+    ],
+    "patient_id": [
+      "id",
+      "Patient",
+      "Resolve order subject using approved identity checks."
+    ],
+    "screening_id": [
+      "id",
+      "Safety screening",
+      "Versioned modality-specific screening assessment with reviewer and outcomes."
+    ],
+    "clearance": [
+      "boolean",
+      "Acquisition clearance",
+      "Computed from the applicable reviewed modality screening."
+    ],
+    "slot_at": [
+      "datetime",
+      "Scheduled time",
+      "Store location, modality and offset with the appointment."
+    ],
+    "study_uid": [
+      "id",
+      "Study Instance UID",
+      "Validate DICOM UID syntax and imaging order association."
+    ],
+    "image_set_id": [
+      "id",
+      "Acquisition evidence",
+      "Reference received series, completeness and image quality."
+    ],
+    "report_id": [
+      "id",
+      "Signed report version",
+      "Preserve findings and author signature, including prior-version linkage."
+    ],
+    "urgent": [
+      "boolean",
+      "Communication required",
+      "Determined by authorized interpreting clinician using local policy."
+    ],
+    "reason": [
+      "text",
+      "Exception reason",
+      "Specify the mismatch, quality issue, amended finding or cancellation reason."
+    ],
+    "receipt_id": [
+      "id",
+      "Result acknowledgment",
+      "Reference report version, recipient and acknowledgment time."
+    ]
+  },
+  "actions": [
+    [
+      "schedule_exam",
+      [
+        "requested",
+        "held"
+      ],
+      "scheduled",
+      "radiology coordinator",
+      [
+        "order_id",
+        "patient_id",
+        "slot_at"
+      ]
+    ],
+    [
+      "hold_exam",
+      [
+        "requested",
+        "scheduled"
+      ],
+      "held",
+      "radiographer",
+      [
+        "order_id",
+        "reason"
+      ]
+    ],
+    [
+      "clear_screening",
+      [
+        "scheduled"
+      ],
+      "cleared",
+      "radiology clinician",
+      [
+        "patient_id",
+        "screening_id",
+        "clearance"
+      ]
+    ],
+    [
+      "acquire_study",
+      [
+        "cleared",
+        "limited"
+      ],
+      "acquired",
+      "radiographer",
+      [
+        "order_id",
+        "study_uid",
+        "image_set_id"
+      ]
+    ],
+    [
+      "request_additional_images",
+      [
+        "acquired"
+      ],
+      "limited",
+      "interpreting clinician",
+      [
+        "study_uid",
+        "image_set_id",
+        "reason"
+      ]
+    ],
+    [
+      "sign_routine",
+      [
+        "acquired"
+      ],
+      "reported",
+      "interpreting clinician",
+      [
+        "study_uid",
+        "report_id",
+        "urgent"
+      ]
+    ],
+    [
+      "sign_urgent",
+      [
+        "acquired"
+      ],
+      "call_due",
+      "interpreting clinician",
+      [
+        "study_uid",
+        "report_id",
+        "urgent"
+      ]
+    ],
+    [
+      "record_call_attempt",
+      [
+        "call_due"
+      ],
+      "call_due",
+      "radiology coordinator",
+      [
+        "report_id",
+        "reason"
+      ]
+    ],
+    [
+      "confirm_call",
+      [
+        "call_due"
+      ],
+      "reported",
+      "radiology coordinator",
+      [
+        "report_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "request_addendum",
+      [
+        "reported",
+        "call_due"
+      ],
+      "acquired",
+      "interpreting clinician",
+      [
+        "study_uid",
+        "report_id",
+        "reason"
+      ]
+    ],
+    [
+      "close_report",
+      [
+        "reported"
+      ],
+      "closed",
+      "radiology coordinator",
+      [
+        "report_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "cancel_exam",
+      [
+        "requested",
+        "scheduled",
+        "held",
+        "cleared"
+      ],
+      "cancelled",
+      "radiology coordinator",
+      [
+        "order_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Imaging schedule",
+      "radiology coordinator",
+      [
+        "order_id",
+        "patient_id",
+        "slot_at",
+        "reason",
+        "report_id",
+        "receipt_id"
+      ],
+      [
+        "schedule_exam",
+        "cancel_exam",
+        "record_call_attempt",
+        "confirm_call",
+        "close_report"
+      ],
+      "Keep unresolved urgency calls in a persistent work queue independent of appointment status."
+    ],
+    [
+      "Acquisition worklist",
+      "radiographer",
+      [
+        "patient_id",
+        "order_id",
+        "study_uid",
+        "image_set_id",
+        "reason"
+      ],
+      [
+        "hold_exam",
+        "acquire_study"
+      ],
+      "Display matching order, patient and modality together. Quarantine mismatches and prevent unintended worklist selection."
+    ],
+    [
+      "Modality screening",
+      "radiology clinician",
+      [
+        "patient_id",
+        "screening_id",
+        "clearance"
+      ],
+      [
+        "clear_screening"
+      ],
+      "Show pending responses and credentialed reviewer before releasing the slot for acquisition."
+    ],
+    [
+      "Interpretation and amendments",
+      "interpreting clinician",
+      [
+        "study_uid",
+        "image_set_id",
+        "report_id",
+        "urgent",
+        "reason"
+      ],
+      [
+        "request_additional_images",
+        "sign_routine",
+        "sign_urgent",
+        "request_addendum"
+      ],
+      "Display prior report versions and linked images. Provide a separate notification workflow for urgent findings."
+    ]
+  ],
+  "handoffs": [
+    [
+      "dicom-pacs-integration",
+      "acquire_study",
+      "Match study to the actual order and reconcile missing series before considering acquisition complete."
+    ],
+    [
+      "outpatient-encounter",
+      "sign_urgent",
+      "Send the versioned report and create an owned notification task. Retain pending work until receipt by a responsible clinician."
+    ],
+    [
+      "clinical-documentation",
+      "request_addendum",
+      "Flag that a linked addendum is being prepared. Deliver the new signed version to prior recipients with its correction reason."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Routine signed report",
+      [
+        "schedule_exam",
+        "clear_screening",
+        "acquire_study",
+        "sign_routine",
+        "close_report"
+      ],
+      "closed"
+    ],
+    [
+      "Held exam with additional acquisition and urgent call",
+      [
+        "schedule_exam",
+        "hold_exam",
+        "schedule_exam",
+        "clear_screening",
+        "acquire_study",
+        "request_additional_images",
+        "acquire_study",
+        "sign_urgent",
+        "record_call_attempt",
+        "confirm_call",
+        "close_report"
+      ],
+      "closed"
+    ],
+    [
+      "Cancelled before acquisition",
+      [
+        "schedule_exam",
+        "cancel_exam"
+      ],
+      "cancelled"
+    ],
+    [
+      "Signed addendum with new urgent communication",
+      [
+        "schedule_exam",
+        "clear_screening",
+        "acquire_study",
+        "sign_routine",
+        "request_addendum",
+        "sign_urgent",
+        "confirm_call",
+        "close_report"
+      ],
+      "closed"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 ImagingStudy",
+      "https://hl7.org/fhir/R4/imagingstudy.html",
+      "Study and series identifiers and relationship to the patient and imaging request."
+    ],
+    [
+      "HL7 FHIR R4 DiagnosticReport",
+      "https://hl7.org/fhir/R4/diagnosticreport.html",
+      "Imaging findings and signed report referencing a study."
+    ]
+  ],
+  "rules": [
+    "Clinical acquisition clearance is derived from the applicable modality protocol and patient assessment. The requester cannot grant clearance by setting a flag.",
+    "Retain original images, signed reports and outstanding urgent notifications when correcting patient linkage or adding a report version.",
+    "Late addenda open a linked review episode. Partial exams carry a documented limitation. Additional acquisition requires an appropriate professional decision."
+  ],
+  "guards": {
+    "clear_screening": [
+      [
+        "eq",
+        "clearance",
+        true
+      ]
+    ],
+    "sign_urgent": [
+      [
+        "eq",
+        "urgent",
+        true
+      ]
+    ],
+    "sign_routine": [
+      [
+        "eq",
+        "urgent",
+        false
+      ]
+    ]
+  },
+  "stable_fields": [
+    "order_id",
+    "patient_id"
+  ],
+  "entity": "ImagingOrder",
+  "title": "Radiology Information System",
+  "inherited_requirements": [
+    "Patient and study identity match",
+    "approved safety screening",
+    "amended report retained",
+    "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication."
+  ]
+}

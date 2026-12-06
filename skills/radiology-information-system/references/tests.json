@@ -1,137 +1,69 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state draft",
-      "when": "receive order",
-      "then": "Persist receive_order; emit radiology-information-system.receive_order; return updated version"
+      "id": "radiology-information-system-01",
+      "name": "Routine signed report",
+      "initial": "requested",
+      "actions": [
+        "schedule_exam",
+        "clear_screening",
+        "acquire_study",
+        "sign_routine",
+        "close_report"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state receive_order",
-      "when": "screen contraindications",
-      "then": "Persist screen_contraindications; emit radiology-information-system.screen_contraindications; return updated version"
+      "id": "radiology-information-system-02",
+      "name": "Held exam with additional acquisition and urgent call",
+      "initial": "requested",
+      "actions": [
+        "schedule_exam",
+        "hold_exam",
+        "schedule_exam",
+        "clear_screening",
+        "acquire_study",
+        "request_additional_images",
+        "acquire_study",
+        "sign_urgent",
+        "record_call_attempt",
+        "confirm_call",
+        "close_report"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state screen_contraindications",
-      "when": "schedule",
-      "then": "Persist schedule; emit radiology-information-system.schedule; return updated version"
+      "id": "radiology-information-system-03",
+      "name": "Cancelled before acquisition",
+      "initial": "requested",
+      "actions": [
+        "schedule_exam",
+        "cancel_exam"
+      ],
+      "expected_state": "cancelled"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state schedule",
-      "when": "acquire images",
-      "then": "Persist acquire_images; emit radiology-information-system.acquire_images; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state acquire_images",
-      "when": "interpret",
-      "then": "Persist interpret; emit radiology-information-system.interpret; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state interpret",
-      "when": "sign report",
-      "then": "Persist sign_report; emit radiology-information-system.sign_report; return updated version"
-    },
-    {
-      "id": "WF-07",
-      "given": "Authorized radiographer, valid synthetic ImagingOrder, state sign_report",
-      "when": "notify",
-      "then": "Persist notify; emit radiology-information-system.notify; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Patient and study identity match",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: approved safety screening",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: amended report retained",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "identity_or_safety_mismatch",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "reverify_imaging_order",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "reverify_imaging_order",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "reverify_imaging_order",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "identity_or_safety_mismatch",
-      "then": "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication."
+      "id": "radiology-information-system-04",
+      "name": "Signed addendum with new urgent communication",
+      "initial": "requested",
+      "actions": [
+        "schedule_exam",
+        "clear_screening",
+        "acquire_study",
+        "sign_routine",
+        "request_addendum",
+        "sign_urgent",
+        "confirm_call",
+        "close_report"
+      ],
+      "expected_state": "closed"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

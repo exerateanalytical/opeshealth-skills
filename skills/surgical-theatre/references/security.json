@@ -1,92 +1,98 @@
 {
-  "primary_role": "theatre coordinator",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "surgical-theatre.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "surgical-theatre.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "surgical-theatre.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "surgical-theatre.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "schedule case",
-      "permission": "surgical-theatre.t01",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "verify consent",
-      "permission": "surgical-theatre.t02",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "confirm team and site",
-      "permission": "surgical-theatre.t03",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "record safety checks",
-      "permission": "surgical-theatre.t04",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "document procedure",
-      "permission": "surgical-theatre.t05",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "handover recovery",
-      "permission": "surgical-theatre.t06",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "site_or_consent_mismatch",
-      "permission": "surgical-theatre.report_exception",
-      "role": "theatre coordinator"
-    },
-    {
-      "action": "reverify_case",
-      "permission": "surgical-theatre.resolve_exception",
-      "role": "surgeon"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "recovery nurse",
+    "responsible surgeon",
+    "theatre coordinator",
+    "theatre nurse"
+  ],
+  "permissions": [
+    {
+      "action": "schedule_case",
+      "permission": "surgical-theatre.schedule_case",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "start_urgent_case",
+      "permission": "surgical-theatre.start_urgent_case",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "receive_case",
+      "permission": "surgical-theatre.receive_case",
+      "role": "theatre nurse"
+    },
+    {
+      "action": "hold_case",
+      "permission": "surgical-theatre.hold_case",
+      "role": "theatre nurse"
+    },
+    {
+      "action": "resolve_hold",
+      "permission": "surgical-theatre.resolve_hold",
+      "role": "responsible surgeon"
+    },
+    {
+      "action": "confirm_sign_in",
+      "permission": "surgical-theatre.confirm_sign_in",
+      "role": "theatre nurse"
+    },
+    {
+      "action": "complete_time_out",
+      "permission": "surgical-theatre.complete_time_out",
+      "role": "responsible surgeon"
+    },
+    {
+      "action": "reopen_verification",
+      "permission": "surgical-theatre.reopen_verification",
+      "role": "responsible surgeon"
+    },
+    {
+      "action": "record_procedure",
+      "permission": "surgical-theatre.record_procedure",
+      "role": "responsible surgeon"
+    },
+    {
+      "action": "record_sign_out",
+      "permission": "surgical-theatre.record_sign_out",
+      "role": "theatre nurse"
+    },
+    {
+      "action": "accept_recovery",
+      "permission": "surgical-theatre.accept_recovery",
+      "role": "recovery nurse"
+    },
+    {
+      "action": "cancel_case",
+      "permission": "surgical-theatre.cancel_case",
+      "role": "responsible surgeon"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

@@ -1,0 +1,458 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "price_charge"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "charge_id": {
+              "$ref": "#/$defs/charge_id"
+            },
+            "tariff_version": {
+              "$ref": "#/$defs/tariff_version"
+            },
+            "currency": {
+              "$ref": "#/$defs/currency"
+            }
+          },
+          "required": [
+            "charge_id",
+            "tariff_version",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "allocate_payer"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "payer_id": {
+              "$ref": "#/$defs/payer_id"
+            }
+          },
+          "required": [
+            "payer_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "issue_invoice"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "$ref": "#/$defs/invoice_id"
+            }
+          },
+          "required": [
+            "invoice_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "receive_partial"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "amount": {
+              "$ref": "#/$defs/amount"
+            },
+            "balance": {
+              "$ref": "#/$defs/balance"
+            },
+            "currency": {
+              "$ref": "#/$defs/currency"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "amount",
+            "balance",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "settle_invoice"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "amount": {
+              "$ref": "#/$defs/amount"
+            },
+            "balance": {
+              "$ref": "#/$defs/balance"
+            },
+            "currency": {
+              "$ref": "#/$defs/currency"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "amount",
+            "balance",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "raise_dispute"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "$ref": "#/$defs/invoice_id"
+            },
+            "adjustment_id": {
+              "$ref": "#/$defs/adjustment_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "invoice_id",
+            "adjustment_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "approve_credit"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "adjustment_id": {
+              "$ref": "#/$defs/adjustment_id"
+            },
+            "credit_id": {
+              "$ref": "#/$defs/credit_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "adjustment_id",
+            "credit_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reinstate_receivable"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "adjustment_id": {
+              "$ref": "#/$defs/adjustment_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "balance": {
+              "$ref": "#/$defs/balance"
+            }
+          },
+          "required": [
+            "adjustment_id",
+            "reason",
+            "balance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "void_draft"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "uphold_settlement"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "adjustment_id": {
+              "$ref": "#/$defs/adjustment_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "remaining": {
+              "$ref": "#/$defs/remaining"
+            }
+          },
+          "required": [
+            "adjustment_id",
+            "reason",
+            "remaining"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "charge_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Charge reference",
+      "description": "Unique service fulfilment identifier in the facility charge ledger."
+    },
+    "tariff_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Approved tariff",
+      "description": "Immutable tariff version applicable at the service date."
+    },
+    "payer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Responsible payer",
+      "description": "Link to the patient or third party with the recorded payment obligation."
+    },
+    "invoice_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Invoice",
+      "description": "Issued bill carrying a unique number in the facility."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receipt",
+      "description": "Unique tender or external payment reference, scoped to collecting facility."
+    },
+    "amount": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Amount applied",
+      "description": "Exact decimal amount for this allocation in the invoice currency."
+    },
+    "balance": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Prior balance",
+      "description": "Outstanding amount calculated from posted ledger entries under lock."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Currency",
+      "description": "ISO 4217 code carried through invoice, receipt and credit."
+    },
+    "adjustment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Adjustment case",
+      "description": "Links the original charge and the review decision."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Reason",
+      "description": "Reversal, dispute or cancellation rationale."
+    },
+    "credit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Credit document",
+      "description": "Unique credit document linked to the settled invoice."
+    },
+    "remaining": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Current residual",
+      "description": "Open amount from the authoritative invoice allocation ledger in the original currency."
+    }
+  }
+}

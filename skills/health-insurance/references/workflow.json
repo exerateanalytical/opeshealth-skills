@@ -1,184 +1,141 @@
 {
+  "version": "2.0.0",
   "entity": "Claim",
-  "actor": "claims officer",
+  "initial_state": "draft",
+  "outcomes": [
+    "reconciled",
+    "withdrawn"
+  ],
   "states": [
+    "adjudicated",
+    "authorized",
+    "denied",
     "draft",
-    "verify_coverage",
-    "capture_authorization",
-    "prepare_claim",
-    "validate",
-    "submit",
-    "reconcile_response"
+    "reconciled",
+    "resubmission",
+    "submitted",
+    "verified",
+    "withdrawn"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "verify_coverage",
-      "action": "verify coverage",
-      "actor": "claims officer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-insurance.verify_coverage",
-      "permission": "health-insurance.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "verify_coverage",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "verified",
+      "role": "claims officer",
+      "required_fields": [
+        "coverage_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "verify_coverage",
-      "to_state": "capture_authorization",
-      "action": "capture authorization",
-      "actor": "claims officer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-insurance.capture_authorization",
-      "permission": "health-insurance.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_authorization",
+      "from": [
+        "verified"
       ],
-      "policy_required": true
+      "to": "authorized",
+      "role": "claims officer",
+      "required_fields": [
+        "authorization_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "capture_authorization",
-      "to_state": "prepare_claim",
-      "action": "prepare claim",
-      "actor": "claims officer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-insurance.prepare_claim",
-      "permission": "health-insurance.t03",
-      "guard_keys": [
+      "action": "submit_claim",
+      "from": [
+        "verified",
         "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+        "resubmission"
       ],
-      "policy_required": true
+      "to": "submitted",
+      "role": "claims officer",
+      "required_fields": [
+        "claim_id",
+        "submission_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "prepare_claim",
-      "to_state": "validate",
-      "action": "validate",
-      "actor": "claims officer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-insurance.validate",
-      "permission": "health-insurance.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_denial",
+      "from": [
+        "submitted"
       ],
-      "policy_required": true
+      "to": "denied",
+      "role": "claims reviewer",
+      "required_fields": [
+        "claim_id",
+        "denial_code"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "validate",
-      "to_state": "submit",
-      "action": "submit",
-      "actor": "claims officer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-insurance.submit",
-      "permission": "health-insurance.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "open_appeal",
+      "from": [
+        "denied"
       ],
-      "policy_required": true
+      "to": "resubmission",
+      "role": "claims reviewer",
+      "required_fields": [
+        "claim_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "submit",
-      "to_state": "reconcile_response",
-      "action": "reconcile response",
-      "actor": "claims officer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-insurance.reconcile_response",
-      "permission": "health-insurance.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_award",
+      "from": [
+        "submitted"
       ],
-      "policy_required": true
+      "to": "adjudicated",
+      "role": "claims reviewer",
+      "required_fields": [
+        "claim_id",
+        "amount",
+        "currency"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_remittance",
+      "from": [
+        "adjudicated"
+      ],
+      "to": "reconciled",
+      "role": "reconciliation officer",
+      "required_fields": [
+        "claim_id",
+        "remittance_id",
+        "currency"
+      ],
+      "guards": []
+    },
+    {
+      "action": "withdraw_claim",
+      "from": [
+        "draft",
+        "verified",
+        "authorized",
+        "denied"
+      ],
+      "to": "withdrawn",
+      "role": "claims officer",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Use the actual payer contract to determine coverage dates, required authorization and appeal time limits.",
+    "Keep eligibility, authorization, adjudication and receipt of funds as distinct facts. Allocate partial awards per line and preserve uncovered patient or secondary-payer responsibility."
+  ],
+  "inherited_requirements": [
     "No fabricated eligibility",
     "track denials and appeals",
     "local payer contracts prevail",
     "Track authorization separately from payment; preserve original claim and resubmission identifiers; reconcile partial adjudication and appeals."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "claim_denied",
-    "resolution": "review_appeal",
-    "reporter_role": "claims officer",
-    "reviewer_role": "claims reviewer",
-    "required_resolution_fields": [
-      "claim_id",
-      "coverage_id",
-      "denial_code",
-      "appeal_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "verify_coverage",
-      "capture_authorization",
-      "prepare_claim",
-      "validate",
-      "submit",
-      "reconcile_response"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Track authorization separately from payment; preserve original claim and resubmission identifiers; reconcile partial adjudication and appeals."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

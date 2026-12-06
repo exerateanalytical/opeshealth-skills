@@ -1,0 +1,406 @@
+{
+  "initial": "queued",
+  "terminal": [
+    "completed",
+    "interrupted",
+    "transferred"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "observation_id": [
+      "id",
+      "Observation",
+      "Time-stamped observation with source, units if quantitative, assessment context and status."
+    ],
+    "order_id": [
+      "id",
+      "Order",
+      "Order belonging to this patient and encounter. Validate status and version."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "summary_id": [
+      "id",
+      "Summary version",
+      "Signed summary version associated with this episode. Preserve its predecessor."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "owner_id": [
+      "id",
+      "Follow-up owner",
+      "Identifiable person or accepted team responsible for the outstanding follow-up."
+    ],
+    "assessment_id": [
+      "id",
+      "Clinical assessment",
+      "Clinician-authored assessment linked to this visit, including uncertainty when a definitive diagnosis is unavailable."
+    ],
+    "result_id": [
+      "id",
+      "Result version",
+      "Verified incoming result belonging to the patient's order. Corrections retain prior versions."
+    ],
+    "followup_id": [
+      "id",
+      "Pending result plan",
+      "Tracked results task with due date, owner and escalation route for results arriving after departure."
+    ],
+    "prior_encounter_id": [
+      "id",
+      "Completed encounter",
+      "Existing completed visit whose outstanding order or amended result needs a new linked follow-up task. Historical signatures remain intact."
+    ],
+    "communication_id": [
+      "id",
+      "Communication evidence",
+      "Versioned record of patient or responsible team contact or documented alternative outreach and ownership."
+    ]
+  },
+  "actions": [
+    [
+      "begin_visit",
+      [
+        "queued"
+      ],
+      "active",
+      "consulting clinician",
+      [
+        "patient_id",
+        "encounter_id"
+      ]
+    ],
+    [
+      "document_assessment",
+      [
+        "active",
+        "assessed"
+      ],
+      "assessed",
+      "consulting clinician",
+      [
+        "assessment_id"
+      ]
+    ],
+    [
+      "record_order",
+      [
+        "assessed",
+        "awaiting_results"
+      ],
+      "awaiting_results",
+      "consulting clinician",
+      [
+        "order_id"
+      ]
+    ],
+    [
+      "review_result",
+      [
+        "awaiting_results"
+      ],
+      "awaiting_results",
+      "consulting clinician",
+      [
+        "order_id",
+        "result_id"
+      ]
+    ],
+    [
+      "assign_pending_results",
+      [
+        "awaiting_results"
+      ],
+      "awaiting_results",
+      "consulting clinician",
+      [
+        "order_id",
+        "followup_id",
+        "owner_id"
+      ]
+    ],
+    [
+      "sign_and_close",
+      [
+        "assessed",
+        "awaiting_results"
+      ],
+      "completed",
+      "consulting clinician",
+      [
+        "summary_id"
+      ]
+    ],
+    [
+      "record_departure",
+      [
+        "queued",
+        "active",
+        "assessed",
+        "awaiting_results"
+      ],
+      "interrupted",
+      "consulting clinician",
+      [
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ]
+    ],
+    [
+      "request_emergency_handover",
+      [
+        "queued",
+        "active",
+        "assessed",
+        "awaiting_results"
+      ],
+      "handover_pending",
+      "consulting clinician",
+      []
+    ],
+    [
+      "acknowledge_transfer",
+      [
+        "handover_pending"
+      ],
+      "transferred",
+      "emergency clinician",
+      [
+        "receipt_id"
+      ]
+    ],
+    [
+      "open_late_result_review",
+      [
+        "queued"
+      ],
+      "callback_due",
+      "consulting clinician",
+      [
+        "prior_encounter_id",
+        "result_id",
+        "owner_id"
+      ]
+    ],
+    [
+      "attempt_contact",
+      [
+        "callback_due"
+      ],
+      "callback_due",
+      "consulting clinician",
+      [
+        "communication_id"
+      ]
+    ],
+    [
+      "confirm_followup_disposition",
+      [
+        "callback_due"
+      ],
+      "completed",
+      "consulting clinician",
+      [
+        "result_id",
+        "followup_id",
+        "owner_id",
+        "communication_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Consultation chart",
+      "consulting clinician",
+      [
+        "patient_id",
+        "encounter_id",
+        "assessment_id",
+        "order_id",
+        "result_id",
+        "followup_id",
+        "owner_id",
+        "summary_id",
+        "reason",
+        "occurred_at",
+        "prior_encounter_id",
+        "communication_id",
+        "observation_id"
+      ],
+      [
+        "begin_visit",
+        "document_assessment",
+        "record_order",
+        "review_result",
+        "assign_pending_results",
+        "sign_and_close",
+        "record_departure",
+        "request_emergency_handover",
+        "open_late_result_review",
+        "attempt_contact",
+        "confirm_followup_disposition"
+      ],
+      "Show orders and latest results alongside the assessment. Distinguish pending, corrected and reviewed results. Permit closing visits with no orders and an assessment that records uncertainty."
+    ],
+    [
+      "Emergency handover",
+      "emergency clinician",
+      [
+        "handover_id",
+        "receipt_id",
+        "encounter_id"
+      ],
+      [
+        "acknowledge_transfer"
+      ],
+      "Highlight pending owner and verbal handover during outages. An outbound message alone does not close a transfer."
+    ]
+  ],
+  "handoffs": [
+    [
+      "laboratory-information-system",
+      "record_order",
+      "For a laboratory order validate the patient/order correlation, accession separately and report acceptance or rejection. Keep an order worklist for unsent orders."
+    ],
+    [
+      "clinical-documentation",
+      "sign_and_close",
+      "Store the signed summary version and send any late results to their assigned owner. A corrected report triggers a new review task."
+    ],
+    [
+      "emergency-department",
+      "request_emergency_handover",
+      "Accept urgent handover via the available route and reconcile acknowledgement separately."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Consultation only",
+      [
+        "begin_visit",
+        "document_assessment",
+        "sign_and_close"
+      ],
+      "completed"
+    ],
+    [
+      "Late report owned",
+      [
+        "begin_visit",
+        "document_assessment",
+        "record_order",
+        "assign_pending_results",
+        "sign_and_close"
+      ],
+      "completed"
+    ],
+    [
+      "Result received and reviewed",
+      [
+        "begin_visit",
+        "document_assessment",
+        "record_order",
+        "review_result",
+        "sign_and_close"
+      ],
+      "completed"
+    ],
+    [
+      "Patient leaves",
+      [
+        "begin_visit",
+        "record_departure"
+      ],
+      "interrupted"
+    ],
+    [
+      "Immediate transfer",
+      [
+        "request_emergency_handover",
+        "acknowledge_transfer"
+      ],
+      "transferred"
+    ],
+    [
+      "Corrected result received after discharge",
+      [
+        "open_late_result_review",
+        "attempt_contact",
+        "attempt_contact",
+        "confirm_followup_disposition"
+      ],
+      "completed"
+    ],
+    [
+      "Two orders closed separately before signature",
+      [
+        "begin_visit",
+        "document_assessment",
+        "record_order",
+        "record_order",
+        "review_result",
+        "assign_pending_results",
+        "sign_and_close"
+      ],
+      "completed"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ],
+    [
+      "HL7 FHIR R4 ServiceRequest",
+      "https://hl7.org/fhir/R4/servicerequest.html",
+      "Maps requested service, requester, subject and intended performer."
+    ],
+    [
+      "HL7 FHIR R4 Composition",
+      "https://hl7.org/fhir/R4/composition.html",
+      "Maps structured clinical document identity, author, attestation and relationships."
+    ]
+  ],
+  "rules": [
+    "Support zero or multiple orders. Absence of orders or a definitive diagnosis does not prevent accurate completion.",
+    "Record who owns each pending result. Closure needs verification of all open orders and plans, including those administered by other modules.",
+    "Patient departure is a clinical fact and cannot be inferred by a timeout. Receiving a result is distinct from a responsible clinician reviewing it.",
+    "A corrected result received after closure opens a linked follow-up case. Supersede the prior reviewed version, retain communication attempts and route overdue contact to a named fallback owner.",
+    "For each recorded order, track either review of its correlated result or a durable assigned follow-up obligation. Reject closure while any order has neither. Repeated submissions cannot count the same result or obligation against two different orders."
+  ],
+  "entity": "Encounter",
+  "title": "Outpatient Encounter",
+  "inherited_requirements": [
+    "Unsigned notes not final",
+    "amendments preserve original",
+    "no autonomous diagnosis",
+    "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership."
+  ]
+}

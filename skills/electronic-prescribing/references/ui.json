@@ -1,161 +1,462 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "prescriber sees authorized pending Prescription records",
+      "title": "Prescription editor",
+      "role": "prescriber",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "review allergies and current medicines",
-      "purpose": "Perform review allergies and current medicines on Prescription",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "select formulary item",
-      "purpose": "Perform select formulary item on Prescription",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "enter dose route frequency",
-      "purpose": "Perform enter dose route frequency on Prescription",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review alerts",
-      "purpose": "Perform review alerts on Prescription",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "sign",
-      "purpose": "Perform sign on Prescription",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "transmit",
-      "purpose": "Perform transmit on Prescription",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems.",
-      "fields": [
-        "order_id",
+        "patient_id",
         "medication_code",
-        "alert_id",
-        "review_reason",
-        "formulary_version"
+        "regimen_id",
+        "review_id",
+        "cleared",
+        "order_id",
+        "reason"
       ],
       "actions": [
-        "safety_alert",
-        "review_prescription_alert"
+        "draft_regimen",
+        "sign",
+        "request_withdrawal",
+        "discard_draft"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Keep patient context, medicines, allergies, route and units visible. Disable signing when current review is incomplete."
+    },
+    {
+      "title": "Safety review",
+      "role": "medication reviewer",
+      "fields": [
+        "patient_id",
+        "regimen_id",
+        "review_id",
+        "cleared",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "flag_review",
+        "clear_review"
+      ],
+      "interaction": "Display unknown history and reviewed alert disposition. Resolve high-severity alerts according to the local approved policy."
+    },
+    {
+      "title": "Prescription delivery monitor",
+      "role": "prescription service",
+      "fields": [
+        "order_id",
+        "replacement_id",
+        "destination_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "transmit",
+        "confirm_delivery",
+        "confirm_withdrawal",
+        "confirm_replacement"
+      ],
+      "interaction": "Separate queued, acknowledged, withdrawal-pending and superseded versions. Offline dispatch remains visibly pending."
+    },
+    {
+      "title": "Dispense reconciliation",
+      "role": "pharmacist",
+      "fields": [
+        "order_id",
+        "fulfilment_id"
+      ],
+      "actions": [
+        "reconcile_completed"
+      ],
+      "interaction": "Display receipts for independently confirmed supplies by order version."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "order_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verify identity under the encounter before signing.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "draft_regimen",
+        "flag_review",
+        "clear_review",
+        "sign",
+        "discard_draft"
+      ]
     },
-    {
-      "key": "medication_code",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "medication_code": {
+      "label": "Formulary item",
+      "definition": "Reference current formulary system and version for the selected product.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "draft_regimen"
+      ]
     },
-    {
-      "key": "alert_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "regimen_id": {
+      "label": "Reviewed regimen",
+      "definition": "Versioned structured prescribed regimen with amount, approved units, route, timing, duration and conditions where relevant.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "draft_regimen",
+        "clear_review",
+        "sign"
+      ]
     },
-    {
-      "key": "review_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "review_id": {
+      "label": "Safety review",
+      "definition": "Record current medicines, allergy information including unknown status, alerts and clinical resolution.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "flag_review",
+        "clear_review",
+        "sign"
+      ]
     },
-    {
-      "key": "formulary_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "cleared": {
+      "label": "Review complete",
+      "definition": "Compute from the latest signed review and absence of unresolved blocking alerts.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "clear_review",
+        "sign"
+      ]
+    },
+    "order_id": {
+      "label": "Signed order",
+      "definition": "Immutable prescription identifier and version used for dispensing.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "sign",
+        "transmit",
+        "confirm_delivery",
+        "request_withdrawal",
+        "confirm_withdrawal",
+        "confirm_replacement",
+        "reconcile_completed"
+      ]
+    },
+    "replacement_id": {
+      "label": "Replacement order",
+      "definition": "Identify independently signed replacement within the same patient scope.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_replacement"
+      ]
+    },
+    "destination_id": {
+      "label": "Dispensing destination",
+      "definition": "Authorized pharmacy endpoint or documented paper delivery route.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "transmit"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receiving-system evidence",
+      "definition": "Identify which action and order version the pharmacy accepted.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_delivery",
+        "confirm_withdrawal",
+        "confirm_replacement"
+      ]
+    },
+    "reason": {
+      "label": "Clarification, discontinuation or replacement reason",
+      "definition": "Preserve authorship and retain the original signed order.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "flag_review",
+        "request_withdrawal",
+        "discard_draft"
+      ]
+    },
+    "fulfilment_id": {
+      "label": "Dispense outcome",
+      "definition": "Reference matched final pharmacy supply or documented completion evidence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reconcile_completed"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "draft_regimen",
+      "role": "prescriber",
+      "required": [
+        "patient_id",
+        "medication_code",
+        "regimen_id"
+      ],
+      "available_from": [
+        "draft",
+        "needs_review"
+      ],
+      "result_state": "specified",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "flag_review",
+      "role": "medication reviewer",
+      "required": [
+        "patient_id",
+        "review_id",
+        "reason"
+      ],
+      "available_from": [
+        "specified"
+      ],
+      "result_state": "needs_review",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "clear_review",
+      "role": "medication reviewer",
+      "required": [
+        "patient_id",
+        "regimen_id",
+        "review_id",
+        "cleared"
+      ],
+      "available_from": [
+        "specified",
+        "needs_review"
+      ],
+      "result_state": "reviewed",
+      "server_rules": [
+        [
+          "eq",
+          "cleared",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "sign",
+      "role": "prescriber",
+      "required": [
+        "patient_id",
+        "order_id",
+        "regimen_id",
+        "review_id",
+        "cleared"
+      ],
+      "available_from": [
+        "reviewed"
+      ],
+      "result_state": "signed",
+      "server_rules": [
+        [
+          "eq",
+          "cleared",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "transmit",
+      "role": "prescription service",
+      "required": [
+        "order_id",
+        "destination_id"
+      ],
+      "available_from": [
+        "signed",
+        "pending_delivery"
+      ],
+      "result_state": "pending_delivery",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_delivery",
+      "role": "prescription service",
+      "required": [
+        "order_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "pending_delivery"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_withdrawal",
+      "role": "prescriber",
+      "required": [
+        "order_id",
+        "reason"
+      ],
+      "available_from": [
+        "signed",
+        "pending_delivery",
+        "active"
+      ],
+      "result_state": "withdrawal_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_withdrawal",
+      "role": "prescription service",
+      "required": [
+        "order_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "withdrawal_pending"
+      ],
+      "result_state": "withdrawn",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_replacement",
+      "role": "prescription service",
+      "required": [
+        "order_id",
+        "replacement_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "withdrawal_pending"
+      ],
+      "result_state": "superseded",
+      "server_rules": [
+        [
+          "different",
+          "order_id",
+          "replacement_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_completed",
+      "role": "pharmacist",
+      "required": [
+        "order_id",
+        "fulfilment_id"
+      ],
+      "available_from": [
+        "active"
+      ],
+      "result_state": "fulfilled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "discard_draft",
+      "role": "prescriber",
+      "required": [
+        "patient_id",
+        "reason"
+      ],
+      "available_from": [
+        "draft",
+        "specified",
+        "needs_review",
+        "reviewed"
+      ],
+      "result_state": "withdrawn",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

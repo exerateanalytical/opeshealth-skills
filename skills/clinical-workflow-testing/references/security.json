@@ -1,92 +1,86 @@
 {
-  "primary_role": "QA engineer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-workflow-testing.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-workflow-testing.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-workflow-testing.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-workflow-testing.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "map requirements",
-      "permission": "clinical-workflow-testing.t01",
-      "role": "QA engineer"
-    },
-    {
-      "action": "seed synthetic cases",
-      "permission": "clinical-workflow-testing.t02",
-      "role": "QA engineer"
-    },
-    {
-      "action": "execute normal and exception paths",
-      "permission": "clinical-workflow-testing.t03",
-      "role": "QA engineer"
-    },
-    {
-      "action": "capture evidence",
-      "permission": "clinical-workflow-testing.t04",
-      "role": "QA engineer"
-    },
-    {
-      "action": "triage defects",
-      "permission": "clinical-workflow-testing.t05",
-      "role": "QA engineer"
-    },
-    {
-      "action": "retest",
-      "permission": "clinical-workflow-testing.t06",
-      "role": "QA engineer"
-    },
-    {
-      "action": "acceptance_failure",
-      "permission": "clinical-workflow-testing.report_exception",
-      "role": "QA engineer"
-    },
-    {
-      "action": "verify_defect_fix",
-      "permission": "clinical-workflow-testing.resolve_exception",
-      "role": "independent test reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": true,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "QA engineer",
+    "QA reviewer",
+    "implementation owner",
+    "test runner"
+  ],
+  "permissions": [
+    {
+      "action": "scope_run",
+      "permission": "clinical-workflow-testing.scope_run",
+      "role": "QA engineer"
+    },
+    {
+      "action": "start_run",
+      "permission": "clinical-workflow-testing.start_run",
+      "role": "test runner"
+    },
+    {
+      "action": "collect_pass",
+      "permission": "clinical-workflow-testing.collect_pass",
+      "role": "test runner"
+    },
+    {
+      "action": "collect_failure",
+      "permission": "clinical-workflow-testing.collect_failure",
+      "role": "test runner"
+    },
+    {
+      "action": "record_unrun",
+      "permission": "clinical-workflow-testing.record_unrun",
+      "role": "QA reviewer"
+    },
+    {
+      "action": "submit_fix",
+      "permission": "clinical-workflow-testing.submit_fix",
+      "role": "implementation owner"
+    },
+    {
+      "action": "accept_evidence",
+      "permission": "clinical-workflow-testing.accept_evidence",
+      "role": "QA reviewer"
+    },
+    {
+      "action": "reject_evidence",
+      "permission": "clinical-workflow-testing.reject_evidence",
+      "role": "QA reviewer"
+    }
+  ],
+  "independent_of": {
+    "accept_evidence": [
+      "submit_fix"
+    ]
+  },
+  "actor_fields": {
+    "accept_evidence": "independent_id"
+  },
+  "stable_fields": [
+    "requirement_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

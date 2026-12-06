@@ -1,104 +1,32 @@
 {
-  "version": "1.2.0",
-  "entity": "ADTEvent",
-  "required_context_keys": [
-    "movement_id",
-    "source_location_id",
-    "destination_location_id",
-    "reservation_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "admission-discharge-transfer.reserve_admission",
+    "admission-discharge-transfer.reserve_transfer",
+    "admission-discharge-transfer.record_no_capacity",
+    "admission-discharge-transfer.reopen_request",
+    "admission-discharge-transfer.release_reservation",
+    "admission-discharge-transfer.confirm_inbound_movement",
+    "admission-discharge-transfer.confirm_discharge_departure",
+    "admission-discharge-transfer.record_movement_correction",
+    "admission-discharge-transfer.publish_census_change",
+    "admission-discharge-transfer.reconcile_census",
+    "admission-discharge-transfer.cancel_before_movement"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "destination unavailable",
-    "review_owner": "bed manager",
-    "recovery_checkpoint": "check_destination_capacity",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "admission-discharge-transfer.publish_census_change",
+      "consumer": "hl7-v2-integration",
+      "responsibility": "Map the actual movement or correction to the agreed ADT trigger and acknowledgement mode. Preserve source event, sequence and replay identity."
+    },
+    {
+      "event_type": "admission-discharge-transfer.confirm_inbound_movement",
+      "consumer": "inpatient-management",
+      "responsibility": "Apply the confirmed location and reconcile receiving team responsibility. An out-of-order move requires review and must not release another patient's bed."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "destination_unavailable",
-    "resolution": "confirm_alternative",
-    "reporter_role": "ADT clerk",
-    "reviewer_role": "bed manager",
-    "required_resolution_fields": [
-      "movement_id",
-      "source_location_id",
-      "destination_location_id",
-      "reservation_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "verify_order",
-      "check_destination_capacity",
-      "reserve_location",
-      "confirm_movement",
-      "publish_event",
-      "reconcile_census"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Do not release source bed before actual movement; handle canceled transfer and census reconciliation."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "inpatient-management",
-    "hl7-v2-integration"
-  ],
-  "integration_contract": {
-    "event_type": "admission-discharge-transfer.exception_resolved",
-    "consumers": [
-      "inpatient-management",
-      "hl7-v2-integration"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

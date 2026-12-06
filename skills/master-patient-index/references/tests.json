@@ -1,125 +1,58 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized identity steward, valid synthetic IdentityLink, state draft",
-      "when": "normalize identifiers",
-      "then": "Persist normalize_identifiers; emit master-patient-index.normalize_identifiers; return updated version"
+      "id": "master-patient-index-01",
+      "name": "Uncertain homonyms remain distinct",
+      "initial": "proposed",
+      "actions": [
+        "compare_evidence",
+        "request_more_evidence",
+        "supply_evidence",
+        "retain_distinct"
+      ],
+      "expected_state": "distinct"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized identity steward, valid synthetic IdentityLink, state normalize_identifiers",
-      "when": "search candidates",
-      "then": "Persist search_candidates; emit master-patient-index.search_candidates; return updated version"
+      "id": "master-patient-index-02",
+      "name": "Merge distributed",
+      "initial": "proposed",
+      "actions": [
+        "compare_evidence",
+        "approve_link",
+        "publish_mapping",
+        "confirm_distribution"
+      ],
+      "expected_state": "released"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized identity steward, valid synthetic IdentityLink, state search_candidates",
-      "when": "review evidence",
-      "then": "Persist review_evidence; emit master-patient-index.review_evidence; return updated version"
+      "id": "master-patient-index-03",
+      "name": "Disputed mapping restored",
+      "initial": "proposed",
+      "actions": [
+        "compare_evidence",
+        "approve_link",
+        "publish_mapping",
+        "challenge_mapping",
+        "reverse_link"
+      ],
+      "expected_state": "restored"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized identity steward, valid synthetic IdentityLink, state review_evidence",
-      "when": "approve link",
-      "then": "Persist approve_link; emit master-patient-index.approve_link; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized identity steward, valid synthetic IdentityLink, state approve_link",
-      "when": "publish mapping",
-      "then": "Persist publish_mapping; emit master-patient-index.publish_mapping; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Human approval for ambiguous matches",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: reversible merge",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: retain identifiers",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "incorrect_merge",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "review_unmerge",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "review_unmerge",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "review_unmerge",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "incorrect_merge",
-      "then": "Preserve source identifiers and provenance; never auto-merge ambiguous records; notify affected systems of correction."
+      "id": "master-patient-index-04",
+      "name": "Separate correction for an already released merge",
+      "initial": "proposed",
+      "actions": [
+        "review_released_link",
+        "reverse_link"
+      ],
+      "expected_state": "restored"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

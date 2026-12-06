@@ -1,0 +1,922 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_request"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "specimen_id": {
+              "$ref": "#/$defs/specimen_id"
+            },
+            "identity_resolved": {
+              "$ref": "#/$defs/identity_resolved"
+            }
+          },
+          "required": [
+            "request_id",
+            "patient_id",
+            "specimen_id",
+            "identity_resolved"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "hold_unit"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "request_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reserve_compatible"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "compatibility_id": {
+              "$ref": "#/$defs/compatibility_id"
+            },
+            "identity_resolved": {
+              "$ref": "#/$defs/identity_resolved"
+            },
+            "routine_eligible": {
+              "$ref": "#/$defs/routine_eligible"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "compatibility_id",
+            "identity_resolved",
+            "routine_eligible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "issue_routine"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "compatibility_id": {
+              "$ref": "#/$defs/compatibility_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "identity_resolved": {
+              "$ref": "#/$defs/identity_resolved"
+            },
+            "routine_eligible": {
+              "$ref": "#/$defs/routine_eligible"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "compatibility_id",
+            "issue_id",
+            "identity_resolved",
+            "routine_eligible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "issue_emergency"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "authorization_id": {
+              "$ref": "#/$defs/authorization_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "identity_resolved": {
+              "$ref": "#/$defs/identity_resolved"
+            },
+            "emergency_eligible": {
+              "$ref": "#/$defs/emergency_eligible"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "authorization_id",
+            "issue_id",
+            "identity_resolved",
+            "emergency_eligible",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_transfusion"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "issue_id",
+            "disposition_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "report_reaction"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "reaction_id": {
+              "$ref": "#/$defs/reaction_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "issue_id",
+            "reaction_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reconcile_reaction"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "reaction_id": {
+              "$ref": "#/$defs/reaction_id"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            }
+          },
+          "required": [
+            "unit_id",
+            "reaction_id",
+            "disposition_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_disposition"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            }
+          },
+          "required": [
+            "unit_id",
+            "disposition_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "return_to_quarantine"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "unit_id",
+            "issue_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_return"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            }
+          },
+          "required": [
+            "unit_id",
+            "disposition_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "discard_component"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "unit_id",
+            "disposition_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "cancel_request"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "request_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "issue_with_specimen_deferred"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "authorization_id": {
+              "$ref": "#/$defs/authorization_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "identity_resolved": {
+              "$ref": "#/$defs/identity_resolved"
+            },
+            "emergency_eligible": {
+              "$ref": "#/$defs/emergency_eligible"
+            },
+            "deferred_specimen_record": {
+              "$ref": "#/$defs/deferred_specimen_record"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "request_id",
+            "authorization_id",
+            "issue_id",
+            "identity_resolved",
+            "emergency_eligible",
+            "deferred_specimen_record",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "resolve_deferred_review"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "deferred_specimen_record": {
+              "$ref": "#/$defs/deferred_specimen_record"
+            },
+            "review_evidence": {
+              "$ref": "#/$defs/review_evidence"
+            }
+          },
+          "required": [
+            "request_id",
+            "patient_id",
+            "unit_id",
+            "deferred_specimen_record",
+            "review_evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "trace_emergency_disposition"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "issue_id",
+            "disposition_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "close_deferred_outcome"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "deferred_specimen_record": {
+              "$ref": "#/$defs/deferred_specimen_record"
+            },
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            },
+            "review_evidence": {
+              "$ref": "#/$defs/review_evidence"
+            }
+          },
+          "required": [
+            "request_id",
+            "patient_id",
+            "unit_id",
+            "deferred_specimen_record",
+            "disposition_id",
+            "review_evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "report_pending_reaction"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "reaction_id": {
+              "$ref": "#/$defs/reaction_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "unit_id",
+            "issue_id",
+            "reaction_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "resolve_deferred_investigation"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_id": {
+              "$ref": "#/$defs/request_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "unit_id": {
+              "$ref": "#/$defs/unit_id"
+            },
+            "deferred_specimen_record": {
+              "$ref": "#/$defs/deferred_specimen_record"
+            },
+            "review_evidence": {
+              "$ref": "#/$defs/review_evidence"
+            }
+          },
+          "required": [
+            "request_id",
+            "patient_id",
+            "unit_id",
+            "deferred_specimen_record",
+            "review_evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Clinical request",
+      "description": "Verify order and patient or approved provisional identity."
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Intended recipient",
+      "description": "Use validated identity and encounter with the applicable facility protocol."
+    },
+    "specimen_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Recipient specimen",
+      "description": "Resolve collection provenance, identity and current testing record."
+    },
+    "unit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Component unit",
+      "description": "Resolve a unique component and division from the locally adopted product identification scheme."
+    },
+    "compatibility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Compatibility evidence",
+      "description": "Link reviewed results, specimen, unit and patient."
+    },
+    "routine_eligible": {
+      "type": "boolean",
+      "title": "Eligible for routine issue",
+      "description": "Calculated from reviewed compatibility, inventory, expiry and identity at issue."
+    },
+    "identity_resolved": {
+      "type": "boolean",
+      "title": "Identity linkage confirmed",
+      "description": "Computed from verified patient or approved provisional ID and labeled product. A mismatch remains unresolved until reconciled."
+    },
+    "authorization_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Approved emergency release record",
+      "description": "Versioned local emergency release pathway and signature with reason and responsible clinical actor."
+    },
+    "emergency_eligible": {
+      "type": "boolean",
+      "title": "Eligible under emergency policy",
+      "description": "Authoritative transfusion service decision; never infer eligibility from urgency alone."
+    },
+    "issue_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Issue and custody record",
+      "description": "Track component, recipient or destination, transport and handover time."
+    },
+    "disposition_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Final unit disposition",
+      "description": "Link return decision, transfusion record, discard or incident closure, with time and actors."
+    },
+    "reaction_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reaction investigation",
+      "description": "Identify associated unit, recipient, notifications and investigation."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Hold or disposition reason",
+      "description": "Document discrepancy, expiry, investigation or wastage with traceable evidence."
+    },
+    "deferred_specimen_record": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Authorized specimen deferral",
+      "description": "Trace the approved local exception including outstanding specimen or testing, responsible reviewer and reconciliation deadline."
+    },
+    "review_evidence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Completed post-issue review",
+      "description": "Reviewed follow-up, sampled or unavailable specimen disposition, tests and escalation evidence according to local policy."
+    }
+  }
+}

@@ -1,92 +1,85 @@
 {
-  "primary_role": "audit officer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-audit-trails.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-audit-trails.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-audit-trails.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-audit-trails.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "capture action",
-      "permission": "clinical-audit-trails.t01",
-      "role": "audit officer"
-    },
-    {
-      "action": "attach actor and context",
-      "permission": "clinical-audit-trails.t02",
-      "role": "audit officer"
-    },
-    {
-      "action": "persist append-only",
-      "permission": "clinical-audit-trails.t03",
-      "role": "audit officer"
-    },
-    {
-      "action": "verify integrity",
-      "permission": "clinical-audit-trails.t04",
-      "role": "audit officer"
-    },
-    {
-      "action": "review",
-      "permission": "clinical-audit-trails.t05",
-      "role": "audit officer"
-    },
-    {
-      "action": "export authorized evidence",
-      "permission": "clinical-audit-trails.t06",
-      "role": "audit officer"
-    },
-    {
-      "action": "integrity_failure",
-      "permission": "clinical-audit-trails.report_exception",
-      "role": "audit officer"
-    },
-    {
-      "action": "review_integrity_incident",
-      "permission": "clinical-audit-trails.resolve_exception",
-      "role": "audit reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "audit producer",
+    "audit reviewer",
+    "audit service",
+    "authorized evidence custodian",
+    "integrity verifier",
+    "retention custodian"
+  ],
+  "permissions": [
+    {
+      "action": "capture_event",
+      "permission": "clinical-audit-trails.capture_event",
+      "role": "audit producer"
+    },
+    {
+      "action": "append_event",
+      "permission": "clinical-audit-trails.append_event",
+      "role": "audit service"
+    },
+    {
+      "action": "spool_event",
+      "permission": "clinical-audit-trails.spool_event",
+      "role": "audit producer"
+    },
+    {
+      "action": "flush_spool",
+      "permission": "clinical-audit-trails.flush_spool",
+      "role": "audit service"
+    },
+    {
+      "action": "verify_chain",
+      "permission": "clinical-audit-trails.verify_chain",
+      "role": "integrity verifier"
+    },
+    {
+      "action": "flag_gap",
+      "permission": "clinical-audit-trails.flag_gap",
+      "role": "integrity verifier"
+    },
+    {
+      "action": "review_event",
+      "permission": "clinical-audit-trails.review_event",
+      "role": "audit reviewer"
+    },
+    {
+      "action": "export_evidence",
+      "permission": "clinical-audit-trails.export_evidence",
+      "role": "authorized evidence custodian"
+    },
+    {
+      "action": "archive_event",
+      "permission": "clinical-audit-trails.archive_event",
+      "role": "retention custodian"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

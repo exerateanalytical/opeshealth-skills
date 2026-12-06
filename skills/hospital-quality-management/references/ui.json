@@ -1,154 +1,312 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "quality officer sees authorized pending Incident records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "report incident",
-      "purpose": "Perform report incident on Incident",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "classify",
-      "purpose": "Perform classify on Incident",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "assign review",
-      "purpose": "Perform assign review on Incident",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "investigate",
-      "purpose": "Perform investigate on Incident",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "approve corrective action",
-      "purpose": "Perform approve corrective action on Incident",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify closure",
-      "purpose": "Perform verify closure on Incident",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Protect incident confidentiality; verify effectiveness independently; reopen rather than falsely close unresolved issue.",
+      "title": "Incident intake",
+      "role": "quality officer",
       "fields": [
         "incident_id",
+        "severity",
+        "review_id"
+      ],
+      "actions": [
+        "classify"
+      ],
+      "interaction": "Display minimum necessary incident details. Separate reporter identity from the wider worklist and show outstanding urgent referrals."
+    },
+    {
+      "title": "Corrective action verification",
+      "role": "quality reviewer",
+      "fields": [
+        "action_id",
+        "evidence_id",
+        "reason"
+      ],
+      "actions": [
+        "confirm_effective",
+        "reopen_case"
+      ],
+      "interaction": "Show the original finding, implementation owner, outcome measure and verification interval alongside the approve and reopen actions."
+    },
+    {
+      "title": "Restricted intake",
+      "role": "reporting officer",
+      "fields": [
+        "incident_id"
+      ],
+      "actions": [
+        "report_incident"
+      ],
+      "interaction": "Provide a private intake form. Display the reference and named receiving service without showing reporter identity in a general queue."
+    },
+    {
+      "title": "Investigation record",
+      "role": "investigator",
+      "fields": [
         "review_id",
         "action_id",
         "evidence_id"
       ],
       "actions": [
-        "corrective_action_ineffective",
-        "reopen_investigation"
+        "start_investigation",
+        "propose_action"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Separate reported facts, evidence and proposed corrective work. Link each proposed action to its supporting finding."
+    },
+    {
+      "title": "Corrective action approval",
+      "role": "quality approver",
+      "fields": [
+        "action_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "authorize_action"
+      ],
+      "interaction": "Review owner, due date and evidence before authorization. Show approved action and verification date."
+    },
+    {
+      "title": "Implementation evidence",
+      "role": "action owner",
+      "fields": [
+        "evidence_id"
+      ],
+      "actions": [
+        "submit_evidence"
+      ],
+      "interaction": "Tie evidence to the authorized action. Completion moves the case to independent verification."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "incident_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "incident_id": {
+      "label": "Incident reference",
+      "definition": "Access-controlled occurrence record or pseudonymous reference.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "report_incident"
+      ]
     },
-    {
-      "key": "review_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "severity": {
+      "label": "Review priority",
+      "definition": "Code selected under the locally approved reporting taxonomy.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "classify"
+      ]
     },
-    {
-      "key": "action_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "review_id": {
+      "label": "Investigation",
+      "definition": "Assigned case review with ownership and confidentiality classification.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "classify",
+        "start_investigation"
+      ]
     },
-    {
-      "key": "evidence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "action_id": {
+      "label": "Corrective action",
+      "definition": "Agreed improvement, owner, due date and verification method.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "propose_action",
+        "authorize_action",
+        "confirm_effective"
+      ]
+    },
+    "evidence_id": {
+      "label": "Evidence",
+      "definition": "Reference to a restricted investigation or effectiveness record.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "propose_action",
+        "submit_evidence",
+        "confirm_effective"
+      ]
+    },
+    "reason": {
+      "label": "Review rationale",
+      "definition": "Decision about reopening or recovery without exposed patient identifiers.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "reopen_case"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "report_incident",
+      "role": "reporting officer",
+      "required": [
+        "incident_id"
+      ],
+      "available_from": [
+        "unreported"
+      ],
+      "result_state": "reported",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "classify",
+      "role": "quality officer",
+      "required": [
+        "severity",
+        "review_id"
+      ],
+      "available_from": [
+        "reported"
+      ],
+      "result_state": "triaged",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "start_investigation",
+      "role": "investigator",
+      "required": [
+        "review_id"
+      ],
+      "available_from": [
+        "triaged",
+        "reopened"
+      ],
+      "result_state": "investigating",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "propose_action",
+      "role": "investigator",
+      "required": [
+        "action_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "investigating"
+      ],
+      "result_state": "proposed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "authorize_action",
+      "role": "quality approver",
+      "required": [
+        "action_id"
+      ],
+      "available_from": [
+        "proposed"
+      ],
+      "result_state": "in_progress",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "submit_evidence",
+      "role": "action owner",
+      "required": [
+        "evidence_id"
+      ],
+      "available_from": [
+        "in_progress"
+      ],
+      "result_state": "verification",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reopen_case",
+      "role": "quality reviewer",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "verification",
+        "closed"
+      ],
+      "result_state": "reopened",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_effective",
+      "role": "quality reviewer",
+      "required": [
+        "action_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "verification"
+      ],
+      "result_state": "closed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

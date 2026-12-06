@@ -1,185 +1,169 @@
 {
+  "version": "2.0.0",
   "entity": "ExchangeRequest",
-  "actor": "HIE operator",
+  "initial_state": "draft",
+  "outcomes": [
+    "receipt_recorded",
+    "denied"
+  ],
   "states": [
+    "awaiting_confirmation",
+    "denied",
     "draft",
-    "authenticate_participant",
-    "resolve_identity",
-    "evaluate_consent_and_legal_basis",
-    "exchange",
-    "acknowledge",
-    "audit"
+    "identified",
+    "identity_hold",
+    "permitted",
+    "receipt_recorded",
+    "requested",
+    "sent"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "authenticate_participant",
-      "action": "authenticate participant",
-      "actor": "HIE operator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-information-exchange.authenticate_participant",
-      "permission": "health-information-exchange.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "request_exchange",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "requested",
+      "role": "exchange requester",
+      "required_fields": [
+        "participant_id",
+        "purpose"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "authenticate_participant",
-      "to_state": "resolve_identity",
-      "action": "resolve identity",
-      "actor": "HIE operator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-information-exchange.resolve_identity",
-      "permission": "health-information-exchange.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "hold_identity",
+      "from": [
+        "requested"
       ],
-      "policy_required": true
+      "to": "identity_hold",
+      "role": "exchange service",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "resolve_identity",
-      "to_state": "evaluate_consent_and_legal_basis",
-      "action": "evaluate consent and legal basis",
-      "actor": "HIE operator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-information-exchange.evaluate_consent_and_legal_basis",
-      "permission": "health-information-exchange.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "match_subject",
+      "from": [
+        "requested",
+        "identity_hold"
       ],
-      "policy_required": true
+      "to": "identified",
+      "role": "identity steward",
+      "required_fields": [
+        "subject_id",
+        "identity_evidence"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "evaluate_consent_and_legal_basis",
-      "to_state": "exchange",
-      "action": "exchange",
-      "actor": "HIE operator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-information-exchange.exchange",
-      "permission": "health-information-exchange.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "authorize_scope",
+      "from": [
+        "identified"
       ],
-      "policy_required": true
+      "to": "permitted",
+      "role": "privacy reviewer",
+      "required_fields": [
+        "basis_id",
+        "release_authorized"
+      ],
+      "guards": [
+        [
+          "eq",
+          "release_authorized",
+          true
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "exchange",
-      "to_state": "acknowledge",
-      "action": "acknowledge",
-      "actor": "HIE operator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-information-exchange.acknowledge",
-      "permission": "health-information-exchange.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "deny_exchange",
+      "from": [
+        "requested",
+        "identity_hold",
+        "identified",
+        "permitted"
       ],
-      "policy_required": true
+      "to": "denied",
+      "role": "privacy reviewer",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "acknowledge",
-      "to_state": "audit",
-      "action": "audit",
-      "actor": "HIE operator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "health-information-exchange.audit",
-      "permission": "health-information-exchange.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "commit_disclosure",
+      "from": [
+        "permitted"
       ],
-      "policy_required": true
+      "to": "sent",
+      "role": "exchange service",
+      "required_fields": [
+        "package_id",
+        "delivery_id",
+        "basis_id",
+        "release_authorized"
+      ],
+      "guards": [
+        [
+          "eq",
+          "release_authorized",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "accept_receipt",
+      "from": [
+        "sent",
+        "awaiting_confirmation"
+      ],
+      "to": "receipt_recorded",
+      "role": "exchange service",
+      "required_fields": [
+        "receipt_id",
+        "delivery_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "mark_receipt_missing",
+      "from": [
+        "sent"
+      ],
+      "to": "awaiting_confirmation",
+      "role": "exchange service",
+      "required_fields": [
+        "delivery_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "reconcile_absent_delivery",
+      "from": [
+        "awaiting_confirmation"
+      ],
+      "to": "identified",
+      "role": "exchange reviewer",
+      "required_fields": [
+        "delivery_id",
+        "receipt_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Establish reciprocal participant trust and verify identity in both the requesting and receiving context. Minimize the package to the authorized data classes.",
+    "Reevaluate authorization on every new disclosure, including retry after confirmed absence. For queued transmissions fence the actual send against revocation according to the approved exchange agreement.",
+    "Record effective revocation and stop subsequent disclosures. Historical disclosures remain auditable. Handle recipient notification under the agreement.",
+    "Model sent, received, accepted, treated and closed separately in the relevant downstream clinical workflow. A transport receipt records receipt only."
+  ],
+  "inherited_requirements": [
     "Revocation honored prospectively",
     "purpose limited",
     "no cross-tenant leakage",
     "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "consent_revoked_or_identity_uncertain",
-    "resolution": "review_exchange_hold",
-    "reporter_role": "HIE operator",
-    "reviewer_role": "privacy officer",
-    "required_resolution_fields": [
-      "exchange_id",
-      "participant_id",
-      "patient_id",
-      "purpose",
-      "consent_version"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "authenticate_participant",
-      "resolve_identity",
-      "evaluate_consent_and_legal_basis",
-      "exchange",
-      "acknowledge",
-      "audit"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

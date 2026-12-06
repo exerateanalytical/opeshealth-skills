@@ -1,185 +1,196 @@
 {
+  "version": "2.0.0",
   "entity": "Invoice",
-  "actor": "billing clerk",
+  "initial_state": "draft",
+  "outcomes": [
+    "settled",
+    "credited",
+    "voided"
+  ],
   "states": [
+    "allocated",
+    "credited",
+    "disputed",
     "draft",
-    "capture_charge",
-    "validate_tariff",
-    "allocate_payer",
-    "issue_invoice",
-    "receive_payment",
-    "reconcile"
+    "issued",
+    "partial",
+    "priced",
+    "settled",
+    "voided"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "capture_charge",
-      "action": "capture charge",
-      "actor": "billing clerk",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-billing.capture_charge",
-      "permission": "hospital-billing.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "price_charge",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "priced",
+      "role": "billing clerk",
+      "required_fields": [
+        "charge_id",
+        "tariff_version",
+        "currency"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "capture_charge",
-      "to_state": "validate_tariff",
-      "action": "validate tariff",
-      "actor": "billing clerk",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-billing.validate_tariff",
-      "permission": "hospital-billing.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "allocate_payer",
+      "from": [
+        "priced"
       ],
-      "policy_required": true
+      "to": "allocated",
+      "role": "billing clerk",
+      "required_fields": [
+        "payer_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "validate_tariff",
-      "to_state": "allocate_payer",
-      "action": "allocate payer",
-      "actor": "billing clerk",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-billing.allocate_payer",
-      "permission": "hospital-billing.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "issue_invoice",
+      "from": [
+        "allocated"
       ],
-      "policy_required": true
+      "to": "issued",
+      "role": "billing clerk",
+      "required_fields": [
+        "invoice_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "allocate_payer",
-      "to_state": "issue_invoice",
-      "action": "issue invoice",
-      "actor": "billing clerk",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-billing.issue_invoice",
-      "permission": "hospital-billing.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "receive_partial",
+      "from": [
+        "issued",
+        "partial"
       ],
-      "policy_required": true
+      "to": "partial",
+      "role": "cashier",
+      "required_fields": [
+        "receipt_id",
+        "amount",
+        "balance",
+        "currency"
+      ],
+      "guards": [
+        [
+          "lt",
+          "amount",
+          "balance"
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "issue_invoice",
-      "to_state": "receive_payment",
-      "action": "receive payment",
-      "actor": "billing clerk",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-billing.receive_payment",
-      "permission": "hospital-billing.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "settle_invoice",
+      "from": [
+        "issued",
+        "partial"
       ],
-      "policy_required": true
+      "to": "settled",
+      "role": "cashier",
+      "required_fields": [
+        "receipt_id",
+        "amount",
+        "balance",
+        "currency"
+      ],
+      "guards": [
+        [
+          "same",
+          "amount",
+          "balance"
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "receive_payment",
-      "to_state": "reconcile",
-      "action": "reconcile",
-      "actor": "billing clerk",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-billing.reconcile",
-      "permission": "hospital-billing.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "raise_dispute",
+      "from": [
+        "issued",
+        "partial",
+        "settled"
       ],
-      "policy_required": true
+      "to": "disputed",
+      "role": "billing clerk",
+      "required_fields": [
+        "invoice_id",
+        "adjustment_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "approve_credit",
+      "from": [
+        "disputed"
+      ],
+      "to": "credited",
+      "role": "finance approver",
+      "required_fields": [
+        "adjustment_id",
+        "credit_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "reinstate_receivable",
+      "from": [
+        "disputed"
+      ],
+      "to": "issued",
+      "role": "finance approver",
+      "required_fields": [
+        "adjustment_id",
+        "reason",
+        "balance"
+      ],
+      "guards": []
+    },
+    {
+      "action": "void_draft",
+      "from": [
+        "draft",
+        "priced",
+        "allocated"
+      ],
+      "to": "voided",
+      "role": "billing supervisor",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "uphold_settlement",
+      "from": [
+        "disputed"
+      ],
+      "to": "settled",
+      "role": "finance approver",
+      "required_fields": [
+        "adjustment_id",
+        "reason",
+        "remaining"
+      ],
+      "guards": [
+        [
+          "eq",
+          "remaining",
+          "0"
+        ]
+      ]
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Compute balances and currency precision from trusted ledger records. Accept a partial payment only below the previous balance and a settlement only for the exact previous balance.",
+    "Emergency routing remains available during disputes, offline collection and refunds. Reconcile offline receipts by facility, device and receipt sequence.",
+    "Restore a receivable only for a positive residual. Preserve a settled balance after a rejected dispute. Record any new debit in a separately identified adjustment.",
+    "A physical movement, payment receipt or credit identifier is unique within its effect family, tenant and facility. Check this identity across records, actors and command keys in the same transaction as the ledger and downstream notification."
+  ],
+  "inherited_requirements": [
     "Idempotent charges",
     "refund references original",
     "emergency care not blocked",
     "Append credit or reversal rather than deleting settled entries; reconcile partial and offline payments; payment never blocks emergency care."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "refund_or_payment_dispute",
-    "resolution": "approve_adjustment",
-    "reporter_role": "billing clerk",
-    "reviewer_role": "finance approver",
-    "required_resolution_fields": [
-      "invoice_id",
-      "payment_id",
-      "amount",
-      "currency",
-      "reason"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "capture_charge",
-      "validate_tariff",
-      "allocate_payer",
-      "issue_invoice",
-      "receive_payment",
-      "reconcile"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": true,
-    "invariant": "Append credit or reversal rather than deleting settled entries; reconcile partial and offline payments; payment never blocks emergency care."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

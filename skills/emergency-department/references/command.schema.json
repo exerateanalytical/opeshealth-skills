@@ -1,0 +1,580 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "activate_response"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_arrival"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "encounter_id": {
+              "$ref": "#/$defs/encounter_id"
+            }
+          },
+          "required": [
+            "encounter_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "assess"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "assessment_id": {
+              "$ref": "#/$defs/assessment_id"
+            }
+          },
+          "required": [
+            "assessment_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_urgent_care"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "action_record_id": {
+              "$ref": "#/$defs/action_record_id"
+            }
+          },
+          "required": [
+            "action_record_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "observe"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "observation_id": {
+              "$ref": "#/$defs/observation_id"
+            }
+          },
+          "required": [
+            "observation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "request_admission"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            },
+            "destination_id": {
+              "$ref": "#/$defs/destination_id"
+            }
+          },
+          "required": [
+            "disposition_id",
+            "destination_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_ward_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "handover_id": {
+              "$ref": "#/$defs/handover_id"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "handover_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "revoke_admission_request"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "transfer_out"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            },
+            "destination_id": {
+              "$ref": "#/$defs/destination_id"
+            }
+          },
+          "required": [
+            "disposition_id",
+            "destination_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_external_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "handover_id": {
+              "$ref": "#/$defs/handover_id"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "handover_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "resume_care"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "discharge"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "disposition_id": {
+              "$ref": "#/$defs/disposition_id"
+            },
+            "summary_id": {
+              "$ref": "#/$defs/summary_id"
+            }
+          },
+          "required": [
+            "disposition_id",
+            "summary_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_departure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "occurred_at",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_death"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "verification_id": {
+              "$ref": "#/$defs/verification_id"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            }
+          },
+          "required": [
+            "verification_id",
+            "occurred_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_post_death_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "mortuary_handover_id": {
+              "$ref": "#/$defs/mortuary_handover_id"
+            }
+          },
+          "required": [
+            "mortuary_handover_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "encounter_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Encounter",
+      "description": "Clinical encounter for this patient and facility. Verify both links on the server."
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Patient",
+      "description": "Verified or clearly marked provisional patient record in the current facility."
+    },
+    "observation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Observation",
+      "description": "Time-stamped observation with source, units if quantitative, assessment context and status."
+    },
+    "handover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Handover",
+      "description": "Versioned handover with patient context, outstanding items, origin and destination."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receipt",
+      "description": "Receiving party acknowledgement correlated to the exact sending record and version."
+    },
+    "summary_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Summary version",
+      "description": "Signed summary version associated with this episode. Preserve its predecessor."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "title": "Time of event",
+      "description": "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Reason",
+      "description": "Specific attribution or reason entered by the responsible professional."
+    },
+    "destination_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receiving service",
+      "description": "Active authorized destination able to receive this referral or transfer."
+    },
+    "assessment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Emergency assessment",
+      "description": "Clinician-signed assessment entry tied to this emergency visit or provisional identity."
+    },
+    "action_record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Care event",
+      "description": "Attributable event for care actually provided. Capture occurrence time separately from charting time."
+    },
+    "disposition_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Disposition decision",
+      "description": "Authorized decision with receiving service or discharge plan and follow-up ownership."
+    },
+    "verification_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Verification of death",
+      "description": "Signed verification record from a professional authorized at this facility. Bind to the exact patient and episode and record time as observed or otherwise established under local policy."
+    },
+    "mortuary_handover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Post-death custody handover",
+      "description": "Authorized recipient, positive identity check or explicit provisional identity, transfer time and local custody record."
+    }
+  }
+}

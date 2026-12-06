@@ -1,184 +1,182 @@
 {
+  "version": "2.0.0",
   "entity": "HL7Message",
-  "actor": "integration engineer",
+  "initial_state": "draft",
+  "outcomes": [
+    "confirmed",
+    "rejected"
+  ],
   "states": [
+    "accepted",
+    "ack_pending",
+    "applied",
+    "confirmed",
     "draft",
-    "receive_message",
-    "parse_agreed_version",
-    "validate_profile",
-    "deduplicate",
-    "process",
-    "acknowledge"
+    "quarantined",
+    "received",
+    "rejected"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "receive_message",
-      "action": "receive message",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hl7-v2-integration.receive_message",
-      "permission": "hl7-v2-integration.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "receive_message",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "received",
+      "role": "interface service",
+      "required_fields": [
+        "partner_id",
+        "message_control_id",
+        "profile_version",
+        "message_digest"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "receive_message",
-      "to_state": "parse_agreed_version",
-      "action": "parse agreed version",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hl7-v2-integration.parse_agreed_version",
-      "permission": "hl7-v2-integration.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "accept_to_inbox",
+      "from": [
+        "received"
       ],
-      "policy_required": true
+      "to": "accepted",
+      "role": "interface service",
+      "required_fields": [
+        "acceptance_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "parse_agreed_version",
-      "to_state": "validate_profile",
-      "action": "validate profile",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hl7-v2-integration.validate_profile",
-      "permission": "hl7-v2-integration.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "quarantine_message",
+      "from": [
+        "received",
+        "accepted"
       ],
-      "policy_required": true
+      "to": "quarantined",
+      "role": "interface service",
+      "required_fields": [
+        "delivery_reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "validate_profile",
-      "to_state": "deduplicate",
-      "action": "deduplicate",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hl7-v2-integration.deduplicate",
-      "permission": "hl7-v2-integration.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reuse_prior_ack",
+      "from": [
+        "received"
       ],
-      "policy_required": true
+      "to": "confirmed",
+      "role": "interface service",
+      "required_fields": [
+        "ack_id",
+        "same_content"
+      ],
+      "guards": [
+        [
+          "eq",
+          "same_content",
+          true
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "deduplicate",
-      "to_state": "process",
-      "action": "process",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hl7-v2-integration.process",
-      "permission": "hl7-v2-integration.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "apply_business_event",
+      "from": [
+        "accepted"
       ],
-      "policy_required": true
+      "to": "applied",
+      "role": "receiving service",
+      "required_fields": [
+        "application_result"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "process",
-      "to_state": "acknowledge",
-      "action": "acknowledge",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hl7-v2-integration.acknowledge",
-      "permission": "hl7-v2-integration.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "mark_business_error",
+      "from": [
+        "accepted"
       ],
-      "policy_required": true
+      "to": "quarantined",
+      "role": "receiving service",
+      "required_fields": [
+        "application_result",
+        "delivery_reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "settle_ack",
+      "from": [
+        "applied"
+      ],
+      "to": "confirmed",
+      "role": "interface service",
+      "required_fields": [
+        "ack_id",
+        "application_result"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_ack_outage",
+      "from": [
+        "applied"
+      ],
+      "to": "ack_pending",
+      "role": "interface service",
+      "required_fields": [
+        "delivery_reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "resend_ack",
+      "from": [
+        "ack_pending"
+      ],
+      "to": "confirmed",
+      "role": "interface service",
+      "required_fields": [
+        "ack_id",
+        "application_result"
+      ],
+      "guards": []
+    },
+    {
+      "action": "review_for_replay",
+      "from": [
+        "quarantined"
+      ],
+      "to": "received",
+      "role": "integration reviewer",
+      "required_fields": [
+        "replay_link",
+        "message_digest"
+      ],
+      "guards": []
+    },
+    {
+      "action": "reject_message",
+      "from": [
+        "quarantined"
+      ],
+      "to": "rejected",
+      "role": "integration reviewer",
+      "required_fields": [
+        "ack_id",
+        "delivery_reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Keep original-mode and enhanced-mode acknowledgments separate. In enhanced mode distinguish commit acceptance from application outcomes and honor the negotiated ACK conditions.",
+    "Use transactional intake and the partner-specific duplicate key. When the control ID repeats with different content, quarantine both references for review. A matching duplicate may reuse only the recorded stage-appropriate outcome.",
+    "For an applied event with a failed ACK delivery, retransmit the acknowledgment without applying the clinical event again. Apply mapping corrections via a linked replay with owner approval.",
+    "Configure inbound message size, supported character sets, escape handling, sender identities and routing against partner fixtures before enabling an interface."
+  ],
+  "inherited_requirements": [
     "ACK semantics explicit",
     "quarantine invalid message",
     "replay safe",
     "Honor agreed acknowledgment mode; distinguish transport and application acknowledgment; deduplicate within sender scope; quarantine invalid messages."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "negative_ack",
-    "resolution": "reconcile_message",
-    "reporter_role": "integration engineer",
-    "reviewer_role": "integration operator",
-    "required_resolution_fields": [
-      "message_control_id",
-      "sending_application",
-      "version",
-      "ack_code"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_message",
-      "parse_agreed_version",
-      "validate_profile",
-      "deduplicate",
-      "process",
-      "acknowledge"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Honor agreed acknowledgment mode; distinguish transport and application acknowledgment; deduplicate within sender scope; quarantine invalid messages."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

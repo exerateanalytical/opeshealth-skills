@@ -1,105 +1,29 @@
 {
-  "version": "1.2.0",
-  "entity": "StaffAssignment",
-  "required_context_keys": [
-    "staff_id",
-    "credential_id",
-    "expiry",
-    "role_id",
-    "shift_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "hospital-workforce.onboard",
+    "hospital-workforce.verify_credential",
+    "hospital-workforce.authorize_role",
+    "hospital-workforce.assign_shift",
+    "hospital-workforce.complete_shift",
+    "hospital-workforce.suspend_privilege",
+    "hospital-workforce.assign_cover",
+    "hospital-workforce.end_assignment"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "expired credential",
-    "review_owner": "credentialing officer",
-    "recovery_checkpoint": "verify_credentials",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "hospital-workforce.suspend_privilege",
+      "consumer": "healthcare-rbac",
+      "responsibility": "Revoke affected privilege and stale sessions or cached decisions. Retry and alert on a missing acknowledgment. Scope other assignments individually."
+    },
+    {
+      "event_type": "hospital-workforce.assign_cover",
+      "consumer": "nursing-workflows",
+      "responsibility": "Route outstanding tasks to the replacement for acknowledgment. Preserve the outgoing worker and flag uncovered tasks to the supervisor."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "credential_expired",
-    "resolution": "verify_renewal",
-    "reporter_role": "HR officer",
-    "reviewer_role": "credentialing officer",
-    "required_resolution_fields": [
-      "staff_id",
-      "credential_id",
-      "expiry",
-      "role_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "register_staff",
-      "verify_credentials",
-      "assign_role",
-      "schedule_shift",
-      "record_attendance",
-      "review_exceptions"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Disable expired privileged clinical assignments; preserve historical authorship; separate credential verification from access approval."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "healthcare-rbac",
-    "nursing-workflows"
-  ],
-  "integration_contract": {
-    "event_type": "hospital-workforce.exception_resolved",
-    "consumers": [
-      "healthcare-rbac",
-      "nursing-workflows"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

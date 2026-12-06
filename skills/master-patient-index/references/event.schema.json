@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "master-patient-index committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "master-patient-index"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.compare_evidence"
+        },
+        "from_state": {
+          "enum": [
+            "proposed"
+          ]
+        },
+        "to_state": {
+          "const": "in_review"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.request_more_evidence"
+        },
+        "from_state": {
+          "enum": [
+            "in_review"
+          ]
+        },
+        "to_state": {
+          "const": "awaiting_evidence"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.supply_evidence"
+        },
+        "from_state": {
+          "enum": [
+            "awaiting_evidence"
+          ]
+        },
+        "to_state": {
+          "const": "in_review"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.retain_distinct"
+        },
+        "from_state": {
+          "enum": [
+            "in_review"
+          ]
+        },
+        "to_state": {
+          "const": "distinct"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.approve_link"
+        },
+        "from_state": {
+          "enum": [
+            "in_review"
+          ]
+        },
+        "to_state": {
+          "const": "authorized"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.publish_mapping"
+        },
+        "from_state": {
+          "enum": [
+            "authorized"
+          ]
+        },
+        "to_state": {
+          "const": "distributed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.confirm_distribution"
+        },
+        "from_state": {
+          "enum": [
+            "distributed"
+          ]
+        },
+        "to_state": {
+          "const": "released"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.challenge_mapping"
+        },
+        "from_state": {
+          "enum": [
+            "authorized",
+            "distributed"
+          ]
+        },
+        "to_state": {
+          "const": "challenged"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.reverse_link"
+        },
+        "from_state": {
+          "enum": [
+            "challenged"
+          ]
+        },
+        "to_state": {
+          "const": "restored"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.withdraw_uncommitted_case"
+        },
+        "from_state": {
+          "enum": [
+            "proposed",
+            "awaiting_evidence"
+          ]
+        },
+        "to_state": {
+          "const": "withdrawn"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "master-patient-index.review_released_link"
+        },
+        "from_state": {
+          "enum": [
+            "proposed"
+          ]
+        },
+        "to_state": {
+          "const": "challenged"
+        }
+      }
+    }
+  ]
+}

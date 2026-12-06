@@ -1,0 +1,332 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "accepted",
+    "blocked"
+  ],
+  "fields": {
+    "requirement_id": [
+      "id",
+      "Acceptance requirement",
+      "Traceable workflow contract and intended actor."
+    ],
+    "build_id": [
+      "id",
+      "Build under test",
+      "Immutable application revision plus environment and configuration identity."
+    ],
+    "fixture_id": [
+      "id",
+      "Fixture revision",
+      "Synthetic cohort manifest and seed for this run."
+    ],
+    "run_id": [
+      "id",
+      "Run identity",
+      "Evidence-preserving ID unique to this suite attempt."
+    ],
+    "evidence_id": [
+      "id",
+      "Evidence reference",
+      "Redacted artifacts, expected and observed state, and structured result for this run."
+    ],
+    "defect_id": [
+      "id",
+      "Defect",
+      "Reproducible failing behavior linked to original evidence and affected requirement."
+    ],
+    "fix_build_id": [
+      "id",
+      "Candidate correction",
+      "Exact candidate build or configuration after correction."
+    ],
+    "independent_id": [
+      "id",
+      "Reviewer identity",
+      "Session-bound independent reviewer."
+    ],
+    "implementer_id": [
+      "id",
+      "Implementer identity",
+      "Authoritative change owner of the candidate."
+    ],
+    "required_passed": [
+      "boolean",
+      "Required checks passed",
+      "Trusted aggregation confirms all scoped required checks actually ran and passed under the declared flake policy."
+    ],
+    "reason": [
+      "code",
+      "Block reason",
+      "Environment, missing fixture, missing evidence, unresolved flake or failed requirement."
+    ]
+  },
+  "actions": [
+    [
+      "scope_run",
+      [
+        "draft"
+      ],
+      "planned",
+      "QA engineer",
+      [
+        "requirement_id",
+        "build_id",
+        "fixture_id"
+      ]
+    ],
+    [
+      "start_run",
+      [
+        "planned",
+        "retest_ready"
+      ],
+      "running",
+      "test runner",
+      [
+        "run_id",
+        "fixture_id",
+        "build_id"
+      ]
+    ],
+    [
+      "collect_pass",
+      [
+        "running"
+      ],
+      "evidence_ready",
+      "test runner",
+      [
+        "evidence_id",
+        "required_passed"
+      ]
+    ],
+    [
+      "collect_failure",
+      [
+        "running"
+      ],
+      "failed",
+      "test runner",
+      [
+        "evidence_id",
+        "defect_id"
+      ]
+    ],
+    [
+      "record_unrun",
+      [
+        "planned",
+        "running"
+      ],
+      "blocked",
+      "QA reviewer",
+      [
+        "reason",
+        "evidence_id"
+      ]
+    ],
+    [
+      "submit_fix",
+      [
+        "failed"
+      ],
+      "retest_ready",
+      "implementation owner",
+      [
+        "defect_id",
+        "fix_build_id"
+      ]
+    ],
+    [
+      "accept_evidence",
+      [
+        "evidence_ready"
+      ],
+      "accepted",
+      "QA reviewer",
+      [
+        "independent_id",
+        "implementer_id",
+        "evidence_id",
+        "required_passed"
+      ]
+    ],
+    [
+      "reject_evidence",
+      [
+        "evidence_ready",
+        "failed"
+      ],
+      "blocked",
+      "QA reviewer",
+      [
+        "reason",
+        "evidence_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Requirement and cohort",
+      "QA engineer",
+      [
+        "requirement_id",
+        "build_id",
+        "fixture_id"
+      ],
+      [
+        "scope_run"
+      ],
+      "Pair each normal, alternate, denied, stale, duplicate and unavailable-state requirement with a synthetic fixture, an owner and a defined oracle."
+    ],
+    [
+      "Release review",
+      "QA reviewer",
+      [
+        "build_id",
+        "run_id",
+        "evidence_id",
+        "defect_id",
+        "reason",
+        "independent_id",
+        "implementer_id",
+        "required_passed"
+      ],
+      [
+        "accept_evidence",
+        "reject_evidence",
+        "record_unrun"
+      ],
+      "Show failed, flaky, skipped, blocked and unexecuted separately. Retain first failure and each retry, with trace actions scoped to the signed-in role."
+    ],
+    [
+      "Defect correction",
+      "implementation owner",
+      [
+        "requirement_id",
+        "defect_id",
+        "fix_build_id",
+        "build_id",
+        "evidence_id"
+      ],
+      [
+        "submit_fix"
+      ],
+      "Select the failing attempt, attach a new candidate revision and show the first-failure trace when requesting a rerun."
+    ]
+  ],
+  "handoffs": [
+    [
+      "clinical-ui-ux",
+      "collect_failure",
+      "Route a rendered UI defect to the owning screen and track acknowledgment by defect ID. Reconcile the fix by rerunning the precise workflow on the new build."
+    ],
+    [
+      "offline-hospital-deployment",
+      "accept_evidence",
+      "Provide scoped evidence and exact build identity to deployment review. Confirm receipt and flag any mismatch between tested and installed revisions."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Independent acceptance",
+      [
+        "scope_run",
+        "start_run",
+        "collect_pass",
+        "accept_evidence"
+      ],
+      "accepted"
+    ],
+    [
+      "Failed candidate corrected and rerun",
+      [
+        "scope_run",
+        "start_run",
+        "collect_failure",
+        "submit_fix",
+        "start_run",
+        "collect_pass",
+        "accept_evidence"
+      ],
+      "accepted"
+    ],
+    [
+      "Required environment unavailable",
+      [
+        "scope_run",
+        "record_unrun"
+      ],
+      "blocked"
+    ],
+    [
+      "Insufficient pass evidence",
+      [
+        "scope_run",
+        "start_run",
+        "collect_pass",
+        "reject_evidence"
+      ],
+      "blocked"
+    ]
+  ],
+  "sources": [
+    [
+      "Playwright Test retries",
+      "https://playwright.dev/docs/test-retries",
+      "Distinguish first-pass, flaky and failed outcomes. Preserve attempts and clean worker or fixture state across retries."
+    ]
+  ],
+  "rules": [
+    "Bind a rerun to the submitted fix build and a new run ID. Preserve failed attempts, even when a retry succeeds. Reproduce and disposition flaky tests.",
+    "Use role-scoped test sessions and synthetic fixtures. Check actual resulting records and messages alongside UI appearance, including corrections and downstream acknowledgment.",
+    "Keep cleared, failed, blocked, skipped and unexecuted evidence separate. Compute aggregate test results from the actual required cases and prevent self-approval.",
+    "Require independent clinical sign-off for clinical content or safety-critical workflows and record the review boundary. Automated execution alone cannot supply that approval."
+  ],
+  "guards": {
+    "collect_pass": [
+      [
+        "eq",
+        "required_passed",
+        true
+      ]
+    ],
+    "accept_evidence": [
+      [
+        "eq",
+        "required_passed",
+        true
+      ],
+      [
+        "different",
+        "independent_id",
+        "implementer_id"
+      ]
+    ]
+  },
+  "service_actions": [
+    "start_run",
+    "collect_pass",
+    "collect_failure"
+  ],
+  "stable_fields": [
+    "requirement_id"
+  ],
+  "independent_of": {
+    "accept_evidence": [
+      "submit_fix"
+    ]
+  },
+  "actor_fields": {
+    "accept_evidence": "independent_id"
+  },
+  "entity": "TestScenario",
+  "title": "Clinical Workflow Testing",
+  "inherited_requirements": [
+    "No live patient testing without authorization",
+    "negative tests mandatory",
+    "clinical approval separate",
+    "Do not mark unexecuted or failed test passed; reproduce defect, record build and evidence, rerun regression and require independent gate approval."
+  ]
+}

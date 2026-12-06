@@ -1,161 +1,451 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "billing clerk sees authorized pending Invoice records",
+      "title": "Invoice worklist",
+      "role": "billing clerk",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "capture charge",
-      "purpose": "Perform capture charge on Invoice",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate tariff",
-      "purpose": "Perform validate tariff on Invoice",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "allocate payer",
-      "purpose": "Perform allocate payer on Invoice",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "issue invoice",
-      "purpose": "Perform issue invoice on Invoice",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "receive payment",
-      "purpose": "Perform receive payment on Invoice",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile",
-      "purpose": "Perform reconcile on Invoice",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Append credit or reversal rather than deleting settled entries; reconcile partial and offline payments; payment never blocks emergency care.",
-      "fields": [
+        "charge_id",
+        "tariff_version",
+        "payer_id",
         "invoice_id",
-        "payment_id",
-        "amount",
-        "currency",
         "reason"
       ],
       "actions": [
-        "refund_or_payment_dispute",
-        "approve_adjustment"
+        "price_charge",
+        "allocate_payer",
+        "issue_invoice",
+        "raise_dispute"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Group by encounter and payer. Show draft tariff date, issued invoice number, disputed amount and unsettled receipts separately."
+    },
+    {
+      "title": "Collection and allocation",
+      "role": "cashier",
+      "fields": [
+        "invoice_id",
+        "receipt_id",
+        "balance",
+        "amount",
+        "currency"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "receive_partial",
+        "settle_invoice"
+      ],
+      "interaction": "Read prior balance from the ledger. Show applied amount and residual before posting. Disable duplicate submission and expose receipt lookup after a timeout."
+    },
+    {
+      "title": "Credit review",
+      "role": "finance approver",
+      "fields": [
+        "invoice_id",
+        "adjustment_id",
+        "reason",
+        "credit_id",
+        "balance",
+        "remaining"
+      ],
+      "actions": [
+        "approve_credit",
+        "reinstate_receivable",
+        "uphold_settlement"
+      ],
+      "interaction": "Display the original posting and prior allocations together. Require reviewer identity and reason before approval."
+    },
+    {
+      "title": "Draft cancellation",
+      "role": "billing supervisor",
+      "fields": [
+        "reason"
+      ],
+      "actions": [
+        "void_draft"
+      ],
+      "interaction": "Show charge and payer allocation. Require a cancellation reason before releasing the draft and leave a source audit entry."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "invoice_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "charge_id": {
+      "label": "Charge reference",
+      "definition": "Unique service fulfilment identifier in the facility charge ledger.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "price_charge"
+      ]
     },
-    {
-      "key": "payment_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "tariff_version": {
+      "label": "Approved tariff",
+      "definition": "Immutable tariff version applicable at the service date.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "price_charge"
+      ]
     },
-    {
-      "key": "amount",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "payer_id": {
+      "label": "Responsible payer",
+      "definition": "Link to the patient or third party with the recorded payment obligation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "allocate_payer"
+      ]
     },
-    {
-      "key": "currency",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "invoice_id": {
+      "label": "Invoice",
+      "definition": "Issued bill carrying a unique number in the facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "issue_invoice",
+        "raise_dispute"
+      ]
     },
-    {
-      "key": "reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Unique tender or external payment reference, scoped to collecting facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "receive_partial",
+        "settle_invoice"
+      ]
+    },
+    "amount": {
+      "label": "Amount applied",
+      "definition": "Exact decimal amount for this allocation in the invoice currency.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "receive_partial",
+        "settle_invoice"
+      ]
+    },
+    "balance": {
+      "label": "Prior balance",
+      "definition": "Outstanding amount calculated from posted ledger entries under lock.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "receive_partial",
+        "settle_invoice",
+        "reinstate_receivable"
+      ]
+    },
+    "currency": {
+      "label": "Currency",
+      "definition": "ISO 4217 code carried through invoice, receipt and credit.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "price_charge",
+        "receive_partial",
+        "settle_invoice"
+      ]
+    },
+    "adjustment_id": {
+      "label": "Adjustment case",
+      "definition": "Links the original charge and the review decision.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "raise_dispute",
+        "approve_credit",
+        "reinstate_receivable",
+        "uphold_settlement"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Reversal, dispute or cancellation rationale.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "raise_dispute",
+        "approve_credit",
+        "reinstate_receivable",
+        "void_draft",
+        "uphold_settlement"
+      ]
+    },
+    "credit_id": {
+      "label": "Credit document",
+      "definition": "Unique credit document linked to the settled invoice.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "approve_credit"
+      ]
+    },
+    "remaining": {
+      "label": "Current residual",
+      "definition": "Open amount from the authoritative invoice allocation ledger in the original currency.",
+      "type": "nonnegative-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "uphold_settlement"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "price_charge",
+      "role": "billing clerk",
+      "required": [
+        "charge_id",
+        "tariff_version",
+        "currency"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "priced",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "allocate_payer",
+      "role": "billing clerk",
+      "required": [
+        "payer_id"
+      ],
+      "available_from": [
+        "priced"
+      ],
+      "result_state": "allocated",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "issue_invoice",
+      "role": "billing clerk",
+      "required": [
+        "invoice_id"
+      ],
+      "available_from": [
+        "allocated"
+      ],
+      "result_state": "issued",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "receive_partial",
+      "role": "cashier",
+      "required": [
+        "receipt_id",
+        "amount",
+        "balance",
+        "currency"
+      ],
+      "available_from": [
+        "issued",
+        "partial"
+      ],
+      "result_state": "partial",
+      "server_rules": [
+        [
+          "lt",
+          "amount",
+          "balance"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "settle_invoice",
+      "role": "cashier",
+      "required": [
+        "receipt_id",
+        "amount",
+        "balance",
+        "currency"
+      ],
+      "available_from": [
+        "issued",
+        "partial"
+      ],
+      "result_state": "settled",
+      "server_rules": [
+        [
+          "same",
+          "amount",
+          "balance"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "raise_dispute",
+      "role": "billing clerk",
+      "required": [
+        "invoice_id",
+        "adjustment_id",
+        "reason"
+      ],
+      "available_from": [
+        "issued",
+        "partial",
+        "settled"
+      ],
+      "result_state": "disputed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "approve_credit",
+      "role": "finance approver",
+      "required": [
+        "adjustment_id",
+        "credit_id",
+        "reason"
+      ],
+      "available_from": [
+        "disputed"
+      ],
+      "result_state": "credited",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reinstate_receivable",
+      "role": "finance approver",
+      "required": [
+        "adjustment_id",
+        "reason",
+        "balance"
+      ],
+      "available_from": [
+        "disputed"
+      ],
+      "result_state": "issued",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "void_draft",
+      "role": "billing supervisor",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "draft",
+        "priced",
+        "allocated"
+      ],
+      "result_state": "voided",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "uphold_settlement",
+      "role": "finance approver",
+      "required": [
+        "adjustment_id",
+        "reason",
+        "remaining"
+      ],
+      "available_from": [
+        "disputed"
+      ],
+      "result_state": "settled",
+      "server_rules": [
+        [
+          "eq",
+          "remaining",
+          "0"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

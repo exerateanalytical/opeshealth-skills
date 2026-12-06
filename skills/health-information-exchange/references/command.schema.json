@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "request_exchange"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "participant_id": {
+              "$ref": "#/$defs/participant_id"
+            },
+            "purpose": {
+              "$ref": "#/$defs/purpose"
+            }
+          },
+          "required": [
+            "participant_id",
+            "purpose"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "hold_identity"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "match_subject"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "subject_id": {
+              "$ref": "#/$defs/subject_id"
+            },
+            "identity_evidence": {
+              "$ref": "#/$defs/identity_evidence"
+            }
+          },
+          "required": [
+            "subject_id",
+            "identity_evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "authorize_scope"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "basis_id": {
+              "$ref": "#/$defs/basis_id"
+            },
+            "release_authorized": {
+              "$ref": "#/$defs/release_authorized"
+            }
+          },
+          "required": [
+            "basis_id",
+            "release_authorized"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "deny_exchange"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "commit_disclosure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "package_id": {
+              "$ref": "#/$defs/package_id"
+            },
+            "delivery_id": {
+              "$ref": "#/$defs/delivery_id"
+            },
+            "basis_id": {
+              "$ref": "#/$defs/basis_id"
+            },
+            "release_authorized": {
+              "$ref": "#/$defs/release_authorized"
+            }
+          },
+          "required": [
+            "package_id",
+            "delivery_id",
+            "basis_id",
+            "release_authorized"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_receipt"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "delivery_id": {
+              "$ref": "#/$defs/delivery_id"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "delivery_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "mark_receipt_missing"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "delivery_id": {
+              "$ref": "#/$defs/delivery_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "delivery_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reconcile_absent_delivery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "delivery_id": {
+              "$ref": "#/$defs/delivery_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "delivery_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "participant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receiving participant",
+      "description": "Trusted directory identifier scoped to the exchange agreement."
+    },
+    "subject_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Resolved patient",
+      "description": "Scoped identity link, carrying its source and match assurance in a restricted registry."
+    },
+    "purpose": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Purpose of use",
+      "description": "Approved purpose selected for this access or release decision."
+    },
+    "basis_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Authority for disclosure",
+      "description": "Versioned consent, agreement or other locally approved authority with scope, time and decision evidence."
+    },
+    "identity_evidence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Identity evidence",
+      "description": "Reviewed match evidence. An ambiguous match requires an identity steward to resolve."
+    },
+    "release_authorized": {
+      "type": "boolean",
+      "title": "Release currently authorized",
+      "description": "Server evaluates subject, recipient, purpose, data classes, validity and revocation immediately before committing disclosure."
+    },
+    "package_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Disclosure package",
+      "description": "Immutable minimal payload and version recorded in a restricted exchange ledger."
+    },
+    "delivery_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Partner delivery",
+      "description": "Partner-scoped delivery ID, separate from clinical action or treatment."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Decision reason",
+      "description": "Redacted code for denial, revocation, uncertainty or delivery exception."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Partner receipt",
+      "description": "Correlated partner acknowledgment for this delivery and version."
+    }
+  }
+}

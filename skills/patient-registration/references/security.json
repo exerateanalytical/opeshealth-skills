@@ -1,87 +1,76 @@
 {
-  "primary_role": "registrar",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-registration.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-registration.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-registration.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-registration.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "search identity",
-      "permission": "patient-registration.t01",
-      "role": "registrar"
-    },
-    {
-      "action": "verify demographics",
-      "permission": "patient-registration.t02",
-      "role": "registrar"
-    },
-    {
-      "action": "check duplicates",
-      "permission": "patient-registration.t03",
-      "role": "registrar"
-    },
-    {
-      "action": "register",
-      "permission": "patient-registration.t04",
-      "role": "registrar"
-    },
-    {
-      "action": "issue identifier",
-      "permission": "patient-registration.t05",
-      "role": "registrar"
-    },
-    {
-      "action": "suspected_duplicate",
-      "permission": "patient-registration.report_exception",
-      "role": "registrar"
-    },
-    {
-      "action": "resolve_identity",
-      "permission": "patient-registration.resolve_exception",
-      "role": "identity steward"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "identity steward",
+    "registrar"
+  ],
+  "permissions": [
+    {
+      "action": "search_directory",
+      "permission": "patient-registration.search_directory",
+      "role": "registrar"
+    },
+    {
+      "action": "open_provisional",
+      "permission": "patient-registration.open_provisional",
+      "role": "registrar"
+    },
+    {
+      "action": "select_verified_existing",
+      "permission": "patient-registration.select_verified_existing",
+      "role": "registrar"
+    },
+    {
+      "action": "send_for_review",
+      "permission": "patient-registration.send_for_review",
+      "role": "registrar"
+    },
+    {
+      "action": "confirm_existing_match",
+      "permission": "patient-registration.confirm_existing_match",
+      "role": "identity steward"
+    },
+    {
+      "action": "clear_for_creation",
+      "permission": "patient-registration.clear_for_creation",
+      "role": "identity steward"
+    },
+    {
+      "action": "record_no_candidate",
+      "permission": "patient-registration.record_no_candidate",
+      "role": "registrar"
+    },
+    {
+      "action": "issue_permanent_identifier",
+      "permission": "patient-registration.issue_permanent_identifier",
+      "role": "registrar"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

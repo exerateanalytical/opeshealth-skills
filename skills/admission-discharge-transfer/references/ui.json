@@ -1,154 +1,465 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "ADT clerk sees authorized pending ADTEvent records",
+      "title": "Bed and movement board",
+      "role": "bed manager",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "verify order",
-      "purpose": "Perform verify order on ADTEvent",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "check destination capacity",
-      "purpose": "Perform check destination capacity on ADTEvent",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reserve location",
-      "purpose": "Perform reserve location on ADTEvent",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "confirm movement",
-      "purpose": "Perform confirm movement on ADTEvent",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "publish event",
-      "purpose": "Perform publish event on ADTEvent",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile census",
-      "purpose": "Perform reconcile census on ADTEvent",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Do not release source bed before actual movement; handle canceled transfer and census reconciliation.",
-      "fields": [
+        "movement_kind",
         "movement_id",
-        "source_location_id",
-        "destination_location_id",
-        "reservation_id"
+        "source_id",
+        "destination_id",
+        "reservation_id",
+        "reason"
       ],
       "actions": [
-        "destination_unavailable",
-        "confirm_alternative"
+        "reserve_admission",
+        "reserve_transfer",
+        "record_no_capacity",
+        "reopen_request",
+        "release_reservation",
+        "cancel_before_movement"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show occupancy, reservation expiry and actual location together; permit movement cancellation until physical occurrence."
+    },
+    {
+      "title": "Ward arrival",
+      "role": "receiving ward nurse",
+      "fields": [
+        "patient_id",
+        "encounter_id",
+        "reservation_id",
+        "occurred_at",
+        "movement_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "confirm_inbound_movement"
+      ],
+      "interaction": "Verify the patient and destination, then confirm actual arrival. A reservation alone leaves occupancy unchanged."
+    },
+    {
+      "title": "Ward departure",
+      "role": "discharging ward nurse",
+      "fields": [
+        "source_id",
+        "movement_id",
+        "occurred_at"
+      ],
+      "actions": [
+        "confirm_discharge_departure"
+      ],
+      "interaction": "Check discharge authority and document actual departure separately from discharge signature."
+    },
+    {
+      "title": "Reconciliation queue",
+      "role": "ADT supervisor",
+      "fields": [
+        "movement_id",
+        "correction_id",
+        "reason",
+        "receipt_id",
+        "census_id"
+      ],
+      "actions": [
+        "record_movement_correction",
+        "reconcile_census"
+      ],
+      "interaction": "Compare source, destination and downstream census for each revision; retain the original event in correction history."
+    },
+    {
+      "title": "Outgoing census changes",
+      "role": "ADT service",
+      "fields": [
+        "movement_id",
+        "census_id"
+      ],
+      "actions": [
+        "publish_census_change"
+      ],
+      "interaction": "Expose retry status and downstream acknowledgement without replaying the physical movement."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "movement_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "source_location_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "destination_location_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "confirm_inbound_movement",
+        "confirm_discharge_departure"
+      ]
     },
-    {
-      "key": "reservation_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "record_no_capacity",
+        "release_reservation",
+        "record_movement_correction",
+        "cancel_before_movement"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reconcile_census"
+      ]
+    },
+    "movement_id": {
+      "label": "Movement identifier",
+      "definition": "Immutable identity for one intended admit, transfer, or discharge.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reserve_admission",
+        "reserve_transfer",
+        "reopen_request",
+        "confirm_inbound_movement",
+        "confirm_discharge_departure",
+        "record_movement_correction",
+        "publish_census_change",
+        "cancel_before_movement"
+      ]
+    },
+    "movement_kind": {
+      "label": "Movement kind",
+      "definition": "Determines whether origin, destination or both must be reconciled.",
+      "type": "enum:admission|transfer|discharge",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "admission",
+          "transfer",
+          "discharge"
+        ]
+      },
+      "required_by": []
+    },
+    "source_id": {
+      "label": "Origin location",
+      "definition": "Location currently occupied by this patient, revalidated at transaction time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reserve_transfer",
+        "confirm_discharge_departure"
+      ]
+    },
+    "destination_id": {
+      "label": "Destination location",
+      "definition": "Receiving location checked for accepted capacity and availability.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reserve_admission",
+        "reserve_transfer",
+        "record_no_capacity"
+      ]
+    },
+    "reservation_id": {
+      "label": "Reservation",
+      "definition": "Time-bounded destination hold belonging to this movement and current version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reserve_admission",
+        "reserve_transfer",
+        "release_reservation",
+        "confirm_inbound_movement"
+      ]
+    },
+    "census_id": {
+      "label": "Census revision",
+      "definition": "Auditable snapshot or change set reconciling occupancy and signed physical movement.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "publish_census_change",
+        "reconcile_census"
+      ]
+    },
+    "correction_id": {
+      "label": "Movement correction",
+      "definition": "Authorized compensating event linked to the erroneous event version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_movement_correction"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "reserve_admission",
+      "role": "bed manager",
+      "required": [
+        "movement_id",
+        "destination_id",
+        "reservation_id"
+      ],
+      "available_from": [
+        "planned"
+      ],
+      "result_state": "reserved",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reserve_transfer",
+      "role": "bed manager",
+      "required": [
+        "movement_id",
+        "source_id",
+        "destination_id",
+        "reservation_id"
+      ],
+      "available_from": [
+        "planned"
+      ],
+      "result_state": "reserved",
+      "server_rules": [
+        [
+          "different",
+          "source_id",
+          "destination_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_no_capacity",
+      "role": "bed manager",
+      "required": [
+        "destination_id",
+        "reason"
+      ],
+      "available_from": [
+        "planned"
+      ],
+      "result_state": "waitlisted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reopen_request",
+      "role": "bed manager",
+      "required": [
+        "movement_id"
+      ],
+      "available_from": [
+        "waitlisted"
+      ],
+      "result_state": "planned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "release_reservation",
+      "role": "bed manager",
+      "required": [
+        "reservation_id",
+        "reason"
+      ],
+      "available_from": [
+        "reserved"
+      ],
+      "result_state": "planned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_inbound_movement",
+      "role": "receiving ward nurse",
+      "required": [
+        "movement_id",
+        "reservation_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "reserved"
+      ],
+      "result_state": "occurred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_discharge_departure",
+      "role": "discharging ward nurse",
+      "required": [
+        "movement_id",
+        "source_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "planned"
+      ],
+      "result_state": "occurred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_movement_correction",
+      "role": "ADT supervisor",
+      "required": [
+        "movement_id",
+        "correction_id",
+        "reason"
+      ],
+      "available_from": [
+        "occurred",
+        "published"
+      ],
+      "result_state": "occurred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "publish_census_change",
+      "role": "ADT service",
+      "required": [
+        "movement_id",
+        "census_id"
+      ],
+      "available_from": [
+        "occurred"
+      ],
+      "result_state": "published",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_census",
+      "role": "ADT supervisor",
+      "required": [
+        "receipt_id",
+        "census_id"
+      ],
+      "available_from": [
+        "published"
+      ],
+      "result_state": "reconciled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_before_movement",
+      "role": "bed manager",
+      "required": [
+        "movement_id",
+        "reason"
+      ],
+      "available_from": [
+        "planned",
+        "waitlisted",
+        "reserved"
+      ],
+      "result_state": "voided",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

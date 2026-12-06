@@ -1,154 +1,478 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "midwife sees authorized pending MaternityEpisode records",
+      "title": "Maternity episode",
+      "role": "maternity clinician",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "register pregnancy",
-      "purpose": "Perform register pregnancy on MaternityEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record antenatal assessment",
-      "purpose": "Perform record antenatal assessment on MaternityEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "document birth plan",
-      "purpose": "Perform document birth plan on MaternityEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record delivery",
-      "purpose": "Perform record delivery on MaternityEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "link newborn",
-      "purpose": "Perform link newborn on MaternityEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "postnatal follow-up",
-      "purpose": "Perform postnatal follow-up on MaternityEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Newborn has independent identity and linked maternal record; preserve multiple births and distinguish stillbirth records per local policy.",
-      "fields": [
+        "patient_id",
         "pregnancy_id",
-        "maternal_patient_id",
-        "newborn_patient_id",
-        "delivery_id"
+        "delivery_id",
+        "occurred_at",
+        "outcome_id"
       ],
       "actions": [
-        "newborn_identity_mismatch",
-        "verify_maternal_link"
+        "register_episode",
+        "enter_delivery",
+        "record_delivery",
+        "record_outcome"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Permit admission directly in labour. Keep each birth event distinct and support outcomes that require no newborn patient linkage."
+    },
+    {
+      "title": "Midwifery workspace",
+      "role": "midwife",
+      "fields": [
+        "encounter_id",
+        "observation_id",
+        "patient_id",
+        "newborn_id",
+        "birth_record_id",
+        "link_id",
+        "reason",
+        "postnatal_plan_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "record_antenatal_visit",
+        "link_newborn",
+        "flag_identity_discrepancy",
+        "complete_followup_plan",
+        "call_urgent_team"
+      ],
+      "interaction": "Pin maternal identity and label each infant separately. Alert on ambiguous links while allowing independent urgent care. Show outstanding follow-up per person."
+    },
+    {
+      "title": "Birth identity reconciliation",
+      "role": "identity steward",
+      "fields": [
+        "birth_record_id",
+        "review_id"
+      ],
+      "actions": [
+        "resolve_birth_link"
+      ],
+      "interaction": "Compare source records and original linkage at time of birth. Record compensating changes to linked identities."
+    },
+    {
+      "title": "Urgent receiving team",
+      "role": "emergency clinician",
+      "fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "accept_urgent_handover"
+      ],
+      "interaction": "Display which individual needs care and actual receiving responsibility; twins require separate identified handovers when applicable."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "pregnancy_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "register_episode",
+        "enter_delivery",
+        "link_newborn"
+      ]
     },
-    {
-      "key": "maternal_patient_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_antenatal_visit"
+      ]
     },
-    {
-      "key": "newborn_patient_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "observation_id": {
+      "label": "Observation",
+      "definition": "Time-stamped observation with source, units if quantitative, assessment context and status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_antenatal_visit"
+      ]
     },
-    {
-      "key": "delivery_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_urgent_handover"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_urgent_handover"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "flag_identity_discrepancy"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_delivery"
+      ]
+    },
+    "review_id": {
+      "label": "Review record",
+      "definition": "Signed decision record citing the evidence reviewed, responsible professional and issue version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "resolve_birth_link"
+      ]
+    },
+    "pregnancy_id": {
+      "label": "Maternal episode",
+      "definition": "Episode associated with the mother's patient identity. Reuse for continuing antenatal encounters.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "register_episode",
+        "enter_delivery"
+      ]
+    },
+    "delivery_id": {
+      "label": "Birth event",
+      "definition": "Versioned delivery event with maternal episode, date, location and qualified attending professional.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_delivery"
+      ]
+    },
+    "birth_record_id": {
+      "label": "Individual birth record",
+      "definition": "Distinct per-birth event reference, even for repeated births from the same delivery.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "link_newborn",
+        "flag_identity_discrepancy",
+        "resolve_birth_link"
+      ]
+    },
+    "newborn_id": {
+      "label": "Newborn patient",
+      "definition": "Separate verified or provisional newborn identity. Distinct from the maternal identifier.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "link_newborn"
+      ]
+    },
+    "link_id": {
+      "label": "Maternal/newborn relationship",
+      "definition": "Verified relationship bound to the individual birth record and both identities.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "link_newborn"
+      ]
+    },
+    "postnatal_plan_id": {
+      "label": "Postnatal plan",
+      "definition": "Documented follow-up for the mother and applicable infant records, with responsible providers.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "complete_followup_plan"
+      ]
+    },
+    "outcome_id": {
+      "label": "Pregnancy outcome",
+      "definition": "Clinician-recorded outcome and care pathway, including an outcome with no newborn identity where applicable.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_outcome"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "register_episode",
+      "role": "maternity clinician",
+      "required": [
+        "patient_id",
+        "pregnancy_id"
+      ],
+      "available_from": [
+        "presented"
+      ],
+      "result_state": "antenatal",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_antenatal_visit",
+      "role": "midwife",
+      "required": [
+        "encounter_id",
+        "observation_id"
+      ],
+      "available_from": [
+        "antenatal"
+      ],
+      "result_state": "antenatal",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "enter_delivery",
+      "role": "maternity clinician",
+      "required": [
+        "patient_id",
+        "pregnancy_id"
+      ],
+      "available_from": [
+        "presented",
+        "antenatal"
+      ],
+      "result_state": "birth_care",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_delivery",
+      "role": "maternity clinician",
+      "required": [
+        "delivery_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "birth_care"
+      ],
+      "result_state": "birth_recorded",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "link_newborn",
+      "role": "midwife",
+      "required": [
+        "patient_id",
+        "newborn_id",
+        "birth_record_id",
+        "link_id"
+      ],
+      "available_from": [
+        "birth_recorded"
+      ],
+      "result_state": "birth_recorded",
+      "server_rules": [
+        [
+          "different",
+          "patient_id",
+          "newborn_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "flag_identity_discrepancy",
+      "role": "midwife",
+      "required": [
+        "birth_record_id",
+        "reason"
+      ],
+      "available_from": [
+        "birth_recorded"
+      ],
+      "result_state": "link_review",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resolve_birth_link",
+      "role": "identity steward",
+      "required": [
+        "review_id",
+        "birth_record_id"
+      ],
+      "available_from": [
+        "link_review"
+      ],
+      "result_state": "birth_recorded",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_outcome",
+      "role": "maternity clinician",
+      "required": [
+        "outcome_id"
+      ],
+      "available_from": [
+        "antenatal",
+        "birth_care",
+        "birth_recorded"
+      ],
+      "result_state": "postnatal",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "complete_followup_plan",
+      "role": "midwife",
+      "required": [
+        "postnatal_plan_id"
+      ],
+      "available_from": [
+        "postnatal"
+      ],
+      "result_state": "completed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "call_urgent_team",
+      "role": "midwife",
+      "required": [],
+      "available_from": [
+        "presented",
+        "antenatal",
+        "birth_care",
+        "birth_recorded",
+        "link_review",
+        "postnatal"
+      ],
+      "result_state": "escalated",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_urgent_handover",
+      "role": "emergency clinician",
+      "required": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "escalated"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,0 +1,326 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "confirmed",
+    "rejected"
+  ],
+  "fields": {
+    "endpoint_id": [
+      "id",
+      "Partner endpoint",
+      "Reference to a configured partner and tenant routing record."
+    ],
+    "capability_version": [
+      "text",
+      "Capability snapshot",
+      "Pinned capability statement snapshot, with supported operations and FHIR version."
+    ],
+    "profile_uri": [
+      "uri",
+      "Canonical profile URI",
+      "Implementation guide profile including separately pinned package and version in the validation report."
+    ],
+    "validation_id": [
+      "id",
+      "Validation evidence",
+      "Reference to the profile, terminology and resource validation report for the exact payload digest."
+    ],
+    "request_key": [
+      "id",
+      "Delivery key",
+      "Application-scoped immutable request identity reused when checking an uncertain outcome."
+    ],
+    "release_authorized": [
+      "boolean",
+      "Release authorization",
+      "Current server policy decision for the intended partner, patient and operation."
+    ],
+    "outcome_id": [
+      "id",
+      "Response evidence",
+      "Restricted reference to the HTTP response, OperationOutcome when available and resource version."
+    ],
+    "reconciliation_id": [
+      "id",
+      "Reconciliation evidence",
+      "Read-back or partner evidence resolving the outcome of this exact logical operation."
+    ],
+    "write_absent": [
+      "boolean",
+      "Absence confirmed",
+      "Partner reconciliation confirms no committed write for the original logical operation."
+    ],
+    "remote_confirmed": [
+      "boolean",
+      "Remote effect verified",
+      "Correlated response or read-back confirms the intended effect."
+    ],
+    "reason": [
+      "code",
+      "Rejection reason",
+      "Locally maintained, nonidentifying failure code."
+    ]
+  },
+  "actions": [
+    [
+      "bind_partner",
+      [
+        "draft"
+      ],
+      "bound",
+      "integration engineer",
+      [
+        "endpoint_id",
+        "capability_version"
+      ]
+    ],
+    [
+      "validate_payload",
+      [
+        "bound"
+      ],
+      "prepared",
+      "integration engineer",
+      [
+        "profile_uri",
+        "validation_id"
+      ]
+    ],
+    [
+      "reject_payload",
+      [
+        "bound",
+        "prepared"
+      ],
+      "rejected",
+      "integration engineer",
+      [
+        "validation_id",
+        "reason"
+      ]
+    ],
+    [
+      "deliver_request",
+      [
+        "prepared"
+      ],
+      "awaiting_response",
+      "interface service",
+      [
+        "request_key",
+        "release_authorized"
+      ]
+    ],
+    [
+      "confirm_response",
+      [
+        "awaiting_response"
+      ],
+      "confirmed",
+      "interface service",
+      [
+        "outcome_id",
+        "remote_confirmed"
+      ]
+    ],
+    [
+      "mark_uncertain",
+      [
+        "awaiting_response"
+      ],
+      "uncertain",
+      "interface service",
+      [
+        "request_key",
+        "reason"
+      ]
+    ],
+    [
+      "confirm_by_lookup",
+      [
+        "uncertain"
+      ],
+      "confirmed",
+      "integration reviewer",
+      [
+        "reconciliation_id",
+        "remote_confirmed"
+      ]
+    ],
+    [
+      "authorize_retry",
+      [
+        "uncertain"
+      ],
+      "prepared",
+      "integration reviewer",
+      [
+        "request_key",
+        "reconciliation_id",
+        "write_absent"
+      ]
+    ],
+    [
+      "record_rejection",
+      [
+        "awaiting_response",
+        "uncertain"
+      ],
+      "rejected",
+      "integration reviewer",
+      [
+        "outcome_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Partner and payload",
+      "integration engineer",
+      [
+        "endpoint_id",
+        "capability_version",
+        "profile_uri",
+        "validation_id",
+        "reason"
+      ],
+      [
+        "bind_partner",
+        "validate_payload",
+        "reject_payload"
+      ],
+      "Show deployed FHIR and guide versions alongside validation feedback. Link to restricted evidence and retain the rejected payload revision."
+    ],
+    [
+      "Delivery reconciliation",
+      "integration reviewer",
+      [
+        "request_key",
+        "reconciliation_id",
+        "write_absent",
+        "outcome_id",
+        "remote_confirmed",
+        "reason"
+      ],
+      [
+        "confirm_by_lookup",
+        "authorize_retry",
+        "record_rejection"
+      ],
+      "List ambiguous writes separately from definite failures. Show destination, correlation and version side by side, with retry available after reconciliation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "health-information-exchange",
+      "confirm_response",
+      "Return the correlated remote interaction outcome to the exchange owner. Retry the delivery receipt independently and reconcile with the originating request key."
+    ],
+    [
+      "clinical-audit-trails",
+      "mark_uncertain",
+      "Capture uncertainty and correlation without copying clinical payloads into general logs. Retry an unacknowledged audit delivery from the outbox."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Single verified write",
+      [
+        "bind_partner",
+        "validate_payload",
+        "deliver_request",
+        "confirm_response"
+      ],
+      "confirmed"
+    ],
+    [
+      "Lost response with a committed remote record",
+      [
+        "bind_partner",
+        "validate_payload",
+        "deliver_request",
+        "mark_uncertain",
+        "confirm_by_lookup"
+      ],
+      "confirmed"
+    ],
+    [
+      "Safe replay after verified absence",
+      [
+        "bind_partner",
+        "validate_payload",
+        "deliver_request",
+        "mark_uncertain",
+        "authorize_retry",
+        "deliver_request",
+        "confirm_response"
+      ],
+      "confirmed"
+    ],
+    [
+      "Profile rejection before release",
+      [
+        "bind_partner",
+        "reject_payload"
+      ],
+      "rejected"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 RESTful API, v4.0.1",
+      "https://hl7.org/fhir/R4/http.html",
+      "HTTP interactions, version-aware updates, conditional operations and interaction-specific response handling. The reference workflow wraps the selected partner contract."
+    ]
+  ],
+  "rules": [
+    "Pin the FHIR release, implementation guide and terminology versions. Discover support for the chosen interaction and conditional behavior before enabling it.",
+    "Record HTTP status, resource identity, ETag and OperationOutcome when supplied. For transactions inspect the bundle response and correlate each entry.",
+    "Derive release and reconciliation guards from system evidence. Conditional create and version-aware update require server support and identity criteria that match the target resource.",
+    "A lost response leaves the operation uncertain. Resolve by partner identity and logical request key before a second write. Retain evidence in the restricted exchange store."
+  ],
+  "guards": {
+    "deliver_request": [
+      [
+        "eq",
+        "release_authorized",
+        true
+      ]
+    ],
+    "confirm_response": [
+      [
+        "eq",
+        "remote_confirmed",
+        true
+      ]
+    ],
+    "confirm_by_lookup": [
+      [
+        "eq",
+        "remote_confirmed",
+        true
+      ]
+    ],
+    "authorize_retry": [
+      [
+        "eq",
+        "write_absent",
+        true
+      ]
+    ]
+  },
+  "service_actions": [
+    "deliver_request",
+    "confirm_response",
+    "mark_uncertain"
+  ],
+  "entity": "FHIRExchange",
+  "title": "FHIR Interoperability",
+  "inherited_requirements": [
+    "Version pinned",
+    "OperationOutcome retained",
+    "no silent data loss",
+    "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry."
+  ]
+}

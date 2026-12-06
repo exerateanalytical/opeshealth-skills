@@ -1,0 +1,320 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "removed",
+    "withheld"
+  ],
+  "fields": {
+    "cohort_id": [
+      "id",
+      "Cohort namespace",
+      "Reserved synthetic cohort identity used for loading, tracking and scoped cleanup."
+    ],
+    "seed": [
+      "integer",
+      "Seed",
+      "Reproducible seed with separately recorded generator version and configuration hash."
+    ],
+    "generator_version": [
+      "text",
+      "Generator version",
+      "Pinned generator, terminology snapshot, reference date and custom module versions."
+    ],
+    "target_id": [
+      "id",
+      "Destination",
+      "Approved isolated data store with synthetic identity namespace and external communications disabled."
+    ],
+    "target_isolated": [
+      "boolean",
+      "Isolated destination",
+      "Environment-level policy verified by the importer before writing or deleting cohort data."
+    ],
+    "manifest_id": [
+      "id",
+      "Generated manifest",
+      "Deterministic source file digest, count by entity, reference graph and scenario inventory."
+    ],
+    "validation_id": [
+      "id",
+      "Validation evidence",
+      "Chronology, reference integrity, privacy, absence of production identifiers and coverage report."
+    ],
+    "synthetic_only": [
+      "boolean",
+      "Synthetic provenance confirmed",
+      "Trusted provenance shows generation used fictitious inputs throughout the cohort."
+    ],
+    "load_id": [
+      "id",
+      "Load receipt",
+      "Transactional import receipt, generated namespaces and counts for this cohort."
+    ],
+    "reason": [
+      "code",
+      "Hold reason",
+      "Collision, destination, chronology, provenance or required-path failure category."
+    ],
+    "cleanup_id": [
+      "id",
+      "Cleanup evidence",
+      "Scoped deletion record, ownership check, remaining references and post-cleanup counts."
+    ]
+  },
+  "actions": [
+    [
+      "define_cohort",
+      [
+        "draft"
+      ],
+      "planned",
+      "test data steward",
+      [
+        "cohort_id",
+        "seed",
+        "generator_version"
+      ]
+    ],
+    [
+      "generate_records",
+      [
+        "planned",
+        "held"
+      ],
+      "generated",
+      "fixture generator",
+      [
+        "cohort_id",
+        "manifest_id",
+        "seed",
+        "generator_version"
+      ]
+    ],
+    [
+      "validate_cohort",
+      [
+        "generated"
+      ],
+      "validated",
+      "test data reviewer",
+      [
+        "manifest_id",
+        "validation_id",
+        "synthetic_only"
+      ]
+    ],
+    [
+      "hold_cohort",
+      [
+        "generated",
+        "validated"
+      ],
+      "held",
+      "test data reviewer",
+      [
+        "validation_id",
+        "reason"
+      ]
+    ],
+    [
+      "withhold_release",
+      [
+        "held"
+      ],
+      "withheld",
+      "test data steward",
+      [
+        "reason",
+        "validation_id"
+      ]
+    ],
+    [
+      "load_fixture",
+      [
+        "validated"
+      ],
+      "loaded",
+      "fixture importer",
+      [
+        "target_id",
+        "target_isolated",
+        "load_id",
+        "manifest_id"
+      ]
+    ],
+    [
+      "reconcile_import",
+      [
+        "loaded"
+      ],
+      "available",
+      "test data reviewer",
+      [
+        "load_id",
+        "validation_id"
+      ]
+    ],
+    [
+      "remove_fixture",
+      [
+        "loaded",
+        "available"
+      ],
+      "removed",
+      "fixture custodian",
+      [
+        "target_id",
+        "target_isolated",
+        "cohort_id",
+        "cleanup_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Cohort verification",
+      "test data reviewer",
+      [
+        "cohort_id",
+        "seed",
+        "generator_version",
+        "manifest_id",
+        "validation_id",
+        "synthetic_only",
+        "load_id",
+        "reason"
+      ],
+      [
+        "validate_cohort",
+        "hold_cohort",
+        "reconcile_import"
+      ],
+      "Show expected and observed patient, encounter, order and result counts, orphan references, chronology violations and missing scenarios. Label all examples synthetic."
+    ],
+    [
+      "Fixture management",
+      "fixture custodian",
+      [
+        "target_id",
+        "target_isolated",
+        "cohort_id",
+        "load_id",
+        "cleanup_id"
+      ],
+      [
+        "remove_fixture"
+      ],
+      "Preview only records owned by the selected cohort and dependencies. Block cleanup when other cohorts depend on the records, then verify resulting counts."
+    ],
+    [
+      "Cohort plan and holds",
+      "test data steward",
+      [
+        "cohort_id",
+        "seed",
+        "generator_version",
+        "reason",
+        "validation_id",
+        "target_id"
+      ],
+      [
+        "define_cohort",
+        "withhold_release"
+      ],
+      "Show pinned inputs, fixture coverage, protected target and hold reasons. Present the generator and importer status read-only."
+    ]
+  ],
+  "handoffs": [
+    [
+      "clinical-workflow-testing",
+      "reconcile_import",
+      "Provide cohort revision, deterministic identities and scenario coverage for each test run. Record the run's fixture acknowledgment and retain fixtures while referenced."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Verified isolated cohort lifecycle",
+      [
+        "define_cohort",
+        "generate_records",
+        "validate_cohort",
+        "load_fixture",
+        "reconcile_import",
+        "remove_fixture"
+      ],
+      "removed"
+    ],
+    [
+      "Chronology repair and regeneration",
+      [
+        "define_cohort",
+        "generate_records",
+        "hold_cohort",
+        "generate_records",
+        "validate_cohort",
+        "load_fixture",
+        "reconcile_import",
+        "remove_fixture"
+      ],
+      "removed"
+    ],
+    [
+      "Unresolved source provenance",
+      [
+        "define_cohort",
+        "generate_records",
+        "hold_cohort",
+        "withhold_release"
+      ],
+      "withheld"
+    ]
+  ],
+  "sources": [
+    [
+      "Synthea Synthetic Patient Generation",
+      "https://synthetichealth.github.io/synthea/",
+      "Example synthetic generator for longitudinal health records. Deterministic inputs, destination controls, validation and retention in this contract apply to OPES fixtures."
+    ]
+  ],
+  "rules": [
+    "Create entirely fictitious identity, contact and narrative data. Disable email, SMS, claims and external clinical delivery at the destination.",
+    "Pin seed, date, locale, configuration, software release and terminology version. Verify reproducibility by canonical output digest, excluding explicitly identified volatile run metadata.",
+    "Cover attended and unattended visits, partial workups, conflicting identities, corrected results and medication refusal using synthetic events. Validate chronology and referential integrity at import.",
+    "Load transactionally with a cohort-scoped idempotency key. Scope deletion to owned rows, verify dependent records, and preserve an audit receipt with counts."
+  ],
+  "guards": {
+    "validate_cohort": [
+      [
+        "eq",
+        "synthetic_only",
+        true
+      ]
+    ],
+    "load_fixture": [
+      [
+        "eq",
+        "target_isolated",
+        true
+      ]
+    ],
+    "remove_fixture": [
+      [
+        "eq",
+        "target_isolated",
+        true
+      ]
+    ]
+  },
+  "service_actions": [
+    "generate_records",
+    "load_fixture"
+  ],
+  "entity": "SyntheticScenario",
+  "title": "Synthetic Patient Data",
+  "inherited_requirements": [
+    "Never use real patient identifiers",
+    "fixed seed",
+    "chronological consistency",
+    "No real patient data; deterministic seed; preserve realistic referential and temporal constraints; isolate and remove only synthetic cohort."
+  ]
+}

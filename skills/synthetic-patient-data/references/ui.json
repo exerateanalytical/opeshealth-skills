@@ -1,154 +1,392 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "test engineer sees authorized pending SyntheticScenario records",
+      "title": "Cohort verification",
+      "role": "test data reviewer",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "define cohort",
-      "purpose": "Perform define cohort on SyntheticScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "generate fictitious identity",
-      "purpose": "Perform generate fictitious identity on SyntheticScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "generate coherent events",
-      "purpose": "Perform generate coherent events on SyntheticScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate links",
-      "purpose": "Perform validate links on SyntheticScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "load isolated database",
-      "purpose": "Perform load isolated database on SyntheticScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "clean up",
-      "purpose": "Perform clean up on SyntheticScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "No real patient data; deterministic seed; preserve realistic referential and temporal constraints; isolate and remove only synthetic cohort.",
-      "fields": [
-        "seed",
         "cohort_id",
-        "synthetic_patient_id",
-        "event_id"
+        "seed",
+        "generator_version",
+        "manifest_id",
+        "validation_id",
+        "synthetic_only",
+        "load_id",
+        "reason"
       ],
       "actions": [
-        "identity_or_chronology_failure",
-        "regenerate_invalid_cohort"
+        "validate_cohort",
+        "hold_cohort",
+        "reconcile_import"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show expected and observed patient, encounter, order and result counts, orphan references, chronology violations and missing scenarios. Label all examples synthetic."
+    },
+    {
+      "title": "Fixture management",
+      "role": "fixture custodian",
+      "fields": [
+        "target_id",
+        "target_isolated",
+        "cohort_id",
+        "load_id",
+        "cleanup_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "remove_fixture"
+      ],
+      "interaction": "Preview only records owned by the selected cohort and dependencies. Block cleanup when other cohorts depend on the records, then verify resulting counts."
+    },
+    {
+      "title": "Cohort plan and holds",
+      "role": "test data steward",
+      "fields": [
+        "cohort_id",
+        "seed",
+        "generator_version",
+        "reason",
+        "validation_id",
+        "target_id"
+      ],
+      "actions": [
+        "define_cohort",
+        "withhold_release"
+      ],
+      "interaction": "Show pinned inputs, fixture coverage, protected target and hold reasons. Present the generator and importer status read-only."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
+  "service_actions": [
+    "generate_records",
+    "load_fixture"
   ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "seed",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "field_dictionary": {
+    "cohort_id": {
+      "label": "Cohort namespace",
+      "definition": "Reserved synthetic cohort identity used for loading, tracking and scoped cleanup.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "define_cohort",
+        "generate_records",
+        "remove_fixture"
+      ]
     },
-    {
-      "key": "cohort_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "seed": {
+      "label": "Seed",
+      "definition": "Reproducible seed with separately recorded generator version and configuration hash.",
+      "type": "integer",
+      "constraints": {
+        "type": "integer"
+      },
+      "required_by": [
+        "define_cohort",
+        "generate_records"
+      ]
     },
-    {
-      "key": "synthetic_patient_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "generator_version": {
+      "label": "Generator version",
+      "definition": "Pinned generator, terminology snapshot, reference date and custom module versions.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "define_cohort",
+        "generate_records"
+      ]
     },
-    {
-      "key": "event_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "target_id": {
+      "label": "Destination",
+      "definition": "Approved isolated data store with synthetic identity namespace and external communications disabled.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "load_fixture",
+        "remove_fixture"
+      ]
+    },
+    "target_isolated": {
+      "label": "Isolated destination",
+      "definition": "Environment-level policy verified by the importer before writing or deleting cohort data.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "load_fixture",
+        "remove_fixture"
+      ]
+    },
+    "manifest_id": {
+      "label": "Generated manifest",
+      "definition": "Deterministic source file digest, count by entity, reference graph and scenario inventory.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "generate_records",
+        "validate_cohort",
+        "load_fixture"
+      ]
+    },
+    "validation_id": {
+      "label": "Validation evidence",
+      "definition": "Chronology, reference integrity, privacy, absence of production identifiers and coverage report.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "validate_cohort",
+        "hold_cohort",
+        "withhold_release",
+        "reconcile_import"
+      ]
+    },
+    "synthetic_only": {
+      "label": "Synthetic provenance confirmed",
+      "definition": "Trusted provenance shows generation used fictitious inputs throughout the cohort.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "validate_cohort"
+      ]
+    },
+    "load_id": {
+      "label": "Load receipt",
+      "definition": "Transactional import receipt, generated namespaces and counts for this cohort.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "load_fixture",
+        "reconcile_import"
+      ]
+    },
+    "reason": {
+      "label": "Hold reason",
+      "definition": "Collision, destination, chronology, provenance or required-path failure category.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "hold_cohort",
+        "withhold_release"
+      ]
+    },
+    "cleanup_id": {
+      "label": "Cleanup evidence",
+      "definition": "Scoped deletion record, ownership check, remaining references and post-cleanup counts.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "remove_fixture"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "define_cohort",
+      "role": "test data steward",
+      "required": [
+        "cohort_id",
+        "seed",
+        "generator_version"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "planned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "generate_records",
+      "role": "fixture generator",
+      "required": [
+        "cohort_id",
+        "manifest_id",
+        "seed",
+        "generator_version"
+      ],
+      "available_from": [
+        "planned",
+        "held"
+      ],
+      "result_state": "generated",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "validate_cohort",
+      "role": "test data reviewer",
+      "required": [
+        "manifest_id",
+        "validation_id",
+        "synthetic_only"
+      ],
+      "available_from": [
+        "generated"
+      ],
+      "result_state": "validated",
+      "server_rules": [
+        [
+          "eq",
+          "synthetic_only",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_cohort",
+      "role": "test data reviewer",
+      "required": [
+        "validation_id",
+        "reason"
+      ],
+      "available_from": [
+        "generated",
+        "validated"
+      ],
+      "result_state": "held",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withhold_release",
+      "role": "test data steward",
+      "required": [
+        "reason",
+        "validation_id"
+      ],
+      "available_from": [
+        "held"
+      ],
+      "result_state": "withheld",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "load_fixture",
+      "role": "fixture importer",
+      "required": [
+        "target_id",
+        "target_isolated",
+        "load_id",
+        "manifest_id"
+      ],
+      "available_from": [
+        "validated"
+      ],
+      "result_state": "loaded",
+      "server_rules": [
+        [
+          "eq",
+          "target_isolated",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_import",
+      "role": "test data reviewer",
+      "required": [
+        "load_id",
+        "validation_id"
+      ],
+      "available_from": [
+        "loaded"
+      ],
+      "result_state": "available",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "remove_fixture",
+      "role": "fixture custodian",
+      "required": [
+        "target_id",
+        "target_isolated",
+        "cohort_id",
+        "cleanup_id"
+      ],
+      "available_from": [
+        "loaded",
+        "available"
+      ],
+      "result_state": "removed",
+      "server_rules": [
+        [
+          "eq",
+          "target_isolated",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

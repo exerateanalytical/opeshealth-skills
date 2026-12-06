@@ -1,0 +1,445 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "receive_message"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "partner_id": {
+              "$ref": "#/$defs/partner_id"
+            },
+            "message_control_id": {
+              "$ref": "#/$defs/message_control_id"
+            },
+            "profile_version": {
+              "$ref": "#/$defs/profile_version"
+            },
+            "message_digest": {
+              "$ref": "#/$defs/message_digest"
+            }
+          },
+          "required": [
+            "partner_id",
+            "message_control_id",
+            "profile_version",
+            "message_digest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_to_inbox"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "acceptance_id": {
+              "$ref": "#/$defs/acceptance_id"
+            }
+          },
+          "required": [
+            "acceptance_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "quarantine_message"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "delivery_reason": {
+              "$ref": "#/$defs/delivery_reason"
+            }
+          },
+          "required": [
+            "delivery_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reuse_prior_ack"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "ack_id": {
+              "$ref": "#/$defs/ack_id"
+            },
+            "same_content": {
+              "$ref": "#/$defs/same_content"
+            }
+          },
+          "required": [
+            "ack_id",
+            "same_content"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "apply_business_event"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "application_result": {
+              "$ref": "#/$defs/application_result"
+            }
+          },
+          "required": [
+            "application_result"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "mark_business_error"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "application_result": {
+              "$ref": "#/$defs/application_result"
+            },
+            "delivery_reason": {
+              "$ref": "#/$defs/delivery_reason"
+            }
+          },
+          "required": [
+            "application_result",
+            "delivery_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "settle_ack"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "ack_id": {
+              "$ref": "#/$defs/ack_id"
+            },
+            "application_result": {
+              "$ref": "#/$defs/application_result"
+            }
+          },
+          "required": [
+            "ack_id",
+            "application_result"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_ack_outage"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "delivery_reason": {
+              "$ref": "#/$defs/delivery_reason"
+            }
+          },
+          "required": [
+            "delivery_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "resend_ack"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "ack_id": {
+              "$ref": "#/$defs/ack_id"
+            },
+            "application_result": {
+              "$ref": "#/$defs/application_result"
+            }
+          },
+          "required": [
+            "ack_id",
+            "application_result"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "review_for_replay"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "replay_link": {
+              "$ref": "#/$defs/replay_link"
+            },
+            "message_digest": {
+              "$ref": "#/$defs/message_digest"
+            }
+          },
+          "required": [
+            "replay_link",
+            "message_digest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_message"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "ack_id": {
+              "$ref": "#/$defs/ack_id"
+            },
+            "delivery_reason": {
+              "$ref": "#/$defs/delivery_reason"
+            }
+          },
+          "required": [
+            "ack_id",
+            "delivery_reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "partner_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Interface partner",
+      "description": "Configured sending and receiving applications and facilities, including the processing environment."
+    },
+    "message_control_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Message control ID",
+      "description": "MSH-10 correlated within the sender, facility and route."
+    },
+    "profile_version": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Interface specification",
+      "description": "Partner message version, event, local constraints and agreed MSH-15 and MSH-16 acknowledgment mode."
+    },
+    "message_digest": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Message digest",
+      "description": "Protected fingerprint of canonical incoming bytes for repeat detection."
+    },
+    "acceptance_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Durable acceptance",
+      "description": "Inbox and commit-ack evidence keyed by partner, message control ID and digest."
+    },
+    "application_result": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Application outcome",
+      "description": "Evidence that the business effect was processed or a specific application error recorded."
+    },
+    "ack_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Acknowledgment reference",
+      "description": "Evidence of the outbound acknowledgment and correlated MSA-2."
+    },
+    "delivery_reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Failure reason",
+      "description": "Nonidentifying transport, application, mapping or duplicate conflict category."
+    },
+    "replay_link": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Repair lineage",
+      "description": "Reconciliation record linking original message, approved correction and replay attempt."
+    },
+    "same_content": {
+      "type": "boolean",
+      "title": "Duplicate content match",
+      "description": "Server comparison with the first inbox entry for the same sender and message key."
+    }
+  }
+}

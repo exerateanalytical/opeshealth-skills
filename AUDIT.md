@@ -1,28 +1,41 @@
-# Audit — v1.2.0
+# OPES Healthcare Engineering Skills release audit
 
-Scope: all 40 skill folders and their JSON references, package validators and in-memory reference model. Source baseline v1.1.0. No hospital repository, clinical protocol or live patient data used.
+Reviewed on 6 December 2026. This release qualifies the published engineering library within the scope below. The evidence includes independent specification validation, a clean native Claude Code installation, database and wire-level execution, and selected upstream MEDICURIA tests with synthetic records.
 
-| Finding | Remediation | Evidence / status |
-|---|---|---|
-| README stale version | corrected to 1.2.0 | inspected |
-| Linear happy paths presented as workflows | distinguish illustrative happy path from exception lifecycle; preserve committed state | 40 exception contracts, model tests |
-| Generic permissions | action-level permission/role map, scoped access, selected independent reviewers | 40 cross-file checks and model tests |
-| Generic exception descriptions | named exception, resolution action, required logical fields, reviewer, domain invariant | 40 contracts |
-| Emergency policy gate | emergency escalation can be recorded from every modeled state without routine policy gate; approved clinical algorithms still required | reference-model tests, not real triage tests |
-| Duplicate command identity too narrow | tenant/facility/actor/record/key scope and payload comparison | reference model |
-| No executable exception tests | report, resolve, deny, missing fields, block, replay, self-review, duplicate issue, post-final and resume checks | 800 model tests total |
-| Generic UI fields and integration guidance | exception-specific logical fields and named downstream consumers | cross-file checks |
+## Results
 
-## Open release gates (do not mark passed)
+| Question | Evidence and conclusion |
+| --- | --- |
+| Are all 40 installable? | Claude Code 2.1.332 validated the plugin in strict mode, installed it from a local marketplace into a fresh project, reported it enabled and listed all 40 names. The installed skill files matched the source. [Installation](INSTALL.md) |
+| Can every modeled state be reached and exited appropriately? | The package validator checks every module for reachable states and a path to a declared outcome. The suite executes every declared source-state/action combination, including loops and returns. [Structural results](VALIDATION.txt) · [Test suite](model_tests.py) |
+| Are data, roles, screens and interfaces named precisely? | Every action identifies required typed fields and an owner. Every human action appears on a role-matched screen. Internal actions have an explicit service owner. Each form gives validation, command eligibility and resulting state. Every handoff names a receiving skill and the receiving team's responsibility. [Manifest](manifest.json) |
+| Are published contracts usable offline? | The OpenAPI 3.1.1 reference covers 40 command endpoints. The independent spec validator loads all 80 command and event JSON Schemas and resolves their references offline. The publisher checks every generated file against its authored source. [API](contracts/openapi.json) · [Independent check](quality/check_openapi.py) |
+| Can a caller actually exercise the wire contract? | The loopback test submits real HTTP requests to all 40 route templates and checks success, replay, authentication failure, cross-record denial, invalid payload and stale version. It uses a disposable synthetic adapter with test-only grants. [Wire tests](quality/test_wire.py) |
+| Do transaction failures leave partial state? | SQLite tests exercise two independent writers, optimistic version checks, isolation by record and facility, persistence after restart, rollback on outbox failure and receiver deduplication after acknowledgment loss. [Executed tests](MODEL-TEST-RESULTS.txt) |
+| Was anything checked against hospital software? | Eight unmodified upstream MEDICURIA tests passed on a pinned commit for clinical context handoff and laboratory settings. The pharmacy code and PostgreSQL test design received a separate source review. [Implementation evidence and permalinks](INTEGRATION-EVIDENCE.md) |
 
-- All normal, optional, repeated, concurrent and alternate clinical pathways need comprehensive domain modeling; each skill has one detailed exception lifecycle, not an exhaustive statechart. The original sequential happy paths are retained for reference only.
-- Logical field maps are not full typed data dictionaries; actual input validation, clinical codes, forms, report catalogs and API schemas require implementation and review.
-- Role names and exception blocking rules are illustrative; map them to local practice. In particular, an issue may block only the affected action, not unrelated treatment; the small model blocks its own routine path only. Emergency escalation must be independent of billing, identification and documentation.
-- In-memory tests do not simulate database transactions, real concurrency, actual clinical calculations, stock quantities, FHIR/HL7/DICOM exchanges, identity matching, browsers, or access-control infrastructure. The 844 acceptance scenarios are written specifications, not executed tests.
-- The model assumes a single synthetic record, facility and tenant. It cannot prove isolation in a deployed system. It tests scope rejection, not identity provider integration.
-- Candidate standards editions, local regulatory obligations and terminology licenses have not been independently verified. Require approved local clinical content and specialist review before activating clinical logic.
-- Claude Code installation and skill invocation have not been executed in a real Claude Code environment. Formal clinical safety, security, accessibility and production release approvals remain open.
-- No GitHub update attempted in this audit.
+## Defects caught during release testing
 
-## Required follow-on evidence
-For each actual implementation: trace requirement to code, schema and tests; verify workflow exceptions and concurrency against synthetic fixtures; obtain local clinical/operational review; record standards versions, evidence, reviewer and release decision. Do not represent this package as gap-free or clinically validated.
+| Reproduction | Implemented result |
+| --- | --- |
+| Review the result of one of two outpatient orders and attempt to close the encounter. | Closure requires every order to have a reviewed result or an assigned follow-up. The same result version cannot clear two different orders. |
+| Refuse handover of a nursing task during an unresolved escalation. | Refusal restores the appropriate escalation or reassessment state. The outstanding concern stays visible to the original owner. |
+| Withdraw a signed discharge before physical departure. | The withdrawal must identify the signed summary. Both the clinical-documentation and admission/discharge/transfer workflows receive the recall. |
+| Retry the same physical pharmacy supply under a different command key or from a second workflow record. | The scoped business identifier prevents a duplicate issue. Trusted stock and prescription-line balances are checked and updated in the same transaction as the event. |
+| Acknowledge pharmacy pickup using an earlier partial supply, another record’s issue or an unknown receipt. | Only this record’s committed final supply can complete pickup. An exact acknowledgment replay is side-effect-free. |
+| Change command payload, role or purpose while replaying a receipt. | Authorization and request identity are rechecked. A denied replay leaves the record, outgoing notifications and committed effects intact. |
+| Use a different aggregate to record the same medication occurrence or blood issue receipt again. | Scoped effect identifiers reject the duplicated physical occurrence in the tested administration and issue paths. |
+| Supply an invalid timezone offset, a malformed URI escape or an identifier with a trailing newline. | The typed command contract and reference validation reject the malformed input. |
+
+## Scope that requires evidence from an adopter
+
+| Decision | Accountable reviewer and evidence |
+| --- | --- |
+| Facility clinical approval | The hospital medical director and the responsible clinical services review the actual deployed protocols, staff privileges, medication and blood policies, critical-result procedures and downtime process. Record a facility, protocol version, named reviewers, date and decision. |
+| Cameroon configuration | The adopting organization verifies locally approved tariffs, payer agreements, professional credentials, treatment and consent rules, records retention, reporting obligations, terminology licenses and applicable accounting regime. The library supplies software contracts and source mappings. |
+| End-to-end product or partner acceptance | Exercise representative records on the target application with its actual identity provider, database, laboratory, pharmacy, ADT, imaging and exchange adapters. Capture sender/receiver evidence, retries, race outcomes, version handling and failover. |
+| Human usability and accessibility | Clinical staff and accessibility reviewers execute representative work on the rendered application using its supported devices, language, keyboard, screen reader and network conditions. |
+| Live model response quality | The native Claude Code installation and inventory were exercised without model authentication. Any claim about reasoning quality on a live Claude model requires a configured, authorized model session and representative tasks. |
+| Facility release or standards certification | Attach the approval and partner conformance results to the exact application build and policy package. No hospital sign-off, blanket standards certification or connection to live patient data is recorded here. |
+
+A stated outcome in the reference statechart may lead to a later correction, return or reopening. Execute any new facility pathway against real business ownership and signed policy before incorporating it. The repository's runnable checks use only synthetic records.

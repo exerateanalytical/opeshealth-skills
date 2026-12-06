@@ -1,0 +1,320 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "closed",
+    "reversed",
+    "rejected"
+  ],
+  "fields": {
+    "journal_id": [
+      "id",
+      "Journal",
+      "Stable posting identifier in the entity ledger."
+    ],
+    "source_event": [
+      "id",
+      "Financial event",
+      "Unique source event including originating subsystem."
+    ],
+    "period_id": [
+      "id",
+      "Accounting period",
+      "Entity accounting period selected by posting date."
+    ],
+    "currency": [
+      "code",
+      "Ledger currency",
+      "Approved currency for the balanced postings."
+    ],
+    "debit": [
+      "positive-decimal",
+      "Total debit",
+      "Exact positive sum of debit lines calculated by the ledger."
+    ],
+    "credit": [
+      "positive-decimal",
+      "Total credit",
+      "Exact positive sum of credit lines calculated by the ledger."
+    ],
+    "evidence_id": [
+      "id",
+      "Reconciliation evidence",
+      "Support for the independent reconciliation or period close."
+    ],
+    "reversal_id": [
+      "id",
+      "Reversal journal",
+      "New balanced journal referring to the original entry."
+    ],
+    "reason": [
+      "text",
+      "Decision reason",
+      "Explanation accompanying return, rejection or reversal."
+    ]
+  },
+  "actions": [
+    [
+      "prepare_journal",
+      [
+        "draft",
+        "returned"
+      ],
+      "prepared",
+      "accountant",
+      [
+        "journal_id",
+        "source_event",
+        "period_id",
+        "currency"
+      ]
+    ],
+    [
+      "submit_balanced",
+      [
+        "prepared"
+      ],
+      "in_review",
+      "accountant",
+      [
+        "debit",
+        "credit"
+      ]
+    ],
+    [
+      "return_for_correction",
+      [
+        "in_review"
+      ],
+      "returned",
+      "finance approver",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "post_journal",
+      [
+        "in_review"
+      ],
+      "posted",
+      "finance approver",
+      [
+        "journal_id",
+        "period_id",
+        "debit",
+        "credit"
+      ]
+    ],
+    [
+      "reconcile_journal",
+      [
+        "posted"
+      ],
+      "reconciled",
+      "reconciliation officer",
+      [
+        "evidence_id"
+      ]
+    ],
+    [
+      "close_period_entry",
+      [
+        "reconciled"
+      ],
+      "closed",
+      "controller",
+      [
+        "period_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "post_reversal",
+      [
+        "posted",
+        "reconciled",
+        "closed"
+      ],
+      "reversed",
+      "controller",
+      [
+        "reversal_id",
+        "period_id",
+        "reason",
+        "debit",
+        "credit"
+      ]
+    ],
+    [
+      "reject_draft",
+      [
+        "prepared",
+        "returned"
+      ],
+      "rejected",
+      "accountant",
+      [
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Journal preparation",
+      "accountant",
+      [
+        "journal_id",
+        "source_event",
+        "period_id",
+        "currency",
+        "debit",
+        "credit",
+        "reason"
+      ],
+      [
+        "prepare_journal",
+        "submit_balanced",
+        "reject_draft"
+      ],
+      "Display line details and the recomputed debit and credit totals in a fixed amount column. Flag an unknown account or closed period before submission."
+    ],
+    [
+      "Approval desk",
+      "finance approver",
+      [
+        "journal_id",
+        "period_id",
+        "debit",
+        "credit",
+        "reason"
+      ],
+      [
+        "post_journal",
+        "return_for_correction"
+      ],
+      "Show preparer identity, source evidence, open period status and prior versions next to approval controls."
+    ],
+    [
+      "Period and adjusting journals",
+      "controller",
+      [
+        "period_id",
+        "evidence_id",
+        "reversal_id",
+        "reason",
+        "debit",
+        "credit"
+      ],
+      [
+        "close_period_entry",
+        "post_reversal"
+      ],
+      "Show original and compensating entries together. Posting an adjustment after closure requires a separately open period."
+    ],
+    [
+      "Source reconciliation",
+      "reconciliation officer",
+      [
+        "evidence_id",
+        "journal_id"
+      ],
+      [
+        "reconcile_journal"
+      ],
+      "Compare source event, posted lines and settlement references. Leave unexplained differences in the active queue."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hospital-billing",
+      "post_journal",
+      "Return the immutable journal ID to the originating billing document when applicable; persist unmatched source events for reconciliation."
+    ],
+    [
+      "clinical-audit-trails",
+      "post_reversal",
+      "Record the correction link and approval identity, then verify the audit receipt without repeating the posting."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Balanced posting and close",
+      [
+        "prepare_journal",
+        "submit_balanced",
+        "post_journal",
+        "reconcile_journal",
+        "close_period_entry"
+      ],
+      "closed"
+    ],
+    [
+      "Return and reverse",
+      [
+        "prepare_journal",
+        "submit_balanced",
+        "return_for_correction",
+        "prepare_journal",
+        "submit_balanced",
+        "post_journal",
+        "post_reversal"
+      ],
+      "reversed"
+    ]
+  ],
+  "sources": [
+    [
+      "OHADA AUDCIF and revised SYSCOHADA",
+      "https://www.ohada.org/en/publication-of-a-new-uniform-act-on-accounting-law-and-financial-reporting-uaafr/",
+      "Source for the regional accounting framework. Establish the facility entity type, applicable regime and approved chart with its accountant."
+    ]
+  ],
+  "rules": [
+    "Balance each posting in its accounting currency from ledger lines. Validate chart, period and source identity against authoritative records before posting.",
+    "Reject self-approval. Preserve posted entries, acknowledge source events and issue new numbered reversing entries in an open period."
+  ],
+  "guards": {
+    "submit_balanced": [
+      [
+        "same",
+        "debit",
+        "credit"
+      ]
+    ],
+    "post_journal": [
+      [
+        "same",
+        "debit",
+        "credit"
+      ]
+    ],
+    "post_reversal": [
+      [
+        "same",
+        "debit",
+        "credit"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "journal_id",
+    "source_event",
+    "currency"
+  ],
+  "independent_of": {
+    "post_journal": [
+      "submit_balanced"
+    ],
+    "post_reversal": [
+      "post_journal"
+    ]
+  },
+  "entity": "Journal",
+  "title": "Hospital Accounting",
+  "inherited_requirements": [
+    "Debit equals credit",
+    "no deletion of posted entries",
+    "segregation of duties",
+    "Exact decimal balanced entries; closed periods protected; reverse rather than mutate posted journals; segregate posting and approval."
+  ]
+}

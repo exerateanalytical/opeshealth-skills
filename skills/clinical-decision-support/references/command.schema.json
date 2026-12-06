@@ -1,0 +1,484 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "author"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "$ref": "#/$defs/rule_id"
+            },
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "author_id": {
+              "$ref": "#/$defs/author_id"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "rule_id",
+            "rule_version",
+            "author_id",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_failure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "test_run_id": {
+              "$ref": "#/$defs/test_run_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "rule_version",
+            "test_run_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "test_run_id": {
+              "$ref": "#/$defs/test_run_id"
+            },
+            "passed": {
+              "$ref": "#/$defs/passed"
+            }
+          },
+          "required": [
+            "rule_version",
+            "test_run_id",
+            "passed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "request_revision"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "reviewer_id": {
+              "$ref": "#/$defs/reviewer_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "rule_version",
+            "reviewer_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "approve"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            },
+            "test_run_id": {
+              "$ref": "#/$defs/test_run_id"
+            },
+            "author_id": {
+              "$ref": "#/$defs/author_id"
+            },
+            "reviewer_id": {
+              "$ref": "#/$defs/reviewer_id"
+            },
+            "approval_id": {
+              "$ref": "#/$defs/approval_id"
+            },
+            "passed": {
+              "$ref": "#/$defs/passed"
+            }
+          },
+          "required": [
+            "rule_version",
+            "evidence_id",
+            "test_run_id",
+            "author_id",
+            "reviewer_id",
+            "approval_id",
+            "passed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "activate"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "approval_id": {
+              "$ref": "#/$defs/approval_id"
+            },
+            "deployment_id": {
+              "$ref": "#/$defs/deployment_id"
+            }
+          },
+          "required": [
+            "rule_version",
+            "approval_id",
+            "deployment_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "review_monitoring"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "monitoring_id": {
+              "$ref": "#/$defs/monitoring_id"
+            }
+          },
+          "required": [
+            "rule_version",
+            "monitoring_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "suspend"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "incident_id": {
+              "$ref": "#/$defs/incident_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "rule_version",
+            "incident_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "retire"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_version": {
+              "$ref": "#/$defs/rule_version"
+            },
+            "deployment_id": {
+              "$ref": "#/$defs/deployment_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "rule_version",
+            "deployment_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "abandon"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "rule_id": {
+              "$ref": "#/$defs/rule_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "rule_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "rule_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Knowledge artifact",
+      "description": "Canonical artifact identity, owner and intended use."
+    },
+    "rule_version": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Rule release version",
+      "description": "Immutable version containing approved logic, evidence and input dependencies."
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Evidence dossier",
+      "description": "Link to applicable guideline edition, population, exclusions and local review."
+    },
+    "test_run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Verification run",
+      "description": "Identify reproducible positive, negative, boundary and missing-data scenarios and outputs."
+    },
+    "passed": {
+      "type": "boolean",
+      "title": "Verification complete",
+      "description": "Derive from the signed run against the exact version."
+    },
+    "author_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Author identity",
+      "description": "Resolve from signed artifact provenance."
+    },
+    "reviewer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reviewer identity",
+      "description": "Resolve from authenticated approval and applicable independent reviewer privileges."
+    },
+    "approval_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Approval decision",
+      "description": "Facility/policy-scoped sign-off for exact rule digest and deployment scope."
+    },
+    "deployment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Activation receipt",
+      "description": "Trace environments, rule digest, previous version and rollout state."
+    },
+    "incident_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Safety incident",
+      "description": "Trace evidence of invalid behavior, review and affected contexts."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Reason",
+      "description": "Document failed testing, withdrawal, remediation or suspension."
+    },
+    "monitoring_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Monitoring observations",
+      "description": "Track ignored alerts, overrides, input coverage, latency and reviewer assessment without routine patient-identifying telemetry."
+    }
+  }
+}

@@ -1,161 +1,385 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "integration engineer sees authorized pending FHIRExchange records",
+      "title": "Partner and payload",
+      "role": "integration engineer",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "discover capability",
-      "purpose": "Perform discover capability on FHIRExchange",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate profile",
-      "purpose": "Perform validate profile on FHIRExchange",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "authorize",
-      "purpose": "Perform authorize on FHIRExchange",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "submit",
-      "purpose": "Perform submit on FHIRExchange",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "handle response",
-      "purpose": "Perform handle response on FHIRExchange",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile",
-      "purpose": "Perform reconcile on FHIRExchange",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry.",
-      "fields": [
-        "resource_type",
-        "resource_id",
+        "endpoint_id",
+        "capability_version",
         "profile_uri",
-        "version",
-        "correlation_id"
+        "validation_id",
+        "reason"
       ],
       "actions": [
-        "remote_rejection",
-        "reconcile_exchange"
+        "bind_partner",
+        "validate_payload",
+        "reject_payload"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show deployed FHIR and guide versions alongside validation feedback. Link to restricted evidence and retain the rejected payload revision."
+    },
+    {
+      "title": "Delivery reconciliation",
+      "role": "integration reviewer",
+      "fields": [
+        "request_key",
+        "reconciliation_id",
+        "write_absent",
+        "outcome_id",
+        "remote_confirmed",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "confirm_by_lookup",
+        "authorize_retry",
+        "record_rejection"
+      ],
+      "interaction": "List ambiguous writes separately from definite failures. Show destination, correlation and version side by side, with retry available after reconciliation."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
+  "service_actions": [
+    "deliver_request",
+    "confirm_response",
+    "mark_uncertain"
   ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "resource_type",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "field_dictionary": {
+    "endpoint_id": {
+      "label": "Partner endpoint",
+      "definition": "Reference to a configured partner and tenant routing record.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "bind_partner"
+      ]
     },
-    {
-      "key": "resource_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "capability_version": {
+      "label": "Capability snapshot",
+      "definition": "Pinned capability statement snapshot, with supported operations and FHIR version.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "bind_partner"
+      ]
     },
-    {
-      "key": "profile_uri",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "profile_uri": {
+      "label": "Canonical profile URI",
+      "definition": "Implementation guide profile including separately pinned package and version in the validation report.",
+      "type": "uri",
+      "constraints": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=-])+(?![\\s\\S])"
+      },
+      "required_by": [
+        "validate_payload"
+      ]
     },
-    {
-      "key": "version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "validation_id": {
+      "label": "Validation evidence",
+      "definition": "Reference to the profile, terminology and resource validation report for the exact payload digest.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "validate_payload",
+        "reject_payload"
+      ]
     },
-    {
-      "key": "correlation_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "request_key": {
+      "label": "Delivery key",
+      "definition": "Application-scoped immutable request identity reused when checking an uncertain outcome.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "deliver_request",
+        "mark_uncertain",
+        "authorize_retry"
+      ]
+    },
+    "release_authorized": {
+      "label": "Release authorization",
+      "definition": "Current server policy decision for the intended partner, patient and operation.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "deliver_request"
+      ]
+    },
+    "outcome_id": {
+      "label": "Response evidence",
+      "definition": "Restricted reference to the HTTP response, OperationOutcome when available and resource version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_response",
+        "record_rejection"
+      ]
+    },
+    "reconciliation_id": {
+      "label": "Reconciliation evidence",
+      "definition": "Read-back or partner evidence resolving the outcome of this exact logical operation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_by_lookup",
+        "authorize_retry"
+      ]
+    },
+    "write_absent": {
+      "label": "Absence confirmed",
+      "definition": "Partner reconciliation confirms no committed write for the original logical operation.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "authorize_retry"
+      ]
+    },
+    "remote_confirmed": {
+      "label": "Remote effect verified",
+      "definition": "Correlated response or read-back confirms the intended effect.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "confirm_response",
+        "confirm_by_lookup"
+      ]
+    },
+    "reason": {
+      "label": "Rejection reason",
+      "definition": "Locally maintained, nonidentifying failure code.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "reject_payload",
+        "mark_uncertain",
+        "record_rejection"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "bind_partner",
+      "role": "integration engineer",
+      "required": [
+        "endpoint_id",
+        "capability_version"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "bound",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "validate_payload",
+      "role": "integration engineer",
+      "required": [
+        "profile_uri",
+        "validation_id"
+      ],
+      "available_from": [
+        "bound"
+      ],
+      "result_state": "prepared",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_payload",
+      "role": "integration engineer",
+      "required": [
+        "validation_id",
+        "reason"
+      ],
+      "available_from": [
+        "bound",
+        "prepared"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "deliver_request",
+      "role": "interface service",
+      "required": [
+        "request_key",
+        "release_authorized"
+      ],
+      "available_from": [
+        "prepared"
+      ],
+      "result_state": "awaiting_response",
+      "server_rules": [
+        [
+          "eq",
+          "release_authorized",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_response",
+      "role": "interface service",
+      "required": [
+        "outcome_id",
+        "remote_confirmed"
+      ],
+      "available_from": [
+        "awaiting_response"
+      ],
+      "result_state": "confirmed",
+      "server_rules": [
+        [
+          "eq",
+          "remote_confirmed",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "mark_uncertain",
+      "role": "interface service",
+      "required": [
+        "request_key",
+        "reason"
+      ],
+      "available_from": [
+        "awaiting_response"
+      ],
+      "result_state": "uncertain",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_by_lookup",
+      "role": "integration reviewer",
+      "required": [
+        "reconciliation_id",
+        "remote_confirmed"
+      ],
+      "available_from": [
+        "uncertain"
+      ],
+      "result_state": "confirmed",
+      "server_rules": [
+        [
+          "eq",
+          "remote_confirmed",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "authorize_retry",
+      "role": "integration reviewer",
+      "required": [
+        "request_key",
+        "reconciliation_id",
+        "write_absent"
+      ],
+      "available_from": [
+        "uncertain"
+      ],
+      "result_state": "prepared",
+      "server_rules": [
+        [
+          "eq",
+          "write_absent",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_rejection",
+      "role": "integration reviewer",
+      "required": [
+        "outcome_id",
+        "reason"
+      ],
+      "available_from": [
+        "awaiting_response",
+        "uncertain"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

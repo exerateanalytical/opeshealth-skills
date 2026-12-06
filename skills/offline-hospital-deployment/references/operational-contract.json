@@ -1,105 +1,32 @@
 {
-  "version": "1.2.0",
-  "entity": "Deployment",
-  "required_context_keys": [
-    "release_id",
-    "artifact_hash",
-    "backup_id",
-    "migration_version"
+  "version": "2.0.0",
+  "defined_events": [
+    "offline-hospital-deployment.verify_media",
+    "offline-hospital-deployment.reject_media",
+    "offline-hospital-deployment.prove_recovery",
+    "offline-hospital-deployment.apply_migration",
+    "offline-hospital-deployment.record_partial_migration",
+    "offline-hospital-deployment.pass_local_checks",
+    "offline-hospital-deployment.accept_release",
+    "offline-hospital-deployment.apply_forward_fix",
+    "offline-hospital-deployment.restore_checkpoint",
+    "offline-hospital-deployment.verify_restored_site",
+    "offline-hospital-deployment.halt_recovery"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "migration or restore failure",
-    "review_owner": "deployment lead",
-    "recovery_checkpoint": "backup",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "offline-hospital-deployment.pass_local_checks",
+      "consumer": "clinical-workflow-testing",
+      "responsibility": "Request independent essential-workflow review on the exact installed build, record acknowledgment and preserve any unresolved downtime case for reconciliation."
+    },
+    {
+      "event_type": "offline-hospital-deployment.reject_media",
+      "consumer": "healthcare-data-security",
+      "responsibility": "Quarantine the candidate and deliver the integrity event with the bundle revision. Reconcile any missed alert without retrying the rejected installation."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "migration_or_restore_failure",
-    "resolution": "verify_recovery",
-    "reporter_role": "platform engineer",
-    "reviewer_role": "deployment reviewer",
-    "required_resolution_fields": [
-      "release_id",
-      "artifact_hash",
-      "backup_id",
-      "migration_version"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "inventory_environment",
-      "verify_signed_artifacts",
-      "backup",
-      "install",
-      "run_migration",
-      "test_restore",
-      "accept"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Verify signed artifacts and tested backup before migration; rollback or forward fix per migration design; no production data in diagnostics; test offline operation."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "healthcare-data-security",
-    "clinical-workflow-testing"
-  ],
-  "integration_contract": {
-    "event_type": "offline-hospital-deployment.exception_resolved",
-    "consumers": [
-      "healthcare-data-security",
-      "clinical-workflow-testing"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

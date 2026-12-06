@@ -1,51 +1,43 @@
 ---
 name: dicom-pacs-integration
-description: Implement, audit and test dicom pacs integration workflows for healthcare software; use when designing ImagingStudy lifecycle, permissions, screens or integration.
+description: "Design, implement or audit dicom pacs integration in hospital software. Use for ImagingStudy records, ingest and commitment monitor, or tasks such as match order, hold unmatched, stage instance."
 ---
-# Dicom Pacs Integration
 
-Primary actor: imaging administrator. Domain entity: ImagingStudy.
+# DICOM PACS Integration
 
-## Workflow
-1. resolve order.
-2. create worklist.
-3. receive instances.
-4. validate UIDs.
-5. store.
-6. retrieve.
-7. reconcile.
+Inspect the existing ImagingStudy model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Non-negotiable invariants
-- Never overwrite conflicting instance
-- access logged
-- preserve study identifiers
+## Decisions to preserve
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+- A different file digest can represent an alternate transfer syntax. Preserve both inputs and compare semantic content under the documented reconciliation policy before classifying a conflict.
+- Reject cross-patient or cross-study collisions until resolved. Never overwrite the retained object. Deduplicate a byte-identical replay within its verified scope without duplicating commitment work.
+- An accepted storage request is distinct from a positive storage commitment for every referenced SOP instance. Track mixed success per instance, verify retrieval, and require the configured retention policy before source cleanup.
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+## Use on a project
+
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Storage commitment and retrieval.** match order → stage instance → request commitment → confirm commitment → verify retrieval. Expected outcome: `reconciled`.
+- **UID conflict reviewed and rejected.** match order → stage instance → quarantine conflict → reject instance. Expected outcome: `rejected`.
+
+## Handoffs
+
+- On `verify_retrieval`, coordinate with `radiology-information-system`. Report study and instance availability to the modality worklist. Reconcile missing instances against acquisition evidence.
+- On `approve_resolution`, coordinate with `clinical-audit-trails`. Record reviewer, decision and affected identifiers. Audit retries by correlation identifier and preserve the original representations.
 
 ## References
-- Candidate standards: DICOM PS3;DICOMweb. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately.
-- Report `uid_content_conflict`; resolve via `resolve_quarantine` by imaging administrator. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: radiology-information-system. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

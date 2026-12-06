@@ -1,0 +1,336 @@
+{
+  "initial": "new",
+  "terminal": [
+    "released",
+    "withdrawn"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "signature_id": [
+      "id",
+      "Attestation",
+      "Authenticated attestation bound to actor, content hash and version."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "document_id": [
+      "id",
+      "Document identity",
+      "Stable series identifier scoped to patient and visit."
+    ],
+    "draft_id": [
+      "id",
+      "Draft revision",
+      "Editable draft version used for conflict detection and authorized handover."
+    ],
+    "previous_id": [
+      "id",
+      "Prior signed version",
+      "Signed predecessor referenced by a replacement or amendment."
+    ],
+    "new_id": [
+      "id",
+      "New signed version",
+      "Distinct immutable document revision with its own author, time and attestation."
+    ],
+    "amendment_kind": [
+      "enum:addendum|correction|entered_in_error",
+      "Amendment type",
+      "Classifies a delta to the original record, including wrong-patient documentation according to local policy."
+    ],
+    "recipient_id": [
+      "id",
+      "Authorized receiver",
+      "Current authorized consumer that requires a new or corrected version."
+    ]
+  },
+  "actions": [
+    [
+      "start_draft",
+      [
+        "new"
+      ],
+      "drafting",
+      "document author",
+      [
+        "patient_id",
+        "encounter_id",
+        "document_id"
+      ]
+    ],
+    [
+      "open_signed_amendment",
+      [
+        "new"
+      ],
+      "amending",
+      "document author",
+      [
+        "previous_id",
+        "amendment_kind",
+        "reason"
+      ]
+    ],
+    [
+      "save_draft",
+      [
+        "drafting"
+      ],
+      "drafting",
+      "document author",
+      [
+        "draft_id"
+      ]
+    ],
+    [
+      "submit_for_attestation",
+      [
+        "drafting"
+      ],
+      "reviewing",
+      "document author",
+      [
+        "draft_id"
+      ]
+    ],
+    [
+      "request_revision",
+      [
+        "reviewing"
+      ],
+      "drafting",
+      "attesting clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "sign_record",
+      [
+        "reviewing"
+      ],
+      "signed",
+      "attesting clinician",
+      [
+        "new_id",
+        "signature_id"
+      ]
+    ],
+    [
+      "sign_amendment",
+      [
+        "amending"
+      ],
+      "signed",
+      "attesting clinician",
+      [
+        "previous_id",
+        "new_id",
+        "signature_id",
+        "reason"
+      ]
+    ],
+    [
+      "publish_version",
+      [
+        "signed"
+      ],
+      "distributing",
+      "records service",
+      [
+        "new_id"
+      ]
+    ],
+    [
+      "retry_recipient",
+      [
+        "distributing"
+      ],
+      "distributing",
+      "records service",
+      [
+        "new_id",
+        "recipient_id"
+      ]
+    ],
+    [
+      "confirm_release",
+      [
+        "distributing"
+      ],
+      "released",
+      "records service",
+      [
+        "new_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "withdraw_draft",
+      [
+        "drafting",
+        "reviewing",
+        "amending"
+      ],
+      "withdrawn",
+      "document author",
+      [
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Clinical note editor",
+      "document author",
+      [
+        "patient_id",
+        "encounter_id",
+        "document_id",
+        "draft_id",
+        "previous_id",
+        "amendment_kind",
+        "reason"
+      ],
+      [
+        "start_draft",
+        "open_signed_amendment",
+        "save_draft",
+        "submit_for_attestation",
+        "withdraw_draft"
+      ],
+      "Pin encounter and patient identity. Label unsigned content and show last local save, unsent edits and version conflicts without silently replacing another author's work."
+    ],
+    [
+      "Attestation queue",
+      "attesting clinician",
+      [
+        "draft_id",
+        "new_id",
+        "previous_id",
+        "signature_id",
+        "reason"
+      ],
+      [
+        "request_revision",
+        "sign_record",
+        "sign_amendment"
+      ],
+      "Present full text, signer role and version. For an addendum show the prior document beside a separate proposed entry."
+    ],
+    [
+      "Distribution",
+      "records service",
+      [
+        "new_id",
+        "recipient_id",
+        "receipt_id"
+      ],
+      [
+        "publish_version",
+        "retry_recipient",
+        "confirm_release"
+      ],
+      "Display delivery state per authorized recipient. Retry only the failed recipient and keep the failed attempt's correlation data."
+    ]
+  ],
+  "handoffs": [
+    [
+      "health-information-exchange",
+      "publish_version",
+      "Disclose only to authorized participants for the applicable purpose. Deliver predecessor and new version identifiers for corrections and retain per-recipient receipts."
+    ],
+    [
+      "clinical-audit-trails",
+      "sign_amendment",
+      "Append attestation metadata and predecessor linkage. Verify content hash separately and avoid copying narrative into debug logs."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Draft returned and signed",
+      [
+        "start_draft",
+        "save_draft",
+        "submit_for_attestation",
+        "request_revision",
+        "save_draft",
+        "submit_for_attestation",
+        "sign_record",
+        "publish_version",
+        "confirm_release"
+      ],
+      "released"
+    ],
+    [
+      "Amend a previously signed note",
+      [
+        "open_signed_amendment",
+        "sign_amendment",
+        "publish_version",
+        "retry_recipient",
+        "confirm_release"
+      ],
+      "released"
+    ],
+    [
+      "Withdraw draft",
+      [
+        "start_draft",
+        "withdraw_draft"
+      ],
+      "withdrawn"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Composition",
+      "https://hl7.org/fhir/R4/composition.html",
+      "Maps structured clinical document identity, author, attestation and relationships."
+    ],
+    [
+      "HL7 FHIR R4 Patient",
+      "https://hl7.org/fhir/R4/patient.html",
+      "Maps patient identifiers, assigning systems and record links."
+    ]
+  ],
+  "rules": [
+    "A signed document is immutable. Create a separate linked correction action for a signed error. Retain original attributed content subject to applicable access and correction policy.",
+    "Before publishing, verify recipient authority and the exact signed content version. For wrong-chart content route to records/privacy review and reconcile all earlier deliveries without indiscriminate redistribution.",
+    "Specify local authorized authors and cosignature requirements. A silent auto-save is never an attestation."
+  ],
+  "guards": {
+    "sign_amendment": [
+      [
+        "different",
+        "previous_id",
+        "new_id"
+      ]
+    ]
+  },
+  "entity": "ClinicalNote",
+  "title": "Clinical Documentation",
+  "inherited_requirements": [
+    "Signed notes immutable",
+    "author and timestamp retained",
+    "no fabricated findings",
+    "Original signed content remains accessible; linked amendment preserves author, time and provenance; notify recipients when required."
+  ]
+}

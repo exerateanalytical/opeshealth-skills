@@ -1,154 +1,471 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "theatre coordinator sees authorized pending ProcedureCase records",
+      "title": "Theatre list",
+      "role": "theatre coordinator",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "schedule case",
-      "purpose": "Perform schedule case on ProcedureCase",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify consent",
-      "purpose": "Perform verify consent on ProcedureCase",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "confirm team and site",
-      "purpose": "Perform confirm team and site on ProcedureCase",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record safety checks",
-      "purpose": "Perform record safety checks on ProcedureCase",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "document procedure",
-      "purpose": "Perform document procedure on ProcedureCase",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "handover recovery",
-      "purpose": "Perform handover recovery on ProcedureCase",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Stop affected routine procedure until identity, site and consent discrepancy resolved; emergency policy requires documented authorized exception.",
-      "fields": [
-        "case_id",
-        "site",
-        "consent_id",
-        "checklist_version"
+        "case_id"
       ],
       "actions": [
-        "site_or_consent_mismatch",
-        "reverify_case"
+        "schedule_case",
+        "start_urgent_case"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show planned site, location and verified patient context; distinguish urgent unlisted cases from scheduled cases."
+    },
+    {
+      "title": "Team checklist",
+      "role": "theatre nurse",
+      "fields": [
+        "case_id",
+        "patient_id",
+        "policy_id",
+        "verification_id",
+        "discrepancy_id",
+        "reason",
+        "signout_id",
+        "handover_id",
+        "encounter_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "receive_case",
+        "hold_case",
+        "confirm_sign_in",
+        "record_sign_out"
+      ],
+      "interaction": "Show sign-in, time-out and sign-out as separate checkpoints. Display the unresolved discrepancy to the full authorized team. Never preselect a completed check."
+    },
+    {
+      "title": "Procedure verification",
+      "role": "responsible surgeon",
+      "fields": [
+        "review_id",
+        "discrepancy_id",
+        "timeout_id",
+        "reason",
+        "procedure_id",
+        "occurred_at"
+      ],
+      "actions": [
+        "resolve_hold",
+        "complete_time_out",
+        "reopen_verification",
+        "record_procedure",
+        "cancel_case"
+      ],
+      "interaction": "Require fresh verification after a material discrepancy or team/site change. Record actual procedure and times even when they differ from the schedule."
+    },
+    {
+      "title": "Recovery receipt",
+      "role": "recovery nurse",
+      "fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "accept_recovery"
+      ],
+      "interaction": "Display postoperative instructions, specimen disposition, counts and outstanding actions with named owners for handover."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "case_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "receive_case"
+      ]
     },
-    {
-      "key": "site",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "consent_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "policy_id": {
+      "label": "Approved policy version",
+      "definition": "Published, locally approved, in-scope policy version in force for this event.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_sign_in"
+      ]
     },
-    {
-      "key": "checklist_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "review_id": {
+      "label": "Review record",
+      "definition": "Signed decision record citing the evidence reviewed, responsible professional and issue version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "resolve_hold"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "hold_case",
+        "reopen_verification",
+        "cancel_case"
+      ]
+    },
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_sign_out",
+        "accept_recovery"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_recovery"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_procedure"
+      ]
+    },
+    "case_id": {
+      "label": "Theatre case",
+      "definition": "Scheduled or urgent case for one patient and responsible service.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "schedule_case",
+        "start_urgent_case",
+        "receive_case"
+      ]
+    },
+    "verification_id": {
+      "label": "Pre-procedure verification",
+      "definition": "Attributed verification of patient, planned procedure, site and consent evidence or the applicable documented emergency authority.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_sign_in"
+      ]
+    },
+    "timeout_id": {
+      "label": "Team time-out",
+      "definition": "Team-confirmed, contemporaneous checkpoint tied to the case, site and procedure.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "complete_time_out"
+      ]
+    },
+    "signout_id": {
+      "label": "Theatre sign-out",
+      "definition": "Completed local checklist record, including identified count or specimen discrepancies and assigned follow-up.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_sign_out"
+      ]
+    },
+    "procedure_id": {
+      "label": "Procedure record",
+      "definition": "Procedure actually performed, team, time, site, outcome and deviations.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_procedure"
+      ]
+    },
+    "discrepancy_id": {
+      "label": "Safety discrepancy",
+      "definition": "Named unresolved discrepancy recorded with its source and responsible reviewer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "hold_case",
+        "resolve_hold"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "schedule_case",
+      "role": "theatre coordinator",
+      "required": [
+        "case_id"
+      ],
+      "available_from": [
+        "requested"
+      ],
+      "result_state": "listed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "start_urgent_case",
+      "role": "theatre coordinator",
+      "required": [
+        "case_id"
+      ],
+      "available_from": [
+        "requested"
+      ],
+      "result_state": "verifying",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "receive_case",
+      "role": "theatre nurse",
+      "required": [
+        "case_id",
+        "patient_id"
+      ],
+      "available_from": [
+        "listed"
+      ],
+      "result_state": "verifying",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_case",
+      "role": "theatre nurse",
+      "required": [
+        "discrepancy_id",
+        "reason"
+      ],
+      "available_from": [
+        "verifying",
+        "checked"
+      ],
+      "result_state": "on_hold",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resolve_hold",
+      "role": "responsible surgeon",
+      "required": [
+        "review_id",
+        "discrepancy_id"
+      ],
+      "available_from": [
+        "on_hold"
+      ],
+      "result_state": "verifying",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_sign_in",
+      "role": "theatre nurse",
+      "required": [
+        "policy_id",
+        "verification_id"
+      ],
+      "available_from": [
+        "verifying"
+      ],
+      "result_state": "checked",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "complete_time_out",
+      "role": "responsible surgeon",
+      "required": [
+        "timeout_id"
+      ],
+      "available_from": [
+        "checked"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reopen_verification",
+      "role": "responsible surgeon",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "ready"
+      ],
+      "result_state": "verifying",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_procedure",
+      "role": "responsible surgeon",
+      "required": [
+        "procedure_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "ready"
+      ],
+      "result_state": "operated",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_sign_out",
+      "role": "theatre nurse",
+      "required": [
+        "signout_id",
+        "handover_id"
+      ],
+      "available_from": [
+        "operated"
+      ],
+      "result_state": "recovery_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_recovery",
+      "role": "recovery nurse",
+      "required": [
+        "receipt_id",
+        "handover_id"
+      ],
+      "available_from": [
+        "recovery_pending"
+      ],
+      "result_state": "recovered",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_case",
+      "role": "responsible surgeon",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "requested",
+        "listed",
+        "verifying",
+        "on_hold",
+        "checked",
+        "ready"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,161 +1,450 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "terminology steward sees authorized pending CodeSystemVersion records",
+      "title": "Source and licensing registry",
+      "role": "terminology steward",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "register source",
-      "purpose": "Perform register source on CodeSystemVersion",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify license",
-      "purpose": "Perform verify license on CodeSystemVersion",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "import version",
-      "purpose": "Perform import version on CodeSystemVersion",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate concepts",
-      "purpose": "Perform validate concepts on CodeSystemVersion",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "publish",
-      "purpose": "Perform publish on CodeSystemVersion",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "retire",
-      "purpose": "Perform retire on CodeSystemVersion",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance.",
-      "fields": [
-        "system_uri",
-        "version",
-        "code",
+        "source_uri",
+        "release_version",
         "license_id",
-        "expansion_id"
+        "entitled",
+        "review_id",
+        "publication_id",
+        "complete",
+        "issue_id",
+        "reason"
       ],
       "actions": [
-        "source_or_license_mismatch",
-        "review_import_quarantine"
+        "authorize_import",
+        "quarantine",
+        "publish_snapshot",
+        "deprecate_selectability",
+        "withdraw",
+        "reject_import"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Separate system URI, edition and version. Display licensing restrictions, publication scope, and impact on historic displays."
+    },
+    {
+      "title": "Snapshot ingestion",
+      "role": "terminology importer",
+      "fields": [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "page_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "stage_snapshot",
+        "append_page"
+      ],
+      "interaction": "Display source digest, snapshot identity, offsets or cursors and recorded coverage. Support retry of the same page without duplication."
+    },
+    {
+      "title": "Terminology validation",
+      "role": "terminology validator",
+      "fields": [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "complete",
+        "review_id"
+      ],
+      "actions": [
+        "validate_snapshot"
+      ],
+      "interaction": "Display malformed selectable codes, hierarchy, inactive/abstract flags, designations, unresolved mappings and consistency checks before publication."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "system_uri",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "source_uri": {
+      "label": "Source canonical URI",
+      "definition": "Authoritative identity of the code system or value set; allow only approved schemes and known source authorities.",
+      "type": "uri",
+      "constraints": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=-])+(?![\\s\\S])"
+      },
+      "required_by": [
+        "authorize_import",
+        "stage_snapshot",
+        "validate_snapshot",
+        "publish_snapshot",
+        "deprecate_selectability",
+        "withdraw"
+      ]
     },
-    {
-      "key": "version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "release_version": {
+      "label": "Source version",
+      "definition": "Pinned version as distributed, distinct from the software package version.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "authorize_import",
+        "stage_snapshot",
+        "validate_snapshot",
+        "publish_snapshot",
+        "deprecate_selectability",
+        "withdraw"
+      ]
     },
-    {
-      "key": "code",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "license_id": {
+      "label": "Use authorization record",
+      "definition": "Reviewed entitlement and allowed uses, languages and distribution scope.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_import"
+      ]
     },
-    {
-      "key": "license_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "entitled": {
+      "label": "Use permitted",
+      "definition": "Compute from current license and deployment context.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "authorize_import",
+        "publish_snapshot"
+      ]
     },
-    {
-      "key": "expansion_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "batch_id": {
+      "label": "Import attempt",
+      "definition": "Trace raw source checksum, import operation and retained provenance.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "stage_snapshot",
+        "append_page",
+        "validate_snapshot"
+      ]
+    },
+    "expansion_id": {
+      "label": "Expansion identity",
+      "definition": "Track a single consistent snapshot and the gather parameters used.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "stage_snapshot",
+        "append_page",
+        "validate_snapshot"
+      ]
+    },
+    "page_id": {
+      "label": "Expansion page",
+      "definition": "Idempotency key tied to snapshot, cursor or offset and content digest.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "append_page"
+      ]
+    },
+    "complete": {
+      "label": "Complete verified snapshot",
+      "definition": "Computed from page coverage or source completion evidence, stable identity and absence of quarantined coded concepts.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "validate_snapshot",
+        "publish_snapshot"
+      ]
+    },
+    "review_id": {
+      "label": "Release review",
+      "definition": "Versioned validator outcome, mapping and provenance evidence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "validate_snapshot",
+        "publish_snapshot",
+        "deprecate_selectability"
+      ]
+    },
+    "issue_id": {
+      "label": "Import discrepancy",
+      "definition": "Reference malformed coding, duplicate collision, mixed releases, translation or rights issue.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "quarantine",
+        "reject_import"
+      ]
+    },
+    "reason": {
+      "label": "Review or retirement reason",
+      "definition": "Record why an import was quarantined, retried, denied or retired.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "quarantine",
+        "deprecate_selectability",
+        "withdraw",
+        "reject_import"
+      ]
+    },
+    "publication_id": {
+      "label": "Snapshot publication receipt",
+      "definition": "Include source URI/version, content digest, activation time and cache invalidation receipt.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "publish_snapshot",
+        "withdraw"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "authorize_import",
+      "role": "terminology steward",
+      "required": [
+        "source_uri",
+        "release_version",
+        "license_id",
+        "entitled"
+      ],
+      "available_from": [
+        "proposed",
+        "quarantined"
+      ],
+      "result_state": "authorized",
+      "server_rules": [
+        [
+          "eq",
+          "entitled",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "stage_snapshot",
+      "role": "terminology importer",
+      "required": [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id"
+      ],
+      "available_from": [
+        "authorized"
+      ],
+      "result_state": "staging",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "append_page",
+      "role": "terminology importer",
+      "required": [
+        "batch_id",
+        "expansion_id",
+        "page_id"
+      ],
+      "available_from": [
+        "staging"
+      ],
+      "result_state": "staging",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "quarantine",
+      "role": "terminology steward",
+      "required": [
+        "issue_id",
+        "reason"
+      ],
+      "available_from": [
+        "proposed",
+        "authorized",
+        "staging",
+        "validated"
+      ],
+      "result_state": "quarantined",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "validate_snapshot",
+      "role": "terminology validator",
+      "required": [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "complete",
+        "review_id"
+      ],
+      "available_from": [
+        "staging"
+      ],
+      "result_state": "validated",
+      "server_rules": [
+        [
+          "eq",
+          "complete",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "publish_snapshot",
+      "role": "terminology steward",
+      "required": [
+        "source_uri",
+        "release_version",
+        "review_id",
+        "publication_id",
+        "entitled",
+        "complete"
+      ],
+      "available_from": [
+        "validated"
+      ],
+      "result_state": "published",
+      "server_rules": [
+        [
+          "eq",
+          "complete",
+          true
+        ],
+        [
+          "eq",
+          "entitled",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "deprecate_selectability",
+      "role": "terminology steward",
+      "required": [
+        "source_uri",
+        "release_version",
+        "review_id",
+        "reason"
+      ],
+      "available_from": [
+        "published"
+      ],
+      "result_state": "published",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw",
+      "role": "terminology steward",
+      "required": [
+        "source_uri",
+        "release_version",
+        "publication_id",
+        "reason"
+      ],
+      "available_from": [
+        "published"
+      ],
+      "result_state": "retired",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_import",
+      "role": "terminology steward",
+      "required": [
+        "issue_id",
+        "reason"
+      ],
+      "available_from": [
+        "quarantined",
+        "proposed"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

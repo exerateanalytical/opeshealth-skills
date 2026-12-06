@@ -1,104 +1,32 @@
 {
-  "version": "1.2.0",
-  "entity": "ICUEpisode",
-  "required_context_keys": [
-    "admission_id",
-    "device_id",
-    "observation_time",
-    "monitoring_plan_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "intensive-care.accept_referral",
+    "intensive-care.decline_referral",
+    "intensive-care.activate_monitoring",
+    "intensive-care.record_observation",
+    "intensive-care.report_interruption",
+    "intensive-care.record_fallback",
+    "intensive-care.verify_restoration",
+    "intensive-care.review_course",
+    "intensive-care.initiate_handover",
+    "intensive-care.defer_transfer",
+    "intensive-care.receive_handover"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "monitoring interruption",
-    "review_owner": "ICU clinician",
-    "recovery_checkpoint": "record_monitoring_plan",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "intensive-care.report_interruption",
+      "consumer": "nursing-workflows",
+      "responsibility": "Create an accountable task for the approved fallback monitoring method. Prompt human contact if the electronic route is unavailable."
+    },
+    {
+      "event_type": "intensive-care.receive_handover",
+      "consumer": "inpatient-management",
+      "responsibility": "Confirm transfer of clinical responsibility and reconcile location with ADT. Retain the ICU episode and observation provenance."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "monitoring_interruption",
-    "resolution": "restore_monitoring",
-    "reporter_role": "ICU clinician",
-    "reviewer_role": "icu clinician",
-    "required_resolution_fields": [
-      "admission_id",
-      "device_id",
-      "last_observation_time",
-      "backup_monitoring_plan"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "admit",
-      "record_monitoring_plan",
-      "capture_observations",
-      "review_trends",
-      "document_interventions",
-      "handover"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "nursing-workflows",
-    "clinical-decision-support"
-  ],
-  "integration_contract": {
-    "event_type": "intensive-care.exception_resolved",
-    "consumers": [
-      "nursing-workflows",
-      "clinical-decision-support"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

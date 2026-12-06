@@ -1,104 +1,29 @@
 {
-  "version": "1.2.0",
-  "entity": "Claim",
-  "required_context_keys": [
-    "claim_id",
-    "coverage_id",
-    "authorization_id",
-    "denial_code"
+  "version": "2.0.0",
+  "defined_events": [
+    "health-insurance.verify_coverage",
+    "health-insurance.record_authorization",
+    "health-insurance.submit_claim",
+    "health-insurance.record_denial",
+    "health-insurance.open_appeal",
+    "health-insurance.record_award",
+    "health-insurance.record_remittance",
+    "health-insurance.withdraw_claim"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "claim denial",
-    "review_owner": "claims reviewer",
-    "recovery_checkpoint": "validate",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "health-insurance.record_award",
+      "consumer": "hospital-billing",
+      "responsibility": "Billing updates payer responsibility after matching the claim version. An award leaves the cash balance unreconciled until remittance."
+    },
+    {
+      "event_type": "health-insurance.record_remittance",
+      "consumer": "hospital-accounting",
+      "responsibility": "Match remittance to bank and claim once. Unmatched receipts stay in suspense with a named reconciliation owner."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "claim_denied",
-    "resolution": "review_appeal",
-    "reporter_role": "claims officer",
-    "reviewer_role": "claims reviewer",
-    "required_resolution_fields": [
-      "claim_id",
-      "coverage_id",
-      "denial_code",
-      "appeal_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "verify_coverage",
-      "capture_authorization",
-      "prepare_claim",
-      "validate",
-      "submit",
-      "reconcile_response"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Track authorization separately from payment; preserve original claim and resubmission identifiers; reconcile partial adjudication and appeals."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "hospital-billing",
-    "hospital-accounting"
-  ],
-  "integration_contract": {
-    "event_type": "health-insurance.exception_resolved",
-    "consumers": [
-      "hospital-billing",
-      "hospital-accounting"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

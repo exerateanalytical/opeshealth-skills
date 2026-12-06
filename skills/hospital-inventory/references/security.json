@@ -1,97 +1,95 @@
 {
-  "primary_role": "storekeeper",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-inventory.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-inventory.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-inventory.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-inventory.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "receive goods",
-      "permission": "hospital-inventory.t01",
-      "role": "storekeeper"
-    },
-    {
-      "action": "inspect",
-      "permission": "hospital-inventory.t02",
-      "role": "storekeeper"
-    },
-    {
-      "action": "record lot",
-      "permission": "hospital-inventory.t03",
-      "role": "storekeeper"
-    },
-    {
-      "action": "store",
-      "permission": "hospital-inventory.t04",
-      "role": "storekeeper"
-    },
-    {
-      "action": "issue",
-      "permission": "hospital-inventory.t05",
-      "role": "storekeeper"
-    },
-    {
-      "action": "count",
-      "permission": "hospital-inventory.t06",
-      "role": "storekeeper"
-    },
-    {
-      "action": "reconcile",
-      "permission": "hospital-inventory.t07",
-      "role": "storekeeper"
-    },
-    {
-      "action": "expired_or_recalled_lot",
-      "permission": "hospital-inventory.report_exception",
-      "role": "storekeeper"
-    },
-    {
-      "action": "quarantine_lot",
-      "permission": "hospital-inventory.resolve_exception",
-      "role": "inventory controller"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "inventory controller",
+    "storekeeper"
+  ],
+  "permissions": [
+    {
+      "action": "receive_lot",
+      "permission": "hospital-inventory.receive_lot",
+      "role": "storekeeper"
+    },
+    {
+      "action": "release_lot",
+      "permission": "hospital-inventory.release_lot",
+      "role": "inventory controller"
+    },
+    {
+      "action": "issue_partial",
+      "permission": "hospital-inventory.issue_partial",
+      "role": "storekeeper"
+    },
+    {
+      "action": "issue_balance",
+      "permission": "hospital-inventory.issue_balance",
+      "role": "storekeeper"
+    },
+    {
+      "action": "quarantine",
+      "permission": "hospital-inventory.quarantine",
+      "role": "inventory controller"
+    },
+    {
+      "action": "return_supplier",
+      "permission": "hospital-inventory.return_supplier",
+      "role": "inventory controller"
+    },
+    {
+      "action": "dispose_lot",
+      "permission": "hospital-inventory.dispose_lot",
+      "role": "inventory controller"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "lot_id",
+    "item_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {
+    "receive_lot": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "issue_partial": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "issue_balance": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "return_supplier": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "dispose_lot": [
+      "stock_movement",
+      "movement_id"
+    ]
+  },
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

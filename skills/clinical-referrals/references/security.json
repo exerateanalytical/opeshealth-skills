@@ -1,92 +1,108 @@
 {
-  "primary_role": "referring clinician",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-referrals.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-referrals.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-referrals.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-referrals.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "document reason",
-      "permission": "clinical-referrals.t01",
-      "role": "referring clinician"
-    },
-    {
-      "action": "select destination",
-      "permission": "clinical-referrals.t02",
-      "role": "referring clinician"
-    },
-    {
-      "action": "verify consent basis",
-      "permission": "clinical-referrals.t03",
-      "role": "referring clinician"
-    },
-    {
-      "action": "send",
-      "permission": "clinical-referrals.t04",
-      "role": "referring clinician"
-    },
-    {
-      "action": "acknowledge receipt",
-      "permission": "clinical-referrals.t05",
-      "role": "referring clinician"
-    },
-    {
-      "action": "record outcome",
-      "permission": "clinical-referrals.t06",
-      "role": "referring clinician"
-    },
-    {
-      "action": "referral_rejected",
-      "permission": "clinical-referrals.report_exception",
-      "role": "referring clinician"
-    },
-    {
-      "action": "reroute_referral",
-      "permission": "clinical-referrals.resolve_exception",
-      "role": "referring clinician"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "receiving clinician",
+    "receiving coordinator",
+    "referral coordinator",
+    "referring clinician"
+  ],
+  "permissions": [
+    {
+      "action": "authorize_request",
+      "permission": "clinical-referrals.authorize_request",
+      "role": "referring clinician"
+    },
+    {
+      "action": "dispatch",
+      "permission": "clinical-referrals.dispatch",
+      "role": "referral coordinator"
+    },
+    {
+      "action": "retry_transport",
+      "permission": "clinical-referrals.retry_transport",
+      "role": "referral coordinator"
+    },
+    {
+      "action": "confirm_receipt",
+      "permission": "clinical-referrals.confirm_receipt",
+      "role": "receiving coordinator"
+    },
+    {
+      "action": "accept_request",
+      "permission": "clinical-referrals.accept_request",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "decline_request",
+      "permission": "clinical-referrals.decline_request",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "reroute",
+      "permission": "clinical-referrals.reroute",
+      "role": "referring clinician"
+    },
+    {
+      "action": "book_visit",
+      "permission": "clinical-referrals.book_visit",
+      "role": "receiving coordinator"
+    },
+    {
+      "action": "record_no_show",
+      "permission": "clinical-referrals.record_no_show",
+      "role": "receiving coordinator"
+    },
+    {
+      "action": "record_attendance",
+      "permission": "clinical-referrals.record_attendance",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "send_outcome",
+      "permission": "clinical-referrals.send_outcome",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "close_loop",
+      "permission": "clinical-referrals.close_loop",
+      "role": "referring clinician"
+    },
+    {
+      "action": "return_without_treatment",
+      "permission": "clinical-referrals.return_without_treatment",
+      "role": "referring clinician"
+    },
+    {
+      "action": "cancel_request",
+      "permission": "clinical-referrals.cancel_request",
+      "role": "referring clinician"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

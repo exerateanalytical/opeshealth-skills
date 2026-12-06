@@ -1,154 +1,390 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "triage nurse sees authorized pending TriageAssessment records",
+      "title": "Triage queue and assessment",
+      "role": "triage nurse",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "identify patient",
-      "purpose": "Perform identify patient on TriageAssessment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "screen emergency",
-      "purpose": "Perform screen emergency on TriageAssessment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record vitals",
-      "purpose": "Perform record vitals on TriageAssessment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "assign approved acuity",
-      "purpose": "Perform assign approved acuity on TriageAssessment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "route queue",
-      "purpose": "Perform route queue on TriageAssessment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reassess",
-      "purpose": "Perform reassess on TriageAssessment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Immediate emergency handover from any state without payment, permanent ID or routine vitals prerequisite; repeat assessment while waiting.",
-      "fields": [
-        "temporary_identity_id",
+        "patient_id",
         "encounter_id",
-        "escalation_time",
-        "receiving_team"
+        "observation_id",
+        "acuity",
+        "policy_id",
+        "queue_id",
+        "reassessment_id",
+        "occurred_at",
+        "reason"
       ],
       "actions": [
-        "emergency_detected",
-        "handover_emergency"
+        "start_assessment",
+        "record_observation",
+        "assign_priority",
+        "enqueue",
+        "reassess",
+        "escalate_now",
+        "left_before_seen",
+        "record_waiting_observation"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show emergency-call action from arrival even with provisional identity. Track waiting time, acuity version, outstanding reviews and unacknowledged calls. Preserve unknown or declined observations explicitly."
+    },
+    {
+      "title": "Emergency intake",
+      "role": "emergency clinician",
+      "fields": [
+        "receipt_id",
+        "patient_id",
+        "encounter_id",
+        "handover_id",
+        "destination_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "accept_emergency"
+      ],
+      "interaction": "Render emergency calls immediately. Distinguish an actual team handover from delivery of an electronic notification."
+    },
+    {
+      "title": "Consultation intake",
+      "role": "receiving clinician",
+      "fields": [
+        "receipt_id",
+        "queue_id"
+      ],
+      "actions": [
+        "call_for_consultation"
+      ],
+      "interaction": "Show the current priority and last reassessment; an unanswered call remains on the queue."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "temporary_identity_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "encounter_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_assessment"
+      ]
     },
-    {
-      "key": "escalation_time",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "observation_id": {
+      "label": "Observation",
+      "definition": "Time-stamped observation with source, units if quantitative, assessment context and status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_observation",
+        "record_waiting_observation"
+      ]
     },
-    {
-      "key": "receiving_team",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "policy_id": {
+      "label": "Approved policy version",
+      "definition": "Published, locally approved, in-scope policy version in force for this event.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assign_priority"
+      ]
+    },
+    "destination_id": {
+      "label": "Receiving service",
+      "definition": "Active authorized destination able to receive this referral or transfer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
+    },
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "call_for_consultation",
+        "accept_emergency"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "left_before_seen"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "left_before_seen"
+      ]
+    },
+    "acuity": {
+      "label": "Triage category",
+      "definition": "Clinician-selected category allowed by the versioned facility policy and the applicable patient group.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "assign_priority"
+      ]
+    },
+    "queue_id": {
+      "label": "Clinical queue",
+      "definition": "Authorized receiving team worklist for this patient's current intended service.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "enqueue"
+      ]
+    },
+    "reassessment_id": {
+      "label": "Reassessment entry",
+      "definition": "New time-stamped reassessment with identified assessor and reason; retain previous category history.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reassess"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "start_assessment",
+      "role": "triage nurse",
+      "required": [
+        "encounter_id"
+      ],
+      "available_from": [
+        "arrived"
+      ],
+      "result_state": "assessing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_observation",
+      "role": "triage nurse",
+      "required": [
+        "observation_id"
+      ],
+      "available_from": [
+        "assessing"
+      ],
+      "result_state": "assessing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "assign_priority",
+      "role": "triage nurse",
+      "required": [
+        "policy_id",
+        "acuity"
+      ],
+      "available_from": [
+        "assessing"
+      ],
+      "result_state": "classified",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "enqueue",
+      "role": "triage nurse",
+      "required": [
+        "queue_id"
+      ],
+      "available_from": [
+        "classified"
+      ],
+      "result_state": "waiting",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reassess",
+      "role": "triage nurse",
+      "required": [
+        "reassessment_id"
+      ],
+      "available_from": [
+        "waiting"
+      ],
+      "result_state": "assessing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "call_for_consultation",
+      "role": "receiving clinician",
+      "required": [
+        "receipt_id"
+      ],
+      "available_from": [
+        "waiting"
+      ],
+      "result_state": "seen",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "escalate_now",
+      "role": "triage nurse",
+      "required": [],
+      "available_from": [
+        "arrived",
+        "assessing",
+        "classified",
+        "waiting"
+      ],
+      "result_state": "emergency_called",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_emergency",
+      "role": "emergency clinician",
+      "required": [
+        "receipt_id"
+      ],
+      "available_from": [
+        "emergency_called"
+      ],
+      "result_state": "diverted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "left_before_seen",
+      "role": "triage nurse",
+      "required": [
+        "occurred_at",
+        "reason"
+      ],
+      "available_from": [
+        "arrived",
+        "assessing",
+        "classified",
+        "waiting"
+      ],
+      "result_state": "left",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_waiting_observation",
+      "role": "triage nurse",
+      "required": [
+        "observation_id"
+      ],
+      "available_from": [
+        "waiting"
+      ],
+      "result_state": "waiting",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

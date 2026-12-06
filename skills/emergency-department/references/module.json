@@ -1,0 +1,448 @@
+{
+  "initial": "arrived",
+  "terminal": [
+    "admitted",
+    "discharged",
+    "transferred",
+    "departed",
+    "death_recorded"
+  ],
+  "fields": {
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "observation_id": [
+      "id",
+      "Observation",
+      "Time-stamped observation with source, units if quantitative, assessment context and status."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "summary_id": [
+      "id",
+      "Summary version",
+      "Signed summary version associated with this episode. Preserve its predecessor."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "destination_id": [
+      "id",
+      "Receiving service",
+      "Active authorized destination able to receive this referral or transfer."
+    ],
+    "assessment_id": [
+      "id",
+      "Emergency assessment",
+      "Clinician-signed assessment entry tied to this emergency visit or provisional identity."
+    ],
+    "action_record_id": [
+      "id",
+      "Care event",
+      "Attributable event for care actually provided. Capture occurrence time separately from charting time."
+    ],
+    "disposition_id": [
+      "id",
+      "Disposition decision",
+      "Authorized decision with receiving service or discharge plan and follow-up ownership."
+    ],
+    "verification_id": [
+      "id",
+      "Verification of death",
+      "Signed verification record from a professional authorized at this facility. Bind to the exact patient and episode and record time as observed or otherwise established under local policy."
+    ],
+    "mortuary_handover_id": [
+      "id",
+      "Post-death custody handover",
+      "Authorized recipient, positive identity check or explicit provisional identity, transfer time and local custody record."
+    ]
+  },
+  "actions": [
+    [
+      "activate_response",
+      [
+        "arrived",
+        "waiting",
+        "assessing",
+        "observed"
+      ],
+      "responding",
+      "emergency nurse",
+      []
+    ],
+    [
+      "accept_arrival",
+      [
+        "arrived"
+      ],
+      "waiting",
+      "emergency nurse",
+      [
+        "encounter_id"
+      ]
+    ],
+    [
+      "assess",
+      [
+        "waiting",
+        "responding",
+        "observed"
+      ],
+      "assessing",
+      "emergency clinician",
+      [
+        "assessment_id"
+      ]
+    ],
+    [
+      "record_urgent_care",
+      [
+        "responding",
+        "assessing"
+      ],
+      "responding",
+      "emergency clinician",
+      [
+        "action_record_id"
+      ]
+    ],
+    [
+      "observe",
+      [
+        "assessing",
+        "responding"
+      ],
+      "observed",
+      "emergency clinician",
+      [
+        "observation_id"
+      ]
+    ],
+    [
+      "request_admission",
+      [
+        "assessing",
+        "responding",
+        "observed"
+      ],
+      "bed_pending",
+      "emergency clinician",
+      [
+        "disposition_id",
+        "destination_id"
+      ]
+    ],
+    [
+      "accept_ward_handover",
+      [
+        "bed_pending"
+      ],
+      "admitted",
+      "receiving ward clinician",
+      [
+        "receipt_id",
+        "handover_id"
+      ]
+    ],
+    [
+      "revoke_admission_request",
+      [
+        "bed_pending"
+      ],
+      "responding",
+      "emergency clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "transfer_out",
+      [
+        "assessing",
+        "responding",
+        "observed"
+      ],
+      "transfer_pending",
+      "emergency clinician",
+      [
+        "disposition_id",
+        "destination_id"
+      ]
+    ],
+    [
+      "confirm_external_handover",
+      [
+        "transfer_pending"
+      ],
+      "transferred",
+      "emergency clinician",
+      [
+        "receipt_id",
+        "handover_id"
+      ]
+    ],
+    [
+      "resume_care",
+      [
+        "transfer_pending"
+      ],
+      "responding",
+      "emergency clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "discharge",
+      [
+        "assessing",
+        "observed"
+      ],
+      "discharged",
+      "emergency clinician",
+      [
+        "disposition_id",
+        "summary_id"
+      ]
+    ],
+    [
+      "record_departure",
+      [
+        "waiting",
+        "responding",
+        "assessing",
+        "observed",
+        "bed_pending",
+        "transfer_pending"
+      ],
+      "departed",
+      "emergency clinician",
+      [
+        "occurred_at",
+        "reason"
+      ]
+    ],
+    [
+      "verify_death",
+      [
+        "waiting",
+        "responding",
+        "assessing",
+        "observed",
+        "bed_pending",
+        "transfer_pending"
+      ],
+      "post_death_care",
+      "emergency clinician",
+      [
+        "verification_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_post_death_handover",
+      [
+        "post_death_care"
+      ],
+      "death_recorded",
+      "custody handover officer",
+      [
+        "mortuary_handover_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Emergency arrivals",
+      "emergency nurse",
+      [
+        "encounter_id",
+        "patient_id"
+      ],
+      [
+        "activate_response",
+        "accept_arrival"
+      ],
+      "Provide an immediately accessible emergency call and a provisional visit banner. List unresolved identity and handover items while maintaining access to care."
+    ],
+    [
+      "Emergency course and disposition",
+      "emergency clinician",
+      [
+        "assessment_id",
+        "action_record_id",
+        "observation_id",
+        "disposition_id",
+        "destination_id",
+        "handover_id",
+        "receipt_id",
+        "summary_id",
+        "occurred_at",
+        "reason",
+        "verification_id"
+      ],
+      [
+        "assess",
+        "record_urgent_care",
+        "observe",
+        "request_admission",
+        "revoke_admission_request",
+        "transfer_out",
+        "confirm_external_handover",
+        "resume_care",
+        "discharge",
+        "record_departure",
+        "verify_death"
+      ],
+      "Keep assessment and bedside events chronological. Display separate decisions for admission, accepted handover and physical transfer. Preserve incomplete documentation after an unexpected departure."
+    ],
+    [
+      "Receiving ward handover",
+      "receiving ward clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ],
+      [
+        "accept_ward_handover"
+      ],
+      "Confirm patient and current location; show allergies, active needs and pending results before accepting responsibility."
+    ],
+    [
+      "Post-death handover",
+      "custody handover officer",
+      [
+        "mortuary_handover_id",
+        "patient_id",
+        "occurred_at"
+      ],
+      [
+        "record_post_death_handover"
+      ],
+      "Show verified identity and authorized disposition only. Track physical custody separately from the recorded time of death, including downtime reconciliation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "inpatient-management",
+      "request_admission",
+      "Return the accepted admission or explicit pending-capacity status. The emergency team retains ownership until bedside handover."
+    ],
+    [
+      "clinical-referrals",
+      "transfer_out",
+      "Register the receiving service and return acknowledgement. Track an unsuccessful transfer on the emergency board until resolved."
+    ],
+    [
+      "patient-discharge",
+      "discharge",
+      "Deliver the authorized plan, outstanding results ownership and follow-up. Reconcile failed delivery with an assigned task."
+    ],
+    [
+      "clinical-documentation",
+      "verify_death",
+      "File the signed verification with the correct encounter. Certification of cause and notifications follow local authority. Reconcile any rejected identity link before release to downstream parties."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Immediate care without registration",
+      [
+        "activate_response",
+        "record_urgent_care",
+        "assess",
+        "observe",
+        "discharge"
+      ],
+      "discharged"
+    ],
+    [
+      "Admission delayed and reassessed",
+      [
+        "accept_arrival",
+        "assess",
+        "request_admission",
+        "revoke_admission_request",
+        "assess",
+        "request_admission",
+        "accept_ward_handover"
+      ],
+      "admitted"
+    ],
+    [
+      "Transfer completed",
+      [
+        "activate_response",
+        "assess",
+        "transfer_out",
+        "confirm_external_handover"
+      ],
+      "transferred"
+    ],
+    [
+      "Departure before assessment",
+      [
+        "accept_arrival",
+        "record_departure"
+      ],
+      "departed"
+    ],
+    [
+      "Verified death and custody handover",
+      [
+        "activate_response",
+        "verify_death",
+        "record_post_death_handover"
+      ],
+      "death_recorded"
+    ]
+  ],
+  "sources": [
+    [
+      "WHO Interagency Integrated Triage Tool",
+      "https://www.who.int/tools/triage",
+      "Reference for facility selection and clinical approval of triage content. Local deployments must select the appropriate tool and version."
+    ],
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ]
+  ],
+  "rules": [
+    "Accept unidentified emergency presentations. Independent clinical response remains available when records, network or payment services are unavailable.",
+    "Track each bedside intervention as an attributed event. Never infer care from an order, timestamp advance or model transition.",
+    "Use a locally authorized verifying professional. Recording a verified death, certification of cause, custody transfer, notifications and physical bed release are distinct responsibilities. Never infer death from inactivity or an absent patient.",
+    "The emergency team owns boarding and failed transfers until the receiving team formally takes responsibility."
+  ],
+  "entity": "EmergencyVisit",
+  "title": "Emergency Department",
+  "inherited_requirements": [
+    "Do not block emergency care for payment",
+    "unknown identity supported",
+    "handover explicit",
+    "Immediate escalation without payment or permanent identity; never delay urgent care for missing routine policy."
+  ]
+}

@@ -1,154 +1,358 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "frontend engineer sees authorized pending ClinicalScreen records",
+      "title": "Task walkthrough",
+      "role": "clinical designer",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "identify task and role",
-      "purpose": "Perform identify task and role on ClinicalScreen",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "design screen",
-      "purpose": "Perform design screen on ClinicalScreen",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "implement tokens",
-      "purpose": "Perform implement tokens on ClinicalScreen",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "test responsive layout",
-      "purpose": "Perform test responsive layout on ClinicalScreen",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "test accessibility",
-      "purpose": "Perform test accessibility on ClinicalScreen",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review clinical usability",
-      "purpose": "Perform review clinical usability on ClinicalScreen",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Keep patient context visible and distinguish same-name patients; keyboard and focus tests; no color-only meaning, clipping, glow or page overflow.",
-      "fields": [
+        "task_id",
         "screen_id",
-        "role_id",
-        "viewport",
-        "test_evidence_id"
+        "patient_context",
+        "viewport"
       ],
       "actions": [
-        "patient_context_or_accessibility_failure",
-        "verify_remediation"
+        "scope_task"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Place task priority and synthetic patient identity before navigation and counts. Enumerate alternate queue states, small screens and correction actions."
+    },
+    {
+      "title": "Keyboard and zoom review",
+      "role": "accessibility reviewer",
+      "fields": [
+        "screen_id",
+        "viewport",
+        "keyboard_evidence",
+        "accessible"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "record_accessibility"
+      ],
+      "interaction": "Record actual focus destination, visible error text and reflow evidence at the tested zoom. Reserve fixed elements only when they leave focused controls visible."
+    },
+    {
+      "title": "Clinical review",
+      "role": "clinical task owner",
+      "fields": [
+        "task_id",
+        "finding_id",
+        "usability_evidence",
+        "task_passed"
+      ],
+      "actions": [
+        "accept_task",
+        "defer_candidate"
+      ],
+      "interaction": "Show conflicting patient context, severity, owner and residual findings. Preserve evidence links when the candidate is deferred."
+    },
+    {
+      "title": "Candidate revisions",
+      "role": "frontend engineer",
+      "fields": [
+        "screen_id",
+        "viewport",
+        "fix_id",
+        "finding_id"
+      ],
+      "actions": [
+        "prepare_candidate",
+        "submit_revision"
+      ],
+      "interaction": "Preview old and revised interaction states side by side, with the exact tested build and viewport. Link changes to the original finding."
+    },
+    {
+      "title": "Usability findings",
+      "role": "usability reviewer",
+      "fields": [
+        "screen_id",
+        "task_id",
+        "finding_id",
+        "viewport",
+        "patient_context"
+      ],
+      "actions": [
+        "open_finding"
+      ],
+      "interaction": "Capture the blocked task, affected role and reproduction evidence. Highlight wrong-patient and inaccessible-control cases for prompt review."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "screen_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "task_id": {
+      "label": "Clinical task",
+      "definition": "Task under review, including owning role and critical decision.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "scope_task"
+      ]
     },
-    {
-      "key": "role_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "screen_id": {
+      "label": "Screen and revision",
+      "definition": "Route, component revision and target build identifier.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "scope_task",
+        "prepare_candidate",
+        "submit_revision"
+      ]
     },
-    {
-      "key": "viewport",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "patient_context": {
+      "label": "Patient context display",
+      "definition": "Description of the approved identifiers and encounter context visible during the task using synthetic examples.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "scope_task"
+      ]
     },
-    {
-      "key": "test_evidence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "viewport": {
+      "label": "Display configuration",
+      "definition": "Browser viewport, zoom, input modality and orientation used during evaluation.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "prepare_candidate"
+      ]
+    },
+    "keyboard_evidence": {
+      "label": "Keyboard evidence",
+      "definition": "Trace through focus order, modal return, errors and task completion.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_accessibility"
+      ]
+    },
+    "usability_evidence": {
+      "label": "Clinical task evidence",
+      "definition": "Synthetic walkthrough with task owner, observations and patient context checks.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_task"
+      ]
+    },
+    "finding_id": {
+      "label": "Usability finding",
+      "definition": "Specific issue including affected role, state and reproducible evidence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_finding",
+        "defer_candidate"
+      ]
+    },
+    "fix_id": {
+      "label": "Remediation",
+      "definition": "Change and build that address an identified finding.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "submit_revision"
+      ]
+    },
+    "accessible": {
+      "label": "Accessibility acceptance",
+      "definition": "Reviewer verified relevant accessibility criteria with manual and automated evidence in the defined scope.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "record_accessibility"
+      ]
+    },
+    "task_passed": {
+      "label": "Task acceptance",
+      "definition": "Task owner confirmed the scoped safety-critical task and recovery flow.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "accept_task"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "scope_task",
+      "role": "clinical designer",
+      "required": [
+        "task_id",
+        "screen_id",
+        "patient_context"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "scoped",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "prepare_candidate",
+      "role": "frontend engineer",
+      "required": [
+        "screen_id",
+        "viewport"
+      ],
+      "available_from": [
+        "scoped"
+      ],
+      "result_state": "candidate",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_accessibility",
+      "role": "accessibility reviewer",
+      "required": [
+        "keyboard_evidence",
+        "accessible"
+      ],
+      "available_from": [
+        "candidate"
+      ],
+      "result_state": "accessible_candidate",
+      "server_rules": [
+        [
+          "eq",
+          "accessible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "open_finding",
+      "role": "usability reviewer",
+      "required": [
+        "finding_id"
+      ],
+      "available_from": [
+        "candidate",
+        "accessible_candidate"
+      ],
+      "result_state": "needs_rework",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "submit_revision",
+      "role": "frontend engineer",
+      "required": [
+        "fix_id",
+        "screen_id"
+      ],
+      "available_from": [
+        "needs_rework"
+      ],
+      "result_state": "candidate",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_task",
+      "role": "clinical task owner",
+      "required": [
+        "usability_evidence",
+        "task_passed"
+      ],
+      "available_from": [
+        "accessible_candidate"
+      ],
+      "result_state": "reviewed",
+      "server_rules": [
+        [
+          "eq",
+          "task_passed",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "defer_candidate",
+      "role": "clinical task owner",
+      "required": [
+        "finding_id"
+      ],
+      "available_from": [
+        "needs_rework",
+        "scoped"
+      ],
+      "result_state": "deferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,165 +1,462 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "platform engineer sees authorized pending Deployment records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "inventory environment",
-      "purpose": "Perform inventory environment on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify signed artifacts",
-      "purpose": "Perform verify signed artifacts on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "backup",
-      "purpose": "Perform backup on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "install",
-      "purpose": "Perform install on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "run migration",
-      "purpose": "Perform run migration on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "test restore",
-      "purpose": "Perform test restore on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "accept",
-      "purpose": "Perform accept on Deployment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Verify signed artifacts and tested backup before migration; rollback or forward fix per migration design; no production data in diagnostics; test offline operation.",
+      "title": "Offline release console",
+      "role": "deployment operator",
       "fields": [
         "release_id",
-        "artifact_hash",
+        "artifact_digest",
+        "signature_ok",
         "backup_id",
-        "migration_version"
+        "migration_id",
+        "failure_id"
       ],
       "actions": [
-        "migration_or_restore_failure",
-        "verify_recovery"
+        "verify_media",
+        "reject_media",
+        "apply_migration",
+        "record_partial_migration"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show local service dependencies, signed artifact verdict, backup checkpoint, migration journal and downtime status. Disable unverified packages before installation."
+    },
+    {
+      "title": "Recovery decision",
+      "role": "recovery operator",
+      "fields": [
+        "backup_id",
+        "restore_evidence",
+        "downtime_id",
+        "failure_id",
+        "migration_id",
+        "recovery_decision"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "prove_recovery",
+        "apply_forward_fix",
+        "restore_checkpoint"
+      ],
+      "interaction": "Show schema and data compatibility, post-cutover writes and oldest unreconciled downtime work. Separate restore rehearsal from destructive activation."
+    },
+    {
+      "title": "Facility acceptance",
+      "role": "facility service owner",
+      "fields": [
+        "release_id",
+        "health_evidence",
+        "essential_services_ok",
+        "restore_evidence",
+        "downtime_id",
+        "failure_id"
+      ],
+      "actions": [
+        "accept_release",
+        "verify_restored_site",
+        "halt_recovery"
+      ],
+      "interaction": "Display local essential-service tests and unresolved downtime records, and identify who owns continued care when the site is held."
+    },
+    {
+      "title": "Local smoke acceptance",
+      "role": "site tester",
+      "fields": [
+        "migration_id",
+        "health_evidence",
+        "essential_services_ok",
+        "release_id"
+      ],
+      "actions": [
+        "pass_local_checks"
+      ],
+      "interaction": "Run the essential workflow checks with the WAN disconnected and show each service outcome and its linked evidence."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "release_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "release_id": {
+      "label": "Release manifest",
+      "definition": "Versioned offline installation bundle with platform and database prerequisites.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_media",
+        "reject_media",
+        "accept_release"
+      ]
     },
-    {
-      "key": "artifact_hash",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "artifact_digest": {
+      "label": "Verified bundle digest",
+      "definition": "Digest matched against the signed manifest using the trusted local verification key.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "verify_media"
+      ]
     },
-    {
-      "key": "backup_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "signature_ok": {
+      "label": "Authenticity confirmed",
+      "definition": "Trusted verification result for the exact artifacts and locally pinned trust anchor.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "verify_media"
+      ]
     },
-    {
-      "key": "migration_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "backup_id": {
+      "label": "Pre-change recovery point",
+      "definition": "Recoverable, encrypted backup paired with journal position and configuration metadata.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "prove_recovery",
+        "restore_checkpoint"
+      ]
+    },
+    "restore_evidence": {
+      "label": "Restore rehearsal",
+      "definition": "Isolated restore drill for the exact source version and applicable migration strategy.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "prove_recovery",
+        "verify_restored_site"
+      ]
+    },
+    "downtime_id": {
+      "label": "Clinical continuity window",
+      "definition": "Named downtime owner, approved service window and reconciliation procedure.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "prove_recovery",
+        "accept_release",
+        "halt_recovery"
+      ]
+    },
+    "migration_id": {
+      "label": "Migration attempt",
+      "definition": "Durable migration journal entry for plan, schema version and outcome.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "apply_migration",
+        "record_partial_migration",
+        "apply_forward_fix"
+      ]
+    },
+    "health_evidence": {
+      "label": "Service acceptance evidence",
+      "definition": "Results of local authentication, patient lookup, order flow, outage replay and backup checks.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "pass_local_checks",
+        "accept_release",
+        "verify_restored_site"
+      ]
+    },
+    "essential_services_ok": {
+      "label": "Essential services verified",
+      "definition": "Local service owner confirms the agreed essential functions on the installed revision.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "pass_local_checks",
+        "verify_restored_site"
+      ]
+    },
+    "recovery_decision": {
+      "label": "Recovery route",
+      "definition": "Approved decision accounting for post-change writes, service continuity and rollback compatibility.",
+      "type": "enum:forward_fix|restore|stop",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "forward_fix",
+          "restore",
+          "stop"
+        ]
+      },
+      "required_by": [
+        "apply_forward_fix",
+        "restore_checkpoint"
+      ]
+    },
+    "failure_id": {
+      "label": "Failure evidence",
+      "definition": "Redacted integrity, installer, migration, restore or smoke-test failure reference.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reject_media",
+        "record_partial_migration",
+        "halt_recovery"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "verify_media",
+      "role": "deployment operator",
+      "required": [
+        "release_id",
+        "artifact_digest",
+        "signature_ok"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "verified",
+      "server_rules": [
+        [
+          "eq",
+          "signature_ok",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_media",
+      "role": "deployment operator",
+      "required": [
+        "release_id",
+        "failure_id"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "halted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "prove_recovery",
+      "role": "recovery operator",
+      "required": [
+        "backup_id",
+        "restore_evidence",
+        "downtime_id"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "apply_migration",
+      "role": "deployment operator",
+      "required": [
+        "migration_id"
+      ],
+      "available_from": [
+        "ready"
+      ],
+      "result_state": "migrated",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_partial_migration",
+      "role": "deployment operator",
+      "required": [
+        "failure_id",
+        "migration_id"
+      ],
+      "available_from": [
+        "ready",
+        "migrated"
+      ],
+      "result_state": "recovery_required",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "pass_local_checks",
+      "role": "site tester",
+      "required": [
+        "health_evidence",
+        "essential_services_ok"
+      ],
+      "available_from": [
+        "migrated"
+      ],
+      "result_state": "validated",
+      "server_rules": [
+        [
+          "eq",
+          "essential_services_ok",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_release",
+      "role": "facility service owner",
+      "required": [
+        "release_id",
+        "health_evidence",
+        "downtime_id"
+      ],
+      "available_from": [
+        "validated"
+      ],
+      "result_state": "accepted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "apply_forward_fix",
+      "role": "recovery operator",
+      "required": [
+        "migration_id",
+        "recovery_decision"
+      ],
+      "available_from": [
+        "recovery_required"
+      ],
+      "result_state": "migrated",
+      "server_rules": [
+        [
+          "eq",
+          "recovery_decision",
+          "forward_fix"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "restore_checkpoint",
+      "role": "recovery operator",
+      "required": [
+        "backup_id",
+        "recovery_decision"
+      ],
+      "available_from": [
+        "recovery_required"
+      ],
+      "result_state": "restoring",
+      "server_rules": [
+        [
+          "eq",
+          "recovery_decision",
+          "restore"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_restored_site",
+      "role": "facility service owner",
+      "required": [
+        "health_evidence",
+        "essential_services_ok",
+        "restore_evidence"
+      ],
+      "available_from": [
+        "restoring"
+      ],
+      "result_state": "recovered",
+      "server_rules": [
+        [
+          "eq",
+          "essential_services_ok",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "halt_recovery",
+      "role": "facility service owner",
+      "required": [
+        "failure_id",
+        "downtime_id"
+      ],
+      "available_from": [
+        "restoring",
+        "recovery_required"
+      ],
+      "result_state": "halted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

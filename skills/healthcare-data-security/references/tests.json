@@ -1,131 +1,54 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized security engineer, valid synthetic SecurityControl, state draft",
-      "when": "classify data",
-      "then": "Persist classify_data; emit healthcare-data-security.classify_data; return updated version"
+      "id": "healthcare-data-security-01",
+      "name": "Contain and restore",
+      "initial": "draft",
+      "actions": [
+        "open_case",
+        "activate_continuity",
+        "contain_incident",
+        "assess_exposure",
+        "start_restore",
+        "verify_recovery",
+        "close_case"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized security engineer, valid synthetic SecurityControl, state classify_data",
-      "when": "model threats",
-      "then": "Persist model_threats; emit healthcare-data-security.model_threats; return updated version"
+      "id": "healthcare-data-security-02",
+      "name": "Failed restoration retested",
+      "initial": "draft",
+      "actions": [
+        "open_case",
+        "activate_continuity",
+        "contain_incident",
+        "assess_exposure",
+        "start_restore",
+        "record_restore_failure",
+        "assess_exposure",
+        "start_restore",
+        "verify_recovery",
+        "close_case"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized security engineer, valid synthetic SecurityControl, state model_threats",
-      "when": "implement controls",
-      "then": "Persist implement_controls; emit healthcare-data-security.implement_controls; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized security engineer, valid synthetic SecurityControl, state implement_controls",
-      "when": "test",
-      "then": "Persist test; emit healthcare-data-security.test; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized security engineer, valid synthetic SecurityControl, state test",
-      "when": "monitor",
-      "then": "Persist monitor; emit healthcare-data-security.monitor; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized security engineer, valid synthetic SecurityControl, state monitor",
-      "when": "respond",
-      "then": "Persist respond; emit healthcare-data-security.respond; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: No PHI in logs or test fixtures",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: encrypt and manage keys",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: verify restore",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "security_incident",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "verify_containment",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "verify_containment",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "verify_containment",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "security_incident",
-      "then": "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
+      "id": "healthcare-data-security-03",
+      "name": "Benign alert reviewed",
+      "initial": "draft",
+      "actions": [
+        "open_case",
+        "dismiss_alert"
+      ],
+      "expected_state": "false_alarm"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

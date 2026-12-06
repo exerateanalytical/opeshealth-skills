@@ -1,0 +1,259 @@
+{
+  "initial": "unregistered",
+  "terminal": [
+    "retired"
+  ],
+  "fields": {
+    "asset_id": [
+      "id",
+      "Equipment tag",
+      "Unique maintainable device or asset identifier."
+    ],
+    "location_id": [
+      "id",
+      "Installed location",
+      "Facility, department and exact service location."
+    ],
+    "work_order": [
+      "id",
+      "Work order",
+      "Unique maintenance or inspection order."
+    ],
+    "evidence_id": [
+      "id",
+      "Service evidence",
+      "Certificate or test report linked to this device and service visit."
+    ],
+    "reason": [
+      "text",
+      "Out-of-service reason",
+      "Fault, scheduled work or disposal justification."
+    ],
+    "available_from": [
+      "datetime",
+      "Return to service time",
+      "Time authorized handback becomes effective."
+    ]
+  },
+  "actions": [
+    [
+      "register_asset",
+      [
+        "unregistered"
+      ],
+      "registered",
+      "asset officer",
+      [
+        "asset_id",
+        "location_id"
+      ]
+    ],
+    [
+      "commission",
+      [
+        "registered"
+      ],
+      "available",
+      "biomedical engineer",
+      [
+        "evidence_id",
+        "available_from"
+      ]
+    ],
+    [
+      "relocate",
+      [
+        "available"
+      ],
+      "available",
+      "asset officer",
+      [
+        "location_id"
+      ]
+    ],
+    [
+      "remove_from_service",
+      [
+        "available",
+        "registered"
+      ],
+      "out_of_service",
+      "biomedical engineer",
+      [
+        "reason",
+        "work_order"
+      ]
+    ],
+    [
+      "record_repair",
+      [
+        "out_of_service"
+      ],
+      "awaiting_test",
+      "service technician",
+      [
+        "work_order",
+        "evidence_id"
+      ]
+    ],
+    [
+      "fail_test",
+      [
+        "awaiting_test"
+      ],
+      "out_of_service",
+      "biomedical engineer",
+      [
+        "work_order",
+        "reason"
+      ]
+    ],
+    [
+      "pass_test",
+      [
+        "awaiting_test"
+      ],
+      "available",
+      "biomedical engineer",
+      [
+        "evidence_id",
+        "available_from"
+      ]
+    ],
+    [
+      "retire_asset",
+      [
+        "out_of_service",
+        "registered",
+        "available"
+      ],
+      "retired",
+      "asset controller",
+      [
+        "reason",
+        "evidence_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Asset register",
+      "asset officer",
+      [
+        "asset_id",
+        "location_id"
+      ],
+      [
+        "register_asset",
+        "relocate"
+      ],
+      "Display equipment tag, location, manufacturer identifier and availability at lookup. Record custody transfer history."
+    ],
+    [
+      "Engineering service desk",
+      "biomedical engineer",
+      [
+        "asset_id",
+        "reason",
+        "work_order",
+        "evidence_id",
+        "available_from"
+      ],
+      [
+        "commission",
+        "remove_from_service",
+        "fail_test",
+        "pass_test"
+      ],
+      "Display repair record and test evidence separately; show unavailable equipment in operational worklists until release."
+    ],
+    [
+      "Repair record",
+      "service technician",
+      [
+        "work_order",
+        "evidence_id"
+      ],
+      [
+        "record_repair"
+      ],
+      "Attach work and parts to the device. Show a distinct awaiting-test state until a qualified reviewer releases the asset."
+    ],
+    [
+      "Disposal",
+      "asset controller",
+      [
+        "reason",
+        "evidence_id"
+      ],
+      [
+        "retire_asset"
+      ],
+      "Review tag, custody, disposal approval and any outstanding work orders before recording retirement."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hospital-quality-management",
+      "remove_from_service",
+      "Notify quality if the equipment fault is incident-related. Keep the device unavailable until engineering signs handback."
+    ],
+    [
+      "hospital-accounting",
+      "retire_asset",
+      "Send asset identifier and approved retirement; reconcile fixed-asset register and ledger with the disposal receipt."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Fault and failed verification",
+      [
+        "register_asset",
+        "commission",
+        "remove_from_service",
+        "record_repair",
+        "fail_test",
+        "record_repair",
+        "pass_test"
+      ],
+      "available"
+    ],
+    [
+      "Retire unserviceable unit",
+      [
+        "register_asset",
+        "commission",
+        "remove_from_service",
+        "retire_asset"
+      ],
+      "retired"
+    ]
+  ],
+  "sources": [
+    [
+      "WHO medical device inventory and maintenance",
+      "https://www.who.int/publications/b/74278",
+      "Equipment inventory and maintenance information systems. Manufacturer and facility policies control the actual service and test intervals."
+    ]
+  ],
+  "rules": [
+    "Preserve serial identifiers and service history across transfers. Link preventive schedules and overdue work to the asset.",
+    "Make the unavailable flag visible to scheduling. Require an authorized release after work, with testing appropriate to that device."
+  ],
+  "stable_fields": [
+    "asset_id"
+  ],
+  "independent_of": {
+    "pass_test": [
+      "record_repair"
+    ]
+  },
+  "entity": "Asset",
+  "title": "Hospital Asset Management",
+  "inherited_requirements": [
+    "Maintenance evidence retained",
+    "unsafe equipment flagged",
+    "disposal approved",
+    "Remove unsafe equipment from clinical availability; return only after documented inspection; retain maintenance history."
+  ]
+}

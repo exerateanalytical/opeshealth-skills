@@ -1,0 +1,361 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "prepare_journal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "journal_id": {
+              "$ref": "#/$defs/journal_id"
+            },
+            "source_event": {
+              "$ref": "#/$defs/source_event"
+            },
+            "period_id": {
+              "$ref": "#/$defs/period_id"
+            },
+            "currency": {
+              "$ref": "#/$defs/currency"
+            }
+          },
+          "required": [
+            "journal_id",
+            "source_event",
+            "period_id",
+            "currency"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "submit_balanced"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "debit": {
+              "$ref": "#/$defs/debit"
+            },
+            "credit": {
+              "$ref": "#/$defs/credit"
+            }
+          },
+          "required": [
+            "debit",
+            "credit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "return_for_correction"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "post_journal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "journal_id": {
+              "$ref": "#/$defs/journal_id"
+            },
+            "period_id": {
+              "$ref": "#/$defs/period_id"
+            },
+            "debit": {
+              "$ref": "#/$defs/debit"
+            },
+            "credit": {
+              "$ref": "#/$defs/credit"
+            }
+          },
+          "required": [
+            "journal_id",
+            "period_id",
+            "debit",
+            "credit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reconcile_journal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "close_period_entry"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "period_id": {
+              "$ref": "#/$defs/period_id"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "period_id",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "post_reversal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reversal_id": {
+              "$ref": "#/$defs/reversal_id"
+            },
+            "period_id": {
+              "$ref": "#/$defs/period_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "debit": {
+              "$ref": "#/$defs/debit"
+            },
+            "credit": {
+              "$ref": "#/$defs/credit"
+            }
+          },
+          "required": [
+            "reversal_id",
+            "period_id",
+            "reason",
+            "debit",
+            "credit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_draft"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "journal_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Journal",
+      "description": "Stable posting identifier in the entity ledger."
+    },
+    "source_event": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Financial event",
+      "description": "Unique source event including originating subsystem."
+    },
+    "period_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Accounting period",
+      "description": "Entity accounting period selected by posting date."
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Ledger currency",
+      "description": "Approved currency for the balanced postings."
+    },
+    "debit": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Total debit",
+      "description": "Exact positive sum of debit lines calculated by the ledger."
+    },
+    "credit": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Total credit",
+      "description": "Exact positive sum of credit lines calculated by the ledger."
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reconciliation evidence",
+      "description": "Support for the independent reconciliation or period close."
+    },
+    "reversal_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reversal journal",
+      "description": "New balanced journal referring to the original entry."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Decision reason",
+      "description": "Explanation accompanying return, rejection or reversal."
+    }
+  }
+}

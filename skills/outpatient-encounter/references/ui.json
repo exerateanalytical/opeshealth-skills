@@ -1,165 +1,470 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "clinician sees authorized pending Encounter records",
+      "title": "Consultation chart",
+      "role": "consulting clinician",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "verify identity",
-      "purpose": "Perform verify identity on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review history",
-      "purpose": "Perform review history on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "document assessment",
-      "purpose": "Perform document assessment on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record diagnosis",
-      "purpose": "Perform record diagnosis on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "place orders",
-      "purpose": "Perform place orders on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "sign plan",
-      "purpose": "Perform sign plan on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "close encounter",
-      "purpose": "Perform close encounter on Encounter",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership.",
-      "fields": [
+        "patient_id",
         "encounter_id",
-        "departure_time",
-        "unfinished_order_ids",
-        "followup_plan"
+        "assessment_id",
+        "order_id",
+        "result_id",
+        "followup_id",
+        "owner_id",
+        "summary_id",
+        "reason",
+        "occurred_at",
+        "prior_encounter_id",
+        "communication_id",
+        "observation_id"
       ],
       "actions": [
-        "patient_leaves",
-        "document_incomplete_encounter"
+        "begin_visit",
+        "document_assessment",
+        "record_order",
+        "review_result",
+        "assign_pending_results",
+        "sign_and_close",
+        "record_departure",
+        "request_emergency_handover",
+        "open_late_result_review",
+        "attempt_contact",
+        "confirm_followup_disposition"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show orders and latest results alongside the assessment. Distinguish pending, corrected and reviewed results. Permit closing visits with no orders and an assessment that records uncertainty."
+    },
+    {
+      "title": "Emergency handover",
+      "role": "emergency clinician",
+      "fields": [
+        "handover_id",
+        "receipt_id",
+        "encounter_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "acknowledge_transfer"
+      ],
+      "interaction": "Highlight pending owner and verbal handover during outages. An outbound message alone does not close a transfer."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "encounter_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "begin_visit"
+      ]
     },
-    {
-      "key": "departure_time",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "begin_visit"
+      ]
     },
-    {
-      "key": "unfinished_order_ids",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "observation_id": {
+      "label": "Observation",
+      "definition": "Time-stamped observation with source, units if quantitative, assessment context and status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "followup_plan",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "order_id": {
+      "label": "Order",
+      "definition": "Order belonging to this patient and encounter. Validate status and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_order",
+        "review_result",
+        "assign_pending_results"
+      ]
+    },
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "acknowledge_transfer"
+      ]
+    },
+    "summary_id": {
+      "label": "Summary version",
+      "definition": "Signed summary version associated with this episode. Preserve its predecessor.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "sign_and_close"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "record_departure"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_departure"
+      ]
+    },
+    "owner_id": {
+      "label": "Follow-up owner",
+      "definition": "Identifiable person or accepted team responsible for the outstanding follow-up.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assign_pending_results",
+        "record_departure",
+        "open_late_result_review",
+        "confirm_followup_disposition"
+      ]
+    },
+    "assessment_id": {
+      "label": "Clinical assessment",
+      "definition": "Clinician-authored assessment linked to this visit, including uncertainty when a definitive diagnosis is unavailable.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "document_assessment"
+      ]
+    },
+    "result_id": {
+      "label": "Result version",
+      "definition": "Verified incoming result belonging to the patient's order. Corrections retain prior versions.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_result",
+        "open_late_result_review",
+        "confirm_followup_disposition"
+      ]
+    },
+    "followup_id": {
+      "label": "Pending result plan",
+      "definition": "Tracked results task with due date, owner and escalation route for results arriving after departure.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assign_pending_results",
+        "confirm_followup_disposition"
+      ]
+    },
+    "prior_encounter_id": {
+      "label": "Completed encounter",
+      "definition": "Existing completed visit whose outstanding order or amended result needs a new linked follow-up task. Historical signatures remain intact.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_late_result_review"
+      ]
+    },
+    "communication_id": {
+      "label": "Communication evidence",
+      "definition": "Versioned record of patient or responsible team contact or documented alternative outreach and ownership.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "attempt_contact",
+        "confirm_followup_disposition"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "begin_visit",
+      "role": "consulting clinician",
+      "required": [
+        "patient_id",
+        "encounter_id"
+      ],
+      "available_from": [
+        "queued"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "document_assessment",
+      "role": "consulting clinician",
+      "required": [
+        "assessment_id"
+      ],
+      "available_from": [
+        "active",
+        "assessed"
+      ],
+      "result_state": "assessed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_order",
+      "role": "consulting clinician",
+      "required": [
+        "order_id"
+      ],
+      "available_from": [
+        "assessed",
+        "awaiting_results"
+      ],
+      "result_state": "awaiting_results",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_result",
+      "role": "consulting clinician",
+      "required": [
+        "order_id",
+        "result_id"
+      ],
+      "available_from": [
+        "awaiting_results"
+      ],
+      "result_state": "awaiting_results",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "assign_pending_results",
+      "role": "consulting clinician",
+      "required": [
+        "order_id",
+        "followup_id",
+        "owner_id"
+      ],
+      "available_from": [
+        "awaiting_results"
+      ],
+      "result_state": "awaiting_results",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "sign_and_close",
+      "role": "consulting clinician",
+      "required": [
+        "summary_id"
+      ],
+      "available_from": [
+        "assessed",
+        "awaiting_results"
+      ],
+      "result_state": "completed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_departure",
+      "role": "consulting clinician",
+      "required": [
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ],
+      "available_from": [
+        "queued",
+        "active",
+        "assessed",
+        "awaiting_results"
+      ],
+      "result_state": "interrupted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_emergency_handover",
+      "role": "consulting clinician",
+      "required": [],
+      "available_from": [
+        "queued",
+        "active",
+        "assessed",
+        "awaiting_results"
+      ],
+      "result_state": "handover_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "acknowledge_transfer",
+      "role": "emergency clinician",
+      "required": [
+        "receipt_id"
+      ],
+      "available_from": [
+        "handover_pending"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "open_late_result_review",
+      "role": "consulting clinician",
+      "required": [
+        "prior_encounter_id",
+        "result_id",
+        "owner_id"
+      ],
+      "available_from": [
+        "queued"
+      ],
+      "result_state": "callback_due",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "attempt_contact",
+      "role": "consulting clinician",
+      "required": [
+        "communication_id"
+      ],
+      "available_from": [
+        "callback_due"
+      ],
+      "result_state": "callback_due",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_followup_disposition",
+      "role": "consulting clinician",
+      "required": [
+        "result_id",
+        "followup_id",
+        "owner_id",
+        "communication_id"
+      ],
+      "available_from": [
+        "callback_due"
+      ],
+      "result_state": "completed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,154 +1,532 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "emergency clinician sees authorized pending EmergencyVisit records",
+      "title": "Emergency arrivals",
+      "role": "emergency nurse",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "rapid identification",
-      "purpose": "Perform rapid identification on EmergencyVisit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "assess acuity",
-      "purpose": "Perform assess acuity on EmergencyVisit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "stabilization documentation",
-      "purpose": "Perform stabilization documentation on EmergencyVisit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "order care",
-      "purpose": "Perform order care on EmergencyVisit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reassess",
-      "purpose": "Perform reassess on EmergencyVisit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "disposition",
-      "purpose": "Perform disposition on EmergencyVisit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Immediate escalation without payment or permanent identity; never delay urgent care for missing routine policy.",
-      "fields": [
-        "temporary_identity_id",
         "encounter_id",
-        "escalation_time",
-        "receiving_team"
+        "patient_id"
       ],
       "actions": [
-        "deterioration",
-        "acknowledge_escalation"
+        "activate_response",
+        "accept_arrival"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Provide an immediately accessible emergency call and a provisional visit banner. List unresolved identity and handover items while maintaining access to care."
+    },
+    {
+      "title": "Emergency course and disposition",
+      "role": "emergency clinician",
+      "fields": [
+        "assessment_id",
+        "action_record_id",
+        "observation_id",
+        "disposition_id",
+        "destination_id",
+        "handover_id",
+        "receipt_id",
+        "summary_id",
+        "occurred_at",
+        "reason",
+        "verification_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "assess",
+        "record_urgent_care",
+        "observe",
+        "request_admission",
+        "revoke_admission_request",
+        "transfer_out",
+        "confirm_external_handover",
+        "resume_care",
+        "discharge",
+        "record_departure",
+        "verify_death"
+      ],
+      "interaction": "Keep assessment and bedside events chronological. Display separate decisions for admission, accepted handover and physical transfer. Preserve incomplete documentation after an unexpected departure."
+    },
+    {
+      "title": "Receiving ward handover",
+      "role": "receiving ward clinician",
+      "fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "accept_ward_handover"
+      ],
+      "interaction": "Confirm patient and current location; show allergies, active needs and pending results before accepting responsibility."
+    },
+    {
+      "title": "Post-death handover",
+      "role": "custody handover officer",
+      "fields": [
+        "mortuary_handover_id",
+        "patient_id",
+        "occurred_at"
+      ],
+      "actions": [
+        "record_post_death_handover"
+      ],
+      "interaction": "Show verified identity and authorized disposition only. Track physical custody separately from the recorded time of death, including downtime reconciliation."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "temporary_identity_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_arrival"
+      ]
     },
-    {
-      "key": "encounter_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "escalation_time",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "observation_id": {
+      "label": "Observation",
+      "definition": "Time-stamped observation with source, units if quantitative, assessment context and status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "observe"
+      ]
     },
-    {
-      "key": "receiving_team",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_ward_handover",
+        "confirm_external_handover"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_ward_handover",
+        "confirm_external_handover"
+      ]
+    },
+    "summary_id": {
+      "label": "Summary version",
+      "definition": "Signed summary version associated with this episode. Preserve its predecessor.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "discharge"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_departure",
+        "verify_death"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "revoke_admission_request",
+        "resume_care",
+        "record_departure"
+      ]
+    },
+    "destination_id": {
+      "label": "Receiving service",
+      "definition": "Active authorized destination able to receive this referral or transfer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_admission",
+        "transfer_out"
+      ]
+    },
+    "assessment_id": {
+      "label": "Emergency assessment",
+      "definition": "Clinician-signed assessment entry tied to this emergency visit or provisional identity.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assess"
+      ]
+    },
+    "action_record_id": {
+      "label": "Care event",
+      "definition": "Attributable event for care actually provided. Capture occurrence time separately from charting time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_urgent_care"
+      ]
+    },
+    "disposition_id": {
+      "label": "Disposition decision",
+      "definition": "Authorized decision with receiving service or discharge plan and follow-up ownership.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_admission",
+        "transfer_out",
+        "discharge"
+      ]
+    },
+    "verification_id": {
+      "label": "Verification of death",
+      "definition": "Signed verification record from a professional authorized at this facility. Bind to the exact patient and episode and record time as observed or otherwise established under local policy.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_death"
+      ]
+    },
+    "mortuary_handover_id": {
+      "label": "Post-death custody handover",
+      "definition": "Authorized recipient, positive identity check or explicit provisional identity, transfer time and local custody record.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_post_death_handover"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "activate_response",
+      "role": "emergency nurse",
+      "required": [],
+      "available_from": [
+        "arrived",
+        "waiting",
+        "assessing",
+        "observed"
+      ],
+      "result_state": "responding",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_arrival",
+      "role": "emergency nurse",
+      "required": [
+        "encounter_id"
+      ],
+      "available_from": [
+        "arrived"
+      ],
+      "result_state": "waiting",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "assess",
+      "role": "emergency clinician",
+      "required": [
+        "assessment_id"
+      ],
+      "available_from": [
+        "waiting",
+        "responding",
+        "observed"
+      ],
+      "result_state": "assessing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_urgent_care",
+      "role": "emergency clinician",
+      "required": [
+        "action_record_id"
+      ],
+      "available_from": [
+        "responding",
+        "assessing"
+      ],
+      "result_state": "responding",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "observe",
+      "role": "emergency clinician",
+      "required": [
+        "observation_id"
+      ],
+      "available_from": [
+        "assessing",
+        "responding"
+      ],
+      "result_state": "observed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_admission",
+      "role": "emergency clinician",
+      "required": [
+        "disposition_id",
+        "destination_id"
+      ],
+      "available_from": [
+        "assessing",
+        "responding",
+        "observed"
+      ],
+      "result_state": "bed_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_ward_handover",
+      "role": "receiving ward clinician",
+      "required": [
+        "receipt_id",
+        "handover_id"
+      ],
+      "available_from": [
+        "bed_pending"
+      ],
+      "result_state": "admitted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "revoke_admission_request",
+      "role": "emergency clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "bed_pending"
+      ],
+      "result_state": "responding",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "transfer_out",
+      "role": "emergency clinician",
+      "required": [
+        "disposition_id",
+        "destination_id"
+      ],
+      "available_from": [
+        "assessing",
+        "responding",
+        "observed"
+      ],
+      "result_state": "transfer_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_external_handover",
+      "role": "emergency clinician",
+      "required": [
+        "receipt_id",
+        "handover_id"
+      ],
+      "available_from": [
+        "transfer_pending"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resume_care",
+      "role": "emergency clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "transfer_pending"
+      ],
+      "result_state": "responding",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "discharge",
+      "role": "emergency clinician",
+      "required": [
+        "disposition_id",
+        "summary_id"
+      ],
+      "available_from": [
+        "assessing",
+        "observed"
+      ],
+      "result_state": "discharged",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_departure",
+      "role": "emergency clinician",
+      "required": [
+        "occurred_at",
+        "reason"
+      ],
+      "available_from": [
+        "waiting",
+        "responding",
+        "assessing",
+        "observed",
+        "bed_pending",
+        "transfer_pending"
+      ],
+      "result_state": "departed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_death",
+      "role": "emergency clinician",
+      "required": [
+        "verification_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "waiting",
+        "responding",
+        "assessing",
+        "observed",
+        "bed_pending",
+        "transfer_pending"
+      ],
+      "result_state": "post_death_care",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_post_death_handover",
+      "role": "custody handover officer",
+      "required": [
+        "mortuary_handover_id"
+      ],
+      "available_from": [
+        "post_death_care"
+      ],
+      "result_state": "death_recorded",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

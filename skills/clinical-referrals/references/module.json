@@ -1,0 +1,437 @@
+{
+  "initial": "proposed",
+  "terminal": [
+    "completed",
+    "cancelled",
+    "returned"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "destination_id": [
+      "id",
+      "Receiving service",
+      "Active authorized destination able to receive this referral or transfer."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "owner_id": [
+      "id",
+      "Follow-up owner",
+      "Identifiable person or accepted team responsible for the outstanding follow-up."
+    ],
+    "review_id": [
+      "id",
+      "Review record",
+      "Signed decision record citing the evidence reviewed, responsible professional and issue version."
+    ],
+    "request_id": [
+      "id",
+      "Referral request",
+      "Signed version of the referral with clinical question, urgency, requesting clinician and supporting records."
+    ],
+    "authority_id": [
+      "id",
+      "Disclosure authority",
+      "Current purpose, permitted recipient and consent or other applicable disclosure basis, verified at send time."
+    ],
+    "decision_id": [
+      "id",
+      "Triage decision",
+      "Receiving service decision separate from message delivery, with assigned accountable team."
+    ],
+    "appointment_id": [
+      "id",
+      "Receiving visit",
+      "Scheduled or actual receiving encounter, associated with this request."
+    ],
+    "outcome_id": [
+      "id",
+      "Outcome report",
+      "Authorized recipient's versioned outcome or no-treatment report distinct from acceptance or attendance."
+    ],
+    "attempt_id": [
+      "id",
+      "Delivery attempt",
+      "Attempt correlated to the original referral and destination. Preserve original request identity on network retry."
+    ]
+  },
+  "actions": [
+    [
+      "authorize_request",
+      [
+        "proposed"
+      ],
+      "ready",
+      "referring clinician",
+      [
+        "patient_id",
+        "request_id",
+        "destination_id",
+        "authority_id"
+      ]
+    ],
+    [
+      "dispatch",
+      [
+        "ready"
+      ],
+      "sent",
+      "referral coordinator",
+      [
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "attempt_id"
+      ]
+    ],
+    [
+      "retry_transport",
+      [
+        "sent"
+      ],
+      "sent",
+      "referral coordinator",
+      [
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "attempt_id"
+      ]
+    ],
+    [
+      "confirm_receipt",
+      [
+        "sent"
+      ],
+      "received",
+      "receiving coordinator",
+      [
+        "receipt_id"
+      ]
+    ],
+    [
+      "accept_request",
+      [
+        "received"
+      ],
+      "accepted",
+      "receiving clinician",
+      [
+        "decision_id",
+        "owner_id"
+      ]
+    ],
+    [
+      "decline_request",
+      [
+        "received"
+      ],
+      "declined",
+      "receiving clinician",
+      [
+        "decision_id",
+        "reason"
+      ]
+    ],
+    [
+      "reroute",
+      [
+        "declined"
+      ],
+      "ready",
+      "referring clinician",
+      [
+        "destination_id",
+        "authority_id",
+        "reason"
+      ]
+    ],
+    [
+      "book_visit",
+      [
+        "accepted",
+        "missed"
+      ],
+      "booked",
+      "receiving coordinator",
+      [
+        "appointment_id"
+      ]
+    ],
+    [
+      "record_no_show",
+      [
+        "booked"
+      ],
+      "missed",
+      "receiving coordinator",
+      [
+        "appointment_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_attendance",
+      [
+        "booked",
+        "accepted"
+      ],
+      "seen",
+      "receiving clinician",
+      [
+        "encounter_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "send_outcome",
+      [
+        "seen"
+      ],
+      "awaiting_review",
+      "receiving clinician",
+      [
+        "outcome_id"
+      ]
+    ],
+    [
+      "close_loop",
+      [
+        "awaiting_review"
+      ],
+      "completed",
+      "referring clinician",
+      [
+        "outcome_id",
+        "review_id"
+      ]
+    ],
+    [
+      "return_without_treatment",
+      [
+        "declined",
+        "missed"
+      ],
+      "returned",
+      "referring clinician",
+      [
+        "reason",
+        "owner_id"
+      ]
+    ],
+    [
+      "cancel_request",
+      [
+        "proposed",
+        "ready",
+        "sent",
+        "received",
+        "accepted",
+        "booked"
+      ],
+      "cancelled",
+      "referring clinician",
+      [
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Author and track referrals",
+      "referring clinician",
+      [
+        "patient_id",
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "outcome_id",
+        "review_id",
+        "reason",
+        "owner_id"
+      ],
+      [
+        "authorize_request",
+        "reroute",
+        "close_loop",
+        "return_without_treatment",
+        "cancel_request"
+      ],
+      "Display sent, delivered, accepted, attended and outcome-reviewed as distinct milestones. Show latest accountable team and unresolved tasks, including nonattendance."
+    ],
+    [
+      "Outbound delivery",
+      "referral coordinator",
+      [
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "attempt_id"
+      ],
+      [
+        "dispatch",
+        "retry_transport"
+      ],
+      "Recheck authority for this recipient and purpose. A changed destination requires a fresh authorization and a new identified transmission."
+    ],
+    [
+      "Incoming scheduling",
+      "receiving coordinator",
+      [
+        "receipt_id",
+        "appointment_id",
+        "occurred_at"
+      ],
+      [
+        "confirm_receipt",
+        "book_visit",
+        "record_no_show"
+      ],
+      "Permit acknowledgement as soon as the request is readable. Record missed appointments explicitly after checking attendance."
+    ],
+    [
+      "Receiving clinical review",
+      "receiving clinician",
+      [
+        "decision_id",
+        "owner_id",
+        "encounter_id",
+        "reason",
+        "occurred_at",
+        "outcome_id"
+      ],
+      [
+        "accept_request",
+        "decline_request",
+        "record_attendance",
+        "send_outcome"
+      ],
+      "Present the reason for referral and permitted supporting records. Acceptance, an actual visit and an outcome report each require their own evidence."
+    ]
+  ],
+  "handoffs": [
+    [
+      "health-information-exchange",
+      "dispatch",
+      "Authorize and deliver the minimum necessary referral payload. Correlate delivery receipts, detect duplicate transmission and reconcile scope revocation before any retry."
+    ],
+    [
+      "outpatient-encounter",
+      "record_attendance",
+      "Link the actual consultation at the receiving facility. Return a versioned clinical outcome when authorized."
+    ],
+    [
+      "clinical-documentation",
+      "send_outcome",
+      "Forward the specific signed outcome version to the authorized referrer. Reconcile repeated sends and notify of later corrected outcomes."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Nonattendance rebooked and outcome reviewed",
+      [
+        "authorize_request",
+        "dispatch",
+        "confirm_receipt",
+        "accept_request",
+        "book_visit",
+        "record_no_show",
+        "book_visit",
+        "record_attendance",
+        "send_outcome",
+        "close_loop"
+      ],
+      "completed"
+    ],
+    [
+      "Rejected then rerouted",
+      [
+        "authorize_request",
+        "dispatch",
+        "retry_transport",
+        "confirm_receipt",
+        "decline_request",
+        "reroute",
+        "dispatch",
+        "confirm_receipt",
+        "accept_request",
+        "record_attendance",
+        "send_outcome",
+        "close_loop"
+      ],
+      "completed"
+    ],
+    [
+      "Referral returned",
+      [
+        "authorize_request",
+        "dispatch",
+        "confirm_receipt",
+        "decline_request",
+        "return_without_treatment"
+      ],
+      "returned"
+    ],
+    [
+      "Cancelled before receipt",
+      [
+        "authorize_request",
+        "dispatch",
+        "cancel_request"
+      ],
+      "cancelled"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 ServiceRequest",
+      "https://hl7.org/fhir/R4/servicerequest.html",
+      "Maps requested service, requester, subject and intended performer."
+    ],
+    [
+      "HL7 FHIR R4 Task",
+      "https://hl7.org/fhir/R4/task.html",
+      "Maps assignment, owner and fulfillment status."
+    ],
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ]
+  ],
+  "rules": [
+    "Reevaluate purpose, participant authority, legal basis and minimum necessary records at each disclosure. A prior consent version alone is insufficient.",
+    "On cancellation after transmission, notify every affected recipient and track acknowledgement. Supersede stale deliveries and retain any visit that has actually taken place.",
+    "Set local follow-up deadlines with accountable queues. An outcome that reports no treatment still requires review; absence of a report must never be inferred as treatment."
+  ],
+  "entity": "Referral",
+  "title": "Clinical Referrals",
+  "inherited_requirements": [
+    "Track nonattendance and rejection",
+    "minimum data",
+    "receipt not treatment",
+    "Track sent, received, accepted, declined, attended and outcome separately; acknowledgment is not proof of treatment."
+  ]
+}

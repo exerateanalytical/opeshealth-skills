@@ -1,185 +1,181 @@
 {
+  "version": "2.0.0",
   "entity": "PermissionGrant",
-  "actor": "security administrator",
+  "initial_state": "draft",
+  "outcomes": [
+    "denied",
+    "revoked",
+    "expired"
+  ],
   "states": [
+    "active",
+    "approved",
+    "denied",
     "draft",
-    "define_role",
-    "map_permission",
-    "review_scope",
-    "approve_grant",
-    "enforce",
-    "review_access"
+    "emergency_active",
+    "expired",
+    "requested",
+    "review_pending",
+    "reviewed_emergency",
+    "revoked"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "define_role",
-      "action": "define role",
-      "actor": "security administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-rbac.define_role",
-      "permission": "healthcare-rbac.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "request_grant",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "requested",
+      "role": "access requester",
+      "required_fields": [
+        "principal_id",
+        "requester_id",
+        "permission_set",
+        "scope_id",
+        "expires_at"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "define_role",
-      "to_state": "map_permission",
-      "action": "map permission",
-      "actor": "security administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-rbac.map_permission",
-      "permission": "healthcare-rbac.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "approve_grant",
+      "from": [
+        "requested"
       ],
-      "policy_required": true
+      "to": "approved",
+      "role": "access approver",
+      "required_fields": [
+        "requester_id",
+        "approver_id",
+        "principal_id",
+        "scope_id",
+        "credential_id"
+      ],
+      "guards": [
+        [
+          "different",
+          "requester_id",
+          "approver_id"
+        ],
+        [
+          "different",
+          "principal_id",
+          "approver_id"
+        ]
+      ]
     },
     {
-      "id": "T03",
-      "from_state": "map_permission",
-      "to_state": "review_scope",
-      "action": "review scope",
-      "actor": "security administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-rbac.review_scope",
-      "permission": "healthcare-rbac.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "deny_grant",
+      "from": [
+        "requested"
       ],
-      "policy_required": true
+      "to": "denied",
+      "role": "access approver",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "review_scope",
-      "to_state": "approve_grant",
-      "action": "approve grant",
-      "actor": "security administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-rbac.approve_grant",
-      "permission": "healthcare-rbac.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "activate_grant",
+      "from": [
+        "approved"
       ],
-      "policy_required": true
+      "to": "active",
+      "role": "identity service",
+      "required_fields": [
+        "grant_id",
+        "expires_at"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "approve_grant",
-      "to_state": "enforce",
-      "action": "enforce",
-      "actor": "security administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-rbac.enforce",
-      "permission": "healthcare-rbac.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "activate_emergency_access",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "emergency_active",
+      "role": "emergency access service",
+      "required_fields": [
+        "principal_id",
+        "scope_id",
+        "expires_at",
+        "grant_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "enforce",
-      "to_state": "review_access",
-      "action": "review access",
-      "actor": "security administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-rbac.review_access",
-      "permission": "healthcare-rbac.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "queue_emergency_review",
+      "from": [
+        "emergency_active"
       ],
-      "policy_required": true
+      "to": "review_pending",
+      "role": "audit service",
+      "required_fields": [
+        "grant_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "review_emergency_use",
+      "from": [
+        "review_pending"
+      ],
+      "to": "reviewed_emergency",
+      "role": "access reviewer",
+      "required_fields": [
+        "review_id",
+        "grant_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "revoke_access",
+      "from": [
+        "approved",
+        "active",
+        "emergency_active",
+        "review_pending",
+        "reviewed_emergency"
+      ],
+      "to": "revoked",
+      "role": "access administrator",
+      "required_fields": [
+        "grant_id",
+        "revocation_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "expire_access",
+      "from": [
+        "active",
+        "emergency_active",
+        "review_pending",
+        "reviewed_emergency"
+      ],
+      "to": "expired",
+      "role": "identity service",
+      "required_fields": [
+        "grant_id",
+        "expires_at"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Bind requester, principal and approver identifiers to server-side records. Require an independent approving identity distinct from the beneficiary and request author.",
+    "Recheck scope, credential, purpose and grant expiry at every protected endpoint. Apply equivalent authorization to search, export, bulk actions and backgrounds jobs.",
+    "Emergency access is available only through an approved mechanism with limited scope, explicit expiry and auditable reason. Expiry and revocation must take effect even when review is pending.",
+    "Enforce immediately at authoritative decision points. Revoke tokens or use short-lived credentials and versioned policy checks as appropriate, and reconcile stale downstream grants."
+  ],
+  "inherited_requirements": [
     "Server-side deny by default",
     "break glass audited",
     "tenant and patient scope",
     "Deny by default; no self-approval or implicit admin clinical privileges; revoke sessions/caches when authorization changes."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "scope_violation_or_expired_grant",
-    "resolution": "review_access_grant",
-    "reporter_role": "security administrator",
-    "reviewer_role": "security approver",
-    "required_resolution_fields": [
-      "principal_id",
-      "role_id",
-      "permission_id",
-      "scope_id",
-      "grant_expiry"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "define_role",
-      "map_permission",
-      "review_scope",
-      "approve_grant",
-      "enforce",
-      "review_access"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": true,
-    "invariant": "Deny by default; no self-approval or implicit admin clinical privileges; revoke sessions/caches when authorization changes."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

@@ -1,154 +1,415 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "security engineer sees authorized pending SecurityControl records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "classify data",
-      "purpose": "Perform classify data on SecurityControl",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "model threats",
-      "purpose": "Perform model threats on SecurityControl",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "implement controls",
-      "purpose": "Perform implement controls on SecurityControl",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "test",
-      "purpose": "Perform test on SecurityControl",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "monitor",
-      "purpose": "Perform monitor on SecurityControl",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "respond",
-      "purpose": "Perform respond on SecurityControl",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release.",
+      "title": "Incident coordination",
+      "role": "incident commander",
       "fields": [
         "incident_id",
         "asset_id",
-        "control_id",
+        "continuity_id",
+        "containment_id",
+        "assessment_id",
+        "review_id"
+      ],
+      "actions": [
+        "activate_continuity",
+        "close_case"
+      ],
+      "interaction": "Keep essential care services, owner, last verified state and restoration priority visible. Restrict detailed evidence to the incident team."
+    },
+    {
+      "title": "Exposure review",
+      "role": "privacy lead",
+      "fields": [
+        "incident_id",
+        "evidence_id",
+        "assessment_id",
+        "notice_decision"
+      ],
+      "actions": [
+        "assess_exposure"
+      ],
+      "interaction": "Show jurisdiction decisions, responsible lead, decision deadline and notice status in the protected case. Keep pending notification work independently assigned."
+    },
+    {
+      "title": "Recovery validation",
+      "role": "recovery reviewer",
+      "fields": [
+        "asset_id",
+        "recovery_id",
+        "controls_verified",
         "evidence_id"
       ],
       "actions": [
-        "security_incident",
-        "verify_containment"
+        "verify_recovery"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Require isolated restore results, recovered data version, access verification and handover to the service owner."
+    },
+    {
+      "title": "Alert intake",
+      "role": "security analyst",
+      "fields": [
+        "incident_id",
+        "asset_id",
+        "evidence_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "open_case"
+      ],
+      "interaction": "Open a protected case with a minimal alert summary. Keep potentially identifying evidence in its controlled store."
+    },
+    {
+      "title": "Triage review",
+      "role": "security reviewer",
+      "fields": [
+        "incident_id",
+        "review_id",
+        "evidence_id"
+      ],
+      "actions": [
+        "dismiss_alert"
+      ],
+      "interaction": "Require a linked false-alarm disposition and review evidence. Retain the alert and its disposition for follow-up."
+    },
+    {
+      "title": "Containment execution",
+      "role": "incident responder",
+      "fields": [
+        "incident_id",
+        "continuity_id",
+        "asset_id",
+        "containment_id",
+        "evidence_id"
+      ],
+      "actions": [
+        "contain_incident"
+      ],
+      "interaction": "Show authorized asset boundaries and active care continuity measures alongside the isolation decision."
+    },
+    {
+      "title": "Recovery workbench",
+      "role": "recovery operator",
+      "fields": [
+        "incident_id",
+        "recovery_id",
+        "asset_id",
+        "evidence_id"
+      ],
+      "actions": [
+        "start_restore",
+        "record_restore_failure"
+      ],
+      "interaction": "Show preserved checkpoints and restore verification progress. Mark failed attempts individually and route back for exposure reassessment."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "incident_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "incident_id": {
+      "label": "Incident",
+      "definition": "Restricted case identifier.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_case"
+      ]
     },
-    {
-      "key": "asset_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "asset_id": {
+      "label": "Affected asset",
+      "definition": "Scoped inventory reference with owner and service criticality.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_case",
+        "contain_incident"
+      ]
     },
-    {
-      "key": "control_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "evidence_id": {
+      "label": "Evidence reference",
+      "definition": "Access-controlled evidence pointer and integrity details, with no credentials or clinical content in alert text.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_case",
+        "dismiss_alert",
+        "contain_incident",
+        "record_restore_failure"
+      ]
     },
-    {
-      "key": "evidence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "continuity_id": {
+      "label": "Care continuity plan",
+      "definition": "Approved downtime or continuity measures for services affected by containment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "activate_continuity"
+      ]
+    },
+    "containment_id": {
+      "label": "Containment record",
+      "definition": "Change reference identifying authorized isolation and residual exposure.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "contain_incident"
+      ]
+    },
+    "assessment_id": {
+      "label": "Privacy assessment",
+      "definition": "Restricted assessment of data categories, impacted people, current scope and jurisdiction.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assess_exposure",
+        "close_case"
+      ]
+    },
+    "notice_decision": {
+      "label": "Notification determination",
+      "definition": "Decision from the authorized privacy lead under the locally applicable requirements.",
+      "type": "enum:required|not_required|pending",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "required",
+          "not_required",
+          "pending"
+        ]
+      },
+      "required_by": [
+        "assess_exposure"
+      ]
+    },
+    "recovery_id": {
+      "label": "Recovery evidence",
+      "definition": "Isolated restore evidence for service, consistency, access controls and reconciliation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_restore",
+        "verify_recovery"
+      ]
+    },
+    "controls_verified": {
+      "label": "Recovery controls verified",
+      "definition": "Independent recovery verification of controlled access and essential services on the tested revision.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "verify_recovery"
+      ]
+    },
+    "review_id": {
+      "label": "Closure review",
+      "definition": "Decision record including action ownership, access and retention controls.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "dismiss_alert",
+        "close_case"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "open_case",
+      "role": "security analyst",
+      "required": [
+        "incident_id",
+        "asset_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "triage",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "dismiss_alert",
+      "role": "security reviewer",
+      "required": [
+        "review_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "triage"
+      ],
+      "result_state": "false_alarm",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "activate_continuity",
+      "role": "incident commander",
+      "required": [
+        "continuity_id"
+      ],
+      "available_from": [
+        "triage"
+      ],
+      "result_state": "continuity_active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "contain_incident",
+      "role": "incident responder",
+      "required": [
+        "asset_id",
+        "containment_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "continuity_active"
+      ],
+      "result_state": "contained",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "assess_exposure",
+      "role": "privacy lead",
+      "required": [
+        "assessment_id",
+        "notice_decision"
+      ],
+      "available_from": [
+        "contained"
+      ],
+      "result_state": "assessed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "start_restore",
+      "role": "recovery operator",
+      "required": [
+        "recovery_id"
+      ],
+      "available_from": [
+        "assessed"
+      ],
+      "result_state": "restoring",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_restore_failure",
+      "role": "recovery operator",
+      "required": [
+        "evidence_id"
+      ],
+      "available_from": [
+        "restoring"
+      ],
+      "result_state": "contained",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_recovery",
+      "role": "recovery reviewer",
+      "required": [
+        "recovery_id",
+        "controls_verified"
+      ],
+      "available_from": [
+        "restoring"
+      ],
+      "result_state": "recovered",
+      "server_rules": [
+        [
+          "eq",
+          "controls_verified",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close_case",
+      "role": "incident commander",
+      "required": [
+        "assessment_id",
+        "review_id"
+      ],
+      "available_from": [
+        "recovered"
+      ],
+      "result_state": "closed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

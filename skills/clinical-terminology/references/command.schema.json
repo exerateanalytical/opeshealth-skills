@@ -1,0 +1,465 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "authorize_import"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source_uri": {
+              "$ref": "#/$defs/source_uri"
+            },
+            "release_version": {
+              "$ref": "#/$defs/release_version"
+            },
+            "license_id": {
+              "$ref": "#/$defs/license_id"
+            },
+            "entitled": {
+              "$ref": "#/$defs/entitled"
+            }
+          },
+          "required": [
+            "source_uri",
+            "release_version",
+            "license_id",
+            "entitled"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "stage_snapshot"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source_uri": {
+              "$ref": "#/$defs/source_uri"
+            },
+            "release_version": {
+              "$ref": "#/$defs/release_version"
+            },
+            "batch_id": {
+              "$ref": "#/$defs/batch_id"
+            },
+            "expansion_id": {
+              "$ref": "#/$defs/expansion_id"
+            }
+          },
+          "required": [
+            "source_uri",
+            "release_version",
+            "batch_id",
+            "expansion_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "append_page"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "batch_id": {
+              "$ref": "#/$defs/batch_id"
+            },
+            "expansion_id": {
+              "$ref": "#/$defs/expansion_id"
+            },
+            "page_id": {
+              "$ref": "#/$defs/page_id"
+            }
+          },
+          "required": [
+            "batch_id",
+            "expansion_id",
+            "page_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "quarantine"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "issue_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "validate_snapshot"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source_uri": {
+              "$ref": "#/$defs/source_uri"
+            },
+            "release_version": {
+              "$ref": "#/$defs/release_version"
+            },
+            "batch_id": {
+              "$ref": "#/$defs/batch_id"
+            },
+            "expansion_id": {
+              "$ref": "#/$defs/expansion_id"
+            },
+            "complete": {
+              "$ref": "#/$defs/complete"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            }
+          },
+          "required": [
+            "source_uri",
+            "release_version",
+            "batch_id",
+            "expansion_id",
+            "complete",
+            "review_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "publish_snapshot"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source_uri": {
+              "$ref": "#/$defs/source_uri"
+            },
+            "release_version": {
+              "$ref": "#/$defs/release_version"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "publication_id": {
+              "$ref": "#/$defs/publication_id"
+            },
+            "entitled": {
+              "$ref": "#/$defs/entitled"
+            },
+            "complete": {
+              "$ref": "#/$defs/complete"
+            }
+          },
+          "required": [
+            "source_uri",
+            "release_version",
+            "review_id",
+            "publication_id",
+            "entitled",
+            "complete"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "deprecate_selectability"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source_uri": {
+              "$ref": "#/$defs/source_uri"
+            },
+            "release_version": {
+              "$ref": "#/$defs/release_version"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "source_uri",
+            "release_version",
+            "review_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "withdraw"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "source_uri": {
+              "$ref": "#/$defs/source_uri"
+            },
+            "release_version": {
+              "$ref": "#/$defs/release_version"
+            },
+            "publication_id": {
+              "$ref": "#/$defs/publication_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "source_uri",
+            "release_version",
+            "publication_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_import"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "issue_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "source_uri": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=-])+(?![\\s\\S])",
+      "title": "Source canonical URI",
+      "description": "Authoritative identity of the code system or value set; allow only approved schemes and known source authorities."
+    },
+    "release_version": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Source version",
+      "description": "Pinned version as distributed, distinct from the software package version."
+    },
+    "license_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Use authorization record",
+      "description": "Reviewed entitlement and allowed uses, languages and distribution scope."
+    },
+    "entitled": {
+      "type": "boolean",
+      "title": "Use permitted",
+      "description": "Compute from current license and deployment context."
+    },
+    "batch_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Import attempt",
+      "description": "Trace raw source checksum, import operation and retained provenance."
+    },
+    "expansion_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Expansion identity",
+      "description": "Track a single consistent snapshot and the gather parameters used."
+    },
+    "page_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Expansion page",
+      "description": "Idempotency key tied to snapshot, cursor or offset and content digest."
+    },
+    "complete": {
+      "type": "boolean",
+      "title": "Complete verified snapshot",
+      "description": "Computed from page coverage or source completion evidence, stable identity and absence of quarantined coded concepts."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Release review",
+      "description": "Versioned validator outcome, mapping and provenance evidence."
+    },
+    "issue_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Import discrepancy",
+      "description": "Reference malformed coding, duplicate collision, mixed releases, translation or rights issue."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Review or retirement reason",
+      "description": "Record why an import was quarantined, retried, denied or retired."
+    },
+    "publication_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Snapshot publication receipt",
+      "description": "Include source URI/version, content digest, activation time and cache invalidation receipt."
+    }
+  }
+}

@@ -1,185 +1,197 @@
 {
+  "version": "2.0.0",
   "entity": "CodeSystemVersion",
-  "actor": "terminology steward",
+  "initial_state": "proposed",
+  "outcomes": [
+    "retired",
+    "rejected"
+  ],
   "states": [
-    "draft",
-    "register_source",
-    "verify_license",
-    "import_version",
-    "validate_concepts",
-    "publish",
-    "retire"
+    "authorized",
+    "proposed",
+    "published",
+    "quarantined",
+    "rejected",
+    "retired",
+    "staging",
+    "validated"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "register_source",
-      "action": "register source",
-      "actor": "terminology steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "clinical-terminology.register_source",
-      "permission": "clinical-terminology.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "authorize_import",
+      "from": [
+        "proposed",
+        "quarantined"
       ],
-      "policy_required": true
+      "to": "authorized",
+      "role": "terminology steward",
+      "required_fields": [
+        "source_uri",
+        "release_version",
+        "license_id",
+        "entitled"
+      ],
+      "guards": [
+        [
+          "eq",
+          "entitled",
+          true
+        ]
+      ]
     },
     {
-      "id": "T02",
-      "from_state": "register_source",
-      "to_state": "verify_license",
-      "action": "verify license",
-      "actor": "terminology steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "clinical-terminology.verify_license",
-      "permission": "clinical-terminology.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "stage_snapshot",
+      "from": [
+        "authorized"
       ],
-      "policy_required": true
+      "to": "staging",
+      "role": "terminology importer",
+      "required_fields": [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "verify_license",
-      "to_state": "import_version",
-      "action": "import version",
-      "actor": "terminology steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "clinical-terminology.import_version",
-      "permission": "clinical-terminology.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "append_page",
+      "from": [
+        "staging"
       ],
-      "policy_required": true
+      "to": "staging",
+      "role": "terminology importer",
+      "required_fields": [
+        "batch_id",
+        "expansion_id",
+        "page_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "import_version",
-      "to_state": "validate_concepts",
-      "action": "validate concepts",
-      "actor": "terminology steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "clinical-terminology.validate_concepts",
-      "permission": "clinical-terminology.t04",
-      "guard_keys": [
+      "action": "quarantine",
+      "from": [
+        "proposed",
         "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+        "staging",
+        "validated"
       ],
-      "policy_required": true
+      "to": "quarantined",
+      "role": "terminology steward",
+      "required_fields": [
+        "issue_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "validate_concepts",
-      "to_state": "publish",
-      "action": "publish",
-      "actor": "terminology steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "clinical-terminology.publish",
-      "permission": "clinical-terminology.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "validate_snapshot",
+      "from": [
+        "staging"
       ],
-      "policy_required": true
+      "to": "validated",
+      "role": "terminology validator",
+      "required_fields": [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "complete",
+        "review_id"
+      ],
+      "guards": [
+        [
+          "eq",
+          "complete",
+          true
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "publish",
-      "to_state": "retire",
-      "action": "retire",
-      "actor": "terminology steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "clinical-terminology.retire",
-      "permission": "clinical-terminology.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "publish_snapshot",
+      "from": [
+        "validated"
       ],
-      "policy_required": true
+      "to": "published",
+      "role": "terminology steward",
+      "required_fields": [
+        "source_uri",
+        "release_version",
+        "review_id",
+        "publication_id",
+        "entitled",
+        "complete"
+      ],
+      "guards": [
+        [
+          "eq",
+          "complete",
+          true
+        ],
+        [
+          "eq",
+          "entitled",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "deprecate_selectability",
+      "from": [
+        "published"
+      ],
+      "to": "published",
+      "role": "terminology steward",
+      "required_fields": [
+        "source_uri",
+        "release_version",
+        "review_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "withdraw",
+      "from": [
+        "published"
+      ],
+      "to": "retired",
+      "role": "terminology steward",
+      "required_fields": [
+        "source_uri",
+        "release_version",
+        "publication_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "reject_import",
+      "from": [
+        "quarantined",
+        "proposed"
+      ],
+      "to": "rejected",
+      "role": "terminology steward",
+      "required_fields": [
+        "issue_id",
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Store the source coding system and version explicitly for each selectable code. A hierarchy-only grouping node may be retained without a code. Quarantine selectable entries whose source cannot be resolved; never substitute LOINC for a missing system.",
+    "Keep WHO ICD-10, ICD-10-CM, LOINC and SNOMED CT editions as distinct identified systems. Record cross-maps, relationship and authority separately from original coding.",
+    "Preserve expansion metadata, parameters, pagination, recursive hierarchy, inactive/abstract concepts and designations, including language/use. Offset pagination may be unsuitable for a hierarchical expansion: require a reproducible combination supported by the source.",
+    "Stage a complete snapshot before atomically publishing. Check page sequence and content digest, reject mixed versions or conflicting retries and keep the prior snapshot available after failed imports.",
+    "Removing an option from future entry changes versioned selectability without rewriting archived patient coding. Apply the actual license and local review to exports."
+  ],
+  "inherited_requirements": [
     "Never conflate ICD-10 and ICD-10-CM",
     "reject missing system",
     "preserve inactive concepts and expansion metadata",
     "Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "source_or_license_mismatch",
-    "resolution": "review_import_quarantine",
-    "reporter_role": "terminology steward",
-    "reviewer_role": "terminology steward",
-    "required_resolution_fields": [
-      "system_uri",
-      "version",
-      "code",
-      "license_id",
-      "expansion_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "register_source",
-      "verify_license",
-      "import_version",
-      "validate_concepts",
-      "publish",
-      "retire"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

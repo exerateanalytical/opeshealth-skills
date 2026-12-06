@@ -1,105 +1,36 @@
 {
-  "version": "1.2.0",
-  "entity": "ClinicalRule",
-  "required_context_keys": [
-    "rule_id",
-    "rule_version",
-    "evidence_id",
-    "approval_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "clinical-decision-support.author",
+    "clinical-decision-support.record_failure",
+    "clinical-decision-support.verify",
+    "clinical-decision-support.request_revision",
+    "clinical-decision-support.approve",
+    "clinical-decision-support.activate",
+    "clinical-decision-support.review_monitoring",
+    "clinical-decision-support.suspend",
+    "clinical-decision-support.retire",
+    "clinical-decision-support.abandon"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "rule validation failure",
-    "review_owner": "clinical rule reviewer",
-    "recovery_checkpoint": "test",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "clinical-decision-support.activate",
+      "consumer": "electronic-prescribing",
+      "responsibility": "Publish only the authorized scope and immutable version. Require deployment receipt and surface unavailable analysis to a clinician."
+    },
+    {
+      "event_type": "clinical-decision-support.suspend",
+      "consumer": "clinical-audit-trails",
+      "responsibility": "Record the withdrawal evidence, notify consuming systems and reconcile their disablement receipts."
+    },
+    {
+      "event_type": "clinical-decision-support.author",
+      "consumer": "clinical-terminology",
+      "responsibility": "Resolve versioned code dependencies before testing. Retain failure when the required licensed release is missing."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "rule_validation_failed",
-    "resolution": "review_rule_revision",
-    "reporter_role": "clinical rule steward",
-    "reviewer_role": "clinical safety reviewer",
-    "required_resolution_fields": [
-      "rule_id",
-      "rule_version",
-      "evidence_id",
-      "approval_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "register_evidence",
-      "author_rule",
-      "review",
-      "test",
-      "approve",
-      "activate",
-      "monitor"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": true,
-    "invariant": "No self-approval of authored rule; version and test before activation; deactivate unsafe version; track alert overrides and missing-data behavior."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "clinical-terminology",
-    "electronic-prescribing"
-  ],
-  "integration_contract": {
-    "event_type": "clinical-decision-support.exception_resolved",
-    "consumers": [
-      "clinical-terminology",
-      "electronic-prescribing"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

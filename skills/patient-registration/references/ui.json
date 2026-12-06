@@ -1,143 +1,324 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "registrar sees authorized pending Patient records",
+      "title": "Registration and identity search",
+      "role": "registrar",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "search identity",
-      "purpose": "Perform search identity on Patient",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify demographics",
-      "purpose": "Perform verify demographics on Patient",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "check duplicates",
-      "purpose": "Perform check duplicates on Patient",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "register",
-      "purpose": "Perform register on Patient",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "issue identifier",
-      "purpose": "Perform issue identifier on Patient",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Do not issue another permanent identifier until ambiguous match is reviewed; temporary identity remains available for urgent care.",
-      "fields": [
+        "search_id",
+        "patient_id",
+        "temporary_id",
+        "candidate_ids",
         "identifier_system",
         "identifier_value",
-        "candidate_ids",
-        "decision_reason"
+        "evidence_id"
       ],
       "actions": [
-        "suspected_duplicate",
-        "resolve_identity"
+        "search_directory",
+        "open_provisional",
+        "select_verified_existing",
+        "send_for_review",
+        "record_no_candidate",
+        "issue_permanent_identifier"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Keep the provisional identifier visible beside the search and review queue. Show potential homonyms with minimum necessary identifiers. A provisional record can support an encounter immediately."
+    },
+    {
+      "title": "Identity work queue",
+      "role": "identity steward",
+      "fields": [
+        "candidate_ids",
+        "patient_id",
+        "review_id",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "confirm_existing_match",
+        "clear_for_creation"
+      ],
+      "interaction": "Compare candidate evidence side by side. Display the originating facility, competing identifiers and decision history before committing the decision."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "identifier_system",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "select_verified_existing",
+        "confirm_existing_match",
+        "issue_permanent_identifier"
+      ]
     },
-    {
-      "key": "identifier_value",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": []
     },
-    {
-      "key": "candidate_ids",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "evidence_id": {
+      "label": "Evidence record",
+      "definition": "Protected source record supporting the decision, scoped to the case.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "select_verified_existing",
+        "record_no_candidate"
+      ]
     },
-    {
-      "key": "decision_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "review_id": {
+      "label": "Review record",
+      "definition": "Signed decision record citing the evidence reviewed, responsible professional and issue version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_existing_match",
+        "clear_for_creation"
+      ]
+    },
+    "search_id": {
+      "label": "Search episode",
+      "definition": "Facility search including aliases and locally available demographic evidence. Store duplicate candidates separately from confirmed identities.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "search_directory",
+        "send_for_review",
+        "record_no_candidate"
+      ]
+    },
+    "candidate_ids": {
+      "label": "Possible matches",
+      "definition": "Distinct patient references returned by this search and visible to the reviewing steward.",
+      "type": "id-list",
+      "constraints": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "uniqueItems": true,
+        "minItems": 1,
+        "maxItems": 512
+      },
+      "required_by": [
+        "send_for_review"
+      ]
+    },
+    "identifier_system": {
+      "label": "Identifier namespace",
+      "definition": "Authoritative assigning namespace for the identifier issued here.",
+      "type": "uri",
+      "constraints": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=-])+(?![\\s\\S])"
+      },
+      "required_by": [
+        "issue_permanent_identifier"
+      ]
+    },
+    "identifier_value": {
+      "label": "Identifier value",
+      "definition": "Opaque identifier unique within its namespace. Preserve leading zeroes.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "issue_permanent_identifier"
+      ]
+    },
+    "temporary_id": {
+      "label": "Provisional identifier",
+      "definition": "Unique temporary identifier issued atomically for this arrival and visibly flagged for later reconciliation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_provisional"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "search_directory",
+      "role": "registrar",
+      "required": [
+        "search_id"
+      ],
+      "available_from": [
+        "arrived",
+        "provisional"
+      ],
+      "result_state": "searched",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "open_provisional",
+      "role": "registrar",
+      "required": [
+        "temporary_id"
+      ],
+      "available_from": [
+        "arrived",
+        "searched",
+        "review_pending"
+      ],
+      "result_state": "provisional",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "select_verified_existing",
+      "role": "registrar",
+      "required": [
+        "patient_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "searched"
+      ],
+      "result_state": "existing_selected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "send_for_review",
+      "role": "registrar",
+      "required": [
+        "candidate_ids",
+        "search_id"
+      ],
+      "available_from": [
+        "searched"
+      ],
+      "result_state": "review_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_existing_match",
+      "role": "identity steward",
+      "required": [
+        "patient_id",
+        "review_id"
+      ],
+      "available_from": [
+        "review_pending"
+      ],
+      "result_state": "existing_selected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "clear_for_creation",
+      "role": "identity steward",
+      "required": [
+        "review_id"
+      ],
+      "available_from": [
+        "review_pending"
+      ],
+      "result_state": "cleared",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_no_candidate",
+      "role": "registrar",
+      "required": [
+        "search_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "searched"
+      ],
+      "result_state": "cleared",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "issue_permanent_identifier",
+      "role": "registrar",
+      "required": [
+        "patient_id",
+        "identifier_system",
+        "identifier_value"
+      ],
+      "available_from": [
+        "cleared"
+      ],
+      "result_state": "registered",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

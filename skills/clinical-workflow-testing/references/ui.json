@@ -1,154 +1,383 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "QA engineer sees authorized pending TestScenario records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "map requirements",
-      "purpose": "Perform map requirements on TestScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "seed synthetic cases",
-      "purpose": "Perform seed synthetic cases on TestScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "execute normal and exception paths",
-      "purpose": "Perform execute normal and exception paths on TestScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "capture evidence",
-      "purpose": "Perform capture evidence on TestScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "triage defects",
-      "purpose": "Perform triage defects on TestScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "retest",
-      "purpose": "Perform retest on TestScenario",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Do not mark unexecuted or failed test passed; reproduce defect, record build and evidence, rerun regression and require independent gate approval.",
+      "title": "Requirement and cohort",
+      "role": "QA engineer",
       "fields": [
         "requirement_id",
-        "test_id",
+        "build_id",
+        "fixture_id"
+      ],
+      "actions": [
+        "scope_run"
+      ],
+      "interaction": "Pair each normal, alternate, denied, stale, duplicate and unavailable-state requirement with a synthetic fixture, an owner and a defined oracle."
+    },
+    {
+      "title": "Release review",
+      "role": "QA reviewer",
+      "fields": [
+        "build_id",
         "run_id",
+        "evidence_id",
+        "defect_id",
+        "reason",
+        "independent_id",
+        "implementer_id",
+        "required_passed"
+      ],
+      "actions": [
+        "accept_evidence",
+        "reject_evidence",
+        "record_unrun"
+      ],
+      "interaction": "Show failed, flaky, skipped, blocked and unexecuted separately. Retain first failure and each retry, with trace actions scoped to the signed-in role."
+    },
+    {
+      "title": "Defect correction",
+      "role": "implementation owner",
+      "fields": [
+        "requirement_id",
+        "defect_id",
+        "fix_build_id",
+        "build_id",
         "evidence_id"
       ],
       "actions": [
-        "acceptance_failure",
-        "verify_defect_fix"
+        "submit_fix"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
-      ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "interaction": "Select the failing attempt, attach a new candidate revision and show the first-failure trace when requesting a rerun."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
+  "service_actions": [
+    "start_run",
+    "collect_pass",
+    "collect_failure"
   ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "requirement_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "field_dictionary": {
+    "requirement_id": {
+      "label": "Acceptance requirement",
+      "definition": "Traceable workflow contract and intended actor.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "scope_run"
+      ]
     },
-    {
-      "key": "test_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "build_id": {
+      "label": "Build under test",
+      "definition": "Immutable application revision plus environment and configuration identity.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "scope_run",
+        "start_run"
+      ]
     },
-    {
-      "key": "run_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "fixture_id": {
+      "label": "Fixture revision",
+      "definition": "Synthetic cohort manifest and seed for this run.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "scope_run",
+        "start_run"
+      ]
     },
-    {
-      "key": "evidence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "run_id": {
+      "label": "Run identity",
+      "definition": "Evidence-preserving ID unique to this suite attempt.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_run"
+      ]
+    },
+    "evidence_id": {
+      "label": "Evidence reference",
+      "definition": "Redacted artifacts, expected and observed state, and structured result for this run.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "collect_pass",
+        "collect_failure",
+        "record_unrun",
+        "accept_evidence",
+        "reject_evidence"
+      ]
+    },
+    "defect_id": {
+      "label": "Defect",
+      "definition": "Reproducible failing behavior linked to original evidence and affected requirement.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "collect_failure",
+        "submit_fix"
+      ]
+    },
+    "fix_build_id": {
+      "label": "Candidate correction",
+      "definition": "Exact candidate build or configuration after correction.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "submit_fix"
+      ]
+    },
+    "independent_id": {
+      "label": "Reviewer identity",
+      "definition": "Session-bound independent reviewer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_evidence"
+      ]
+    },
+    "implementer_id": {
+      "label": "Implementer identity",
+      "definition": "Authoritative change owner of the candidate.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_evidence"
+      ]
+    },
+    "required_passed": {
+      "label": "Required checks passed",
+      "definition": "Trusted aggregation confirms all scoped required checks actually ran and passed under the declared flake policy.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "collect_pass",
+        "accept_evidence"
+      ]
+    },
+    "reason": {
+      "label": "Block reason",
+      "definition": "Environment, missing fixture, missing evidence, unresolved flake or failed requirement.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_unrun",
+        "reject_evidence"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "scope_run",
+      "role": "QA engineer",
+      "required": [
+        "requirement_id",
+        "build_id",
+        "fixture_id"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "planned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "start_run",
+      "role": "test runner",
+      "required": [
+        "run_id",
+        "fixture_id",
+        "build_id"
+      ],
+      "available_from": [
+        "planned",
+        "retest_ready"
+      ],
+      "result_state": "running",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "collect_pass",
+      "role": "test runner",
+      "required": [
+        "evidence_id",
+        "required_passed"
+      ],
+      "available_from": [
+        "running"
+      ],
+      "result_state": "evidence_ready",
+      "server_rules": [
+        [
+          "eq",
+          "required_passed",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "collect_failure",
+      "role": "test runner",
+      "required": [
+        "evidence_id",
+        "defect_id"
+      ],
+      "available_from": [
+        "running"
+      ],
+      "result_state": "failed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_unrun",
+      "role": "QA reviewer",
+      "required": [
+        "reason",
+        "evidence_id"
+      ],
+      "available_from": [
+        "planned",
+        "running"
+      ],
+      "result_state": "blocked",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "submit_fix",
+      "role": "implementation owner",
+      "required": [
+        "defect_id",
+        "fix_build_id"
+      ],
+      "available_from": [
+        "failed"
+      ],
+      "result_state": "retest_ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_evidence",
+      "role": "QA reviewer",
+      "required": [
+        "independent_id",
+        "implementer_id",
+        "evidence_id",
+        "required_passed"
+      ],
+      "available_from": [
+        "evidence_ready"
+      ],
+      "result_state": "accepted",
+      "server_rules": [
+        [
+          "eq",
+          "required_passed",
+          true
+        ],
+        [
+          "different",
+          "independent_id",
+          "implementer_id"
+        ]
+      ],
+      "actor_bound_field": "independent_id",
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_evidence",
+      "role": "QA reviewer",
+      "required": [
+        "reason",
+        "evidence_id"
+      ],
+      "available_from": [
+        "evidence_ready",
+        "failed"
+      ],
+      "result_state": "blocked",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

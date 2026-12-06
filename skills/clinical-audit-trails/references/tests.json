@@ -1,131 +1,50 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized audit officer, valid synthetic AuditRecord, state draft",
-      "when": "capture action",
-      "then": "Persist capture_action; emit clinical-audit-trails.capture_action; return updated version"
+      "id": "clinical-audit-trails-01",
+      "name": "Reviewed and retained",
+      "initial": "draft",
+      "actions": [
+        "capture_event",
+        "append_event",
+        "verify_chain",
+        "review_event",
+        "archive_event"
+      ],
+      "expected_state": "archived"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized audit officer, valid synthetic AuditRecord, state capture_action",
-      "when": "attach actor and context",
-      "then": "Persist attach_actor_and_context; emit clinical-audit-trails.attach_actor_and_context; return updated version"
+      "id": "clinical-audit-trails-02",
+      "name": "Offline delivery and export",
+      "initial": "draft",
+      "actions": [
+        "capture_event",
+        "spool_event",
+        "flush_spool",
+        "verify_chain",
+        "review_event",
+        "export_evidence",
+        "archive_event"
+      ],
+      "expected_state": "archived"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized audit officer, valid synthetic AuditRecord, state attach_actor_and_context",
-      "when": "persist append-only",
-      "then": "Persist persist_append_only; emit clinical-audit-trails.persist_append_only; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized audit officer, valid synthetic AuditRecord, state persist_append_only",
-      "when": "verify integrity",
-      "then": "Persist verify_integrity; emit clinical-audit-trails.verify_integrity; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized audit officer, valid synthetic AuditRecord, state verify_integrity",
-      "when": "review",
-      "then": "Persist review; emit clinical-audit-trails.review; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized audit officer, valid synthetic AuditRecord, state review",
-      "when": "export authorized evidence",
-      "then": "Persist export_authorized_evidence; emit clinical-audit-trails.export_authorized_evidence; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: No secrets or unnecessary clinical content",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: tamper evidence",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: access to audit logged",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "integrity_failure",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "review_integrity_incident",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "review_integrity_incident",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "review_integrity_incident",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "integrity_failure",
-      "then": "Append-only audit; restricted export; record failed access attempts and integrity gaps; do not allow administrators to silently erase history."
+      "id": "clinical-audit-trails-03",
+      "name": "Integrity incident escalated",
+      "initial": "draft",
+      "actions": [
+        "capture_event",
+        "append_event",
+        "flag_gap"
+      ],
+      "expected_state": "escalated"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "clinical-referrals committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "clinical-referrals"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.authorize_request"
+        },
+        "from_state": {
+          "enum": [
+            "proposed"
+          ]
+        },
+        "to_state": {
+          "const": "ready"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.dispatch"
+        },
+        "from_state": {
+          "enum": [
+            "ready"
+          ]
+        },
+        "to_state": {
+          "const": "sent"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.retry_transport"
+        },
+        "from_state": {
+          "enum": [
+            "sent"
+          ]
+        },
+        "to_state": {
+          "const": "sent"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.confirm_receipt"
+        },
+        "from_state": {
+          "enum": [
+            "sent"
+          ]
+        },
+        "to_state": {
+          "const": "received"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.accept_request"
+        },
+        "from_state": {
+          "enum": [
+            "received"
+          ]
+        },
+        "to_state": {
+          "const": "accepted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.decline_request"
+        },
+        "from_state": {
+          "enum": [
+            "received"
+          ]
+        },
+        "to_state": {
+          "const": "declined"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.reroute"
+        },
+        "from_state": {
+          "enum": [
+            "declined"
+          ]
+        },
+        "to_state": {
+          "const": "ready"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.book_visit"
+        },
+        "from_state": {
+          "enum": [
+            "accepted",
+            "missed"
+          ]
+        },
+        "to_state": {
+          "const": "booked"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.record_no_show"
+        },
+        "from_state": {
+          "enum": [
+            "booked"
+          ]
+        },
+        "to_state": {
+          "const": "missed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.record_attendance"
+        },
+        "from_state": {
+          "enum": [
+            "booked",
+            "accepted"
+          ]
+        },
+        "to_state": {
+          "const": "seen"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.send_outcome"
+        },
+        "from_state": {
+          "enum": [
+            "seen"
+          ]
+        },
+        "to_state": {
+          "const": "awaiting_review"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.close_loop"
+        },
+        "from_state": {
+          "enum": [
+            "awaiting_review"
+          ]
+        },
+        "to_state": {
+          "const": "completed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.return_without_treatment"
+        },
+        "from_state": {
+          "enum": [
+            "declined",
+            "missed"
+          ]
+        },
+        "to_state": {
+          "const": "returned"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "clinical-referrals.cancel_request"
+        },
+        "from_state": {
+          "enum": [
+            "proposed",
+            "ready",
+            "sent",
+            "received",
+            "accepted",
+            "booked"
+          ]
+        },
+        "to_state": {
+          "const": "cancelled"
+        }
+      }
+    }
+  ]
+}

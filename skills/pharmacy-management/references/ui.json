@@ -1,168 +1,468 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "pharmacist sees authorized pending Dispense records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive prescription",
-      "purpose": "Perform receive prescription on Dispense",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate identity and order",
-      "purpose": "Perform validate identity and order on Dispense",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "check stock",
-      "purpose": "Perform check stock on Dispense",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review medication safety",
-      "purpose": "Perform review medication safety on Dispense",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "dispense",
-      "purpose": "Perform dispense on Dispense",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile inventory",
-      "purpose": "Perform reconcile inventory on Dispense",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Partial fills retain outstanding balance; never dispense expired or recalled stock; substitution requires authorized policy and prescriber involvement as applicable; stock and dispensing atomic.",
+      "title": "Dispense verification and lot selection",
+      "role": "pharmacist",
       "fields": [
         "prescription_id",
+        "order_version",
         "medication_code",
-        "ordered_quantity",
-        "dispensed_quantity",
-        "remaining_quantity",
-        "lot_id"
+        "review_id",
+        "lot_id",
+        "quantity_unit",
+        "available",
+        "outstanding",
+        "fill",
+        "lot_releasable",
+        "issue_id",
+        "reason",
+        "same_unit",
+        "line_id"
       ],
       "actions": [
-        "stock_shortage",
-        "review_partial_dispense"
+        "review_order",
+        "hold_order",
+        "dispense_partial",
+        "dispense_balance",
+        "cancel_remainder"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Place total authorized, already dispensed, unfilled balance, proposed issue and lot availability together. Flag a held line inline and preserve previously issued fills."
+    },
+    {
+      "title": "Issue reconciliation",
+      "role": "pharmacy operator",
+      "fields": [
+        "issue_id",
+        "receipt_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "record_pickup"
+      ],
+      "interaction": "Reconcile handover evidence to the committed inventory movement. Surface duplicates and failed downstream acknowledgment in a retry queue."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "prescription_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "prescription_id": {
+      "label": "Signed prescription",
+      "definition": "Resolve current signed, active order, facility and patient.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_order",
+        "hold_order",
+        "dispense_partial",
+        "dispense_balance",
+        "cancel_remainder"
+      ]
     },
-    {
-      "key": "medication_code",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "order_version": {
+      "label": "Order version",
+      "definition": "Version that authorized the remaining amount and any substitution.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_order",
+        "dispense_partial",
+        "dispense_balance",
+        "cancel_remainder"
+      ]
     },
-    {
-      "key": "ordered_quantity",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "medication_code": {
+      "label": "Dispensed product",
+      "definition": "Reference coded product, formulation and approved strength.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_order",
+        "dispense_partial",
+        "dispense_balance"
+      ]
     },
-    {
-      "key": "dispensed_quantity",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "lot_id": {
+      "label": "Stock lot",
+      "definition": "Resolve the actual issue lot, location and stock unit.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance"
+      ]
     },
-    {
-      "key": "remaining_quantity",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "quantity_unit": {
+      "label": "Quantity unit",
+      "definition": "Use one validated inventory unit for fill, remaining authorization and usable stock.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_order",
+        "dispense_partial",
+        "dispense_balance"
+      ]
     },
-    {
-      "key": "lot_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "available": {
+      "label": "Usable stock",
+      "definition": "Derive available quantity from the locked ledger net of reservations.",
+      "type": "nonnegative-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance"
+      ]
+    },
+    "outstanding": {
+      "label": "Outstanding authorized quantity",
+      "definition": "Derive from authorized total less committed dispenses and corrections.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance"
+      ]
+    },
+    "fill": {
+      "label": "Quantity handed over",
+      "definition": "Exact decimal amount physically supplied in the stated unit.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance"
+      ]
+    },
+    "lot_releasable": {
+      "label": "Lot permitted for issue",
+      "definition": "Server evaluates expiry, recalls, quarantine and local eligibility at issue.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance"
+      ]
+    },
+    "review_id": {
+      "label": "Dispensing review",
+      "definition": "Include reviewer observations, clarification and approved substitution basis as applicable.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_order"
+      ]
+    },
+    "issue_id": {
+      "label": "Dispense transaction",
+      "definition": "Unique event for actual handover and matching inventory movement.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance",
+        "record_pickup"
+      ]
+    },
+    "reason": {
+      "label": "Interruption or cancellation reason",
+      "definition": "Record supply interruption, expired stock or prescriber action without reducing stock.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "hold_order",
+        "cancel_remainder"
+      ]
+    },
+    "receipt_id": {
+      "label": "Reconciliation receipt",
+      "definition": "Confirm stock movement, downstream authorization references and handover.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_pickup"
+      ]
+    },
+    "same_unit": {
+      "label": "Units comparable",
+      "definition": "Compute from validated matching units or a recorded approved exact conversion, before comparing available, outstanding and fill amounts.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "dispense_partial",
+        "dispense_balance"
+      ]
+    },
+    "line_id": {
+      "label": "Prescription line",
+      "definition": "Persistent line identity within the signed order. Maintain lineage across versioned amendments.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_order",
+        "dispense_partial",
+        "dispense_balance",
+        "cancel_remainder"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "review_order",
+      "role": "pharmacist",
+      "required": [
+        "prescription_id",
+        "order_version",
+        "medication_code",
+        "review_id",
+        "line_id",
+        "quantity_unit"
+      ],
+      "available_from": [
+        "received",
+        "partial",
+        "held"
+      ],
+      "result_state": "reviewed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_order",
+      "role": "pharmacist",
+      "required": [
+        "prescription_id",
+        "reason"
+      ],
+      "available_from": [
+        "received",
+        "reviewed",
+        "partial"
+      ],
+      "result_state": "held",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "dispense_partial",
+      "role": "pharmacist",
+      "required": [
+        "prescription_id",
+        "order_version",
+        "medication_code",
+        "lot_id",
+        "quantity_unit",
+        "available",
+        "outstanding",
+        "fill",
+        "lot_releasable",
+        "issue_id",
+        "same_unit",
+        "line_id"
+      ],
+      "available_from": [
+        "reviewed"
+      ],
+      "result_state": "partial",
+      "server_rules": [
+        [
+          "lte",
+          "fill",
+          "available"
+        ],
+        [
+          "lte",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "different",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "eq",
+          "lot_releasable",
+          true
+        ],
+        [
+          "eq",
+          "same_unit",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "dispense_balance",
+      "role": "pharmacist",
+      "required": [
+        "prescription_id",
+        "order_version",
+        "medication_code",
+        "lot_id",
+        "quantity_unit",
+        "available",
+        "outstanding",
+        "fill",
+        "lot_releasable",
+        "issue_id",
+        "same_unit",
+        "line_id"
+      ],
+      "available_from": [
+        "reviewed"
+      ],
+      "result_state": "supplied",
+      "server_rules": [
+        [
+          "lte",
+          "fill",
+          "available"
+        ],
+        [
+          "lte",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "gte",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "eq",
+          "lot_releasable",
+          true
+        ],
+        [
+          "eq",
+          "same_unit",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_pickup",
+      "role": "pharmacy operator",
+      "required": [
+        "issue_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "supplied"
+      ],
+      "result_state": "completed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_remainder",
+      "role": "pharmacist",
+      "required": [
+        "prescription_id",
+        "order_version",
+        "reason",
+        "line_id"
+      ],
+      "available_from": [
+        "received",
+        "held",
+        "reviewed",
+        "partial"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

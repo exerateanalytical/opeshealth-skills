@@ -1,0 +1,408 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "capture_event"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "audit_id": {
+              "$ref": "#/$defs/audit_id"
+            },
+            "actor_id": {
+              "$ref": "#/$defs/actor_id"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            },
+            "outcome": {
+              "$ref": "#/$defs/outcome"
+            },
+            "correlation_id": {
+              "$ref": "#/$defs/correlation_id"
+            }
+          },
+          "required": [
+            "audit_id",
+            "actor_id",
+            "occurred_at",
+            "outcome",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "append_event"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "audit_id": {
+              "$ref": "#/$defs/audit_id"
+            },
+            "checkpoint_id": {
+              "$ref": "#/$defs/checkpoint_id"
+            }
+          },
+          "required": [
+            "audit_id",
+            "checkpoint_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "spool_event"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "audit_id": {
+              "$ref": "#/$defs/audit_id"
+            },
+            "correlation_id": {
+              "$ref": "#/$defs/correlation_id"
+            }
+          },
+          "required": [
+            "audit_id",
+            "correlation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "flush_spool"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "audit_id": {
+              "$ref": "#/$defs/audit_id"
+            },
+            "checkpoint_id": {
+              "$ref": "#/$defs/checkpoint_id"
+            }
+          },
+          "required": [
+            "audit_id",
+            "checkpoint_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_chain"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "audit_id": {
+              "$ref": "#/$defs/audit_id"
+            },
+            "checkpoint_id": {
+              "$ref": "#/$defs/checkpoint_id"
+            },
+            "integrity_ok": {
+              "$ref": "#/$defs/integrity_ok"
+            }
+          },
+          "required": [
+            "audit_id",
+            "checkpoint_id",
+            "integrity_ok"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "flag_gap"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "incident_id": {
+              "$ref": "#/$defs/incident_id"
+            },
+            "checkpoint_id": {
+              "$ref": "#/$defs/checkpoint_id"
+            }
+          },
+          "required": [
+            "incident_id",
+            "checkpoint_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "review_event"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            }
+          },
+          "required": [
+            "review_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "export_evidence"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "export_id": {
+              "$ref": "#/$defs/export_id"
+            }
+          },
+          "required": [
+            "review_id",
+            "export_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "archive_event"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "checkpoint_id": {
+              "$ref": "#/$defs/checkpoint_id"
+            },
+            "retention_due": {
+              "$ref": "#/$defs/retention_due"
+            }
+          },
+          "required": [
+            "review_id",
+            "checkpoint_id",
+            "retention_due"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "audit_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Audit event",
+      "description": "Immutable event identity within the facility or tenant."
+    },
+    "actor_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Responsible identity",
+      "description": "Authenticated staff, service or governed unknown actor when the audit policy permits."
+    },
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "success",
+        "denied",
+        "failure",
+        "unknown"
+      ],
+      "title": "Outcome",
+      "description": "Result of the underlying access or operation."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "title": "Event time",
+      "description": "Original action timestamp with offset and clock-source provenance."
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Correlation",
+      "description": "Reference linking the protected action to its audit and delivery evidence."
+    },
+    "checkpoint_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Integrity checkpoint",
+      "description": "Protected signing or verification checkpoint and sequence bounds."
+    },
+    "integrity_ok": {
+      "type": "boolean",
+      "title": "Integrity verified",
+      "description": "Trusted verifier validated checkpoint, ordering and completeness according to the approved integrity design."
+    },
+    "incident_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Audit incident",
+      "description": "Restricted incident opened for gaps or integrity failure."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Review record",
+      "description": "Authorized review of anomalies or an approved retention decision."
+    },
+    "export_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Evidence export",
+      "description": "Restricted export with scope, purpose, recipient and receipt."
+    },
+    "retention_due": {
+      "type": "boolean",
+      "title": "Eligible for archival",
+      "description": "Trusted retention decision including legal hold and business requirements."
+    }
+  }
+}

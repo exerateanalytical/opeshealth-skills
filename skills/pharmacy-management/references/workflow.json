@@ -1,186 +1,198 @@
 {
+  "version": "2.0.0",
   "entity": "Dispense",
-  "actor": "pharmacist",
+  "initial_state": "received",
+  "outcomes": [
+    "completed",
+    "cancelled"
+  ],
   "states": [
-    "draft",
-    "receive_prescription",
-    "validate_identity_and_order",
-    "check_stock",
-    "review_medication_safety",
-    "dispense",
-    "reconcile_inventory"
+    "cancelled",
+    "completed",
+    "held",
+    "partial",
+    "received",
+    "reviewed",
+    "supplied"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "receive_prescription",
-      "action": "receive prescription",
-      "actor": "pharmacist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "pharmacy-management.receive_prescription",
-      "permission": "pharmacy-management.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "review_order",
+      "from": [
+        "received",
+        "partial",
+        "held"
       ],
-      "policy_required": true
+      "to": "reviewed",
+      "role": "pharmacist",
+      "required_fields": [
+        "prescription_id",
+        "order_version",
+        "medication_code",
+        "review_id",
+        "line_id",
+        "quantity_unit"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "receive_prescription",
-      "to_state": "validate_identity_and_order",
-      "action": "validate identity and order",
-      "actor": "pharmacist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "pharmacy-management.validate_identity_and_order",
-      "permission": "pharmacy-management.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "hold_order",
+      "from": [
+        "received",
+        "reviewed",
+        "partial"
       ],
-      "policy_required": true
+      "to": "held",
+      "role": "pharmacist",
+      "required_fields": [
+        "prescription_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "validate_identity_and_order",
-      "to_state": "check_stock",
-      "action": "check stock",
-      "actor": "pharmacist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "pharmacy-management.check_stock",
-      "permission": "pharmacy-management.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "dispense_partial",
+      "from": [
+        "reviewed"
       ],
-      "policy_required": true
+      "to": "partial",
+      "role": "pharmacist",
+      "required_fields": [
+        "prescription_id",
+        "order_version",
+        "medication_code",
+        "lot_id",
+        "quantity_unit",
+        "available",
+        "outstanding",
+        "fill",
+        "lot_releasable",
+        "issue_id",
+        "same_unit",
+        "line_id"
+      ],
+      "guards": [
+        [
+          "lte",
+          "fill",
+          "available"
+        ],
+        [
+          "lte",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "different",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "eq",
+          "lot_releasable",
+          true
+        ],
+        [
+          "eq",
+          "same_unit",
+          true
+        ]
+      ]
     },
     {
-      "id": "T04",
-      "from_state": "check_stock",
-      "to_state": "review_medication_safety",
-      "action": "review medication safety",
-      "actor": "pharmacist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "pharmacy-management.review_medication_safety",
-      "permission": "pharmacy-management.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "dispense_balance",
+      "from": [
+        "reviewed"
       ],
-      "policy_required": true
+      "to": "supplied",
+      "role": "pharmacist",
+      "required_fields": [
+        "prescription_id",
+        "order_version",
+        "medication_code",
+        "lot_id",
+        "quantity_unit",
+        "available",
+        "outstanding",
+        "fill",
+        "lot_releasable",
+        "issue_id",
+        "same_unit",
+        "line_id"
+      ],
+      "guards": [
+        [
+          "lte",
+          "fill",
+          "available"
+        ],
+        [
+          "lte",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "gte",
+          "fill",
+          "outstanding"
+        ],
+        [
+          "eq",
+          "lot_releasable",
+          true
+        ],
+        [
+          "eq",
+          "same_unit",
+          true
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "review_medication_safety",
-      "to_state": "dispense",
-      "action": "dispense",
-      "actor": "pharmacist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "pharmacy-management.dispense",
-      "permission": "pharmacy-management.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_pickup",
+      "from": [
+        "supplied"
       ],
-      "policy_required": true
+      "to": "completed",
+      "role": "pharmacy operator",
+      "required_fields": [
+        "issue_id",
+        "receipt_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "dispense",
-      "to_state": "reconcile_inventory",
-      "action": "reconcile inventory",
-      "actor": "pharmacist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "pharmacy-management.reconcile_inventory",
-      "permission": "pharmacy-management.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "cancel_remainder",
+      "from": [
+        "received",
+        "held",
+        "reviewed",
+        "partial"
       ],
-      "policy_required": true
+      "to": "cancelled",
+      "role": "pharmacist",
+      "required_fields": [
+        "prescription_id",
+        "order_version",
+        "reason",
+        "line_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Stock availability, lot status and outstanding authorization must be read from authoritative records within the issue transaction. Ignore client assertions for these fields.",
+    "Use exact decimal arithmetic in a common validated unit. Update stock, cumulative supplies and outbox atomically; reject parallel overfill and replay a duplicate issue without additional movement.",
+    "Request a reviewed order amendment for substitutions outside approved scope. A returned or recalled item follows a linked quarantine or credit movement preserving the issue history.",
+    "This episode models one order line, with one lot per issue. Use separate traced issue lines for multiple lots and retain cumulative authority across them.",
+    "Import the approved order line, its signed version, product, single stock unit and authorized total through a trusted order-feed adapter. A reviewed amendment names the current predecessor and carries forward previous issues. Quarantine product or unit changes for a replacement-line reconciliation. Retain the original issuance identifiers.",
+    "The synthetic reference adapter seeds order and lot balances independently of commands. Each issue compares the displayed balances to these records under the transaction lock, updates the two authoritative remaining amounts, records the unique supply and enqueues the inventory handoff atomically."
+  ],
+  "inherited_requirements": [
     "No unauthorized substitution",
     "lot and expiry recorded",
     "partial dispensing tracked",
     "Partial fills retain outstanding balance; never dispense expired or recalled stock; substitution requires authorized policy and prescriber involvement as applicable; stock and dispensing atomic."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "stock_shortage",
-    "resolution": "review_partial_dispense",
-    "reporter_role": "pharmacist",
-    "reviewer_role": "pharmacist",
-    "required_resolution_fields": [
-      "prescription_id",
-      "medication_code",
-      "ordered_quantity",
-      "dispensed_quantity",
-      "remaining_quantity",
-      "lot_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_prescription",
-      "validate_identity_and_order",
-      "check_stock",
-      "review_medication_safety",
-      "dispense",
-      "reconcile_inventory"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Partial fills retain outstanding balance; never dispense expired or recalled stock; substitution requires authorized policy and prescriber involvement as applicable; stock and dispensing atomic."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

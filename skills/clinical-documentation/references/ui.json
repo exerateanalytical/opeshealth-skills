@@ -1,154 +1,418 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "clinician sees authorized pending ClinicalNote records",
+      "title": "Clinical note editor",
+      "role": "document author",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "open encounter",
-      "purpose": "Perform open encounter on ClinicalNote",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "draft note",
-      "purpose": "Perform draft note on ClinicalNote",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate required fields",
-      "purpose": "Perform validate required fields on ClinicalNote",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "sign",
-      "purpose": "Perform sign on ClinicalNote",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "publish",
-      "purpose": "Perform publish on ClinicalNote",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "amend if needed",
-      "purpose": "Perform amend if needed on ClinicalNote",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Original signed content remains accessible; linked amendment preserves author, time and provenance; notify recipients when required.",
-      "fields": [
-        "note_id",
-        "prior_version",
-        "amendment_reason",
-        "signature_id"
+        "patient_id",
+        "encounter_id",
+        "document_id",
+        "draft_id",
+        "previous_id",
+        "amendment_kind",
+        "reason"
       ],
       "actions": [
-        "signed_note_error",
+        "start_draft",
+        "open_signed_amendment",
+        "save_draft",
+        "submit_for_attestation",
+        "withdraw_draft"
+      ],
+      "interaction": "Pin encounter and patient identity. Label unsigned content and show last local save, unsent edits and version conflicts without silently replacing another author's work."
+    },
+    {
+      "title": "Attestation queue",
+      "role": "attesting clinician",
+      "fields": [
+        "draft_id",
+        "new_id",
+        "previous_id",
+        "signature_id",
+        "reason"
+      ],
+      "actions": [
+        "request_revision",
+        "sign_record",
         "sign_amendment"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Present full text, signer role and version. For an addendum show the prior document beside a separate proposed entry."
+    },
+    {
+      "title": "Distribution",
+      "role": "records service",
+      "fields": [
+        "new_id",
+        "recipient_id",
+        "receipt_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "publish_version",
+        "retry_recipient",
+        "confirm_release"
+      ],
+      "interaction": "Display delivery state per authorized recipient. Retry only the failed recipient and keep the failed attempt's correlation data."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "note_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_draft"
+      ]
     },
-    {
-      "key": "prior_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_draft"
+      ]
     },
-    {
-      "key": "amendment_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "signature_id": {
+      "label": "Attestation",
+      "definition": "Authenticated attestation bound to actor, content hash and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "sign_record",
+        "sign_amendment"
+      ]
     },
-    {
-      "key": "signature_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "open_signed_amendment",
+        "request_revision",
+        "sign_amendment",
+        "withdraw_draft"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_release"
+      ]
+    },
+    "document_id": {
+      "label": "Document identity",
+      "definition": "Stable series identifier scoped to patient and visit.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_draft"
+      ]
+    },
+    "draft_id": {
+      "label": "Draft revision",
+      "definition": "Editable draft version used for conflict detection and authorized handover.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "save_draft",
+        "submit_for_attestation"
+      ]
+    },
+    "previous_id": {
+      "label": "Prior signed version",
+      "definition": "Signed predecessor referenced by a replacement or amendment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "open_signed_amendment",
+        "sign_amendment"
+      ]
+    },
+    "new_id": {
+      "label": "New signed version",
+      "definition": "Distinct immutable document revision with its own author, time and attestation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "sign_record",
+        "sign_amendment",
+        "publish_version",
+        "retry_recipient",
+        "confirm_release"
+      ]
+    },
+    "amendment_kind": {
+      "label": "Amendment type",
+      "definition": "Classifies a delta to the original record, including wrong-patient documentation according to local policy.",
+      "type": "enum:addendum|correction|entered_in_error",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "addendum",
+          "correction",
+          "entered_in_error"
+        ]
+      },
+      "required_by": [
+        "open_signed_amendment"
+      ]
+    },
+    "recipient_id": {
+      "label": "Authorized receiver",
+      "definition": "Current authorized consumer that requires a new or corrected version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "retry_recipient"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "start_draft",
+      "role": "document author",
+      "required": [
+        "patient_id",
+        "encounter_id",
+        "document_id"
+      ],
+      "available_from": [
+        "new"
+      ],
+      "result_state": "drafting",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "open_signed_amendment",
+      "role": "document author",
+      "required": [
+        "previous_id",
+        "amendment_kind",
+        "reason"
+      ],
+      "available_from": [
+        "new"
+      ],
+      "result_state": "amending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "save_draft",
+      "role": "document author",
+      "required": [
+        "draft_id"
+      ],
+      "available_from": [
+        "drafting"
+      ],
+      "result_state": "drafting",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "submit_for_attestation",
+      "role": "document author",
+      "required": [
+        "draft_id"
+      ],
+      "available_from": [
+        "drafting"
+      ],
+      "result_state": "reviewing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_revision",
+      "role": "attesting clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "reviewing"
+      ],
+      "result_state": "drafting",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "sign_record",
+      "role": "attesting clinician",
+      "required": [
+        "new_id",
+        "signature_id"
+      ],
+      "available_from": [
+        "reviewing"
+      ],
+      "result_state": "signed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "sign_amendment",
+      "role": "attesting clinician",
+      "required": [
+        "previous_id",
+        "new_id",
+        "signature_id",
+        "reason"
+      ],
+      "available_from": [
+        "amending"
+      ],
+      "result_state": "signed",
+      "server_rules": [
+        [
+          "different",
+          "previous_id",
+          "new_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "publish_version",
+      "role": "records service",
+      "required": [
+        "new_id"
+      ],
+      "available_from": [
+        "signed"
+      ],
+      "result_state": "distributing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "retry_recipient",
+      "role": "records service",
+      "required": [
+        "new_id",
+        "recipient_id"
+      ],
+      "available_from": [
+        "distributing"
+      ],
+      "result_state": "distributing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_release",
+      "role": "records service",
+      "required": [
+        "new_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "distributing"
+      ],
+      "result_state": "released",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw_draft",
+      "role": "document author",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "drafting",
+        "reviewing",
+        "amending"
+      ],
+      "result_state": "withdrawn",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

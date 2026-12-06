@@ -1,154 +1,723 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "nurse sees authorized pending Administration records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "review order",
-      "purpose": "Perform review order on Administration",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify patient and medicine",
-      "purpose": "Perform verify patient and medicine on Administration",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "check scheduled dose",
-      "purpose": "Perform check scheduled dose on Administration",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "document administration",
-      "purpose": "Perform document administration on Administration",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record response",
-      "purpose": "Perform record response on Administration",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "escalate omission",
-      "purpose": "Perform escalate omission on Administration",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Distinguish administered, refused, held, omitted and unknown; never record an unadministered dose as given; prevent duplicate occurrence administration.",
+      "title": "Medication administration record",
+      "role": "administering nurse",
       "fields": [
         "order_id",
-        "dose_occurrence_id",
-        "administration_status",
-        "reason"
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible",
+        "event_time",
+        "dose",
+        "unit",
+        "route",
+        "reason",
+        "omission_kind",
+        "note_id"
       ],
       "actions": [
-        "dose_refused_or_omitted",
-        "review_omitted_dose"
+        "verify",
+        "hold",
+        "administer",
+        "document_refusal",
+        "document_missed",
+        "record_followup"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show scheduled and actual event times separately. Provide distinct administered, held, refused and missed actions without preselected completion."
+    },
+    {
+      "title": "Unadministered dose review",
+      "role": "responsible clinician",
+      "fields": [
+        "order_id",
+        "occurrence_id",
+        "reason",
+        "note_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "escalate_omission",
+        "cancel_before_due"
+      ],
+      "interaction": "Show recorded omission, notification and responsible reviewer with associated order changes."
+    },
+    {
+      "title": "Record corrections",
+      "role": "clinical record reviewer",
+      "fields": [
+        "occurrence_id",
+        "amendment_id",
+        "reason",
+        "note_id"
+      ],
+      "actions": [
+        "append_correction",
+        "close_episode"
+      ],
+      "interaction": "Show original and amended evidence together; never present chart correction as another administration."
+    },
+    {
+      "title": "Infusion timeline",
+      "role": "administering nurse",
+      "fields": [
+        "patient_id",
+        "order_id",
+        "occurrence_id",
+        "eligible",
+        "verification_id",
+        "event_time",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "reason",
+        "total_record"
+      ],
+      "actions": [
+        "start_infusion",
+        "record_rate_change",
+        "pause_infusion",
+        "resume_infusion",
+        "stop_infusion"
+      ],
+      "interaction": "Display actual timed segments, pauses, device settings and expected order version. Flag stale clocks, overlapping segments and conflicting offline records for reconciliation."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "order_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "order_id": {
+      "label": "Medication order",
+      "definition": "Reference active version and authorized dose instructions.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify",
+        "administer",
+        "cancel_before_due",
+        "start_infusion",
+        "record_rate_change",
+        "resume_infusion"
+      ]
     },
-    {
-      "key": "dose_occurrence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "occurrence_id": {
+      "label": "Dose occurrence",
+      "definition": "Unique clinical occurrence under the order, facility and patient.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify",
+        "hold",
+        "administer",
+        "document_refusal",
+        "document_missed",
+        "escalate_omission",
+        "record_followup",
+        "append_correction",
+        "close_episode",
+        "cancel_before_due",
+        "start_infusion"
+      ]
     },
-    {
-      "key": "administration_status",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "patient_id": {
+      "label": "Patient identity",
+      "definition": "Bind the patient at the bedside to order and occurrence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify",
+        "administer",
+        "start_infusion",
+        "resume_infusion"
+      ]
     },
-    {
-      "key": "reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "verification_id": {
+      "label": "Bedside verification",
+      "definition": "Versioned verification evidence including medicine, route and order status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify",
+        "administer",
+        "start_infusion",
+        "resume_infusion"
+      ]
+    },
+    "eligible": {
+      "label": "Eligible occurrence",
+      "definition": "Derive identity, active order, clinical holds and prior administration from authoritative data.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "verify",
+        "administer",
+        "start_infusion",
+        "record_rate_change",
+        "resume_infusion"
+      ]
+    },
+    "event_time": {
+      "label": "Actual event time",
+      "definition": "Keep time of clinical event distinct from recording time.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "hold",
+        "administer",
+        "document_refusal",
+        "document_missed",
+        "start_infusion",
+        "record_rate_change",
+        "pause_infusion",
+        "resume_infusion",
+        "stop_infusion"
+      ]
+    },
+    "dose": {
+      "label": "Actual quantity administered",
+      "definition": "Capture actual supplied quantity without deriving instructions from this model.",
+      "type": "positive-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "administer"
+      ]
+    },
+    "unit": {
+      "label": "Actual unit",
+      "definition": "Use the reviewed order's validated quantity unit or approved conversion.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "administer"
+      ]
+    },
+    "route": {
+      "label": "Actual route",
+      "definition": "Document according to approved order and applicable performing privileges.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "administer"
+      ]
+    },
+    "reason": {
+      "label": "Hold, omission or amendment reason",
+      "definition": "Capture clinical reason and source without fabricating an event.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "hold",
+        "document_refusal",
+        "document_missed",
+        "append_correction",
+        "cancel_before_due",
+        "pause_infusion",
+        "stop_infusion"
+      ]
+    },
+    "omission_kind": {
+      "label": "Non-administration reason",
+      "definition": "Disposition is explicitly distinguished and verified against the selected action.",
+      "type": "enum:refused|missed|held",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "refused",
+          "missed",
+          "held"
+        ]
+      },
+      "required_by": [
+        "hold",
+        "document_refusal",
+        "document_missed"
+      ]
+    },
+    "note_id": {
+      "label": "Care note",
+      "definition": "Link to clinician notification, observed response or reconciliation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "escalate_omission",
+        "record_followup",
+        "append_correction",
+        "close_episode"
+      ]
+    },
+    "amendment_id": {
+      "label": "Amendment",
+      "definition": "Identify an append-only correction linked to the original administration.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "append_correction"
+      ]
+    },
+    "infusion_id": {
+      "label": "Infusion course",
+      "definition": "The specific ordered continuous course and uniquely traced device record, if used.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_infusion",
+        "record_rate_change",
+        "pause_infusion",
+        "resume_infusion",
+        "stop_infusion"
+      ]
+    },
+    "settings_record": {
+      "label": "Verified device settings",
+      "definition": "Reference the signed order and verified rate/unit settings, captured from approved local workflow.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_infusion",
+        "record_rate_change",
+        "resume_infusion"
+      ]
+    },
+    "segment_id": {
+      "label": "Timed segment",
+      "definition": "Append-only segment record with clock source, quantity, unit, start, pause or stop boundaries and provenance.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "start_infusion",
+        "record_rate_change",
+        "pause_infusion",
+        "resume_infusion",
+        "stop_infusion"
+      ]
+    },
+    "total_record": {
+      "label": "Reconciled delivered volume",
+      "definition": "Verified actual administration across device, manual and downtime segment history.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "stop_infusion"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "verify",
+      "role": "administering nurse",
+      "required": [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible"
+      ],
+      "available_from": [
+        "scheduled",
+        "held"
+      ],
+      "result_state": "verified",
+      "server_rules": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold",
+      "role": "administering nurse",
+      "required": [
+        "occurrence_id",
+        "event_time",
+        "reason",
+        "omission_kind"
+      ],
+      "available_from": [
+        "scheduled",
+        "verified"
+      ],
+      "result_state": "held",
+      "server_rules": [
+        [
+          "eq",
+          "omission_kind",
+          "held"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "administer",
+      "role": "administering nurse",
+      "required": [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible",
+        "event_time",
+        "dose",
+        "unit",
+        "route"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "given",
+      "server_rules": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "document_refusal",
+      "role": "administering nurse",
+      "required": [
+        "occurrence_id",
+        "event_time",
+        "omission_kind",
+        "reason"
+      ],
+      "available_from": [
+        "scheduled",
+        "verified",
+        "held"
+      ],
+      "result_state": "not_given",
+      "server_rules": [
+        [
+          "eq",
+          "omission_kind",
+          "refused"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "document_missed",
+      "role": "administering nurse",
+      "required": [
+        "occurrence_id",
+        "event_time",
+        "reason",
+        "omission_kind"
+      ],
+      "available_from": [
+        "scheduled",
+        "verified",
+        "held"
+      ],
+      "result_state": "not_given",
+      "server_rules": [
+        [
+          "eq",
+          "omission_kind",
+          "missed"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "escalate_omission",
+      "role": "responsible clinician",
+      "required": [
+        "occurrence_id",
+        "note_id"
+      ],
+      "available_from": [
+        "not_given"
+      ],
+      "result_state": "reviewed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_followup",
+      "role": "administering nurse",
+      "required": [
+        "occurrence_id",
+        "note_id"
+      ],
+      "available_from": [
+        "given"
+      ],
+      "result_state": "reviewed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "append_correction",
+      "role": "clinical record reviewer",
+      "required": [
+        "occurrence_id",
+        "amendment_id",
+        "reason",
+        "note_id"
+      ],
+      "available_from": [
+        "given",
+        "not_given",
+        "reviewed"
+      ],
+      "result_state": "corrected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close_episode",
+      "role": "clinical record reviewer",
+      "required": [
+        "occurrence_id",
+        "note_id"
+      ],
+      "available_from": [
+        "reviewed",
+        "corrected"
+      ],
+      "result_state": "closed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_before_due",
+      "role": "responsible clinician",
+      "required": [
+        "order_id",
+        "occurrence_id",
+        "reason"
+      ],
+      "available_from": [
+        "scheduled",
+        "held"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "start_infusion",
+      "role": "administering nurse",
+      "required": [
+        "patient_id",
+        "order_id",
+        "occurrence_id",
+        "eligible",
+        "verification_id",
+        "event_time",
+        "infusion_id",
+        "settings_record",
+        "segment_id"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "infusing",
+      "server_rules": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_rate_change",
+      "role": "administering nurse",
+      "required": [
+        "order_id",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "event_time",
+        "eligible"
+      ],
+      "available_from": [
+        "infusing"
+      ],
+      "result_state": "infusing",
+      "server_rules": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "pause_infusion",
+      "role": "administering nurse",
+      "required": [
+        "infusion_id",
+        "segment_id",
+        "event_time",
+        "reason"
+      ],
+      "available_from": [
+        "infusing"
+      ],
+      "result_state": "paused",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resume_infusion",
+      "role": "administering nurse",
+      "required": [
+        "order_id",
+        "patient_id",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "event_time",
+        "eligible",
+        "verification_id"
+      ],
+      "available_from": [
+        "paused"
+      ],
+      "result_state": "infusing",
+      "server_rules": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "stop_infusion",
+      "role": "administering nurse",
+      "required": [
+        "infusion_id",
+        "segment_id",
+        "event_time",
+        "reason",
+        "total_record"
+      ],
+      "available_from": [
+        "infusing",
+        "paused"
+      ],
+      "result_state": "given",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

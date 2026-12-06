@@ -1,106 +1,30 @@
 {
-  "version": "1.2.0",
-  "entity": "FHIRExchange",
-  "required_context_keys": [
-    "resource_type",
-    "resource_id",
-    "profile_uri",
-    "version",
-    "correlation_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "fhir-interoperability.bind_partner",
+    "fhir-interoperability.validate_payload",
+    "fhir-interoperability.reject_payload",
+    "fhir-interoperability.deliver_request",
+    "fhir-interoperability.confirm_response",
+    "fhir-interoperability.mark_uncertain",
+    "fhir-interoperability.confirm_by_lookup",
+    "fhir-interoperability.authorize_retry",
+    "fhir-interoperability.record_rejection"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "profile validation or remote rejection",
-    "review_owner": "integration engineer",
-    "recovery_checkpoint": "validate_profile",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "fhir-interoperability.confirm_response",
+      "consumer": "health-information-exchange",
+      "responsibility": "Return the correlated remote interaction outcome to the exchange owner. Retry the delivery receipt independently and reconcile with the originating request key."
+    },
+    {
+      "event_type": "fhir-interoperability.mark_uncertain",
+      "consumer": "clinical-audit-trails",
+      "responsibility": "Capture uncertainty and correlation without copying clinical payloads into general logs. Retry an unacknowledged audit delivery from the outbox."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "remote_rejection",
-    "resolution": "reconcile_exchange",
-    "reporter_role": "integration engineer",
-    "reviewer_role": "integration operator",
-    "required_resolution_fields": [
-      "resource_type",
-      "resource_id",
-      "profile_uri",
-      "version",
-      "correlation_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "discover_capability",
-      "validate_profile",
-      "authorize",
-      "submit",
-      "handle_response",
-      "reconcile"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "clinical-terminology",
-    "health-information-exchange"
-  ],
-  "integration_contract": {
-    "event_type": "fhir-interoperability.exception_resolved",
-    "consumers": [
-      "clinical-terminology",
-      "health-information-exchange"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

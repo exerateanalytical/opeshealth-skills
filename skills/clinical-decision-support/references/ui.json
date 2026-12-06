@@ -1,165 +1,468 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "clinical rule steward sees authorized pending ClinicalRule records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "register evidence",
-      "purpose": "Perform register evidence on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "author rule",
-      "purpose": "Perform author rule on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review",
-      "purpose": "Perform review on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "test",
-      "purpose": "Perform test on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "approve",
-      "purpose": "Perform approve on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "activate",
-      "purpose": "Perform activate on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "monitor",
-      "purpose": "Perform monitor on ClinicalRule",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "No self-approval of authored rule; version and test before activation; deactivate unsafe version; track alert overrides and missing-data behavior.",
+      "title": "Knowledge authoring",
+      "role": "knowledge author",
       "fields": [
         "rule_id",
         "rule_version",
+        "author_id",
         "evidence_id",
-        "approval_id"
+        "reason"
       ],
       "actions": [
-        "rule_validation_failed",
-        "review_rule_revision"
+        "author",
+        "abandon"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show the target population, evidence edition, exclusions, dependent terminology versions and last reviewed change."
+    },
+    {
+      "title": "Rule verification",
+      "role": "verification engineer",
+      "fields": [
+        "rule_version",
+        "test_run_id",
+        "passed",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "verify",
+        "record_failure"
+      ],
+      "interaction": "Display failed and missing-input scenarios with expected and actual results for the precise rule digest."
+    },
+    {
+      "title": "Independent review and monitoring",
+      "role": "clinical safety reviewer",
+      "fields": [
+        "rule_version",
+        "evidence_id",
+        "test_run_id",
+        "author_id",
+        "reviewer_id",
+        "approval_id",
+        "passed",
+        "monitoring_id",
+        "incident_id",
+        "reason"
+      ],
+      "actions": [
+        "request_revision",
+        "approve",
+        "review_monitoring",
+        "suspend"
+      ],
+      "interaction": "Show evidence and test outcome beside the change. Provide an immediate suspension control and an affected-environment view."
+    },
+    {
+      "title": "Controlled release",
+      "role": "release operator",
+      "fields": [
+        "rule_version",
+        "approval_id",
+        "deployment_id",
+        "reason"
+      ],
+      "actions": [
+        "activate",
+        "retire"
+      ],
+      "interaction": "Show approved scope, previous approved version, rollout confirmation and rollback readiness."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "rule_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "rule_id": {
+      "label": "Knowledge artifact",
+      "definition": "Canonical artifact identity, owner and intended use.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "author",
+        "abandon"
+      ]
     },
-    {
-      "key": "rule_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "rule_version": {
+      "label": "Rule release version",
+      "definition": "Immutable version containing approved logic, evidence and input dependencies.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "author",
+        "record_failure",
+        "verify",
+        "request_revision",
+        "approve",
+        "activate",
+        "review_monitoring",
+        "suspend",
+        "retire"
+      ]
     },
-    {
-      "key": "evidence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "evidence_id": {
+      "label": "Evidence dossier",
+      "definition": "Link to applicable guideline edition, population, exclusions and local review.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "author",
+        "approve"
+      ]
     },
-    {
-      "key": "approval_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "test_run_id": {
+      "label": "Verification run",
+      "definition": "Identify reproducible positive, negative, boundary and missing-data scenarios and outputs.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_failure",
+        "verify",
+        "approve"
+      ]
+    },
+    "passed": {
+      "label": "Verification complete",
+      "definition": "Derive from the signed run against the exact version.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "verify",
+        "approve"
+      ]
+    },
+    "author_id": {
+      "label": "Author identity",
+      "definition": "Resolve from signed artifact provenance.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "author",
+        "approve"
+      ]
+    },
+    "reviewer_id": {
+      "label": "Reviewer identity",
+      "definition": "Resolve from authenticated approval and applicable independent reviewer privileges.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_revision",
+        "approve"
+      ]
+    },
+    "approval_id": {
+      "label": "Approval decision",
+      "definition": "Facility/policy-scoped sign-off for exact rule digest and deployment scope.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "approve",
+        "activate"
+      ]
+    },
+    "deployment_id": {
+      "label": "Activation receipt",
+      "definition": "Trace environments, rule digest, previous version and rollout state.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "activate",
+        "retire"
+      ]
+    },
+    "incident_id": {
+      "label": "Safety incident",
+      "definition": "Trace evidence of invalid behavior, review and affected contexts.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "suspend"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Document failed testing, withdrawal, remediation or suspension.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "record_failure",
+        "request_revision",
+        "suspend",
+        "retire",
+        "abandon"
+      ]
+    },
+    "monitoring_id": {
+      "label": "Monitoring observations",
+      "definition": "Track ignored alerts, overrides, input coverage, latency and reviewer assessment without routine patient-identifying telemetry.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_monitoring"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "author",
+      "role": "knowledge author",
+      "required": [
+        "rule_id",
+        "rule_version",
+        "author_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "draft",
+        "revisions"
+      ],
+      "result_state": "authored",
+      "server_rules": [],
+      "actor_bound_field": "author_id",
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_failure",
+      "role": "verification engineer",
+      "required": [
+        "rule_version",
+        "test_run_id",
+        "reason"
+      ],
+      "available_from": [
+        "authored"
+      ],
+      "result_state": "revisions",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify",
+      "role": "verification engineer",
+      "required": [
+        "rule_version",
+        "test_run_id",
+        "passed"
+      ],
+      "available_from": [
+        "authored"
+      ],
+      "result_state": "verified",
+      "server_rules": [
+        [
+          "eq",
+          "passed",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_revision",
+      "role": "clinical safety reviewer",
+      "required": [
+        "rule_version",
+        "reviewer_id",
+        "reason"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "revisions",
+      "server_rules": [],
+      "actor_bound_field": "reviewer_id",
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "approve",
+      "role": "clinical safety reviewer",
+      "required": [
+        "rule_version",
+        "evidence_id",
+        "test_run_id",
+        "author_id",
+        "reviewer_id",
+        "approval_id",
+        "passed"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "approved",
+      "server_rules": [
+        [
+          "eq",
+          "passed",
+          true
+        ],
+        [
+          "different",
+          "author_id",
+          "reviewer_id"
+        ]
+      ],
+      "actor_bound_field": "reviewer_id",
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "activate",
+      "role": "release operator",
+      "required": [
+        "rule_version",
+        "approval_id",
+        "deployment_id"
+      ],
+      "available_from": [
+        "approved"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_monitoring",
+      "role": "clinical safety reviewer",
+      "required": [
+        "rule_version",
+        "monitoring_id"
+      ],
+      "available_from": [
+        "active"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "suspend",
+      "role": "clinical safety reviewer",
+      "required": [
+        "rule_version",
+        "incident_id",
+        "reason"
+      ],
+      "available_from": [
+        "active"
+      ],
+      "result_state": "suspended",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "retire",
+      "role": "release operator",
+      "required": [
+        "rule_version",
+        "deployment_id",
+        "reason"
+      ],
+      "available_from": [
+        "active",
+        "suspended",
+        "approved"
+      ],
+      "result_state": "retired",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "abandon",
+      "role": "knowledge author",
+      "required": [
+        "rule_id",
+        "reason"
+      ],
+      "available_from": [
+        "draft",
+        "authored",
+        "revisions",
+        "verified"
+      ],
+      "result_state": "abandoned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,185 +1,177 @@
 {
+  "version": "2.0.0",
   "entity": "FHIRExchange",
-  "actor": "integration engineer",
+  "initial_state": "draft",
+  "outcomes": [
+    "confirmed",
+    "rejected"
+  ],
   "states": [
+    "awaiting_response",
+    "bound",
+    "confirmed",
     "draft",
-    "discover_capability",
-    "validate_profile",
-    "authorize",
-    "submit",
-    "handle_response",
-    "reconcile"
+    "prepared",
+    "rejected",
+    "uncertain"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "discover_capability",
-      "action": "discover capability",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "fhir-interoperability.discover_capability",
-      "permission": "fhir-interoperability.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "bind_partner",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "bound",
+      "role": "integration engineer",
+      "required_fields": [
+        "endpoint_id",
+        "capability_version"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "discover_capability",
-      "to_state": "validate_profile",
-      "action": "validate profile",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "fhir-interoperability.validate_profile",
-      "permission": "fhir-interoperability.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "validate_payload",
+      "from": [
+        "bound"
       ],
-      "policy_required": true
+      "to": "prepared",
+      "role": "integration engineer",
+      "required_fields": [
+        "profile_uri",
+        "validation_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "validate_profile",
-      "to_state": "authorize",
-      "action": "authorize",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "fhir-interoperability.authorize",
-      "permission": "fhir-interoperability.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reject_payload",
+      "from": [
+        "bound",
+        "prepared"
       ],
-      "policy_required": true
+      "to": "rejected",
+      "role": "integration engineer",
+      "required_fields": [
+        "validation_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "authorize",
-      "to_state": "submit",
-      "action": "submit",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "fhir-interoperability.submit",
-      "permission": "fhir-interoperability.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "deliver_request",
+      "from": [
+        "prepared"
       ],
-      "policy_required": true
+      "to": "awaiting_response",
+      "role": "interface service",
+      "required_fields": [
+        "request_key",
+        "release_authorized"
+      ],
+      "guards": [
+        [
+          "eq",
+          "release_authorized",
+          true
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "submit",
-      "to_state": "handle_response",
-      "action": "handle response",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "fhir-interoperability.handle_response",
-      "permission": "fhir-interoperability.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "confirm_response",
+      "from": [
+        "awaiting_response"
       ],
-      "policy_required": true
+      "to": "confirmed",
+      "role": "interface service",
+      "required_fields": [
+        "outcome_id",
+        "remote_confirmed"
+      ],
+      "guards": [
+        [
+          "eq",
+          "remote_confirmed",
+          true
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "handle_response",
-      "to_state": "reconcile",
-      "action": "reconcile",
-      "actor": "integration engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "fhir-interoperability.reconcile",
-      "permission": "fhir-interoperability.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "mark_uncertain",
+      "from": [
+        "awaiting_response"
       ],
-      "policy_required": true
+      "to": "uncertain",
+      "role": "interface service",
+      "required_fields": [
+        "request_key",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_by_lookup",
+      "from": [
+        "uncertain"
+      ],
+      "to": "confirmed",
+      "role": "integration reviewer",
+      "required_fields": [
+        "reconciliation_id",
+        "remote_confirmed"
+      ],
+      "guards": [
+        [
+          "eq",
+          "remote_confirmed",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "authorize_retry",
+      "from": [
+        "uncertain"
+      ],
+      "to": "prepared",
+      "role": "integration reviewer",
+      "required_fields": [
+        "request_key",
+        "reconciliation_id",
+        "write_absent"
+      ],
+      "guards": [
+        [
+          "eq",
+          "write_absent",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "record_rejection",
+      "from": [
+        "awaiting_response",
+        "uncertain"
+      ],
+      "to": "rejected",
+      "role": "integration reviewer",
+      "required_fields": [
+        "outcome_id",
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Pin the FHIR release, implementation guide and terminology versions. Discover support for the chosen interaction and conditional behavior before enabling it.",
+    "Record HTTP status, resource identity, ETag and OperationOutcome when supplied. For transactions inspect the bundle response and correlate each entry.",
+    "Derive release and reconciliation guards from system evidence. Conditional create and version-aware update require server support and identity criteria that match the target resource.",
+    "A lost response leaves the operation uncertain. Resolve by partner identity and logical request key before a second write. Retain evidence in the restricted exchange store."
+  ],
+  "inherited_requirements": [
     "Version pinned",
     "OperationOutcome retained",
     "no silent data loss",
     "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "remote_rejection",
-    "resolution": "reconcile_exchange",
-    "reporter_role": "integration engineer",
-    "reviewer_role": "integration operator",
-    "required_resolution_fields": [
-      "resource_type",
-      "resource_id",
-      "profile_uri",
-      "version",
-      "correlation_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "discover_capability",
-      "validate_profile",
-      "authorize",
-      "submit",
-      "handle_response",
-      "reconcile"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

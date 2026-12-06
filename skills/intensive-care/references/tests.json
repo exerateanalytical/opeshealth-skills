@@ -1,131 +1,51 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized ICU clinician, valid synthetic ICUEpisode, state draft",
-      "when": "admit",
-      "then": "Persist admit; emit intensive-care.admit; return updated version"
+      "id": "intensive-care-01",
+      "name": "Monitoring outage and restoration",
+      "initial": "referred",
+      "actions": [
+        "accept_referral",
+        "activate_monitoring",
+        "report_interruption",
+        "record_fallback",
+        "verify_restoration",
+        "review_course",
+        "initiate_handover",
+        "receive_handover"
+      ],
+      "expected_state": "handed_over"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized ICU clinician, valid synthetic ICUEpisode, state admit",
-      "when": "record monitoring plan",
-      "then": "Persist record_monitoring_plan; emit intensive-care.record_monitoring_plan; return updated version"
+      "id": "intensive-care-02",
+      "name": "Transfer deferred and resumed",
+      "initial": "referred",
+      "actions": [
+        "accept_referral",
+        "activate_monitoring",
+        "initiate_handover",
+        "defer_transfer",
+        "activate_monitoring",
+        "initiate_handover",
+        "receive_handover"
+      ],
+      "expected_state": "handed_over"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized ICU clinician, valid synthetic ICUEpisode, state record_monitoring_plan",
-      "when": "capture observations",
-      "then": "Persist capture_observations; emit intensive-care.capture_observations; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized ICU clinician, valid synthetic ICUEpisode, state capture_observations",
-      "when": "review trends",
-      "then": "Persist review_trends; emit intensive-care.review_trends; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized ICU clinician, valid synthetic ICUEpisode, state review_trends",
-      "when": "document interventions",
-      "then": "Persist document_interventions; emit intensive-care.document_interventions; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized ICU clinician, valid synthetic ICUEpisode, state document_interventions",
-      "when": "handover",
-      "then": "Persist handover; emit intensive-care.handover; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Alarm rules clinically approved",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: device timestamps preserved",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: no autonomous treatment",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "monitoring_interruption",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "restore_monitoring",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "restore_monitoring",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "restore_monitoring",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "monitoring_interruption",
-      "then": "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway."
+      "id": "intensive-care-03",
+      "name": "Referral declined",
+      "initial": "referred",
+      "actions": [
+        "decline_referral"
+      ],
+      "expected_state": "declined"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

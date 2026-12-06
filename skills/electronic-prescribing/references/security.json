@@ -1,92 +1,96 @@
 {
-  "primary_role": "prescriber",
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "medication reviewer",
+    "pharmacist",
+    "prescriber",
+    "prescription service"
+  ],
   "permissions": [
     {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "electronic-prescribing.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "electronic-prescribing.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "electronic-prescribing.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "electronic-prescribing.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "review allergies and current medicines",
-      "permission": "electronic-prescribing.t01",
+      "action": "draft_regimen",
+      "permission": "electronic-prescribing.draft_regimen",
       "role": "prescriber"
     },
     {
-      "action": "select formulary item",
-      "permission": "electronic-prescribing.t02",
-      "role": "prescriber"
+      "action": "flag_review",
+      "permission": "electronic-prescribing.flag_review",
+      "role": "medication reviewer"
     },
     {
-      "action": "enter dose route frequency",
-      "permission": "electronic-prescribing.t03",
-      "role": "prescriber"
-    },
-    {
-      "action": "review alerts",
-      "permission": "electronic-prescribing.t04",
-      "role": "prescriber"
+      "action": "clear_review",
+      "permission": "electronic-prescribing.clear_review",
+      "role": "medication reviewer"
     },
     {
       "action": "sign",
-      "permission": "electronic-prescribing.t05",
+      "permission": "electronic-prescribing.sign",
       "role": "prescriber"
     },
     {
       "action": "transmit",
-      "permission": "electronic-prescribing.t06",
+      "permission": "electronic-prescribing.transmit",
+      "role": "prescription service"
+    },
+    {
+      "action": "confirm_delivery",
+      "permission": "electronic-prescribing.confirm_delivery",
+      "role": "prescription service"
+    },
+    {
+      "action": "request_withdrawal",
+      "permission": "electronic-prescribing.request_withdrawal",
       "role": "prescriber"
     },
     {
-      "action": "safety_alert",
-      "permission": "electronic-prescribing.report_exception",
-      "role": "prescriber"
+      "action": "confirm_withdrawal",
+      "permission": "electronic-prescribing.confirm_withdrawal",
+      "role": "prescription service"
     },
     {
-      "action": "review_prescription_alert",
-      "permission": "electronic-prescribing.resolve_exception",
+      "action": "confirm_replacement",
+      "permission": "electronic-prescribing.confirm_replacement",
+      "role": "prescription service"
+    },
+    {
+      "action": "reconcile_completed",
+      "permission": "electronic-prescribing.reconcile_completed",
+      "role": "pharmacist"
+    },
+    {
+      "action": "discard_draft",
+      "permission": "electronic-prescribing.discard_draft",
       "role": "prescriber"
     }
   ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
-    "tenant",
-    "facility",
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "order_id",
+    "patient_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
     "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

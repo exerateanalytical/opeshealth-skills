@@ -1,0 +1,259 @@
+{
+  "initial": "arrived",
+  "terminal": [
+    "registered",
+    "existing_selected"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "evidence_id": [
+      "id",
+      "Evidence record",
+      "Protected source record supporting the decision, scoped to the case."
+    ],
+    "review_id": [
+      "id",
+      "Review record",
+      "Signed decision record citing the evidence reviewed, responsible professional and issue version."
+    ],
+    "search_id": [
+      "id",
+      "Search episode",
+      "Facility search including aliases and locally available demographic evidence. Store duplicate candidates separately from confirmed identities."
+    ],
+    "candidate_ids": [
+      "id-list",
+      "Possible matches",
+      "Distinct patient references returned by this search and visible to the reviewing steward."
+    ],
+    "identifier_system": [
+      "uri",
+      "Identifier namespace",
+      "Authoritative assigning namespace for the identifier issued here."
+    ],
+    "identifier_value": [
+      "text",
+      "Identifier value",
+      "Opaque identifier unique within its namespace. Preserve leading zeroes."
+    ],
+    "temporary_id": [
+      "id",
+      "Provisional identifier",
+      "Unique temporary identifier issued atomically for this arrival and visibly flagged for later reconciliation."
+    ]
+  },
+  "actions": [
+    [
+      "search_directory",
+      [
+        "arrived",
+        "provisional"
+      ],
+      "searched",
+      "registrar",
+      [
+        "search_id"
+      ]
+    ],
+    [
+      "open_provisional",
+      [
+        "arrived",
+        "searched",
+        "review_pending"
+      ],
+      "provisional",
+      "registrar",
+      [
+        "temporary_id"
+      ]
+    ],
+    [
+      "select_verified_existing",
+      [
+        "searched"
+      ],
+      "existing_selected",
+      "registrar",
+      [
+        "patient_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "send_for_review",
+      [
+        "searched"
+      ],
+      "review_pending",
+      "registrar",
+      [
+        "candidate_ids",
+        "search_id"
+      ]
+    ],
+    [
+      "confirm_existing_match",
+      [
+        "review_pending"
+      ],
+      "existing_selected",
+      "identity steward",
+      [
+        "patient_id",
+        "review_id"
+      ]
+    ],
+    [
+      "clear_for_creation",
+      [
+        "review_pending"
+      ],
+      "cleared",
+      "identity steward",
+      [
+        "review_id"
+      ]
+    ],
+    [
+      "record_no_candidate",
+      [
+        "searched"
+      ],
+      "cleared",
+      "registrar",
+      [
+        "search_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "issue_permanent_identifier",
+      [
+        "cleared"
+      ],
+      "registered",
+      "registrar",
+      [
+        "patient_id",
+        "identifier_system",
+        "identifier_value"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Registration and identity search",
+      "registrar",
+      [
+        "search_id",
+        "patient_id",
+        "temporary_id",
+        "candidate_ids",
+        "identifier_system",
+        "identifier_value",
+        "evidence_id"
+      ],
+      [
+        "search_directory",
+        "open_provisional",
+        "select_verified_existing",
+        "send_for_review",
+        "record_no_candidate",
+        "issue_permanent_identifier"
+      ],
+      "Keep the provisional identifier visible beside the search and review queue. Show potential homonyms with minimum necessary identifiers. A provisional record can support an encounter immediately."
+    ],
+    [
+      "Identity work queue",
+      "identity steward",
+      [
+        "candidate_ids",
+        "patient_id",
+        "review_id",
+        "reason"
+      ],
+      [
+        "confirm_existing_match",
+        "clear_for_creation"
+      ],
+      "Compare candidate evidence side by side. Display the originating facility, competing identifiers and decision history before committing the decision."
+    ]
+  ],
+  "handoffs": [
+    [
+      "master-patient-index",
+      "send_for_review",
+      "Accept the assessment request by search identifier. Maintain a pending task when delivery fails and reconcile the signed decision before issuing an additional permanent identifier."
+    ],
+    [
+      "clinical-triage",
+      "open_provisional",
+      "Accept the provisional identifier for care and reconcile later identifiers through a versioned identity-link notification. Copy neither billing status nor duplicate flags into a clinical gate."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Known patient",
+      [
+        "search_directory",
+        "select_verified_existing"
+      ],
+      "existing_selected"
+    ],
+    [
+      "Urgent unidentified arrival",
+      [
+        "open_provisional",
+        "search_directory",
+        "send_for_review",
+        "confirm_existing_match"
+      ],
+      "existing_selected"
+    ],
+    [
+      "New registration after review",
+      [
+        "search_directory",
+        "send_for_review",
+        "clear_for_creation",
+        "issue_permanent_identifier"
+      ],
+      "registered"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Patient",
+      "https://hl7.org/fhir/R4/patient.html",
+      "Maps patient identifiers, assigning systems and record links."
+    ],
+    [
+      "IHE Patient Identifier Cross-referencing for mobile (PIXm)",
+      "https://profiles.ihe.net/ITI/PIXm/index.html",
+      "Cross-domain identifier query and feed. Pin the partner profile for conformance testing."
+    ]
+  ],
+  "rules": [
+    "Allocate temporary identifiers safely during downtime, retaining facility namespace and origin when systems reconnect.",
+    "Never merge candidate records during registration. Search or enrollment disagreement remains on the identity team's queue.",
+    "Enforce unique active issuer/value pairs under simultaneous registrations. Link the provisional record to the adjudicated identity without losing orders or encounter history."
+  ],
+  "entity": "Patient",
+  "title": "Patient Registration",
+  "inherited_requirements": [
+    "Never merge automatically",
+    "temporary identity supported",
+    "minimum necessary demographics",
+    "Do not issue another permanent identifier until ambiguous match is reviewed; temporary identity remains available for urgent care."
+  ]
+}

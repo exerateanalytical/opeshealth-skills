@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "define_cohort"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "cohort_id": {
+              "$ref": "#/$defs/cohort_id"
+            },
+            "seed": {
+              "$ref": "#/$defs/seed"
+            },
+            "generator_version": {
+              "$ref": "#/$defs/generator_version"
+            }
+          },
+          "required": [
+            "cohort_id",
+            "seed",
+            "generator_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "generate_records"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "cohort_id": {
+              "$ref": "#/$defs/cohort_id"
+            },
+            "manifest_id": {
+              "$ref": "#/$defs/manifest_id"
+            },
+            "seed": {
+              "$ref": "#/$defs/seed"
+            },
+            "generator_version": {
+              "$ref": "#/$defs/generator_version"
+            }
+          },
+          "required": [
+            "cohort_id",
+            "manifest_id",
+            "seed",
+            "generator_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "validate_cohort"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "manifest_id": {
+              "$ref": "#/$defs/manifest_id"
+            },
+            "validation_id": {
+              "$ref": "#/$defs/validation_id"
+            },
+            "synthetic_only": {
+              "$ref": "#/$defs/synthetic_only"
+            }
+          },
+          "required": [
+            "manifest_id",
+            "validation_id",
+            "synthetic_only"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "hold_cohort"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "validation_id": {
+              "$ref": "#/$defs/validation_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "validation_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "withhold_release"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "validation_id": {
+              "$ref": "#/$defs/validation_id"
+            }
+          },
+          "required": [
+            "reason",
+            "validation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "load_fixture"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "target_id": {
+              "$ref": "#/$defs/target_id"
+            },
+            "target_isolated": {
+              "$ref": "#/$defs/target_isolated"
+            },
+            "load_id": {
+              "$ref": "#/$defs/load_id"
+            },
+            "manifest_id": {
+              "$ref": "#/$defs/manifest_id"
+            }
+          },
+          "required": [
+            "target_id",
+            "target_isolated",
+            "load_id",
+            "manifest_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reconcile_import"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "load_id": {
+              "$ref": "#/$defs/load_id"
+            },
+            "validation_id": {
+              "$ref": "#/$defs/validation_id"
+            }
+          },
+          "required": [
+            "load_id",
+            "validation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "remove_fixture"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "target_id": {
+              "$ref": "#/$defs/target_id"
+            },
+            "target_isolated": {
+              "$ref": "#/$defs/target_isolated"
+            },
+            "cohort_id": {
+              "$ref": "#/$defs/cohort_id"
+            },
+            "cleanup_id": {
+              "$ref": "#/$defs/cleanup_id"
+            }
+          },
+          "required": [
+            "target_id",
+            "target_isolated",
+            "cohort_id",
+            "cleanup_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "cohort_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Cohort namespace",
+      "description": "Reserved synthetic cohort identity used for loading, tracking and scoped cleanup."
+    },
+    "seed": {
+      "type": "integer",
+      "title": "Seed",
+      "description": "Reproducible seed with separately recorded generator version and configuration hash."
+    },
+    "generator_version": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Generator version",
+      "description": "Pinned generator, terminology snapshot, reference date and custom module versions."
+    },
+    "target_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Destination",
+      "description": "Approved isolated data store with synthetic identity namespace and external communications disabled."
+    },
+    "target_isolated": {
+      "type": "boolean",
+      "title": "Isolated destination",
+      "description": "Environment-level policy verified by the importer before writing or deleting cohort data."
+    },
+    "manifest_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Generated manifest",
+      "description": "Deterministic source file digest, count by entity, reference graph and scenario inventory."
+    },
+    "validation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Validation evidence",
+      "description": "Chronology, reference integrity, privacy, absence of production identifiers and coverage report."
+    },
+    "synthetic_only": {
+      "type": "boolean",
+      "title": "Synthetic provenance confirmed",
+      "description": "Trusted provenance shows generation used fictitious inputs throughout the cohort."
+    },
+    "load_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Load receipt",
+      "description": "Transactional import receipt, generated namespaces and counts for this cohort."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Hold reason",
+      "description": "Collision, destination, chronology, provenance or required-path failure category."
+    },
+    "cleanup_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Cleanup evidence",
+      "description": "Scoped deletion record, ownership check, remaining references and post-cleanup counts."
+    }
+  }
+}

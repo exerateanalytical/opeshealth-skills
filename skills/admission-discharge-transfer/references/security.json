@@ -1,92 +1,94 @@
 {
-  "primary_role": "ADT clerk",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "admission-discharge-transfer.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "admission-discharge-transfer.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "admission-discharge-transfer.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "admission-discharge-transfer.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "verify order",
-      "permission": "admission-discharge-transfer.t01",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "check destination capacity",
-      "permission": "admission-discharge-transfer.t02",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "reserve location",
-      "permission": "admission-discharge-transfer.t03",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "confirm movement",
-      "permission": "admission-discharge-transfer.t04",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "publish event",
-      "permission": "admission-discharge-transfer.t05",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "reconcile census",
-      "permission": "admission-discharge-transfer.t06",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "destination_unavailable",
-      "permission": "admission-discharge-transfer.report_exception",
-      "role": "ADT clerk"
-    },
-    {
-      "action": "confirm_alternative",
-      "permission": "admission-discharge-transfer.resolve_exception",
-      "role": "bed manager"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "ADT service",
+    "ADT supervisor",
+    "bed manager",
+    "discharging ward nurse",
+    "receiving ward nurse"
+  ],
+  "permissions": [
+    {
+      "action": "reserve_admission",
+      "permission": "admission-discharge-transfer.reserve_admission",
+      "role": "bed manager"
+    },
+    {
+      "action": "reserve_transfer",
+      "permission": "admission-discharge-transfer.reserve_transfer",
+      "role": "bed manager"
+    },
+    {
+      "action": "record_no_capacity",
+      "permission": "admission-discharge-transfer.record_no_capacity",
+      "role": "bed manager"
+    },
+    {
+      "action": "reopen_request",
+      "permission": "admission-discharge-transfer.reopen_request",
+      "role": "bed manager"
+    },
+    {
+      "action": "release_reservation",
+      "permission": "admission-discharge-transfer.release_reservation",
+      "role": "bed manager"
+    },
+    {
+      "action": "confirm_inbound_movement",
+      "permission": "admission-discharge-transfer.confirm_inbound_movement",
+      "role": "receiving ward nurse"
+    },
+    {
+      "action": "confirm_discharge_departure",
+      "permission": "admission-discharge-transfer.confirm_discharge_departure",
+      "role": "discharging ward nurse"
+    },
+    {
+      "action": "record_movement_correction",
+      "permission": "admission-discharge-transfer.record_movement_correction",
+      "role": "ADT supervisor"
+    },
+    {
+      "action": "publish_census_change",
+      "permission": "admission-discharge-transfer.publish_census_change",
+      "role": "ADT service"
+    },
+    {
+      "action": "reconcile_census",
+      "permission": "admission-discharge-transfer.reconcile_census",
+      "role": "ADT supervisor"
+    },
+    {
+      "action": "cancel_before_movement",
+      "permission": "admission-discharge-transfer.cancel_before_movement",
+      "role": "bed manager"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

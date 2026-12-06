@@ -1,184 +1,333 @@
 {
+  "version": "2.0.0",
   "entity": "Administration",
-  "actor": "nurse",
+  "initial_state": "scheduled",
+  "outcomes": [
+    "closed",
+    "cancelled"
+  ],
   "states": [
-    "draft",
-    "review_order",
-    "verify_patient_and_medicine",
-    "check_scheduled_dose",
-    "document_administration",
-    "record_response",
-    "escalate_omission"
+    "cancelled",
+    "closed",
+    "corrected",
+    "given",
+    "held",
+    "infusing",
+    "not_given",
+    "paused",
+    "reviewed",
+    "scheduled",
+    "verified"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "review_order",
-      "action": "review order",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "medication-administration.review_order",
-      "permission": "medication-administration.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "verify",
+      "from": [
+        "scheduled",
+        "held"
       ],
-      "policy_required": true
+      "to": "verified",
+      "role": "administering nurse",
+      "required_fields": [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible"
+      ],
+      "guards": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ]
     },
     {
-      "id": "T02",
-      "from_state": "review_order",
-      "to_state": "verify_patient_and_medicine",
-      "action": "verify patient and medicine",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "medication-administration.verify_patient_and_medicine",
-      "permission": "medication-administration.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "hold",
+      "from": [
+        "scheduled",
+        "verified"
       ],
-      "policy_required": true
+      "to": "held",
+      "role": "administering nurse",
+      "required_fields": [
+        "occurrence_id",
+        "event_time",
+        "reason",
+        "omission_kind"
+      ],
+      "guards": [
+        [
+          "eq",
+          "omission_kind",
+          "held"
+        ]
+      ]
     },
     {
-      "id": "T03",
-      "from_state": "verify_patient_and_medicine",
-      "to_state": "check_scheduled_dose",
-      "action": "check scheduled dose",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "medication-administration.check_scheduled_dose",
-      "permission": "medication-administration.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "administer",
+      "from": [
+        "verified"
       ],
-      "policy_required": true
+      "to": "given",
+      "role": "administering nurse",
+      "required_fields": [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible",
+        "event_time",
+        "dose",
+        "unit",
+        "route"
+      ],
+      "guards": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ]
     },
     {
-      "id": "T04",
-      "from_state": "check_scheduled_dose",
-      "to_state": "document_administration",
-      "action": "document administration",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "medication-administration.document_administration",
-      "permission": "medication-administration.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "document_refusal",
+      "from": [
+        "scheduled",
+        "verified",
+        "held"
       ],
-      "policy_required": true
+      "to": "not_given",
+      "role": "administering nurse",
+      "required_fields": [
+        "occurrence_id",
+        "event_time",
+        "omission_kind",
+        "reason"
+      ],
+      "guards": [
+        [
+          "eq",
+          "omission_kind",
+          "refused"
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "document_administration",
-      "to_state": "record_response",
-      "action": "record response",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "medication-administration.record_response",
-      "permission": "medication-administration.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "document_missed",
+      "from": [
+        "scheduled",
+        "verified",
+        "held"
       ],
-      "policy_required": true
+      "to": "not_given",
+      "role": "administering nurse",
+      "required_fields": [
+        "occurrence_id",
+        "event_time",
+        "reason",
+        "omission_kind"
+      ],
+      "guards": [
+        [
+          "eq",
+          "omission_kind",
+          "missed"
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "record_response",
-      "to_state": "escalate_omission",
-      "action": "escalate omission",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "medication-administration.escalate_omission",
-      "permission": "medication-administration.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "escalate_omission",
+      "from": [
+        "not_given"
       ],
-      "policy_required": true
+      "to": "reviewed",
+      "role": "responsible clinician",
+      "required_fields": [
+        "occurrence_id",
+        "note_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_followup",
+      "from": [
+        "given"
+      ],
+      "to": "reviewed",
+      "role": "administering nurse",
+      "required_fields": [
+        "occurrence_id",
+        "note_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "append_correction",
+      "from": [
+        "given",
+        "not_given",
+        "reviewed"
+      ],
+      "to": "corrected",
+      "role": "clinical record reviewer",
+      "required_fields": [
+        "occurrence_id",
+        "amendment_id",
+        "reason",
+        "note_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "close_episode",
+      "from": [
+        "reviewed",
+        "corrected"
+      ],
+      "to": "closed",
+      "role": "clinical record reviewer",
+      "required_fields": [
+        "occurrence_id",
+        "note_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "cancel_before_due",
+      "from": [
+        "scheduled",
+        "held"
+      ],
+      "to": "cancelled",
+      "role": "responsible clinician",
+      "required_fields": [
+        "order_id",
+        "occurrence_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "start_infusion",
+      "from": [
+        "verified"
+      ],
+      "to": "infusing",
+      "role": "administering nurse",
+      "required_fields": [
+        "patient_id",
+        "order_id",
+        "occurrence_id",
+        "eligible",
+        "verification_id",
+        "event_time",
+        "infusion_id",
+        "settings_record",
+        "segment_id"
+      ],
+      "guards": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "record_rate_change",
+      "from": [
+        "infusing"
+      ],
+      "to": "infusing",
+      "role": "administering nurse",
+      "required_fields": [
+        "order_id",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "event_time",
+        "eligible"
+      ],
+      "guards": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "pause_infusion",
+      "from": [
+        "infusing"
+      ],
+      "to": "paused",
+      "role": "administering nurse",
+      "required_fields": [
+        "infusion_id",
+        "segment_id",
+        "event_time",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "resume_infusion",
+      "from": [
+        "paused"
+      ],
+      "to": "infusing",
+      "role": "administering nurse",
+      "required_fields": [
+        "order_id",
+        "patient_id",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "event_time",
+        "eligible",
+        "verification_id"
+      ],
+      "guards": [
+        [
+          "eq",
+          "eligible",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "stop_infusion",
+      "from": [
+        "infusing",
+        "paused"
+      ],
+      "to": "given",
+      "role": "administering nurse",
+      "required_fields": [
+        "infusion_id",
+        "segment_id",
+        "event_time",
+        "reason",
+        "total_record"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Model one administration occurrence or infusion course. Validate time order, quantity, units, rates and device settings using approved order data and professionally verified device or bedside records. Resolve overlapping segments before deriving a total.",
+    "Enforce a unique administration per occurrence from all devices and downtime imports. Unknown or unobserved administration requires reconciliation with supporting evidence.",
+    "Treat verification and eligibility as server-derived, including a final check when signing. New clinical decisions and subsequent occurrences require current orders.",
+    "Preserve who observed the actual event and who recorded it, including offline documentation and corrected event times. Never reconstruct missed doses from scheduling data.",
+    "Claim the facility-issued occurrence identifier once across all recording devices, actors and records when recording an administration, infusion start, refusal, omission or cancellation. Later documentation, infusion segments and amendments retain the claimed identity. A subsequent clinically authorized occurrence uses its own identifier."
+  ],
+  "inherited_requirements": [
     "Do not infer administration",
     "record refusal and omission",
     "approved dose checks",
     "Distinguish administered, refused, held, omitted and unknown; never record an unadministered dose as given; prevent duplicate occurrence administration."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "dose_refused_or_omitted",
-    "resolution": "review_omitted_dose",
-    "reporter_role": "nurse",
-    "reviewer_role": "nurse supervisor",
-    "required_resolution_fields": [
-      "order_id",
-      "dose_occurrence_id",
-      "administration_status",
-      "reason"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "review_order",
-      "verify_patient_and_medicine",
-      "check_scheduled_dose",
-      "document_administration",
-      "record_response",
-      "escalate_omission"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Distinguish administered, refused, held, omitted and unknown; never record an unadministered dose as given; prevent duplicate occurrence administration."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

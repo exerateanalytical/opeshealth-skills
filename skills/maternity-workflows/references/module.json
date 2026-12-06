@@ -1,0 +1,387 @@
+{
+  "initial": "presented",
+  "terminal": [
+    "completed",
+    "transferred"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "observation_id": [
+      "id",
+      "Observation",
+      "Time-stamped observation with source, units if quantitative, assessment context and status."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "review_id": [
+      "id",
+      "Review record",
+      "Signed decision record citing the evidence reviewed, responsible professional and issue version."
+    ],
+    "pregnancy_id": [
+      "id",
+      "Maternal episode",
+      "Episode associated with the mother's patient identity. Reuse for continuing antenatal encounters."
+    ],
+    "delivery_id": [
+      "id",
+      "Birth event",
+      "Versioned delivery event with maternal episode, date, location and qualified attending professional."
+    ],
+    "birth_record_id": [
+      "id",
+      "Individual birth record",
+      "Distinct per-birth event reference, even for repeated births from the same delivery."
+    ],
+    "newborn_id": [
+      "id",
+      "Newborn patient",
+      "Separate verified or provisional newborn identity. Distinct from the maternal identifier."
+    ],
+    "link_id": [
+      "id",
+      "Maternal/newborn relationship",
+      "Verified relationship bound to the individual birth record and both identities."
+    ],
+    "postnatal_plan_id": [
+      "id",
+      "Postnatal plan",
+      "Documented follow-up for the mother and applicable infant records, with responsible providers."
+    ],
+    "outcome_id": [
+      "id",
+      "Pregnancy outcome",
+      "Clinician-recorded outcome and care pathway, including an outcome with no newborn identity where applicable."
+    ]
+  },
+  "actions": [
+    [
+      "register_episode",
+      [
+        "presented"
+      ],
+      "antenatal",
+      "maternity clinician",
+      [
+        "patient_id",
+        "pregnancy_id"
+      ]
+    ],
+    [
+      "record_antenatal_visit",
+      [
+        "antenatal"
+      ],
+      "antenatal",
+      "midwife",
+      [
+        "encounter_id",
+        "observation_id"
+      ]
+    ],
+    [
+      "enter_delivery",
+      [
+        "presented",
+        "antenatal"
+      ],
+      "birth_care",
+      "maternity clinician",
+      [
+        "patient_id",
+        "pregnancy_id"
+      ]
+    ],
+    [
+      "record_delivery",
+      [
+        "birth_care"
+      ],
+      "birth_recorded",
+      "maternity clinician",
+      [
+        "delivery_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "link_newborn",
+      [
+        "birth_recorded"
+      ],
+      "birth_recorded",
+      "midwife",
+      [
+        "patient_id",
+        "newborn_id",
+        "birth_record_id",
+        "link_id"
+      ]
+    ],
+    [
+      "flag_identity_discrepancy",
+      [
+        "birth_recorded"
+      ],
+      "link_review",
+      "midwife",
+      [
+        "birth_record_id",
+        "reason"
+      ]
+    ],
+    [
+      "resolve_birth_link",
+      [
+        "link_review"
+      ],
+      "birth_recorded",
+      "identity steward",
+      [
+        "review_id",
+        "birth_record_id"
+      ]
+    ],
+    [
+      "record_outcome",
+      [
+        "antenatal",
+        "birth_care",
+        "birth_recorded"
+      ],
+      "postnatal",
+      "maternity clinician",
+      [
+        "outcome_id"
+      ]
+    ],
+    [
+      "complete_followup_plan",
+      [
+        "postnatal"
+      ],
+      "completed",
+      "midwife",
+      [
+        "postnatal_plan_id"
+      ]
+    ],
+    [
+      "call_urgent_team",
+      [
+        "presented",
+        "antenatal",
+        "birth_care",
+        "birth_recorded",
+        "link_review",
+        "postnatal"
+      ],
+      "escalated",
+      "midwife",
+      []
+    ],
+    [
+      "accept_urgent_handover",
+      [
+        "escalated"
+      ],
+      "transferred",
+      "emergency clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Maternity episode",
+      "maternity clinician",
+      [
+        "patient_id",
+        "pregnancy_id",
+        "delivery_id",
+        "occurred_at",
+        "outcome_id"
+      ],
+      [
+        "register_episode",
+        "enter_delivery",
+        "record_delivery",
+        "record_outcome"
+      ],
+      "Permit admission directly in labour. Keep each birth event distinct and support outcomes that require no newborn patient linkage."
+    ],
+    [
+      "Midwifery workspace",
+      "midwife",
+      [
+        "encounter_id",
+        "observation_id",
+        "patient_id",
+        "newborn_id",
+        "birth_record_id",
+        "link_id",
+        "reason",
+        "postnatal_plan_id"
+      ],
+      [
+        "record_antenatal_visit",
+        "link_newborn",
+        "flag_identity_discrepancy",
+        "complete_followup_plan",
+        "call_urgent_team"
+      ],
+      "Pin maternal identity and label each infant separately. Alert on ambiguous links while allowing independent urgent care. Show outstanding follow-up per person."
+    ],
+    [
+      "Birth identity reconciliation",
+      "identity steward",
+      [
+        "birth_record_id",
+        "review_id"
+      ],
+      [
+        "resolve_birth_link"
+      ],
+      "Compare source records and original linkage at time of birth. Record compensating changes to linked identities."
+    ],
+    [
+      "Urgent receiving team",
+      "emergency clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ],
+      [
+        "accept_urgent_handover"
+      ],
+      "Display which individual needs care and actual receiving responsibility; twins require separate identified handovers when applicable."
+    ]
+  ],
+  "handoffs": [
+    [
+      "patient-registration",
+      "link_newborn",
+      "Correlate each individual birth with its own patient identity. Detect duplicate birth records and hold uncertain links for steward review."
+    ],
+    [
+      "emergency-department",
+      "call_urgent_team",
+      "Escalate promptly on the available channel. Manage maternal and infant care and receipts separately without waiting for identity reconciliation."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Repeated antenatal encounters and birth",
+      [
+        "register_episode",
+        "record_antenatal_visit",
+        "record_antenatal_visit",
+        "enter_delivery",
+        "record_delivery",
+        "link_newborn",
+        "record_outcome",
+        "complete_followup_plan"
+      ],
+      "completed"
+    ],
+    [
+      "Multiple births with link review",
+      [
+        "enter_delivery",
+        "record_delivery",
+        "link_newborn",
+        "flag_identity_discrepancy",
+        "resolve_birth_link",
+        "link_newborn",
+        "record_outcome",
+        "complete_followup_plan"
+      ],
+      "completed"
+    ],
+    [
+      "Loss without newborn registration",
+      [
+        "register_episode",
+        "record_outcome",
+        "complete_followup_plan"
+      ],
+      "completed"
+    ],
+    [
+      "Emergency presentation",
+      [
+        "call_urgent_team",
+        "accept_urgent_handover"
+      ],
+      "transferred"
+    ]
+  ],
+  "sources": [
+    [
+      "WHO Digital Adaptation Kit for Antenatal Care (2021)",
+      "https://www.who.int/publications/i/item/9789240020306",
+      "Antenatal care actors, data and workflow scope. Birth and postnatal processes require separate local approval."
+    ],
+    [
+      "HL7 FHIR R4 Patient",
+      "https://hl7.org/fhir/R4/patient.html",
+      "Maps patient identifiers, assigning systems and record links."
+    ],
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ]
+  ],
+  "rules": [
+    "Never assign the same identifier to mother and child. Within a delivery, enforce birth-record and newborn linkage uniqueness while supporting multiple births.",
+    "Capture birth outcomes, antepartum loss and transfers under locally approved processes. Maternal/newborn disagreement blocks the affected link, independent care remains available.",
+    "Verify the expected recording status of every individual birth before episode completion; the care team documents an explicit exception for an unresolved link with an assigned reviewer."
+  ],
+  "guards": {
+    "link_newborn": [
+      [
+        "different",
+        "patient_id",
+        "newborn_id"
+      ]
+    ]
+  },
+  "entity": "MaternityEpisode",
+  "title": "Maternity Workflows",
+  "inherited_requirements": [
+    "Separate maternal/newborn identities",
+    "urgent escalation",
+    "approved obstetric pathways",
+    "Newborn has independent identity and linked maternal record; preserve multiple births and distinguish stillbirth records per local policy."
+  ]
+}

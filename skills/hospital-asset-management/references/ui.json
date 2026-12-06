@@ -1,154 +1,302 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "asset manager sees authorized pending Asset records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "register asset",
-      "purpose": "Perform register asset on Asset",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "assign location",
-      "purpose": "Perform assign location on Asset",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "schedule maintenance",
-      "purpose": "Perform schedule maintenance on Asset",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record service",
-      "purpose": "Perform record service on Asset",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review condition",
-      "purpose": "Perform review condition on Asset",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "retire",
-      "purpose": "Perform retire on Asset",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Remove unsafe equipment from clinical availability; return only after documented inspection; retain maintenance history.",
+      "title": "Asset register",
+      "role": "asset officer",
       "fields": [
         "asset_id",
-        "maintenance_order_id",
-        "safety_status",
-        "test_evidence_id"
+        "location_id"
       ],
       "actions": [
-        "unsafe_asset",
-        "approve_return_to_service"
+        "register_asset",
+        "relocate"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Display equipment tag, location, manufacturer identifier and availability at lookup. Record custody transfer history."
+    },
+    {
+      "title": "Engineering service desk",
+      "role": "biomedical engineer",
+      "fields": [
+        "asset_id",
+        "reason",
+        "work_order",
+        "evidence_id",
+        "available_from"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "commission",
+        "remove_from_service",
+        "fail_test",
+        "pass_test"
+      ],
+      "interaction": "Display repair record and test evidence separately; show unavailable equipment in operational worklists until release."
+    },
+    {
+      "title": "Repair record",
+      "role": "service technician",
+      "fields": [
+        "work_order",
+        "evidence_id"
+      ],
+      "actions": [
+        "record_repair"
+      ],
+      "interaction": "Attach work and parts to the device. Show a distinct awaiting-test state until a qualified reviewer releases the asset."
+    },
+    {
+      "title": "Disposal",
+      "role": "asset controller",
+      "fields": [
+        "reason",
+        "evidence_id"
+      ],
+      "actions": [
+        "retire_asset"
+      ],
+      "interaction": "Review tag, custody, disposal approval and any outstanding work orders before recording retirement."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "asset_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "asset_id": {
+      "label": "Equipment tag",
+      "definition": "Unique maintainable device or asset identifier.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "register_asset"
+      ]
     },
-    {
-      "key": "maintenance_order_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "location_id": {
+      "label": "Installed location",
+      "definition": "Facility, department and exact service location.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "register_asset",
+        "relocate"
+      ]
     },
-    {
-      "key": "safety_status",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "work_order": {
+      "label": "Work order",
+      "definition": "Unique maintenance or inspection order.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "remove_from_service",
+        "record_repair",
+        "fail_test"
+      ]
     },
-    {
-      "key": "test_evidence_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "evidence_id": {
+      "label": "Service evidence",
+      "definition": "Certificate or test report linked to this device and service visit.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "commission",
+        "record_repair",
+        "pass_test",
+        "retire_asset"
+      ]
+    },
+    "reason": {
+      "label": "Out-of-service reason",
+      "definition": "Fault, scheduled work or disposal justification.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "remove_from_service",
+        "fail_test",
+        "retire_asset"
+      ]
+    },
+    "available_from": {
+      "label": "Return to service time",
+      "definition": "Time authorized handback becomes effective.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "commission",
+        "pass_test"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "register_asset",
+      "role": "asset officer",
+      "required": [
+        "asset_id",
+        "location_id"
+      ],
+      "available_from": [
+        "unregistered"
+      ],
+      "result_state": "registered",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "commission",
+      "role": "biomedical engineer",
+      "required": [
+        "evidence_id",
+        "available_from"
+      ],
+      "available_from": [
+        "registered"
+      ],
+      "result_state": "available",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "relocate",
+      "role": "asset officer",
+      "required": [
+        "location_id"
+      ],
+      "available_from": [
+        "available"
+      ],
+      "result_state": "available",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "remove_from_service",
+      "role": "biomedical engineer",
+      "required": [
+        "reason",
+        "work_order"
+      ],
+      "available_from": [
+        "available",
+        "registered"
+      ],
+      "result_state": "out_of_service",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_repair",
+      "role": "service technician",
+      "required": [
+        "work_order",
+        "evidence_id"
+      ],
+      "available_from": [
+        "out_of_service"
+      ],
+      "result_state": "awaiting_test",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "fail_test",
+      "role": "biomedical engineer",
+      "required": [
+        "work_order",
+        "reason"
+      ],
+      "available_from": [
+        "awaiting_test"
+      ],
+      "result_state": "out_of_service",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "pass_test",
+      "role": "biomedical engineer",
+      "required": [
+        "evidence_id",
+        "available_from"
+      ],
+      "available_from": [
+        "awaiting_test"
+      ],
+      "result_state": "available",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "retire_asset",
+      "role": "asset controller",
+      "required": [
+        "reason",
+        "evidence_id"
+      ],
+      "available_from": [
+        "out_of_service",
+        "registered",
+        "available"
+      ],
+      "result_state": "retired",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

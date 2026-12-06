@@ -1,0 +1,353 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "denied",
+    "revoked",
+    "expired"
+  ],
+  "fields": {
+    "principal_id": [
+      "id",
+      "Grantee",
+      "Locally verified workforce or service identity."
+    ],
+    "requester_id": [
+      "id",
+      "Request author",
+      "Server-recorded caller proposing the grant."
+    ],
+    "approver_id": [
+      "id",
+      "Approving actor",
+      "Server-verified identity of the independent approving reviewer."
+    ],
+    "permission_set": [
+      "code-list",
+      "Requested permissions",
+      "Concrete, versioned action codes tied to clinical function and purpose."
+    ],
+    "scope_id": [
+      "id",
+      "Authorized scope",
+      "Facility, tenant, record constraints and purpose referenced in the current policy."
+    ],
+    "expires_at": [
+      "datetime",
+      "Grant expiry",
+      "Explicit effective expiry enforced by server clock and offline policy."
+    ],
+    "credential_id": [
+      "id",
+      "Credential evidence",
+      "Active professional privilege or service authorization evaluated at grant time."
+    ],
+    "grant_id": [
+      "id",
+      "Grant record",
+      "Versioned grant and scope in the authoritative authorization service."
+    ],
+    "revocation_id": [
+      "id",
+      "Revocation decision",
+      "Immutable revocation with reason, effective time and disposition of sessions."
+    ],
+    "reason": [
+      "code",
+      "Access decision reason",
+      "Locally approved denial, emergency, expiry or revocation category."
+    ],
+    "review_id": [
+      "id",
+      "Access review",
+      "Independent review of emergency use or periodic recertification."
+    ]
+  },
+  "actions": [
+    [
+      "request_grant",
+      [
+        "draft"
+      ],
+      "requested",
+      "access requester",
+      [
+        "principal_id",
+        "requester_id",
+        "permission_set",
+        "scope_id",
+        "expires_at"
+      ]
+    ],
+    [
+      "approve_grant",
+      [
+        "requested"
+      ],
+      "approved",
+      "access approver",
+      [
+        "requester_id",
+        "approver_id",
+        "principal_id",
+        "scope_id",
+        "credential_id"
+      ]
+    ],
+    [
+      "deny_grant",
+      [
+        "requested"
+      ],
+      "denied",
+      "access approver",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "activate_grant",
+      [
+        "approved"
+      ],
+      "active",
+      "identity service",
+      [
+        "grant_id",
+        "expires_at"
+      ]
+    ],
+    [
+      "activate_emergency_access",
+      [
+        "draft"
+      ],
+      "emergency_active",
+      "emergency access service",
+      [
+        "principal_id",
+        "scope_id",
+        "expires_at",
+        "grant_id",
+        "reason"
+      ]
+    ],
+    [
+      "queue_emergency_review",
+      [
+        "emergency_active"
+      ],
+      "review_pending",
+      "audit service",
+      [
+        "grant_id",
+        "reason"
+      ]
+    ],
+    [
+      "review_emergency_use",
+      [
+        "review_pending"
+      ],
+      "reviewed_emergency",
+      "access reviewer",
+      [
+        "review_id",
+        "grant_id"
+      ]
+    ],
+    [
+      "revoke_access",
+      [
+        "approved",
+        "active",
+        "emergency_active",
+        "review_pending",
+        "reviewed_emergency"
+      ],
+      "revoked",
+      "access administrator",
+      [
+        "grant_id",
+        "revocation_id",
+        "reason"
+      ]
+    ],
+    [
+      "expire_access",
+      [
+        "active",
+        "emergency_active",
+        "review_pending",
+        "reviewed_emergency"
+      ],
+      "expired",
+      "identity service",
+      [
+        "grant_id",
+        "expires_at"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Grant and privilege review",
+      "access approver",
+      [
+        "principal_id",
+        "requester_id",
+        "approver_id",
+        "permission_set",
+        "scope_id",
+        "credential_id",
+        "expires_at",
+        "reason"
+      ],
+      [
+        "approve_grant",
+        "deny_grant"
+      ],
+      "Show role-derived permissions, facility scope, professional credential expiry and conflict with existing duties. Derive approver identity from the trusted session."
+    ],
+    [
+      "Access revocation",
+      "access administrator",
+      [
+        "grant_id",
+        "scope_id",
+        "principal_id",
+        "revocation_id",
+        "reason"
+      ],
+      [
+        "revoke_access"
+      ],
+      "Immediately show the authoritative revocation time and cache invalidation progress. Restrict evidence and audit export to their own permissions."
+    ],
+    [
+      "Emergency use review",
+      "access reviewer",
+      [
+        "grant_id",
+        "reason",
+        "review_id",
+        "scope_id",
+        "expires_at"
+      ],
+      [
+        "review_emergency_use"
+      ],
+      "Show approved emergency scope, actor and disclosure trail. Retain review tasks after expiry or revocation of the grant."
+    ],
+    [
+      "Access request",
+      "access requester",
+      [
+        "principal_id",
+        "requester_id",
+        "permission_set",
+        "scope_id",
+        "expires_at"
+      ],
+      [
+        "request_grant"
+      ],
+      "Preview action codes, expiry and target facility, explain clinical restrictions and show request tracking after submission."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hospital-workforce",
+      "approve_grant",
+      "Bind privilege verification to the staff credential revision. Invalidate or restrict grants when tenure or privilege changes and reconcile missed notifications."
+    ],
+    [
+      "clinical-audit-trails",
+      "activate_emergency_access",
+      "Write an urgent review task and access audit with reason and expiry. Preserve the independent review obligation past grant expiry and retry missed notifications."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Approved scoped grant expires",
+      [
+        "request_grant",
+        "approve_grant",
+        "activate_grant",
+        "expire_access"
+      ],
+      "expired"
+    ],
+    [
+      "Denied grant",
+      [
+        "request_grant",
+        "deny_grant"
+      ],
+      "denied"
+    ],
+    [
+      "Emergency grant reviewed and revoked",
+      [
+        "activate_emergency_access",
+        "queue_emergency_review",
+        "review_emergency_use",
+        "revoke_access"
+      ],
+      "revoked"
+    ]
+  ],
+  "sources": [
+    [
+      "NIST SP 800-53 Revision 5",
+      "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+      "Access Control family, including account management, enforcement, separation of duties and least privilege. Map controls to local privilege and emergency-access policy."
+    ]
+  ],
+  "rules": [
+    "Bind requester, principal and approver identifiers to server-side records. Require an independent approving identity distinct from the beneficiary and request author.",
+    "Recheck scope, credential, purpose and grant expiry at every protected endpoint. Apply equivalent authorization to search, export, bulk actions and backgrounds jobs.",
+    "Emergency access is available only through an approved mechanism with limited scope, explicit expiry and auditable reason. Expiry and revocation must take effect even when review is pending.",
+    "Enforce immediately at authoritative decision points. Revoke tokens or use short-lived credentials and versioned policy checks as appropriate, and reconcile stale downstream grants."
+  ],
+  "guards": {
+    "approve_grant": [
+      [
+        "different",
+        "requester_id",
+        "approver_id"
+      ],
+      [
+        "different",
+        "principal_id",
+        "approver_id"
+      ]
+    ]
+  },
+  "service_actions": [
+    "activate_grant",
+    "activate_emergency_access",
+    "queue_emergency_review",
+    "expire_access"
+  ],
+  "stable_fields": [
+    "principal_id",
+    "scope_id"
+  ],
+  "independent_of": {
+    "approve_grant": [
+      "request_grant"
+    ]
+  },
+  "actor_fields": {
+    "request_grant": "requester_id",
+    "approve_grant": "approver_id"
+  },
+  "entity": "PermissionGrant",
+  "title": "Healthcare RBAC",
+  "inherited_requirements": [
+    "Server-side deny by default",
+    "break glass audited",
+    "tenant and patient scope",
+    "Deny by default; no self-approval or implicit admin clinical privileges; revoke sessions/caches when authorization changes."
+  ]
+}

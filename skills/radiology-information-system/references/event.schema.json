@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "radiology-information-system committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "radiology-information-system"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.schedule_exam"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "held"
+          ]
+        },
+        "to_state": {
+          "const": "scheduled"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.hold_exam"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "scheduled"
+          ]
+        },
+        "to_state": {
+          "const": "held"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.clear_screening"
+        },
+        "from_state": {
+          "enum": [
+            "scheduled"
+          ]
+        },
+        "to_state": {
+          "const": "cleared"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.acquire_study"
+        },
+        "from_state": {
+          "enum": [
+            "cleared",
+            "limited"
+          ]
+        },
+        "to_state": {
+          "const": "acquired"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.request_additional_images"
+        },
+        "from_state": {
+          "enum": [
+            "acquired"
+          ]
+        },
+        "to_state": {
+          "const": "limited"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.sign_routine"
+        },
+        "from_state": {
+          "enum": [
+            "acquired"
+          ]
+        },
+        "to_state": {
+          "const": "reported"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.sign_urgent"
+        },
+        "from_state": {
+          "enum": [
+            "acquired"
+          ]
+        },
+        "to_state": {
+          "const": "call_due"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.record_call_attempt"
+        },
+        "from_state": {
+          "enum": [
+            "call_due"
+          ]
+        },
+        "to_state": {
+          "const": "call_due"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.confirm_call"
+        },
+        "from_state": {
+          "enum": [
+            "call_due"
+          ]
+        },
+        "to_state": {
+          "const": "reported"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.request_addendum"
+        },
+        "from_state": {
+          "enum": [
+            "reported",
+            "call_due"
+          ]
+        },
+        "to_state": {
+          "const": "acquired"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.close_report"
+        },
+        "from_state": {
+          "enum": [
+            "reported"
+          ]
+        },
+        "to_state": {
+          "const": "closed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "radiology-information-system.cancel_exam"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "scheduled",
+            "held",
+            "cleared"
+          ]
+        },
+        "to_state": {
+          "const": "cancelled"
+        }
+      }
+    }
+  ]
+}

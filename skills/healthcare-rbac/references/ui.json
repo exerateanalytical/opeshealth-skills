@@ -1,161 +1,435 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "security administrator sees authorized pending PermissionGrant records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "define role",
-      "purpose": "Perform define role on PermissionGrant",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "map permission",
-      "purpose": "Perform map permission on PermissionGrant",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review scope",
-      "purpose": "Perform review scope on PermissionGrant",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "approve grant",
-      "purpose": "Perform approve grant on PermissionGrant",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "enforce",
-      "purpose": "Perform enforce on PermissionGrant",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review access",
-      "purpose": "Perform review access on PermissionGrant",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Deny by default; no self-approval or implicit admin clinical privileges; revoke sessions/caches when authorization changes.",
+      "title": "Grant and privilege review",
+      "role": "access approver",
       "fields": [
         "principal_id",
-        "role_id",
-        "permission_id",
+        "requester_id",
+        "approver_id",
+        "permission_set",
         "scope_id",
-        "grant_expiry"
+        "credential_id",
+        "expires_at",
+        "reason"
       ],
       "actions": [
-        "scope_violation_or_expired_grant",
-        "review_access_grant"
+        "approve_grant",
+        "deny_grant"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show role-derived permissions, facility scope, professional credential expiry and conflict with existing duties. Derive approver identity from the trusted session."
+    },
+    {
+      "title": "Access revocation",
+      "role": "access administrator",
+      "fields": [
+        "grant_id",
+        "scope_id",
+        "principal_id",
+        "revocation_id",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "revoke_access"
+      ],
+      "interaction": "Immediately show the authoritative revocation time and cache invalidation progress. Restrict evidence and audit export to their own permissions."
+    },
+    {
+      "title": "Emergency use review",
+      "role": "access reviewer",
+      "fields": [
+        "grant_id",
+        "reason",
+        "review_id",
+        "scope_id",
+        "expires_at"
+      ],
+      "actions": [
+        "review_emergency_use"
+      ],
+      "interaction": "Show approved emergency scope, actor and disclosure trail. Retain review tasks after expiry or revocation of the grant."
+    },
+    {
+      "title": "Access request",
+      "role": "access requester",
+      "fields": [
+        "principal_id",
+        "requester_id",
+        "permission_set",
+        "scope_id",
+        "expires_at"
+      ],
+      "actions": [
+        "request_grant"
+      ],
+      "interaction": "Preview action codes, expiry and target facility, explain clinical restrictions and show request tracking after submission."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
+  "service_actions": [
+    "activate_grant",
+    "activate_emergency_access",
+    "queue_emergency_review",
+    "expire_access"
   ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "principal_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "field_dictionary": {
+    "principal_id": {
+      "label": "Grantee",
+      "definition": "Locally verified workforce or service identity.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_grant",
+        "approve_grant",
+        "activate_emergency_access"
+      ]
     },
-    {
-      "key": "role_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "requester_id": {
+      "label": "Request author",
+      "definition": "Server-recorded caller proposing the grant.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_grant",
+        "approve_grant"
+      ]
     },
-    {
-      "key": "permission_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "approver_id": {
+      "label": "Approving actor",
+      "definition": "Server-verified identity of the independent approving reviewer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "approve_grant"
+      ]
     },
-    {
-      "key": "scope_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "permission_set": {
+      "label": "Requested permissions",
+      "definition": "Concrete, versioned action codes tied to clinical function and purpose.",
+      "type": "code-list",
+      "constraints": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "uniqueItems": true,
+        "minItems": 1,
+        "maxItems": 512
+      },
+      "required_by": [
+        "request_grant"
+      ]
     },
-    {
-      "key": "grant_expiry",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "scope_id": {
+      "label": "Authorized scope",
+      "definition": "Facility, tenant, record constraints and purpose referenced in the current policy.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_grant",
+        "approve_grant",
+        "activate_emergency_access"
+      ]
+    },
+    "expires_at": {
+      "label": "Grant expiry",
+      "definition": "Explicit effective expiry enforced by server clock and offline policy.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "request_grant",
+        "activate_grant",
+        "activate_emergency_access",
+        "expire_access"
+      ]
+    },
+    "credential_id": {
+      "label": "Credential evidence",
+      "definition": "Active professional privilege or service authorization evaluated at grant time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "approve_grant"
+      ]
+    },
+    "grant_id": {
+      "label": "Grant record",
+      "definition": "Versioned grant and scope in the authoritative authorization service.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "activate_grant",
+        "activate_emergency_access",
+        "queue_emergency_review",
+        "review_emergency_use",
+        "revoke_access",
+        "expire_access"
+      ]
+    },
+    "revocation_id": {
+      "label": "Revocation decision",
+      "definition": "Immutable revocation with reason, effective time and disposition of sessions.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "revoke_access"
+      ]
+    },
+    "reason": {
+      "label": "Access decision reason",
+      "definition": "Locally approved denial, emergency, expiry or revocation category.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "deny_grant",
+        "activate_emergency_access",
+        "queue_emergency_review",
+        "revoke_access"
+      ]
+    },
+    "review_id": {
+      "label": "Access review",
+      "definition": "Independent review of emergency use or periodic recertification.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_emergency_use"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "request_grant",
+      "role": "access requester",
+      "required": [
+        "principal_id",
+        "requester_id",
+        "permission_set",
+        "scope_id",
+        "expires_at"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "requested",
+      "server_rules": [],
+      "actor_bound_field": "requester_id",
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "approve_grant",
+      "role": "access approver",
+      "required": [
+        "requester_id",
+        "approver_id",
+        "principal_id",
+        "scope_id",
+        "credential_id"
+      ],
+      "available_from": [
+        "requested"
+      ],
+      "result_state": "approved",
+      "server_rules": [
+        [
+          "different",
+          "requester_id",
+          "approver_id"
+        ],
+        [
+          "different",
+          "principal_id",
+          "approver_id"
+        ]
+      ],
+      "actor_bound_field": "approver_id",
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "deny_grant",
+      "role": "access approver",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "requested"
+      ],
+      "result_state": "denied",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "activate_grant",
+      "role": "identity service",
+      "required": [
+        "grant_id",
+        "expires_at"
+      ],
+      "available_from": [
+        "approved"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "activate_emergency_access",
+      "role": "emergency access service",
+      "required": [
+        "principal_id",
+        "scope_id",
+        "expires_at",
+        "grant_id",
+        "reason"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "emergency_active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "queue_emergency_review",
+      "role": "audit service",
+      "required": [
+        "grant_id",
+        "reason"
+      ],
+      "available_from": [
+        "emergency_active"
+      ],
+      "result_state": "review_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_emergency_use",
+      "role": "access reviewer",
+      "required": [
+        "review_id",
+        "grant_id"
+      ],
+      "available_from": [
+        "review_pending"
+      ],
+      "result_state": "reviewed_emergency",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "revoke_access",
+      "role": "access administrator",
+      "required": [
+        "grant_id",
+        "revocation_id",
+        "reason"
+      ],
+      "available_from": [
+        "approved",
+        "active",
+        "emergency_active",
+        "review_pending",
+        "reviewed_emergency"
+      ],
+      "result_state": "revoked",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "expire_access",
+      "role": "identity service",
+      "required": [
+        "grant_id",
+        "expires_at"
+      ],
+      "available_from": [
+        "active",
+        "emergency_active",
+        "review_pending",
+        "reviewed_emergency"
+      ],
+      "result_state": "expired",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

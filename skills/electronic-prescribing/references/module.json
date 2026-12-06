@@ -1,0 +1,396 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "fulfilled",
+    "withdrawn",
+    "superseded"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verify identity under the encounter before signing."
+    ],
+    "medication_code": [
+      "code",
+      "Formulary item",
+      "Reference current formulary system and version for the selected product."
+    ],
+    "regimen_id": [
+      "id",
+      "Reviewed regimen",
+      "Versioned structured prescribed regimen with amount, approved units, route, timing, duration and conditions where relevant."
+    ],
+    "review_id": [
+      "id",
+      "Safety review",
+      "Record current medicines, allergy information including unknown status, alerts and clinical resolution."
+    ],
+    "cleared": [
+      "boolean",
+      "Review complete",
+      "Compute from the latest signed review and absence of unresolved blocking alerts."
+    ],
+    "order_id": [
+      "id",
+      "Signed order",
+      "Immutable prescription identifier and version used for dispensing."
+    ],
+    "replacement_id": [
+      "id",
+      "Replacement order",
+      "Identify independently signed replacement within the same patient scope."
+    ],
+    "destination_id": [
+      "id",
+      "Dispensing destination",
+      "Authorized pharmacy endpoint or documented paper delivery route."
+    ],
+    "receipt_id": [
+      "id",
+      "Receiving-system evidence",
+      "Identify which action and order version the pharmacy accepted."
+    ],
+    "reason": [
+      "text",
+      "Clarification, discontinuation or replacement reason",
+      "Preserve authorship and retain the original signed order."
+    ],
+    "fulfilment_id": [
+      "id",
+      "Dispense outcome",
+      "Reference matched final pharmacy supply or documented completion evidence."
+    ]
+  },
+  "actions": [
+    [
+      "draft_regimen",
+      [
+        "draft",
+        "needs_review"
+      ],
+      "specified",
+      "prescriber",
+      [
+        "patient_id",
+        "medication_code",
+        "regimen_id"
+      ]
+    ],
+    [
+      "flag_review",
+      [
+        "specified"
+      ],
+      "needs_review",
+      "medication reviewer",
+      [
+        "patient_id",
+        "review_id",
+        "reason"
+      ]
+    ],
+    [
+      "clear_review",
+      [
+        "specified",
+        "needs_review"
+      ],
+      "reviewed",
+      "medication reviewer",
+      [
+        "patient_id",
+        "regimen_id",
+        "review_id",
+        "cleared"
+      ]
+    ],
+    [
+      "sign",
+      [
+        "reviewed"
+      ],
+      "signed",
+      "prescriber",
+      [
+        "patient_id",
+        "order_id",
+        "regimen_id",
+        "review_id",
+        "cleared"
+      ]
+    ],
+    [
+      "transmit",
+      [
+        "signed",
+        "pending_delivery"
+      ],
+      "pending_delivery",
+      "prescription service",
+      [
+        "order_id",
+        "destination_id"
+      ]
+    ],
+    [
+      "confirm_delivery",
+      [
+        "pending_delivery"
+      ],
+      "active",
+      "prescription service",
+      [
+        "order_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "request_withdrawal",
+      [
+        "signed",
+        "pending_delivery",
+        "active"
+      ],
+      "withdrawal_pending",
+      "prescriber",
+      [
+        "order_id",
+        "reason"
+      ]
+    ],
+    [
+      "confirm_withdrawal",
+      [
+        "withdrawal_pending"
+      ],
+      "withdrawn",
+      "prescription service",
+      [
+        "order_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "confirm_replacement",
+      [
+        "withdrawal_pending"
+      ],
+      "superseded",
+      "prescription service",
+      [
+        "order_id",
+        "replacement_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "reconcile_completed",
+      [
+        "active"
+      ],
+      "fulfilled",
+      "pharmacist",
+      [
+        "order_id",
+        "fulfilment_id"
+      ]
+    ],
+    [
+      "discard_draft",
+      [
+        "draft",
+        "specified",
+        "needs_review",
+        "reviewed"
+      ],
+      "withdrawn",
+      "prescriber",
+      [
+        "patient_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Prescription editor",
+      "prescriber",
+      [
+        "patient_id",
+        "medication_code",
+        "regimen_id",
+        "review_id",
+        "cleared",
+        "order_id",
+        "reason"
+      ],
+      [
+        "draft_regimen",
+        "sign",
+        "request_withdrawal",
+        "discard_draft"
+      ],
+      "Keep patient context, medicines, allergies, route and units visible. Disable signing when current review is incomplete."
+    ],
+    [
+      "Safety review",
+      "medication reviewer",
+      [
+        "patient_id",
+        "regimen_id",
+        "review_id",
+        "cleared",
+        "reason"
+      ],
+      [
+        "flag_review",
+        "clear_review"
+      ],
+      "Display unknown history and reviewed alert disposition. Resolve high-severity alerts according to the local approved policy."
+    ],
+    [
+      "Prescription delivery monitor",
+      "prescription service",
+      [
+        "order_id",
+        "replacement_id",
+        "destination_id",
+        "receipt_id"
+      ],
+      [
+        "transmit",
+        "confirm_delivery",
+        "confirm_withdrawal",
+        "confirm_replacement"
+      ],
+      "Separate queued, acknowledged, withdrawal-pending and superseded versions. Offline dispatch remains visibly pending."
+    ],
+    [
+      "Dispense reconciliation",
+      "pharmacist",
+      [
+        "order_id",
+        "fulfilment_id"
+      ],
+      [
+        "reconcile_completed"
+      ],
+      "Display receipts for independently confirmed supplies by order version."
+    ]
+  ],
+  "handoffs": [
+    [
+      "pharmacy-management",
+      "transmit",
+      "Deduplicate transmission by signed version. A transport receipt records receipt while fill status remains separate."
+    ],
+    [
+      "pharmacy-management",
+      "request_withdrawal",
+      "Queue cancellation immediately, stop new local supply where authorized and reconcile any prior or in-flight fills until confirmed."
+    ],
+    [
+      "clinical-audit-trails",
+      "confirm_replacement",
+      "Link original and replacement prescriptions, approval and downstream confirmation without deleting the original."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Review then full supply",
+      [
+        "draft_regimen",
+        "clear_review",
+        "sign",
+        "transmit",
+        "confirm_delivery",
+        "reconcile_completed"
+      ],
+      "fulfilled"
+    ],
+    [
+      "Clarification and signed replacement",
+      [
+        "draft_regimen",
+        "flag_review",
+        "draft_regimen",
+        "clear_review",
+        "sign",
+        "transmit",
+        "confirm_delivery",
+        "request_withdrawal",
+        "confirm_replacement"
+      ],
+      "superseded"
+    ],
+    [
+      "Withdrawal during delivery",
+      [
+        "draft_regimen",
+        "clear_review",
+        "sign",
+        "transmit",
+        "request_withdrawal",
+        "confirm_withdrawal"
+      ],
+      "withdrawn"
+    ],
+    [
+      "Unissued draft withdrawn",
+      [
+        "draft_regimen",
+        "discard_draft"
+      ],
+      "withdrawn"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 MedicationRequest",
+      "https://hl7.org/fhir/R4/medicationrequest.html",
+      "Prescription status, intended regimen, requester, prior prescription and dispensing instructions."
+    ]
+  ],
+  "rules": [
+    "Source the regimen and terminology from the approved local formulary. Support explicit unknown allergy information and document safety decisions without inventing defaults.",
+    "Invalidate stale safety reviews when regimen, patient context or material allergy data changes. Validate signer scope and review version transactionally at signing.",
+    "Replacement requires a distinct signed order. Reconcile cancellation and original supplies before presenting final status. A pharmacy acceptance does not indicate dispensing or administration.",
+    "For untransmitted signed orders, withdrawal confirmation records verified absence of downstream delivery. For transmitted versions require receipt by the destination or documented reconciliation."
+  ],
+  "guards": {
+    "clear_review": [
+      [
+        "eq",
+        "cleared",
+        true
+      ]
+    ],
+    "sign": [
+      [
+        "eq",
+        "cleared",
+        true
+      ]
+    ],
+    "confirm_replacement": [
+      [
+        "different",
+        "order_id",
+        "replacement_id"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "order_id",
+    "patient_id"
+  ],
+  "entity": "Prescription",
+  "title": "Electronic Prescribing",
+  "inherited_requirements": [
+    "No AI-generated dose defaults",
+    "units explicit",
+    "cancel and replace signed order",
+    "Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems."
+  ]
+}

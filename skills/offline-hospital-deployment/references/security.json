@@ -1,97 +1,93 @@
 {
-  "primary_role": "platform engineer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "offline-hospital-deployment.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "offline-hospital-deployment.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "offline-hospital-deployment.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "offline-hospital-deployment.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "inventory environment",
-      "permission": "offline-hospital-deployment.t01",
-      "role": "platform engineer"
-    },
-    {
-      "action": "verify signed artifacts",
-      "permission": "offline-hospital-deployment.t02",
-      "role": "platform engineer"
-    },
-    {
-      "action": "backup",
-      "permission": "offline-hospital-deployment.t03",
-      "role": "platform engineer"
-    },
-    {
-      "action": "install",
-      "permission": "offline-hospital-deployment.t04",
-      "role": "platform engineer"
-    },
-    {
-      "action": "run migration",
-      "permission": "offline-hospital-deployment.t05",
-      "role": "platform engineer"
-    },
-    {
-      "action": "test restore",
-      "permission": "offline-hospital-deployment.t06",
-      "role": "platform engineer"
-    },
-    {
-      "action": "accept",
-      "permission": "offline-hospital-deployment.t07",
-      "role": "platform engineer"
-    },
-    {
-      "action": "migration_or_restore_failure",
-      "permission": "offline-hospital-deployment.report_exception",
-      "role": "platform engineer"
-    },
-    {
-      "action": "verify_recovery",
-      "permission": "offline-hospital-deployment.resolve_exception",
-      "role": "deployment reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "deployment operator",
+    "facility service owner",
+    "recovery operator",
+    "site tester"
+  ],
+  "permissions": [
+    {
+      "action": "verify_media",
+      "permission": "offline-hospital-deployment.verify_media",
+      "role": "deployment operator"
+    },
+    {
+      "action": "reject_media",
+      "permission": "offline-hospital-deployment.reject_media",
+      "role": "deployment operator"
+    },
+    {
+      "action": "prove_recovery",
+      "permission": "offline-hospital-deployment.prove_recovery",
+      "role": "recovery operator"
+    },
+    {
+      "action": "apply_migration",
+      "permission": "offline-hospital-deployment.apply_migration",
+      "role": "deployment operator"
+    },
+    {
+      "action": "record_partial_migration",
+      "permission": "offline-hospital-deployment.record_partial_migration",
+      "role": "deployment operator"
+    },
+    {
+      "action": "pass_local_checks",
+      "permission": "offline-hospital-deployment.pass_local_checks",
+      "role": "site tester"
+    },
+    {
+      "action": "accept_release",
+      "permission": "offline-hospital-deployment.accept_release",
+      "role": "facility service owner"
+    },
+    {
+      "action": "apply_forward_fix",
+      "permission": "offline-hospital-deployment.apply_forward_fix",
+      "role": "recovery operator"
+    },
+    {
+      "action": "restore_checkpoint",
+      "permission": "offline-hospital-deployment.restore_checkpoint",
+      "role": "recovery operator"
+    },
+    {
+      "action": "verify_restored_site",
+      "permission": "offline-hospital-deployment.verify_restored_site",
+      "role": "facility service owner"
+    },
+    {
+      "action": "halt_recovery",
+      "permission": "offline-hospital-deployment.halt_recovery",
+      "role": "facility service owner"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

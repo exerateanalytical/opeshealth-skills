@@ -1,106 +1,30 @@
 {
-  "version": "1.2.0",
-  "entity": "ExchangeRequest",
-  "required_context_keys": [
-    "exchange_id",
-    "participant_id",
-    "patient_id",
-    "purpose",
-    "consent_version"
+  "version": "2.0.0",
+  "defined_events": [
+    "health-information-exchange.request_exchange",
+    "health-information-exchange.hold_identity",
+    "health-information-exchange.match_subject",
+    "health-information-exchange.authorize_scope",
+    "health-information-exchange.deny_exchange",
+    "health-information-exchange.commit_disclosure",
+    "health-information-exchange.accept_receipt",
+    "health-information-exchange.mark_receipt_missing",
+    "health-information-exchange.reconcile_absent_delivery"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "consent revoked or identity uncertain",
-    "review_owner": "privacy officer",
-    "recovery_checkpoint": "evaluate_consent_and_legal_basis",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "health-information-exchange.hold_identity",
+      "consumer": "master-patient-index",
+      "responsibility": "Ask an identity steward to resolve the scoped patient candidate. Correlate the adjudication or continue the hold. Never send data while the match is unresolved."
+    },
+    {
+      "event_type": "health-information-exchange.commit_disclosure",
+      "consumer": "clinical-audit-trails",
+      "responsibility": "Record participant, subject reference, purpose, authority, released revision and decision time. Acknowledge by delivery key and replay only a missing audit event."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "consent_revoked_or_identity_uncertain",
-    "resolution": "review_exchange_hold",
-    "reporter_role": "HIE operator",
-    "reviewer_role": "privacy officer",
-    "required_resolution_fields": [
-      "exchange_id",
-      "participant_id",
-      "patient_id",
-      "purpose",
-      "consent_version"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "authenticate_participant",
-      "resolve_identity",
-      "evaluate_consent_and_legal_basis",
-      "exchange",
-      "acknowledge",
-      "audit"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "master-patient-index",
-    "fhir-interoperability"
-  ],
-  "integration_contract": {
-    "event_type": "health-information-exchange.exception_resolved",
-    "consumers": [
-      "master-patient-index",
-      "fhir-interoperability"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

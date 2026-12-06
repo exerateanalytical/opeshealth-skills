@@ -1,0 +1,268 @@
+{
+  "initial": "candidate",
+  "terminal": [
+    "ended"
+  ],
+  "fields": {
+    "staff_id": [
+      "id",
+      "Staff record",
+      "Unique employee or practitioner reference in the facility."
+    ],
+    "credential_id": [
+      "id",
+      "Professional credential",
+      "Issuer and verified professional registration evidence."
+    ],
+    "expiry": [
+      "date",
+      "Credential expiry",
+      "Last eligible date according to the verified issuer and timezone policy."
+    ],
+    "role_id": [
+      "id",
+      "Scoped assignment",
+      "Approved privilege bundle for this facility and period."
+    ],
+    "shift_id": [
+      "id",
+      "Shift",
+      "Rota entry with location and coverage interval."
+    ],
+    "replacement_id": [
+      "id",
+      "Replacement worker",
+      "Credentialed incoming staff reference."
+    ],
+    "reason": [
+      "text",
+      "Assignment change reason",
+      "Expiry, suspension, leave or separation rationale."
+    ]
+  },
+  "actions": [
+    [
+      "onboard",
+      [
+        "candidate"
+      ],
+      "awaiting_verification",
+      "HR officer",
+      [
+        "staff_id"
+      ]
+    ],
+    [
+      "verify_credential",
+      [
+        "awaiting_verification",
+        "suspended"
+      ],
+      "verified",
+      "credentialing officer",
+      [
+        "credential_id",
+        "expiry"
+      ]
+    ],
+    [
+      "authorize_role",
+      [
+        "verified"
+      ],
+      "active",
+      "privilege approver",
+      [
+        "role_id"
+      ]
+    ],
+    [
+      "assign_shift",
+      [
+        "active"
+      ],
+      "rostered",
+      "scheduler",
+      [
+        "shift_id"
+      ]
+    ],
+    [
+      "complete_shift",
+      [
+        "rostered"
+      ],
+      "active",
+      "scheduler",
+      [
+        "shift_id"
+      ]
+    ],
+    [
+      "suspend_privilege",
+      [
+        "active",
+        "rostered",
+        "verified"
+      ],
+      "suspended",
+      "credentialing officer",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "assign_cover",
+      [
+        "suspended"
+      ],
+      "suspended",
+      "scheduler",
+      [
+        "shift_id",
+        "replacement_id"
+      ]
+    ],
+    [
+      "end_assignment",
+      [
+        "active",
+        "suspended",
+        "verified",
+        "rostered",
+        "awaiting_verification"
+      ],
+      "ended",
+      "HR officer",
+      [
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Credential review",
+      "credentialing officer",
+      [
+        "staff_id",
+        "credential_id",
+        "expiry",
+        "reason"
+      ],
+      [
+        "verify_credential",
+        "suspend_privilege"
+      ],
+      "Show the issuer, verification date, expiry and all affected assignments. Suspension immediately shows downstream reconciliation status."
+    ],
+    [
+      "Staff roster",
+      "scheduler",
+      [
+        "shift_id",
+        "staff_id",
+        "replacement_id"
+      ],
+      [
+        "assign_shift",
+        "complete_shift",
+        "assign_cover"
+      ],
+      "Surface coverage gaps by shift and identify a qualified replacement. Keep historic authorship attached to the original worker."
+    ],
+    [
+      "Employee lifecycle",
+      "HR officer",
+      [
+        "staff_id",
+        "reason"
+      ],
+      [
+        "onboard",
+        "end_assignment"
+      ],
+      "Display overlapping assignments, end dates and handovers. Ending an assignment retains authored records."
+    ],
+    [
+      "Clinical privilege authorization",
+      "privilege approver",
+      [
+        "staff_id",
+        "credential_id",
+        "expiry",
+        "role_id"
+      ],
+      [
+        "authorize_role"
+      ],
+      "Show verified scope and dates. Present clinical privileges separately from generic staff access."
+    ]
+  ],
+  "handoffs": [
+    [
+      "healthcare-rbac",
+      "suspend_privilege",
+      "Revoke affected privilege and stale sessions or cached decisions. Retry and alert on a missing acknowledgment. Scope other assignments individually."
+    ],
+    [
+      "nursing-workflows",
+      "assign_cover",
+      "Route outstanding tasks to the replacement for acknowledgment. Preserve the outgoing worker and flag uncovered tasks to the supervisor."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Routine rotation and separation",
+      [
+        "onboard",
+        "verify_credential",
+        "authorize_role",
+        "assign_shift",
+        "complete_shift",
+        "end_assignment"
+      ],
+      "ended"
+    ],
+    [
+      "Credential lapses during duty",
+      [
+        "onboard",
+        "verify_credential",
+        "authorize_role",
+        "assign_shift",
+        "suspend_privilege",
+        "assign_cover",
+        "verify_credential",
+        "authorize_role"
+      ],
+      "active"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 PractitionerRole",
+      "https://hl7.org/fhir/R4/practitionerrole.html",
+      "Candidate representation for staff roles, organizations and validity periods. Privilege verification needs a separate facility decision."
+    ]
+  ],
+  "rules": [
+    "Verify credentials with issuer or approved evidence before granting privileges. Evaluate expiry at assignment and clinical use. Preserve historical signatures after suspension.",
+    "A change of role requires local approval and separate review of rota, payroll and access consequences."
+  ],
+  "stable_fields": [
+    "staff_id"
+  ],
+  "independent_of": {
+    "authorize_role": [
+      "verify_credential"
+    ]
+  },
+  "entity": "StaffAssignment",
+  "title": "Hospital Workforce",
+  "inherited_requirements": [
+    "Expired credentials restrict clinical privilege",
+    "least privilege",
+    "payroll approval separate",
+    "Disable expired privileged clinical assignments; preserve historical authorship; separate credential verification from access approval."
+  ]
+}

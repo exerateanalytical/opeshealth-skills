@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "open_case"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "incident_id": {
+              "$ref": "#/$defs/incident_id"
+            },
+            "asset_id": {
+              "$ref": "#/$defs/asset_id"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "incident_id",
+            "asset_id",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "dismiss_alert"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "review_id",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "activate_continuity"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "continuity_id": {
+              "$ref": "#/$defs/continuity_id"
+            }
+          },
+          "required": [
+            "continuity_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "contain_incident"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "asset_id": {
+              "$ref": "#/$defs/asset_id"
+            },
+            "containment_id": {
+              "$ref": "#/$defs/containment_id"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "asset_id",
+            "containment_id",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "assess_exposure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "assessment_id": {
+              "$ref": "#/$defs/assessment_id"
+            },
+            "notice_decision": {
+              "$ref": "#/$defs/notice_decision"
+            }
+          },
+          "required": [
+            "assessment_id",
+            "notice_decision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "start_restore"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "recovery_id": {
+              "$ref": "#/$defs/recovery_id"
+            }
+          },
+          "required": [
+            "recovery_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_restore_failure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_recovery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "recovery_id": {
+              "$ref": "#/$defs/recovery_id"
+            },
+            "controls_verified": {
+              "$ref": "#/$defs/controls_verified"
+            }
+          },
+          "required": [
+            "recovery_id",
+            "controls_verified"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "close_case"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "assessment_id": {
+              "$ref": "#/$defs/assessment_id"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            }
+          },
+          "required": [
+            "assessment_id",
+            "review_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "incident_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Incident",
+      "description": "Restricted case identifier."
+    },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Affected asset",
+      "description": "Scoped inventory reference with owner and service criticality."
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Evidence reference",
+      "description": "Access-controlled evidence pointer and integrity details, with no credentials or clinical content in alert text."
+    },
+    "continuity_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Care continuity plan",
+      "description": "Approved downtime or continuity measures for services affected by containment."
+    },
+    "containment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Containment record",
+      "description": "Change reference identifying authorized isolation and residual exposure."
+    },
+    "assessment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Privacy assessment",
+      "description": "Restricted assessment of data categories, impacted people, current scope and jurisdiction."
+    },
+    "notice_decision": {
+      "type": "string",
+      "enum": [
+        "required",
+        "not_required",
+        "pending"
+      ],
+      "title": "Notification determination",
+      "description": "Decision from the authorized privacy lead under the locally applicable requirements."
+    },
+    "recovery_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Recovery evidence",
+      "description": "Isolated restore evidence for service, consistency, access controls and reconciliation."
+    },
+    "controls_verified": {
+      "type": "boolean",
+      "title": "Recovery controls verified",
+      "description": "Independent recovery verification of controlled access and essential services on the tested revision."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Closure review",
+      "description": "Decision record including action ownership, access and retention controls."
+    }
+  }
+}

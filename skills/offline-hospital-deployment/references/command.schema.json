@@ -1,0 +1,471 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_media"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "release_id": {
+              "$ref": "#/$defs/release_id"
+            },
+            "artifact_digest": {
+              "$ref": "#/$defs/artifact_digest"
+            },
+            "signature_ok": {
+              "$ref": "#/$defs/signature_ok"
+            }
+          },
+          "required": [
+            "release_id",
+            "artifact_digest",
+            "signature_ok"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_media"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "release_id": {
+              "$ref": "#/$defs/release_id"
+            },
+            "failure_id": {
+              "$ref": "#/$defs/failure_id"
+            }
+          },
+          "required": [
+            "release_id",
+            "failure_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "prove_recovery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "backup_id": {
+              "$ref": "#/$defs/backup_id"
+            },
+            "restore_evidence": {
+              "$ref": "#/$defs/restore_evidence"
+            },
+            "downtime_id": {
+              "$ref": "#/$defs/downtime_id"
+            }
+          },
+          "required": [
+            "backup_id",
+            "restore_evidence",
+            "downtime_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "apply_migration"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "migration_id": {
+              "$ref": "#/$defs/migration_id"
+            }
+          },
+          "required": [
+            "migration_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_partial_migration"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "failure_id": {
+              "$ref": "#/$defs/failure_id"
+            },
+            "migration_id": {
+              "$ref": "#/$defs/migration_id"
+            }
+          },
+          "required": [
+            "failure_id",
+            "migration_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "pass_local_checks"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "health_evidence": {
+              "$ref": "#/$defs/health_evidence"
+            },
+            "essential_services_ok": {
+              "$ref": "#/$defs/essential_services_ok"
+            }
+          },
+          "required": [
+            "health_evidence",
+            "essential_services_ok"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_release"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "release_id": {
+              "$ref": "#/$defs/release_id"
+            },
+            "health_evidence": {
+              "$ref": "#/$defs/health_evidence"
+            },
+            "downtime_id": {
+              "$ref": "#/$defs/downtime_id"
+            }
+          },
+          "required": [
+            "release_id",
+            "health_evidence",
+            "downtime_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "apply_forward_fix"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "migration_id": {
+              "$ref": "#/$defs/migration_id"
+            },
+            "recovery_decision": {
+              "$ref": "#/$defs/recovery_decision"
+            }
+          },
+          "required": [
+            "migration_id",
+            "recovery_decision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "restore_checkpoint"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "backup_id": {
+              "$ref": "#/$defs/backup_id"
+            },
+            "recovery_decision": {
+              "$ref": "#/$defs/recovery_decision"
+            }
+          },
+          "required": [
+            "backup_id",
+            "recovery_decision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_restored_site"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "health_evidence": {
+              "$ref": "#/$defs/health_evidence"
+            },
+            "essential_services_ok": {
+              "$ref": "#/$defs/essential_services_ok"
+            },
+            "restore_evidence": {
+              "$ref": "#/$defs/restore_evidence"
+            }
+          },
+          "required": [
+            "health_evidence",
+            "essential_services_ok",
+            "restore_evidence"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "halt_recovery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "failure_id": {
+              "$ref": "#/$defs/failure_id"
+            },
+            "downtime_id": {
+              "$ref": "#/$defs/downtime_id"
+            }
+          },
+          "required": [
+            "failure_id",
+            "downtime_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "release_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Release manifest",
+      "description": "Versioned offline installation bundle with platform and database prerequisites."
+    },
+    "artifact_digest": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Verified bundle digest",
+      "description": "Digest matched against the signed manifest using the trusted local verification key."
+    },
+    "signature_ok": {
+      "type": "boolean",
+      "title": "Authenticity confirmed",
+      "description": "Trusted verification result for the exact artifacts and locally pinned trust anchor."
+    },
+    "backup_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Pre-change recovery point",
+      "description": "Recoverable, encrypted backup paired with journal position and configuration metadata."
+    },
+    "restore_evidence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Restore rehearsal",
+      "description": "Isolated restore drill for the exact source version and applicable migration strategy."
+    },
+    "downtime_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Clinical continuity window",
+      "description": "Named downtime owner, approved service window and reconciliation procedure."
+    },
+    "migration_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Migration attempt",
+      "description": "Durable migration journal entry for plan, schema version and outcome."
+    },
+    "health_evidence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Service acceptance evidence",
+      "description": "Results of local authentication, patient lookup, order flow, outage replay and backup checks."
+    },
+    "essential_services_ok": {
+      "type": "boolean",
+      "title": "Essential services verified",
+      "description": "Local service owner confirms the agreed essential functions on the installed revision."
+    },
+    "recovery_decision": {
+      "type": "string",
+      "enum": [
+        "forward_fix",
+        "restore",
+        "stop"
+      ],
+      "title": "Recovery route",
+      "description": "Approved decision accounting for post-change writes, service continuity and rollback compatibility."
+    },
+    "failure_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Failure evidence",
+      "description": "Redacted integrity, installer, migration, restore or smoke-test failure reference."
+    }
+  }
+}

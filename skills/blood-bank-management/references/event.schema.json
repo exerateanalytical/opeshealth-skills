@@ -1,0 +1,374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "blood-bank-management committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "blood-bank-management"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.verify_request"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "held"
+          ]
+        },
+        "to_state": {
+          "const": "verified"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.hold_unit"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "verified",
+            "reserved"
+          ]
+        },
+        "to_state": {
+          "const": "held"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.reserve_compatible"
+        },
+        "from_state": {
+          "enum": [
+            "verified"
+          ]
+        },
+        "to_state": {
+          "const": "reserved"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.issue_routine"
+        },
+        "from_state": {
+          "enum": [
+            "reserved"
+          ]
+        },
+        "to_state": {
+          "const": "issued"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.issue_emergency"
+        },
+        "from_state": {
+          "enum": [
+            "verified"
+          ]
+        },
+        "to_state": {
+          "const": "issued"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.record_transfusion"
+        },
+        "from_state": {
+          "enum": [
+            "issued"
+          ]
+        },
+        "to_state": {
+          "const": "transfused"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.report_reaction"
+        },
+        "from_state": {
+          "enum": [
+            "issued",
+            "transfused"
+          ]
+        },
+        "to_state": {
+          "const": "investigating"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.reconcile_reaction"
+        },
+        "from_state": {
+          "enum": [
+            "investigating"
+          ]
+        },
+        "to_state": {
+          "const": "traced"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.confirm_disposition"
+        },
+        "from_state": {
+          "enum": [
+            "transfused"
+          ]
+        },
+        "to_state": {
+          "const": "traced"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.return_to_quarantine"
+        },
+        "from_state": {
+          "enum": [
+            "issued"
+          ]
+        },
+        "to_state": {
+          "const": "returned"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.accept_return"
+        },
+        "from_state": {
+          "enum": [
+            "returned"
+          ]
+        },
+        "to_state": {
+          "const": "traced"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.discard_component"
+        },
+        "from_state": {
+          "enum": [
+            "returned",
+            "held"
+          ]
+        },
+        "to_state": {
+          "const": "discarded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.cancel_request"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "verified",
+            "held",
+            "reserved"
+          ]
+        },
+        "to_state": {
+          "const": "cancelled"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.issue_with_specimen_deferred"
+        },
+        "from_state": {
+          "enum": [
+            "requested"
+          ]
+        },
+        "to_state": {
+          "const": "issued_pending_review"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.resolve_deferred_review"
+        },
+        "from_state": {
+          "enum": [
+            "issued_pending_review"
+          ]
+        },
+        "to_state": {
+          "const": "issued"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.trace_emergency_disposition"
+        },
+        "from_state": {
+          "enum": [
+            "issued_pending_review"
+          ]
+        },
+        "to_state": {
+          "const": "pending_review_with_outcome"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.close_deferred_outcome"
+        },
+        "from_state": {
+          "enum": [
+            "pending_review_with_outcome"
+          ]
+        },
+        "to_state": {
+          "const": "traced"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.report_pending_reaction"
+        },
+        "from_state": {
+          "enum": [
+            "issued_pending_review",
+            "pending_review_with_outcome"
+          ]
+        },
+        "to_state": {
+          "const": "investigating_pending_review"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "blood-bank-management.resolve_deferred_investigation"
+        },
+        "from_state": {
+          "enum": [
+            "investigating_pending_review"
+          ]
+        },
+        "to_state": {
+          "const": "investigating"
+        }
+      }
+    }
+  ]
+}

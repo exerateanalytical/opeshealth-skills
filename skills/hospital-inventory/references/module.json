@@ -1,0 +1,291 @@
+{
+  "initial": "awaiting_receipt",
+  "terminal": [
+    "depleted",
+    "returned",
+    "disposed"
+  ],
+  "fields": {
+    "item_id": [
+      "id",
+      "Stock item",
+      "Facility-approved item identifier and unit of measure."
+    ],
+    "lot_id": [
+      "id",
+      "Lot",
+      "Lot or batch reference with supplier provenance."
+    ],
+    "location_id": [
+      "id",
+      "Store location",
+      "Physical stock location within facility scope."
+    ],
+    "expiry": [
+      "date",
+      "Expiry date",
+      "Manufacturer expiry under the applicable local date convention."
+    ],
+    "amount": [
+      "positive-decimal",
+      "Movement quantity",
+      "Quantity in the controlled base unit of measure."
+    ],
+    "available": [
+      "positive-decimal",
+      "Available balance",
+      "Issuable quantity calculated under stock lock."
+    ],
+    "movement_id": [
+      "id",
+      "Stock movement",
+      "Idempotent receipt, issue, return or disposal movement."
+    ],
+    "reason": [
+      "text",
+      "Stock hold reason",
+      "Recall, damage, expiry or investigation rationale."
+    ],
+    "evidence_id": [
+      "id",
+      "Review evidence",
+      "Disposition or release decision and lot inspection record."
+    ]
+  },
+  "actions": [
+    [
+      "receive_lot",
+      [
+        "awaiting_receipt"
+      ],
+      "inspection",
+      "storekeeper",
+      [
+        "item_id",
+        "lot_id",
+        "location_id",
+        "amount",
+        "movement_id"
+      ]
+    ],
+    [
+      "release_lot",
+      [
+        "inspection",
+        "held"
+      ],
+      "available",
+      "inventory controller",
+      [
+        "evidence_id",
+        "expiry"
+      ]
+    ],
+    [
+      "issue_partial",
+      [
+        "available"
+      ],
+      "available",
+      "storekeeper",
+      [
+        "movement_id",
+        "amount",
+        "available"
+      ]
+    ],
+    [
+      "issue_balance",
+      [
+        "available"
+      ],
+      "depleted",
+      "storekeeper",
+      [
+        "movement_id",
+        "amount",
+        "available"
+      ]
+    ],
+    [
+      "quarantine",
+      [
+        "inspection",
+        "available"
+      ],
+      "held",
+      "inventory controller",
+      [
+        "lot_id",
+        "reason"
+      ]
+    ],
+    [
+      "return_supplier",
+      [
+        "held",
+        "inspection"
+      ],
+      "returned",
+      "inventory controller",
+      [
+        "movement_id",
+        "reason"
+      ]
+    ],
+    [
+      "dispose_lot",
+      [
+        "held"
+      ],
+      "disposed",
+      "inventory controller",
+      [
+        "movement_id",
+        "evidence_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Receiving and issues",
+      "storekeeper",
+      [
+        "item_id",
+        "lot_id",
+        "location_id",
+        "movement_id",
+        "amount",
+        "available"
+      ],
+      [
+        "receive_lot",
+        "issue_partial",
+        "issue_balance"
+      ],
+      "Show physical and available quantities in the same base unit, with lot and expiry visible before issue. Surface pending issue confirmations."
+    ],
+    [
+      "Quality hold",
+      "inventory controller",
+      [
+        "lot_id",
+        "reason",
+        "evidence_id",
+        "expiry",
+        "movement_id"
+      ],
+      [
+        "release_lot",
+        "quarantine",
+        "return_supplier",
+        "dispose_lot"
+      ],
+      "Keep all affected locations visible during recall. Show expiry and conservation of quantity before approving disposition."
+    ]
+  ],
+  "handoffs": [
+    [
+      "pharmacy-management",
+      "quarantine",
+      "Send affected lot and location to dispensing. Track acknowledgment at each destination, block issue locally and chase outstanding acknowledgments."
+    ],
+    [
+      "hospital-accounting",
+      "dispose_lot",
+      "Post the approved write-off movement once; match the resulting journal or keep the movement pending financial reconciliation."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Two issues deplete a lot",
+      [
+        "receive_lot",
+        "release_lot",
+        "issue_partial",
+        "issue_balance"
+      ],
+      "depleted"
+    ],
+    [
+      "Recall and dispose",
+      [
+        "receive_lot",
+        "release_lot",
+        "quarantine",
+        "dispose_lot"
+      ],
+      "disposed"
+    ],
+    [
+      "Return at receiving",
+      [
+        "receive_lot",
+        "return_supplier"
+      ],
+      "returned"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 SupplyDelivery",
+      "https://hl7.org/fhir/R4/supplydelivery.html",
+      "Candidate mapping of a delivery and its recipient. Recall, availability and valuation are local inventory policies."
+    ]
+  ],
+  "rules": [
+    "Compute available stock per facility, item, base unit, lot and location; reserve and move it atomically. Include physical count and approved discrepancy adjustment in the location ledger.",
+    "Check recall status, expiry, quarantine and prior reservations at issue time. Maintain movement provenance and unit conversion history. A released hold requires a documented inspection.",
+    "A physical movement, payment receipt or credit identifier is unique within its effect family, tenant and facility. Check this identity across records, actors and command keys in the same transaction as the ledger and downstream notification."
+  ],
+  "guards": {
+    "issue_partial": [
+      [
+        "lt",
+        "amount",
+        "available"
+      ]
+    ],
+    "issue_balance": [
+      [
+        "same",
+        "amount",
+        "available"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "lot_id",
+    "item_id"
+  ],
+  "entity": "StockMovement",
+  "title": "Hospital Inventory",
+  "inherited_requirements": [
+    "No silent negative stock",
+    "expiry quarantine",
+    "adjustment approval",
+    "Quarantined lots cannot issue; reconcile counts through approved adjustments; prevent negative available stock and duplicate movements."
+  ],
+  "effect_keys": {
+    "receive_lot": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "issue_partial": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "issue_balance": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "return_supplier": [
+      "stock_movement",
+      "movement_id"
+    ],
+    "dispose_lot": [
+      "stock_movement",
+      "movement_id"
+    ]
+  }
+}

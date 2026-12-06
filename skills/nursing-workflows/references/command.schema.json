@@ -1,0 +1,726 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_task"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "$ref": "#/$defs/task_id"
+            },
+            "assignment_id": {
+              "$ref": "#/$defs/assignment_id"
+            }
+          },
+          "required": [
+            "task_id",
+            "assignment_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_context"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/encounter_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "encounter_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_observation"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "observation_id": {
+              "$ref": "#/$defs/observation_id"
+            }
+          },
+          "required": [
+            "observation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "report_concern"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            }
+          },
+          "required": [
+            "escalation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "acknowledge_concern"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "review_task"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "$ref": "#/$defs/task_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "encounter_id": {
+              "$ref": "#/$defs/encounter_id"
+            }
+          },
+          "required": [
+            "task_id",
+            "patient_id",
+            "encounter_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "complete_task"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "care_record_id": {
+              "$ref": "#/$defs/care_record_id"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            }
+          },
+          "required": [
+            "care_record_id",
+            "occurred_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "document_omission"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "omission_code": {
+              "$ref": "#/$defs/omission_code"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            },
+            "owner_id": {
+              "$ref": "#/$defs/owner_id"
+            }
+          },
+          "required": [
+            "omission_code",
+            "reason",
+            "occurred_at",
+            "owner_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "offer_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "handover_id": {
+              "$ref": "#/$defs/handover_id"
+            }
+          },
+          "required": [
+            "handover_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "assignment_id": {
+              "$ref": "#/$defs/assignment_id"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "assignment_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "decline_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "withdraw_ordered_task"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "$ref": "#/$defs/task_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "task_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "offer_concern_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "handover_id": {
+              "$ref": "#/$defs/handover_id"
+            },
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            }
+          },
+          "required": [
+            "handover_id",
+            "escalation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_concern_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "assignment_id": {
+              "$ref": "#/$defs/assignment_id"
+            },
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            },
+            "owner_id": {
+              "$ref": "#/$defs/owner_id"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "assignment_id",
+            "escalation_id",
+            "owner_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "decline_concern_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            }
+          },
+          "required": [
+            "reason",
+            "escalation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "offer_reassessment_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "handover_id": {
+              "$ref": "#/$defs/handover_id"
+            },
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            }
+          },
+          "required": [
+            "handover_id",
+            "escalation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_reassessment_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "assignment_id": {
+              "$ref": "#/$defs/assignment_id"
+            },
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            },
+            "owner_id": {
+              "$ref": "#/$defs/owner_id"
+            }
+          },
+          "required": [
+            "receipt_id",
+            "assignment_id",
+            "escalation_id",
+            "owner_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "decline_reassessment_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "escalation_id": {
+              "$ref": "#/$defs/escalation_id"
+            }
+          },
+          "required": [
+            "reason",
+            "escalation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Patient",
+      "description": "Verified or clearly marked provisional patient record in the current facility."
+    },
+    "encounter_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Encounter",
+      "description": "Clinical encounter for this patient and facility. Verify both links on the server."
+    },
+    "observation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Observation",
+      "description": "Time-stamped observation with source, units if quantitative, assessment context and status."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Reason",
+      "description": "Specific attribution or reason entered by the responsible professional."
+    },
+    "handover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Handover",
+      "description": "Versioned handover with patient context, outstanding items, origin and destination."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receipt",
+      "description": "Receiving party acknowledgement correlated to the exact sending record and version."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "title": "Time of event",
+      "description": "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    },
+    "owner_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Follow-up owner",
+      "description": "Identifiable person or accepted team responsible for the outstanding follow-up."
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Nursing task",
+      "description": "Patient-specific nursing instruction with current order status and permitted profession."
+    },
+    "assignment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Nursing assignment",
+      "description": "Current active nurse/ward/task authorization."
+    },
+    "care_record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Care performed",
+      "description": "Signed contemporaneous record of what was performed and when."
+    },
+    "omission_code": {
+      "type": "string",
+      "enum": [
+        "refused",
+        "held",
+        "unavailable",
+        "missed",
+        "other"
+      ],
+      "title": "Reason category",
+      "description": "Locally mapped category for a confirmed non-performance, distinct from unknown status."
+    },
+    "escalation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Escalation",
+      "description": "Persistent escalation addressed to a responsible clinician and associated with the task and observation."
+    }
+  }
+}

@@ -1,0 +1,337 @@
+{
+  "initial": "incoming",
+  "terminal": [
+    "reconciled",
+    "rejected"
+  ],
+  "fields": {
+    "study_uid": [
+      "id",
+      "Study Instance UID",
+      "Validate DICOM UID representation and preserve its original value."
+    ],
+    "series_uid": [
+      "id",
+      "Series Instance UID",
+      "Validate series membership under the correct study."
+    ],
+    "instance_uid": [
+      "id",
+      "SOP Instance UID",
+      "Scope collisions to the relevant repository and object identity."
+    ],
+    "order_id": [
+      "id",
+      "Order reference",
+      "Verify the accession and patient match against the worklist."
+    ],
+    "representation_digest": [
+      "text",
+      "Received representation digest",
+      "Hash the incoming representation using the repository's documented algorithm."
+    ],
+    "prior_digest": [
+      "text",
+      "Stored representation digest",
+      "Read from immutable repository metadata for the prior object."
+    ],
+    "review_id": [
+      "id",
+      "Reconciliation decision",
+      "Link decision, reviewer, expected source representation and evidence."
+    ],
+    "transaction_uid": [
+      "id",
+      "Commit transaction",
+      "Idempotency and correlation identifier for storage commitment."
+    ],
+    "decision": [
+      "enum:accept|reject",
+      "Reconciliation disposition",
+      "Technical review accepts a representation with retained provenance."
+    ],
+    "evidence_id": [
+      "id",
+      "Storage evidence",
+      "Match durable storage and commitment evidence to the requested SOP instance set."
+    ],
+    "reason": [
+      "text",
+      "Quarantine or failure reason",
+      "Document the actual reason or remote failure status."
+    ]
+  },
+  "actions": [
+    [
+      "match_order",
+      [
+        "incoming"
+      ],
+      "matched",
+      "PACS integration service",
+      [
+        "order_id",
+        "study_uid",
+        "series_uid",
+        "instance_uid"
+      ]
+    ],
+    [
+      "hold_unmatched",
+      [
+        "incoming"
+      ],
+      "quarantined",
+      "PACS integration service",
+      [
+        "instance_uid",
+        "reason"
+      ]
+    ],
+    [
+      "stage_instance",
+      [
+        "matched"
+      ],
+      "staged",
+      "PACS integration service",
+      [
+        "study_uid",
+        "series_uid",
+        "instance_uid",
+        "representation_digest"
+      ]
+    ],
+    [
+      "quarantine_conflict",
+      [
+        "matched",
+        "staged"
+      ],
+      "quarantined",
+      "PACS integration service",
+      [
+        "instance_uid",
+        "representation_digest",
+        "prior_digest",
+        "reason"
+      ]
+    ],
+    [
+      "approve_resolution",
+      [
+        "quarantined"
+      ],
+      "matched",
+      "imaging administrator",
+      [
+        "order_id",
+        "instance_uid",
+        "review_id",
+        "decision"
+      ]
+    ],
+    [
+      "reject_instance",
+      [
+        "quarantined"
+      ],
+      "rejected",
+      "imaging administrator",
+      [
+        "instance_uid",
+        "review_id",
+        "reason"
+      ]
+    ],
+    [
+      "request_commitment",
+      [
+        "staged"
+      ],
+      "awaiting_commitment",
+      "PACS integration service",
+      [
+        "instance_uid",
+        "transaction_uid"
+      ]
+    ],
+    [
+      "record_commitment_failure",
+      [
+        "awaiting_commitment"
+      ],
+      "staged",
+      "PACS integration service",
+      [
+        "transaction_uid",
+        "reason"
+      ]
+    ],
+    [
+      "confirm_commitment",
+      [
+        "awaiting_commitment"
+      ],
+      "committed",
+      "PACS integration service",
+      [
+        "transaction_uid",
+        "instance_uid",
+        "evidence_id"
+      ]
+    ],
+    [
+      "verify_retrieval",
+      [
+        "committed"
+      ],
+      "reconciled",
+      "imaging administrator",
+      [
+        "study_uid",
+        "instance_uid",
+        "evidence_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Ingest and commitment monitor",
+      "PACS integration service",
+      [
+        "order_id",
+        "study_uid",
+        "series_uid",
+        "instance_uid",
+        "representation_digest",
+        "prior_digest",
+        "transaction_uid",
+        "evidence_id",
+        "reason"
+      ],
+      [
+        "match_order",
+        "hold_unmatched",
+        "stage_instance",
+        "quarantine_conflict",
+        "request_commitment",
+        "record_commitment_failure",
+        "confirm_commitment"
+      ],
+      "Display stored, pending commitment, per-instance failure and retrievability separately. Keep transport diagnostics free of protected attributes."
+    ],
+    [
+      "Reconciliation console",
+      "imaging administrator",
+      [
+        "order_id",
+        "study_uid",
+        "instance_uid",
+        "review_id",
+        "decision",
+        "reason",
+        "evidence_id"
+      ],
+      [
+        "approve_resolution",
+        "reject_instance",
+        "verify_retrieval"
+      ],
+      "Compare worklist context and representation metadata. Show authority for identity corrections, each retained variant and retrieval evidence."
+    ]
+  ],
+  "handoffs": [
+    [
+      "radiology-information-system",
+      "verify_retrieval",
+      "Report study and instance availability to the modality worklist. Reconcile missing instances against acquisition evidence."
+    ],
+    [
+      "clinical-audit-trails",
+      "approve_resolution",
+      "Record reviewer, decision and affected identifiers. Audit retries by correlation identifier and preserve the original representations."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Storage commitment and retrieval",
+      [
+        "match_order",
+        "stage_instance",
+        "request_commitment",
+        "confirm_commitment",
+        "verify_retrieval"
+      ],
+      "reconciled"
+    ],
+    [
+      "UID conflict reviewed and rejected",
+      [
+        "match_order",
+        "stage_instance",
+        "quarantine_conflict",
+        "reject_instance"
+      ],
+      "rejected"
+    ],
+    [
+      "Order matching repaired and failed commitment retried",
+      [
+        "hold_unmatched",
+        "approve_resolution",
+        "stage_instance",
+        "request_commitment",
+        "record_commitment_failure",
+        "request_commitment",
+        "confirm_commitment",
+        "verify_retrieval"
+      ],
+      "reconciled"
+    ]
+  ],
+  "sources": [
+    [
+      "DICOM PS3.4 Storage Commitment Service Class Annex J",
+      "https://dicom.nema.org/medical/dicom/current/output/chtml/part04/chapter_J.html",
+      "Application-level commitment to safekeeping of referenced instances. Pin the edition supported by each endpoint."
+    ],
+    [
+      "DICOM PS3.18 Web Services",
+      "https://dicom.nema.org/medical/dicom/current/output/chtml/part18/PS3.18.html",
+      "Conformance mapping for configured query, retrieval and storage interfaces."
+    ]
+  ],
+  "rules": [
+    "A different file digest can represent an alternate transfer syntax. Preserve both inputs and compare semantic content under the documented reconciliation policy before classifying a conflict.",
+    "Reject cross-patient or cross-study collisions until resolved. Never overwrite the retained object. Deduplicate a byte-identical replay within its verified scope without duplicating commitment work.",
+    "An accepted storage request is distinct from a positive storage commitment for every referenced SOP instance. Track mixed success per instance, verify retrieval, and require the configured retention policy before source cleanup."
+  ],
+  "guards": {
+    "quarantine_conflict": [
+      [
+        "different",
+        "representation_digest",
+        "prior_digest"
+      ]
+    ],
+    "approve_resolution": [
+      [
+        "eq",
+        "decision",
+        "accept"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "instance_uid"
+  ],
+  "entity": "ImagingStudy",
+  "title": "DICOM PACS Integration",
+  "inherited_requirements": [
+    "Never overwrite conflicting instance",
+    "access logged",
+    "preserve study identifiers",
+    "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately."
+  ]
+}

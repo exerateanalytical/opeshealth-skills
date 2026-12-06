@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "maternity-workflows committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "maternity-workflows"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.register_episode"
+        },
+        "from_state": {
+          "enum": [
+            "presented"
+          ]
+        },
+        "to_state": {
+          "const": "antenatal"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.record_antenatal_visit"
+        },
+        "from_state": {
+          "enum": [
+            "antenatal"
+          ]
+        },
+        "to_state": {
+          "const": "antenatal"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.enter_delivery"
+        },
+        "from_state": {
+          "enum": [
+            "presented",
+            "antenatal"
+          ]
+        },
+        "to_state": {
+          "const": "birth_care"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.record_delivery"
+        },
+        "from_state": {
+          "enum": [
+            "birth_care"
+          ]
+        },
+        "to_state": {
+          "const": "birth_recorded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.link_newborn"
+        },
+        "from_state": {
+          "enum": [
+            "birth_recorded"
+          ]
+        },
+        "to_state": {
+          "const": "birth_recorded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.flag_identity_discrepancy"
+        },
+        "from_state": {
+          "enum": [
+            "birth_recorded"
+          ]
+        },
+        "to_state": {
+          "const": "link_review"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.resolve_birth_link"
+        },
+        "from_state": {
+          "enum": [
+            "link_review"
+          ]
+        },
+        "to_state": {
+          "const": "birth_recorded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.record_outcome"
+        },
+        "from_state": {
+          "enum": [
+            "antenatal",
+            "birth_care",
+            "birth_recorded"
+          ]
+        },
+        "to_state": {
+          "const": "postnatal"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.complete_followup_plan"
+        },
+        "from_state": {
+          "enum": [
+            "postnatal"
+          ]
+        },
+        "to_state": {
+          "const": "completed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.call_urgent_team"
+        },
+        "from_state": {
+          "enum": [
+            "presented",
+            "antenatal",
+            "birth_care",
+            "birth_recorded",
+            "link_review",
+            "postnatal"
+          ]
+        },
+        "to_state": {
+          "const": "escalated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "maternity-workflows.accept_urgent_handover"
+        },
+        "from_state": {
+          "enum": [
+            "escalated"
+          ]
+        },
+        "to_state": {
+          "const": "transferred"
+        }
+      }
+    }
+  ]
+}

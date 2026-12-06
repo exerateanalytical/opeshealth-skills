@@ -1,163 +1,192 @@
 {
+  "version": "2.0.0",
   "entity": "IdentityLink",
-  "actor": "identity steward",
+  "initial_state": "proposed",
+  "outcomes": [
+    "released",
+    "distinct",
+    "restored",
+    "withdrawn"
+  ],
   "states": [
-    "draft",
-    "normalize_identifiers",
-    "search_candidates",
-    "review_evidence",
-    "approve_link",
-    "publish_mapping"
+    "authorized",
+    "awaiting_evidence",
+    "challenged",
+    "distinct",
+    "distributed",
+    "in_review",
+    "proposed",
+    "released",
+    "restored",
+    "withdrawn"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "normalize_identifiers",
-      "action": "normalize identifiers",
-      "actor": "identity steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "master-patient-index.normalize_identifiers",
-      "permission": "master-patient-index.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "compare_evidence",
+      "from": [
+        "proposed"
       ],
-      "policy_required": true
+      "to": "in_review",
+      "role": "identity steward",
+      "required_fields": [
+        "source_id",
+        "target_id",
+        "evidence_id"
+      ],
+      "guards": [
+        [
+          "different",
+          "source_id",
+          "target_id"
+        ]
+      ]
     },
     {
-      "id": "T02",
-      "from_state": "normalize_identifiers",
-      "to_state": "search_candidates",
-      "action": "search candidates",
-      "actor": "identity steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "master-patient-index.search_candidates",
-      "permission": "master-patient-index.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "request_more_evidence",
+      "from": [
+        "in_review"
       ],
-      "policy_required": true
+      "to": "awaiting_evidence",
+      "role": "identity steward",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "search_candidates",
-      "to_state": "review_evidence",
-      "action": "review evidence",
-      "actor": "identity steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "master-patient-index.review_evidence",
-      "permission": "master-patient-index.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "supply_evidence",
+      "from": [
+        "awaiting_evidence"
       ],
-      "policy_required": true
+      "to": "in_review",
+      "role": "registration supervisor",
+      "required_fields": [
+        "evidence_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "review_evidence",
-      "to_state": "approve_link",
-      "action": "approve link",
-      "actor": "identity steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "master-patient-index.approve_link",
-      "permission": "master-patient-index.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "retain_distinct",
+      "from": [
+        "in_review"
       ],
-      "policy_required": true
+      "to": "distinct",
+      "role": "identity steward",
+      "required_fields": [
+        "decision_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "approve_link",
-      "to_state": "publish_mapping",
-      "action": "publish mapping",
-      "actor": "identity steward",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "master-patient-index.publish_mapping",
-      "permission": "master-patient-index.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "approve_link",
+      "from": [
+        "in_review"
       ],
-      "policy_required": true
+      "to": "authorized",
+      "role": "identity steward",
+      "required_fields": [
+        "source_id",
+        "target_id",
+        "decision_id"
+      ],
+      "guards": [
+        [
+          "different",
+          "source_id",
+          "target_id"
+        ]
+      ]
+    },
+    {
+      "action": "publish_mapping",
+      "from": [
+        "authorized"
+      ],
+      "to": "distributed",
+      "role": "identity service",
+      "required_fields": [
+        "mapping_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_distribution",
+      "from": [
+        "distributed"
+      ],
+      "to": "released",
+      "role": "identity service",
+      "required_fields": [
+        "mapping_id",
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "challenge_mapping",
+      "from": [
+        "authorized",
+        "distributed"
+      ],
+      "to": "challenged",
+      "role": "identity steward",
+      "required_fields": [
+        "reason",
+        "reversal_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "reverse_link",
+      "from": [
+        "challenged"
+      ],
+      "to": "restored",
+      "role": "identity steward",
+      "required_fields": [
+        "review_id",
+        "reversal_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "withdraw_uncommitted_case",
+      "from": [
+        "proposed",
+        "awaiting_evidence"
+      ],
+      "to": "withdrawn",
+      "role": "identity steward",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "review_released_link",
+      "from": [
+        "proposed"
+      ],
+      "to": "challenged",
+      "role": "identity steward",
+      "required_fields": [
+        "mapping_id",
+        "reversal_id",
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Check source and survivor identifier domains and current versions. Prevent self-links, cycles, and ambiguous cascading merges.",
+    "Keep both identities addressable historically. A challenge after distribution close starts a linked review case using the released mapping version.",
+    "An unmerge requires downstream attribution review for records added after the merge. Record unresolved items and send compensating revisions to every affected participant."
+  ],
+  "inherited_requirements": [
     "Human approval for ambiguous matches",
     "reversible merge",
     "retain identifiers",
     "Preserve source identifiers and provenance; never auto-merge ambiguous records; notify affected systems of correction."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "incorrect_merge",
-    "resolution": "review_unmerge",
-    "reporter_role": "identity steward",
-    "reviewer_role": "identity steward",
-    "required_resolution_fields": [
-      "link_id",
-      "source_patient_ids",
-      "merge_version",
-      "decision_reason"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "normalize_identifiers",
-      "search_candidates",
-      "review_evidence",
-      "approve_link",
-      "publish_mapping"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Preserve source identifiers and provenance; never auto-merge ambiguous records; notify affected systems of correction."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

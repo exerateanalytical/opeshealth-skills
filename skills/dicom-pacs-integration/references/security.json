@@ -1,97 +1,88 @@
 {
-  "primary_role": "imaging administrator",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "dicom-pacs-integration.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "dicom-pacs-integration.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "dicom-pacs-integration.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "dicom-pacs-integration.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "resolve order",
-      "permission": "dicom-pacs-integration.t01",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "create worklist",
-      "permission": "dicom-pacs-integration.t02",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "receive instances",
-      "permission": "dicom-pacs-integration.t03",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "validate UIDs",
-      "permission": "dicom-pacs-integration.t04",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "store",
-      "permission": "dicom-pacs-integration.t05",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "retrieve",
-      "permission": "dicom-pacs-integration.t06",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "reconcile",
-      "permission": "dicom-pacs-integration.t07",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "uid_content_conflict",
-      "permission": "dicom-pacs-integration.report_exception",
-      "role": "imaging administrator"
-    },
-    {
-      "action": "resolve_quarantine",
-      "permission": "dicom-pacs-integration.resolve_exception",
-      "role": "imaging administrator"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "PACS integration service",
+    "imaging administrator"
+  ],
+  "permissions": [
+    {
+      "action": "match_order",
+      "permission": "dicom-pacs-integration.match_order",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "hold_unmatched",
+      "permission": "dicom-pacs-integration.hold_unmatched",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "stage_instance",
+      "permission": "dicom-pacs-integration.stage_instance",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "quarantine_conflict",
+      "permission": "dicom-pacs-integration.quarantine_conflict",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "approve_resolution",
+      "permission": "dicom-pacs-integration.approve_resolution",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "reject_instance",
+      "permission": "dicom-pacs-integration.reject_instance",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "request_commitment",
+      "permission": "dicom-pacs-integration.request_commitment",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "record_commitment_failure",
+      "permission": "dicom-pacs-integration.record_commitment_failure",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "confirm_commitment",
+      "permission": "dicom-pacs-integration.confirm_commitment",
+      "role": "PACS integration service"
+    },
+    {
+      "action": "verify_retrieval",
+      "permission": "dicom-pacs-integration.verify_retrieval",
+      "role": "imaging administrator"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "instance_uid"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

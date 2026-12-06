@@ -1,97 +1,101 @@
 {
-  "primary_role": "radiographer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "radiology-information-system.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "radiology-information-system.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "radiology-information-system.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "radiology-information-system.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "receive order",
-      "permission": "radiology-information-system.t01",
-      "role": "radiographer"
-    },
-    {
-      "action": "screen contraindications",
-      "permission": "radiology-information-system.t02",
-      "role": "radiographer"
-    },
-    {
-      "action": "schedule",
-      "permission": "radiology-information-system.t03",
-      "role": "radiographer"
-    },
-    {
-      "action": "acquire images",
-      "permission": "radiology-information-system.t04",
-      "role": "radiographer"
-    },
-    {
-      "action": "interpret",
-      "permission": "radiology-information-system.t05",
-      "role": "radiographer"
-    },
-    {
-      "action": "sign report",
-      "permission": "radiology-information-system.t06",
-      "role": "radiographer"
-    },
-    {
-      "action": "notify",
-      "permission": "radiology-information-system.t07",
-      "role": "radiographer"
-    },
-    {
-      "action": "identity_or_safety_mismatch",
-      "permission": "radiology-information-system.report_exception",
-      "role": "radiographer"
-    },
-    {
-      "action": "reverify_imaging_order",
-      "permission": "radiology-information-system.resolve_exception",
-      "role": "radiology clinician"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "interpreting clinician",
+    "radiographer",
+    "radiology clinician",
+    "radiology coordinator"
+  ],
+  "permissions": [
+    {
+      "action": "schedule_exam",
+      "permission": "radiology-information-system.schedule_exam",
+      "role": "radiology coordinator"
+    },
+    {
+      "action": "hold_exam",
+      "permission": "radiology-information-system.hold_exam",
+      "role": "radiographer"
+    },
+    {
+      "action": "clear_screening",
+      "permission": "radiology-information-system.clear_screening",
+      "role": "radiology clinician"
+    },
+    {
+      "action": "acquire_study",
+      "permission": "radiology-information-system.acquire_study",
+      "role": "radiographer"
+    },
+    {
+      "action": "request_additional_images",
+      "permission": "radiology-information-system.request_additional_images",
+      "role": "interpreting clinician"
+    },
+    {
+      "action": "sign_routine",
+      "permission": "radiology-information-system.sign_routine",
+      "role": "interpreting clinician"
+    },
+    {
+      "action": "sign_urgent",
+      "permission": "radiology-information-system.sign_urgent",
+      "role": "interpreting clinician"
+    },
+    {
+      "action": "record_call_attempt",
+      "permission": "radiology-information-system.record_call_attempt",
+      "role": "radiology coordinator"
+    },
+    {
+      "action": "confirm_call",
+      "permission": "radiology-information-system.confirm_call",
+      "role": "radiology coordinator"
+    },
+    {
+      "action": "request_addendum",
+      "permission": "radiology-information-system.request_addendum",
+      "role": "interpreting clinician"
+    },
+    {
+      "action": "close_report",
+      "permission": "radiology-information-system.close_report",
+      "role": "radiology coordinator"
+    },
+    {
+      "action": "cancel_exam",
+      "permission": "radiology-information-system.cancel_exam",
+      "role": "radiology coordinator"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "order_id",
+    "patient_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

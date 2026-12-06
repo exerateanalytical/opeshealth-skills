@@ -1,50 +1,43 @@
 ---
 name: intensive-care
-description: Implement, audit and test intensive care workflows for healthcare software; use when designing ICUEpisode lifecycle, permissions, screens or integration.
+description: "Design, implement or audit intensive care in hospital software. Use for ICUEpisode records, monitoring timeline, or tasks such as accept referral, decline referral, activate monitoring."
 ---
+
 # Intensive Care
 
-Primary actor: ICU clinician. Domain entity: ICUEpisode.
+Inspect the existing ICUEpisode model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Workflow
-1. admit.
-2. record monitoring plan.
-3. capture observations.
-4. review trends.
-5. document interventions.
-6. handover.
+## Decisions to preserve
 
-## Non-negotiable invariants
-- Alarm rules clinically approved
-- device timestamps preserved
-- no autonomous treatment
+- Never synthesize missing bedside values. Preserve device time, measurement time, ingestion time, patient binding and units; quarantine observations with uncertain attribution.
+- Alarm settings and response intervals belong to approved devices, clinical protocols and accountable staff. A feed or UI is not independently validated as a bedside alarm.
+- Where the state describes electronic monitoring availability, bedside care continues independently. Late/out-of-order readings may add history but must never replace the latest reading by receipt time alone.
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+## Use on a project
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Monitoring outage and restoration.** accept referral → activate monitoring → report interruption → record fallback → verify restoration → review course → initiate handover → receive handover. Expected outcome: `handed_over`.
+- **Transfer deferred and resumed.** accept referral → activate monitoring → initiate handover → defer transfer → activate monitoring → initiate handover → receive handover. Expected outcome: `handed_over`.
+
+## Handoffs
+
+- On `report_interruption`, coordinate with `nursing-workflows`. Create an accountable task for the approved fallback monitoring method. Prompt human contact if the electronic route is unavailable.
+- On `receive_handover`, coordinate with `inpatient-management`. Confirm transfer of clinical responsibility and reconcile location with ADT. Retain the ICU episode and observation provenance.
 
 ## References
-- Candidate standards: FHIR Observation,Device,CarePlan. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway.
-- Report `monitoring_interruption`; resolve via `restore_monitoring` by icu clinician. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: nursing-workflows, clinical-decision-support. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

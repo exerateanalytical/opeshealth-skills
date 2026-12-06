@@ -1,105 +1,38 @@
 {
-  "version": "1.2.0",
-  "entity": "ImagingOrder",
-  "required_context_keys": [
-    "order_id",
-    "study_uid",
-    "screening_id",
-    "report_version"
+  "version": "2.0.0",
+  "defined_events": [
+    "radiology-information-system.schedule_exam",
+    "radiology-information-system.hold_exam",
+    "radiology-information-system.clear_screening",
+    "radiology-information-system.acquire_study",
+    "radiology-information-system.request_additional_images",
+    "radiology-information-system.sign_routine",
+    "radiology-information-system.sign_urgent",
+    "radiology-information-system.record_call_attempt",
+    "radiology-information-system.confirm_call",
+    "radiology-information-system.request_addendum",
+    "radiology-information-system.close_report",
+    "radiology-information-system.cancel_exam"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "identity mismatch or safety concern",
-    "review_owner": "radiology clinician",
-    "recovery_checkpoint": "screen_contraindications",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "radiology-information-system.acquire_study",
+      "consumer": "dicom-pacs-integration",
+      "responsibility": "Match study to the actual order and reconcile missing series before considering acquisition complete."
+    },
+    {
+      "event_type": "radiology-information-system.sign_urgent",
+      "consumer": "outpatient-encounter",
+      "responsibility": "Send the versioned report and create an owned notification task. Retain pending work until receipt by a responsible clinician."
+    },
+    {
+      "event_type": "radiology-information-system.request_addendum",
+      "consumer": "clinical-documentation",
+      "responsibility": "Flag that a linked addendum is being prepared. Deliver the new signed version to prior recipients with its correction reason."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "identity_or_safety_mismatch",
-    "resolution": "reverify_imaging_order",
-    "reporter_role": "radiographer",
-    "reviewer_role": "radiology clinician",
-    "required_resolution_fields": [
-      "order_id",
-      "study_uid",
-      "screening_id",
-      "resolution_reason"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_order",
-      "screen_contraindications",
-      "schedule",
-      "acquire_images",
-      "interpret",
-      "sign_report",
-      "notify"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "dicom-pacs-integration",
-    "outpatient-encounter"
-  ],
-  "integration_contract": {
-    "event_type": "radiology-information-system.exception_resolved",
-    "consumers": [
-      "dicom-pacs-integration",
-      "outpatient-encounter"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

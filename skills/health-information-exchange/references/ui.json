@@ -1,161 +1,392 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "HIE operator sees authorized pending ExchangeRequest records",
+      "title": "Identity hold queue",
+      "role": "identity steward",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "authenticate participant",
-      "purpose": "Perform authenticate participant on ExchangeRequest",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "resolve identity",
-      "purpose": "Perform resolve identity on ExchangeRequest",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "evaluate consent and legal basis",
-      "purpose": "Perform evaluate consent and legal basis on ExchangeRequest",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exchange",
-      "purpose": "Perform exchange on ExchangeRequest",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "acknowledge",
-      "purpose": "Perform acknowledge on ExchangeRequest",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "audit",
-      "purpose": "Perform audit on ExchangeRequest",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields.",
-      "fields": [
-        "exchange_id",
         "participant_id",
-        "patient_id",
         "purpose",
-        "consent_version"
+        "subject_id",
+        "identity_evidence",
+        "reason"
       ],
       "actions": [
-        "consent_revoked_or_identity_uncertain",
-        "review_exchange_hold"
+        "match_subject"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show candidate evidence within authorized scope, allow unresolved holds and keep receiving-facility identity distinct from requesting-facility identity."
+    },
+    {
+      "title": "Disclosure decision",
+      "role": "privacy reviewer",
+      "fields": [
+        "subject_id",
+        "participant_id",
+        "purpose",
+        "basis_id",
+        "release_authorized",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "authorize_scope",
+        "deny_exchange"
+      ],
+      "interaction": "Show data classes, authority scope and expiry with an audit reference. Recompute the decision during release and display subsequent revocation separately."
+    },
+    {
+      "title": "Receipt reconciliation",
+      "role": "exchange reviewer",
+      "fields": [
+        "package_id",
+        "delivery_id",
+        "receipt_id",
+        "reason"
+      ],
+      "actions": [
+        "reconcile_absent_delivery"
+      ],
+      "interaction": "Compare partner outcomes and version before authorizing a fresh decision. Use an explicit negative receipt or comparable partner evidence for an absent prior delivery."
+    },
+    {
+      "title": "Exchange request",
+      "role": "exchange requester",
+      "fields": [
+        "participant_id",
+        "purpose",
+        "subject_id",
+        "delivery_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "request_exchange"
+      ],
+      "interaction": "Preview receiving organization and purpose, then show scoped identity, delivery status and outstanding recipient receipts."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
+  "service_actions": [
+    "hold_identity",
+    "commit_disclosure",
+    "accept_receipt",
+    "mark_receipt_missing"
   ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "exchange_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "field_dictionary": {
+    "participant_id": {
+      "label": "Receiving participant",
+      "definition": "Trusted directory identifier scoped to the exchange agreement.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_exchange"
+      ]
     },
-    {
-      "key": "participant_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "subject_id": {
+      "label": "Resolved patient",
+      "definition": "Scoped identity link, carrying its source and match assurance in a restricted registry.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "match_subject"
+      ]
     },
-    {
-      "key": "patient_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "purpose": {
+      "label": "Purpose of use",
+      "definition": "Approved purpose selected for this access or release decision.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_exchange"
+      ]
     },
-    {
-      "key": "purpose",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "basis_id": {
+      "label": "Authority for disclosure",
+      "definition": "Versioned consent, agreement or other locally approved authority with scope, time and decision evidence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_scope",
+        "commit_disclosure"
+      ]
     },
-    {
-      "key": "consent_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "identity_evidence": {
+      "label": "Identity evidence",
+      "definition": "Reviewed match evidence. An ambiguous match requires an identity steward to resolve.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "match_subject"
+      ]
+    },
+    "release_authorized": {
+      "label": "Release currently authorized",
+      "definition": "Server evaluates subject, recipient, purpose, data classes, validity and revocation immediately before committing disclosure.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "authorize_scope",
+        "commit_disclosure"
+      ]
+    },
+    "package_id": {
+      "label": "Disclosure package",
+      "definition": "Immutable minimal payload and version recorded in a restricted exchange ledger.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "commit_disclosure"
+      ]
+    },
+    "delivery_id": {
+      "label": "Partner delivery",
+      "definition": "Partner-scoped delivery ID, separate from clinical action or treatment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "commit_disclosure",
+        "accept_receipt",
+        "mark_receipt_missing",
+        "reconcile_absent_delivery"
+      ]
+    },
+    "reason": {
+      "label": "Decision reason",
+      "definition": "Redacted code for denial, revocation, uncertainty or delivery exception.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "hold_identity",
+        "deny_exchange",
+        "mark_receipt_missing"
+      ]
+    },
+    "receipt_id": {
+      "label": "Partner receipt",
+      "definition": "Correlated partner acknowledgment for this delivery and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_receipt",
+        "reconcile_absent_delivery"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "request_exchange",
+      "role": "exchange requester",
+      "required": [
+        "participant_id",
+        "purpose"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "requested",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_identity",
+      "role": "exchange service",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "requested"
+      ],
+      "result_state": "identity_hold",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "match_subject",
+      "role": "identity steward",
+      "required": [
+        "subject_id",
+        "identity_evidence"
+      ],
+      "available_from": [
+        "requested",
+        "identity_hold"
+      ],
+      "result_state": "identified",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "authorize_scope",
+      "role": "privacy reviewer",
+      "required": [
+        "basis_id",
+        "release_authorized"
+      ],
+      "available_from": [
+        "identified"
+      ],
+      "result_state": "permitted",
+      "server_rules": [
+        [
+          "eq",
+          "release_authorized",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "deny_exchange",
+      "role": "privacy reviewer",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "requested",
+        "identity_hold",
+        "identified",
+        "permitted"
+      ],
+      "result_state": "denied",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "commit_disclosure",
+      "role": "exchange service",
+      "required": [
+        "package_id",
+        "delivery_id",
+        "basis_id",
+        "release_authorized"
+      ],
+      "available_from": [
+        "permitted"
+      ],
+      "result_state": "sent",
+      "server_rules": [
+        [
+          "eq",
+          "release_authorized",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_receipt",
+      "role": "exchange service",
+      "required": [
+        "receipt_id",
+        "delivery_id"
+      ],
+      "available_from": [
+        "sent",
+        "awaiting_confirmation"
+      ],
+      "result_state": "receipt_recorded",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "mark_receipt_missing",
+      "role": "exchange service",
+      "required": [
+        "delivery_id",
+        "reason"
+      ],
+      "available_from": [
+        "sent"
+      ],
+      "result_state": "awaiting_confirmation",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_absent_delivery",
+      "role": "exchange reviewer",
+      "required": [
+        "delivery_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "awaiting_confirmation"
+      ],
+      "result_state": "identified",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

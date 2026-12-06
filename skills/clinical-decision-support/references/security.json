@@ -1,97 +1,98 @@
 {
-  "primary_role": "clinical rule steward",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-decision-support.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-decision-support.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-decision-support.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-decision-support.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "register evidence",
-      "permission": "clinical-decision-support.t01",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "author rule",
-      "permission": "clinical-decision-support.t02",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "review",
-      "permission": "clinical-decision-support.t03",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "test",
-      "permission": "clinical-decision-support.t04",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "approve",
-      "permission": "clinical-decision-support.t05",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "activate",
-      "permission": "clinical-decision-support.t06",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "monitor",
-      "permission": "clinical-decision-support.t07",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "rule_validation_failed",
-      "permission": "clinical-decision-support.report_exception",
-      "role": "clinical rule steward"
-    },
-    {
-      "action": "review_rule_revision",
-      "permission": "clinical-decision-support.resolve_exception",
-      "role": "clinical safety reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": true,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "clinical safety reviewer",
+    "knowledge author",
+    "release operator",
+    "verification engineer"
+  ],
+  "permissions": [
+    {
+      "action": "author",
+      "permission": "clinical-decision-support.author",
+      "role": "knowledge author"
+    },
+    {
+      "action": "record_failure",
+      "permission": "clinical-decision-support.record_failure",
+      "role": "verification engineer"
+    },
+    {
+      "action": "verify",
+      "permission": "clinical-decision-support.verify",
+      "role": "verification engineer"
+    },
+    {
+      "action": "request_revision",
+      "permission": "clinical-decision-support.request_revision",
+      "role": "clinical safety reviewer"
+    },
+    {
+      "action": "approve",
+      "permission": "clinical-decision-support.approve",
+      "role": "clinical safety reviewer"
+    },
+    {
+      "action": "activate",
+      "permission": "clinical-decision-support.activate",
+      "role": "release operator"
+    },
+    {
+      "action": "review_monitoring",
+      "permission": "clinical-decision-support.review_monitoring",
+      "role": "clinical safety reviewer"
+    },
+    {
+      "action": "suspend",
+      "permission": "clinical-decision-support.suspend",
+      "role": "clinical safety reviewer"
+    },
+    {
+      "action": "retire",
+      "permission": "clinical-decision-support.retire",
+      "role": "release operator"
+    },
+    {
+      "action": "abandon",
+      "permission": "clinical-decision-support.abandon",
+      "role": "knowledge author"
+    }
+  ],
+  "independent_of": {
+    "approve": [
+      "author"
+    ]
+  },
+  "actor_fields": {
+    "author": "author_id",
+    "approve": "reviewer_id",
+    "request_revision": "reviewer_id"
+  },
+  "stable_fields": [
+    "rule_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

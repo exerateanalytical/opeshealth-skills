@@ -1,0 +1,375 @@
+{
+  "initial": "proposed",
+  "terminal": [
+    "retired",
+    "rejected"
+  ],
+  "fields": {
+    "source_uri": [
+      "uri",
+      "Source canonical URI",
+      "Authoritative identity of the code system or value set; allow only approved schemes and known source authorities."
+    ],
+    "release_version": [
+      "text",
+      "Source version",
+      "Pinned version as distributed, distinct from the software package version."
+    ],
+    "license_id": [
+      "id",
+      "Use authorization record",
+      "Reviewed entitlement and allowed uses, languages and distribution scope."
+    ],
+    "entitled": [
+      "boolean",
+      "Use permitted",
+      "Compute from current license and deployment context."
+    ],
+    "batch_id": [
+      "id",
+      "Import attempt",
+      "Trace raw source checksum, import operation and retained provenance."
+    ],
+    "expansion_id": [
+      "id",
+      "Expansion identity",
+      "Track a single consistent snapshot and the gather parameters used."
+    ],
+    "page_id": [
+      "id",
+      "Expansion page",
+      "Idempotency key tied to snapshot, cursor or offset and content digest."
+    ],
+    "complete": [
+      "boolean",
+      "Complete verified snapshot",
+      "Computed from page coverage or source completion evidence, stable identity and absence of quarantined coded concepts."
+    ],
+    "review_id": [
+      "id",
+      "Release review",
+      "Versioned validator outcome, mapping and provenance evidence."
+    ],
+    "issue_id": [
+      "id",
+      "Import discrepancy",
+      "Reference malformed coding, duplicate collision, mixed releases, translation or rights issue."
+    ],
+    "reason": [
+      "text",
+      "Review or retirement reason",
+      "Record why an import was quarantined, retried, denied or retired."
+    ],
+    "publication_id": [
+      "id",
+      "Snapshot publication receipt",
+      "Include source URI/version, content digest, activation time and cache invalidation receipt."
+    ]
+  },
+  "actions": [
+    [
+      "authorize_import",
+      [
+        "proposed",
+        "quarantined"
+      ],
+      "authorized",
+      "terminology steward",
+      [
+        "source_uri",
+        "release_version",
+        "license_id",
+        "entitled"
+      ]
+    ],
+    [
+      "stage_snapshot",
+      [
+        "authorized"
+      ],
+      "staging",
+      "terminology importer",
+      [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id"
+      ]
+    ],
+    [
+      "append_page",
+      [
+        "staging"
+      ],
+      "staging",
+      "terminology importer",
+      [
+        "batch_id",
+        "expansion_id",
+        "page_id"
+      ]
+    ],
+    [
+      "quarantine",
+      [
+        "proposed",
+        "authorized",
+        "staging",
+        "validated"
+      ],
+      "quarantined",
+      "terminology steward",
+      [
+        "issue_id",
+        "reason"
+      ]
+    ],
+    [
+      "validate_snapshot",
+      [
+        "staging"
+      ],
+      "validated",
+      "terminology validator",
+      [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "complete",
+        "review_id"
+      ]
+    ],
+    [
+      "publish_snapshot",
+      [
+        "validated"
+      ],
+      "published",
+      "terminology steward",
+      [
+        "source_uri",
+        "release_version",
+        "review_id",
+        "publication_id",
+        "entitled",
+        "complete"
+      ]
+    ],
+    [
+      "deprecate_selectability",
+      [
+        "published"
+      ],
+      "published",
+      "terminology steward",
+      [
+        "source_uri",
+        "release_version",
+        "review_id",
+        "reason"
+      ]
+    ],
+    [
+      "withdraw",
+      [
+        "published"
+      ],
+      "retired",
+      "terminology steward",
+      [
+        "source_uri",
+        "release_version",
+        "publication_id",
+        "reason"
+      ]
+    ],
+    [
+      "reject_import",
+      [
+        "quarantined",
+        "proposed"
+      ],
+      "rejected",
+      "terminology steward",
+      [
+        "issue_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Source and licensing registry",
+      "terminology steward",
+      [
+        "source_uri",
+        "release_version",
+        "license_id",
+        "entitled",
+        "review_id",
+        "publication_id",
+        "complete",
+        "issue_id",
+        "reason"
+      ],
+      [
+        "authorize_import",
+        "quarantine",
+        "publish_snapshot",
+        "deprecate_selectability",
+        "withdraw",
+        "reject_import"
+      ],
+      "Separate system URI, edition and version. Display licensing restrictions, publication scope, and impact on historic displays."
+    ],
+    [
+      "Snapshot ingestion",
+      "terminology importer",
+      [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "page_id"
+      ],
+      [
+        "stage_snapshot",
+        "append_page"
+      ],
+      "Display source digest, snapshot identity, offsets or cursors and recorded coverage. Support retry of the same page without duplication."
+    ],
+    [
+      "Terminology validation",
+      "terminology validator",
+      [
+        "source_uri",
+        "release_version",
+        "batch_id",
+        "expansion_id",
+        "complete",
+        "review_id"
+      ],
+      [
+        "validate_snapshot"
+      ],
+      "Display malformed selectable codes, hierarchy, inactive/abstract flags, designations, unresolved mappings and consistency checks before publication."
+    ]
+  ],
+  "handoffs": [
+    [
+      "fhir-interoperability",
+      "publish_snapshot",
+      "Expose immutable published terminology versions and expansion metadata. Reconcile consumers by canonical, version and digest before activating."
+    ],
+    [
+      "clinical-decision-support",
+      "withdraw",
+      "Identify rules pinned to the release, notify their owners and retain historical resolution subject to license. Record replacement review and receipts."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Complete multi-page expansion",
+      [
+        "authorize_import",
+        "stage_snapshot",
+        "append_page",
+        "append_page",
+        "validate_snapshot",
+        "publish_snapshot",
+        "deprecate_selectability",
+        "withdraw"
+      ],
+      "retired"
+    ],
+    [
+      "Quarantined mixed snapshot restarted",
+      [
+        "authorize_import",
+        "stage_snapshot",
+        "append_page",
+        "quarantine",
+        "authorize_import",
+        "stage_snapshot",
+        "append_page",
+        "validate_snapshot",
+        "publish_snapshot",
+        "withdraw"
+      ],
+      "retired"
+    ],
+    [
+      "Use not licensed",
+      [
+        "quarantine",
+        "reject_import"
+      ],
+      "rejected"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 CodeSystem",
+      "https://hl7.org/fhir/R4/codesystem.html",
+      "Canonical code systems, versions, concept properties and content modes."
+    ],
+    [
+      "HL7 FHIR R4 ValueSet element definitions",
+      "https://hl7.org/fhir/R4/valueset-definitions.html",
+      "Snapshot metadata, expansion parameters, offsets, nested contains, inactive flags and language designations."
+    ],
+    [
+      "HL7 Terminology ICD-10-CM NamingSystem",
+      "https://terminology.hl7.org/NamingSystem-icd10CM.html",
+      "Verify code-system identity for the US clinical modification separately from WHO ICD-10."
+    ]
+  ],
+  "rules": [
+    "Store the source coding system and version explicitly for each selectable code. A hierarchy-only grouping node may be retained without a code. Quarantine selectable entries whose source cannot be resolved; never substitute LOINC for a missing system.",
+    "Keep WHO ICD-10, ICD-10-CM, LOINC and SNOMED CT editions as distinct identified systems. Record cross-maps, relationship and authority separately from original coding.",
+    "Preserve expansion metadata, parameters, pagination, recursive hierarchy, inactive/abstract concepts and designations, including language/use. Offset pagination may be unsuitable for a hierarchical expansion: require a reproducible combination supported by the source.",
+    "Stage a complete snapshot before atomically publishing. Check page sequence and content digest, reject mixed versions or conflicting retries and keep the prior snapshot available after failed imports.",
+    "Removing an option from future entry changes versioned selectability without rewriting archived patient coding. Apply the actual license and local review to exports."
+  ],
+  "guards": {
+    "authorize_import": [
+      [
+        "eq",
+        "entitled",
+        true
+      ]
+    ],
+    "validate_snapshot": [
+      [
+        "eq",
+        "complete",
+        true
+      ]
+    ],
+    "publish_snapshot": [
+      [
+        "eq",
+        "complete",
+        true
+      ],
+      [
+        "eq",
+        "entitled",
+        true
+      ]
+    ]
+  },
+  "stable_fields": [
+    "release_version",
+    "source_uri"
+  ],
+  "entity": "CodeSystemVersion",
+  "title": "Clinical Terminology",
+  "inherited_requirements": [
+    "Never conflate ICD-10 and ICD-10-CM",
+    "reject missing system",
+    "preserve inactive concepts and expansion metadata",
+    "Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance."
+  ]
+}

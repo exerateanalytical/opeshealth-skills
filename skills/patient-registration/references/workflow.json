@@ -1,163 +1,137 @@
 {
+  "version": "2.0.0",
   "entity": "Patient",
-  "actor": "registrar",
+  "initial_state": "arrived",
+  "outcomes": [
+    "registered",
+    "existing_selected"
+  ],
   "states": [
-    "draft",
-    "search_identity",
-    "verify_demographics",
-    "check_duplicates",
-    "register",
-    "issue_identifier"
+    "arrived",
+    "cleared",
+    "existing_selected",
+    "provisional",
+    "registered",
+    "review_pending",
+    "searched"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "search_identity",
-      "action": "search identity",
-      "actor": "registrar",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-registration.search_identity",
-      "permission": "patient-registration.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "search_directory",
+      "from": [
+        "arrived",
+        "provisional"
       ],
-      "policy_required": true
+      "to": "searched",
+      "role": "registrar",
+      "required_fields": [
+        "search_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "search_identity",
-      "to_state": "verify_demographics",
-      "action": "verify demographics",
-      "actor": "registrar",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-registration.verify_demographics",
-      "permission": "patient-registration.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "open_provisional",
+      "from": [
+        "arrived",
+        "searched",
+        "review_pending"
       ],
-      "policy_required": true
+      "to": "provisional",
+      "role": "registrar",
+      "required_fields": [
+        "temporary_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "verify_demographics",
-      "to_state": "check_duplicates",
-      "action": "check duplicates",
-      "actor": "registrar",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-registration.check_duplicates",
-      "permission": "patient-registration.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "select_verified_existing",
+      "from": [
+        "searched"
       ],
-      "policy_required": true
+      "to": "existing_selected",
+      "role": "registrar",
+      "required_fields": [
+        "patient_id",
+        "evidence_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "check_duplicates",
-      "to_state": "register",
-      "action": "register",
-      "actor": "registrar",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-registration.register",
-      "permission": "patient-registration.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "send_for_review",
+      "from": [
+        "searched"
       ],
-      "policy_required": true
+      "to": "review_pending",
+      "role": "registrar",
+      "required_fields": [
+        "candidate_ids",
+        "search_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "register",
-      "to_state": "issue_identifier",
-      "action": "issue identifier",
-      "actor": "registrar",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-registration.issue_identifier",
-      "permission": "patient-registration.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "confirm_existing_match",
+      "from": [
+        "review_pending"
       ],
-      "policy_required": true
+      "to": "existing_selected",
+      "role": "identity steward",
+      "required_fields": [
+        "patient_id",
+        "review_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "clear_for_creation",
+      "from": [
+        "review_pending"
+      ],
+      "to": "cleared",
+      "role": "identity steward",
+      "required_fields": [
+        "review_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_no_candidate",
+      "from": [
+        "searched"
+      ],
+      "to": "cleared",
+      "role": "registrar",
+      "required_fields": [
+        "search_id",
+        "evidence_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "issue_permanent_identifier",
+      "from": [
+        "cleared"
+      ],
+      "to": "registered",
+      "role": "registrar",
+      "required_fields": [
+        "patient_id",
+        "identifier_system",
+        "identifier_value"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Allocate temporary identifiers safely during downtime, retaining facility namespace and origin when systems reconnect.",
+    "Never merge candidate records during registration. Search or enrollment disagreement remains on the identity team's queue.",
+    "Enforce unique active issuer/value pairs under simultaneous registrations. Link the provisional record to the adjudicated identity without losing orders or encounter history."
+  ],
+  "inherited_requirements": [
     "Never merge automatically",
     "temporary identity supported",
     "minimum necessary demographics",
     "Do not issue another permanent identifier until ambiguous match is reviewed; temporary identity remains available for urgent care."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "suspected_duplicate",
-    "resolution": "resolve_identity",
-    "reporter_role": "registrar",
-    "reviewer_role": "identity steward",
-    "required_resolution_fields": [
-      "identifier_system",
-      "identifier_value",
-      "candidate_ids",
-      "decision_reason"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "search_identity",
-      "verify_demographics",
-      "check_duplicates",
-      "register",
-      "issue_identifier"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Do not issue another permanent identifier until ambiguous match is reviewed; temporary identity remains available for urgent care."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

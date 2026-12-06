@@ -1,0 +1,489 @@
+{
+  "initial": "available",
+  "terminal": [
+    "performed",
+    "omitted",
+    "transferred",
+    "withdrawn"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "observation_id": [
+      "id",
+      "Observation",
+      "Time-stamped observation with source, units if quantitative, assessment context and status."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "owner_id": [
+      "id",
+      "Follow-up owner",
+      "Identifiable person or accepted team responsible for the outstanding follow-up."
+    ],
+    "task_id": [
+      "id",
+      "Nursing task",
+      "Patient-specific nursing instruction with current order status and permitted profession."
+    ],
+    "assignment_id": [
+      "id",
+      "Nursing assignment",
+      "Current active nurse/ward/task authorization."
+    ],
+    "care_record_id": [
+      "id",
+      "Care performed",
+      "Signed contemporaneous record of what was performed and when."
+    ],
+    "omission_code": [
+      "enum:refused|held|unavailable|missed|other",
+      "Reason category",
+      "Locally mapped category for a confirmed non-performance, distinct from unknown status."
+    ],
+    "escalation_id": [
+      "id",
+      "Escalation",
+      "Persistent escalation addressed to a responsible clinician and associated with the task and observation."
+    ]
+  },
+  "actions": [
+    [
+      "accept_task",
+      [
+        "available"
+      ],
+      "assigned",
+      "assigned nurse",
+      [
+        "task_id",
+        "assignment_id"
+      ]
+    ],
+    [
+      "verify_context",
+      [
+        "assigned"
+      ],
+      "ready",
+      "assigned nurse",
+      [
+        "patient_id",
+        "encounter_id"
+      ]
+    ],
+    [
+      "record_observation",
+      [
+        "ready"
+      ],
+      "ready",
+      "assigned nurse",
+      [
+        "observation_id"
+      ]
+    ],
+    [
+      "report_concern",
+      [
+        "assigned",
+        "ready"
+      ],
+      "attention",
+      "assigned nurse",
+      [
+        "escalation_id"
+      ]
+    ],
+    [
+      "acknowledge_concern",
+      [
+        "attention"
+      ],
+      "reassessment_due",
+      "responsible clinician",
+      [
+        "receipt_id"
+      ]
+    ],
+    [
+      "review_task",
+      [
+        "reassessment_due"
+      ],
+      "ready",
+      "assigned nurse",
+      [
+        "task_id",
+        "patient_id",
+        "encounter_id"
+      ]
+    ],
+    [
+      "complete_task",
+      [
+        "ready"
+      ],
+      "performed",
+      "assigned nurse",
+      [
+        "care_record_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "document_omission",
+      [
+        "assigned",
+        "ready",
+        "attention",
+        "reassessment_due"
+      ],
+      "omitted",
+      "assigned nurse",
+      [
+        "omission_code",
+        "reason",
+        "occurred_at",
+        "owner_id"
+      ]
+    ],
+    [
+      "offer_handover",
+      [
+        "assigned",
+        "ready"
+      ],
+      "handover_pending",
+      "assigned nurse",
+      [
+        "handover_id"
+      ]
+    ],
+    [
+      "accept_handover",
+      [
+        "handover_pending"
+      ],
+      "transferred",
+      "receiving nurse",
+      [
+        "receipt_id",
+        "assignment_id"
+      ]
+    ],
+    [
+      "decline_handover",
+      [
+        "handover_pending"
+      ],
+      "assigned",
+      "receiving nurse",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "withdraw_ordered_task",
+      [
+        "available",
+        "assigned",
+        "ready"
+      ],
+      "withdrawn",
+      "responsible clinician",
+      [
+        "task_id",
+        "reason"
+      ]
+    ],
+    [
+      "offer_concern_handover",
+      [
+        "attention"
+      ],
+      "concern_handover_pending",
+      "assigned nurse",
+      [
+        "handover_id",
+        "escalation_id"
+      ]
+    ],
+    [
+      "accept_concern_handover",
+      [
+        "concern_handover_pending"
+      ],
+      "transferred",
+      "receiving nurse",
+      [
+        "receipt_id",
+        "assignment_id",
+        "escalation_id",
+        "owner_id"
+      ]
+    ],
+    [
+      "decline_concern_handover",
+      [
+        "concern_handover_pending"
+      ],
+      "attention",
+      "receiving nurse",
+      [
+        "reason",
+        "escalation_id"
+      ]
+    ],
+    [
+      "offer_reassessment_handover",
+      [
+        "reassessment_due"
+      ],
+      "reassessment_handover_pending",
+      "assigned nurse",
+      [
+        "handover_id",
+        "escalation_id"
+      ]
+    ],
+    [
+      "accept_reassessment_handover",
+      [
+        "reassessment_handover_pending"
+      ],
+      "transferred",
+      "receiving nurse",
+      [
+        "receipt_id",
+        "assignment_id",
+        "escalation_id",
+        "owner_id"
+      ]
+    ],
+    [
+      "decline_reassessment_handover",
+      [
+        "reassessment_handover_pending"
+      ],
+      "reassessment_due",
+      "receiving nurse",
+      [
+        "reason",
+        "escalation_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "My ward tasks",
+      "assigned nurse",
+      [
+        "task_id",
+        "assignment_id",
+        "patient_id",
+        "encounter_id",
+        "observation_id",
+        "care_record_id",
+        "occurred_at",
+        "omission_code",
+        "reason",
+        "owner_id",
+        "handover_id",
+        "escalation_id"
+      ],
+      [
+        "accept_task",
+        "verify_context",
+        "record_observation",
+        "report_concern",
+        "review_task",
+        "complete_task",
+        "document_omission",
+        "offer_handover",
+        "offer_concern_handover",
+        "offer_reassessment_handover"
+      ],
+      "Separate confirmed completion, overdue and unrecorded tasks. Display patient context at the point of recording and retain missing or declined observations."
+    ],
+    [
+      "Escalation inbox",
+      "responsible clinician",
+      [
+        "escalation_id",
+        "receipt_id",
+        "task_id",
+        "reason"
+      ],
+      [
+        "acknowledge_concern",
+        "withdraw_ordered_task"
+      ],
+      "Show original observations, times and assigned nurse. Acknowledgement records receipt; document the follow-up plan separately."
+    ],
+    [
+      "Shift handover",
+      "receiving nurse",
+      [
+        "handover_id",
+        "receipt_id",
+        "assignment_id",
+        "reason",
+        "escalation_id",
+        "owner_id"
+      ],
+      [
+        "accept_handover",
+        "decline_handover",
+        "accept_concern_handover",
+        "decline_concern_handover",
+        "accept_reassessment_handover",
+        "decline_reassessment_handover"
+      ],
+      "Show unresolved tasks and their original due time. Record named receiver and fallback owner if handover is declined."
+    ]
+  ],
+  "handoffs": [
+    [
+      "inpatient-management",
+      "report_concern",
+      "Notify the current responsible clinician. If electronic receipt is delayed, use the locally defined urgent contact route and reconcile timestamps."
+    ],
+    [
+      "medication-administration",
+      "complete_task",
+      "For linked medication tasks reconcile against the actual administration record. Completing a checklist must never generate a dose administration automatically."
+    ],
+    [
+      "inpatient-management",
+      "accept_concern_handover",
+      "Transfer the open escalation and its required follow-up to the named accepting owner. Receipt ends this nursing assignment. Reconcile persistent open clinical tasks separately."
+    ],
+    [
+      "inpatient-management",
+      "accept_reassessment_handover",
+      "Transfer the open escalation and its required follow-up to the named accepting owner. Receipt ends this nursing assignment. Reconcile persistent open clinical tasks separately."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Observed and performed",
+      [
+        "accept_task",
+        "verify_context",
+        "record_observation",
+        "complete_task"
+      ],
+      "performed"
+    ],
+    [
+      "Concern reassessed",
+      [
+        "accept_task",
+        "verify_context",
+        "report_concern",
+        "acknowledge_concern",
+        "review_task",
+        "complete_task"
+      ],
+      "performed"
+    ],
+    [
+      "Refused task",
+      [
+        "accept_task",
+        "verify_context",
+        "document_omission"
+      ],
+      "omitted"
+    ],
+    [
+      "Refused handover reassigned",
+      [
+        "accept_task",
+        "offer_handover",
+        "decline_handover",
+        "offer_handover",
+        "accept_handover"
+      ],
+      "transferred"
+    ],
+    [
+      "Declined shift handover retains an unacknowledged concern",
+      [
+        "accept_task",
+        "report_concern",
+        "offer_concern_handover",
+        "decline_concern_handover",
+        "acknowledge_concern",
+        "review_task",
+        "complete_task"
+      ],
+      "performed"
+    ],
+    [
+      "Declined transfer of reassessment keeps it due",
+      [
+        "accept_task",
+        "report_concern",
+        "acknowledge_concern",
+        "offer_reassessment_handover",
+        "decline_reassessment_handover",
+        "review_task",
+        "complete_task"
+      ],
+      "performed"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Task",
+      "https://hl7.org/fhir/R4/task.html",
+      "Maps assignment, owner and fulfillment status."
+    ],
+    [
+      "HL7 FHIR R4 Observation",
+      "https://www.hl7.org/fhir/R4/observation.html",
+      "Maps recorded observations, subject, time, value, units and unavailable values."
+    ]
+  ],
+  "rules": [
+    "Repeated bedside observations remain separately attributable. Scope of practice and assignment are enforced at write time.",
+    "An alert acknowledgement does not resolve an abnormal observation or prove an intervention. Carry open escalations and omissions through shift handover.",
+    "Prevent a missed or refused task being reported as performed; if a later attempt is authorized, create a linked occurrence."
+  ],
+  "entity": "NursingTask",
+  "title": "Nursing Workflows",
+  "inherited_requirements": [
+    "Record omitted care with reason",
+    "escalate abnormal observations",
+    "scope of practice enforced",
+    "Do not mark omitted work complete; record reason and handover unresolved tasks; escalate concerning observations under approved policy."
+  ]
+}

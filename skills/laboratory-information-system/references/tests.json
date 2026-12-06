@@ -1,137 +1,66 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state draft",
-      "when": "receive order",
-      "then": "Persist receive_order; emit laboratory-information-system.receive_order; return updated version"
+      "id": "laboratory-information-system-01",
+      "name": "Routine result to ordering team",
+      "initial": "ordered",
+      "actions": [
+        "collect",
+        "accession",
+        "record_observations",
+        "release_routine",
+        "close"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state receive_order",
-      "when": "collect specimen",
-      "then": "Persist collect_specimen; emit laboratory-information-system.collect_specimen; return updated version"
+      "id": "laboratory-information-system-02",
+      "name": "Recollection followed by critical result acknowledgment",
+      "initial": "ordered",
+      "actions": [
+        "collect",
+        "reject",
+        "recollect",
+        "accession",
+        "record_observations",
+        "release_critical",
+        "retry_contact",
+        "acknowledge_critical",
+        "close"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state collect_specimen",
-      "when": "accession",
-      "then": "Persist accession; emit laboratory-information-system.accession; return updated version"
+      "id": "laboratory-information-system-03",
+      "name": "Correct a released version",
+      "initial": "ordered",
+      "actions": [
+        "collect",
+        "accession",
+        "record_observations",
+        "release_routine",
+        "amend_report",
+        "release_critical",
+        "acknowledge_critical",
+        "close"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state accession",
-      "when": "process",
-      "then": "Persist process; emit laboratory-information-system.process; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state process",
-      "when": "validate result",
-      "then": "Persist validate_result; emit laboratory-information-system.validate_result; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state validate_result",
-      "when": "release",
-      "then": "Persist release; emit laboratory-information-system.release; return updated version"
-    },
-    {
-      "id": "WF-07",
-      "given": "Authorized lab technologist, valid synthetic LabOrder, state release",
-      "when": "correct if needed",
-      "then": "Persist correct_if_needed; emit laboratory-information-system.correct_if_needed; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Specimen mismatch quarantine",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: critical result acknowledgment",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: corrections versioned",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "specimen_rejected",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "authorize_recollection",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "authorize_recollection",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "authorize_recollection",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "specimen_rejected",
-      "then": "Never reuse rejected specimen identity; release verified results only; corrected results retain prior version and notify recipients; track critical-result acknowledgment."
+      "id": "laboratory-information-system-04",
+      "name": "Cancelled order",
+      "initial": "ordered",
+      "actions": [
+        "cancel"
+      ],
+      "expected_state": "cancelled"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

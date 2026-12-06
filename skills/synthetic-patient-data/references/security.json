@@ -1,92 +1,79 @@
 {
-  "primary_role": "test engineer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "synthetic-patient-data.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "synthetic-patient-data.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "synthetic-patient-data.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "synthetic-patient-data.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "define cohort",
-      "permission": "synthetic-patient-data.t01",
-      "role": "test engineer"
-    },
-    {
-      "action": "generate fictitious identity",
-      "permission": "synthetic-patient-data.t02",
-      "role": "test engineer"
-    },
-    {
-      "action": "generate coherent events",
-      "permission": "synthetic-patient-data.t03",
-      "role": "test engineer"
-    },
-    {
-      "action": "validate links",
-      "permission": "synthetic-patient-data.t04",
-      "role": "test engineer"
-    },
-    {
-      "action": "load isolated database",
-      "permission": "synthetic-patient-data.t05",
-      "role": "test engineer"
-    },
-    {
-      "action": "clean up",
-      "permission": "synthetic-patient-data.t06",
-      "role": "test engineer"
-    },
-    {
-      "action": "identity_or_chronology_failure",
-      "permission": "synthetic-patient-data.report_exception",
-      "role": "test engineer"
-    },
-    {
-      "action": "regenerate_invalid_cohort",
-      "permission": "synthetic-patient-data.resolve_exception",
-      "role": "test data reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "fixture custodian",
+    "fixture generator",
+    "fixture importer",
+    "test data reviewer",
+    "test data steward"
+  ],
+  "permissions": [
+    {
+      "action": "define_cohort",
+      "permission": "synthetic-patient-data.define_cohort",
+      "role": "test data steward"
+    },
+    {
+      "action": "generate_records",
+      "permission": "synthetic-patient-data.generate_records",
+      "role": "fixture generator"
+    },
+    {
+      "action": "validate_cohort",
+      "permission": "synthetic-patient-data.validate_cohort",
+      "role": "test data reviewer"
+    },
+    {
+      "action": "hold_cohort",
+      "permission": "synthetic-patient-data.hold_cohort",
+      "role": "test data reviewer"
+    },
+    {
+      "action": "withhold_release",
+      "permission": "synthetic-patient-data.withhold_release",
+      "role": "test data steward"
+    },
+    {
+      "action": "load_fixture",
+      "permission": "synthetic-patient-data.load_fixture",
+      "role": "fixture importer"
+    },
+    {
+      "action": "reconcile_import",
+      "permission": "synthetic-patient-data.reconcile_import",
+      "role": "test data reviewer"
+    },
+    {
+      "action": "remove_fixture",
+      "permission": "synthetic-patient-data.remove_fixture",
+      "role": "fixture custodian"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

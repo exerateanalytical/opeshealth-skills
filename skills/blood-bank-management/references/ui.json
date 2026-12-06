@@ -1,154 +1,767 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "blood bank technologist sees authorized pending BloodUnit records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive request",
-      "purpose": "Perform receive request on BloodUnit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify specimen",
-      "purpose": "Perform verify specimen on BloodUnit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record compatibility testing",
-      "purpose": "Perform record compatibility testing on BloodUnit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reserve unit",
-      "purpose": "Perform reserve unit on BloodUnit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "issue",
-      "purpose": "Perform issue on BloodUnit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "trace outcome",
-      "purpose": "Perform trace outcome on BloodUnit",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Hold mismatched units; trace issue, return, wastage, transfusion and reaction; emergency release only via approved authorized pathway.",
+      "title": "Specimen and component custody",
+      "role": "blood bank technologist",
       "fields": [
         "request_id",
+        "patient_id",
         "specimen_id",
         "unit_id",
-        "compatibility_record_id"
+        "identity_resolved",
+        "compatibility_id",
+        "routine_eligible",
+        "issue_id",
+        "disposition_id",
+        "reason"
       ],
       "actions": [
-        "compatibility_mismatch",
-        "resolve_compatibility_hold"
+        "verify_request",
+        "hold_unit",
+        "issue_routine",
+        "confirm_disposition",
+        "return_to_quarantine"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show recipient and component identity together. Keep issued and returned-in-quarantine stock visibly separate. Require a custody receipt."
+    },
+    {
+      "title": "Compatibility and disposition review",
+      "role": "transfusion specialist",
+      "fields": [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "identity_resolved",
+        "routine_eligible",
+        "reaction_id",
+        "disposition_id",
+        "request_id",
+        "reason",
+        "deferred_specimen_record",
+        "review_evidence"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "reserve_compatible",
+        "reconcile_reaction",
+        "accept_return",
+        "discard_component",
+        "cancel_request",
+        "resolve_deferred_review",
+        "close_deferred_outcome",
+        "resolve_deferred_investigation"
+      ],
+      "interaction": "Present paired specimen/unit evidence, held stock, investigation tasks and final disposition. Never default a return to available inventory."
+    },
+    {
+      "title": "Emergency release documentation",
+      "role": "authorized transfusion clinician",
+      "fields": [
+        "patient_id",
+        "unit_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "reason",
+        "request_id",
+        "deferred_specimen_record"
+      ],
+      "actions": [
+        "issue_emergency",
+        "issue_with_specimen_deferred"
+      ],
+      "interaction": "Display the authorized emergency policy version and approver. Record outstanding tests and the reconciliation owner."
+    },
+    {
+      "title": "Bedside and reaction tracking",
+      "role": "transfusion clinician",
+      "fields": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id",
+        "reaction_id"
+      ],
+      "actions": [
+        "record_transfusion",
+        "report_reaction",
+        "trace_emergency_disposition",
+        "report_pending_reaction"
+      ],
+      "interaction": "Display the specific unit and recipient. Keep reaction notification available independently of routine documentation."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "request_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "request_id": {
+      "label": "Clinical request",
+      "definition": "Verify order and patient or approved provisional identity.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_request",
+        "hold_unit",
+        "cancel_request",
+        "issue_with_specimen_deferred",
+        "resolve_deferred_review",
+        "close_deferred_outcome",
+        "resolve_deferred_investigation"
+      ]
     },
-    {
-      "key": "specimen_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "patient_id": {
+      "label": "Intended recipient",
+      "definition": "Use validated identity and encounter with the applicable facility protocol.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_request",
+        "reserve_compatible",
+        "issue_routine",
+        "issue_emergency",
+        "record_transfusion",
+        "report_reaction",
+        "issue_with_specimen_deferred",
+        "resolve_deferred_review",
+        "trace_emergency_disposition",
+        "close_deferred_outcome",
+        "report_pending_reaction",
+        "resolve_deferred_investigation"
+      ]
     },
-    {
-      "key": "unit_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "specimen_id": {
+      "label": "Recipient specimen",
+      "definition": "Resolve collection provenance, identity and current testing record.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_request"
+      ]
     },
-    {
-      "key": "compatibility_record_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "unit_id": {
+      "label": "Component unit",
+      "definition": "Resolve a unique component and division from the locally adopted product identification scheme.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reserve_compatible",
+        "issue_routine",
+        "issue_emergency",
+        "record_transfusion",
+        "report_reaction",
+        "reconcile_reaction",
+        "confirm_disposition",
+        "return_to_quarantine",
+        "accept_return",
+        "discard_component",
+        "issue_with_specimen_deferred",
+        "resolve_deferred_review",
+        "trace_emergency_disposition",
+        "close_deferred_outcome",
+        "report_pending_reaction",
+        "resolve_deferred_investigation"
+      ]
+    },
+    "compatibility_id": {
+      "label": "Compatibility evidence",
+      "definition": "Link reviewed results, specimen, unit and patient.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reserve_compatible",
+        "issue_routine"
+      ]
+    },
+    "routine_eligible": {
+      "label": "Eligible for routine issue",
+      "definition": "Calculated from reviewed compatibility, inventory, expiry and identity at issue.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "reserve_compatible",
+        "issue_routine"
+      ]
+    },
+    "identity_resolved": {
+      "label": "Identity linkage confirmed",
+      "definition": "Computed from verified patient or approved provisional ID and labeled product. A mismatch remains unresolved until reconciled.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "verify_request",
+        "reserve_compatible",
+        "issue_routine",
+        "issue_emergency",
+        "issue_with_specimen_deferred"
+      ]
+    },
+    "authorization_id": {
+      "label": "Approved emergency release record",
+      "definition": "Versioned local emergency release pathway and signature with reason and responsible clinical actor.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "issue_emergency",
+        "issue_with_specimen_deferred"
+      ]
+    },
+    "emergency_eligible": {
+      "label": "Eligible under emergency policy",
+      "definition": "Authoritative transfusion service decision; never infer eligibility from urgency alone.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "issue_emergency",
+        "issue_with_specimen_deferred"
+      ]
+    },
+    "issue_id": {
+      "label": "Issue and custody record",
+      "definition": "Track component, recipient or destination, transport and handover time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "issue_routine",
+        "issue_emergency",
+        "record_transfusion",
+        "report_reaction",
+        "return_to_quarantine",
+        "issue_with_specimen_deferred",
+        "trace_emergency_disposition",
+        "report_pending_reaction"
+      ]
+    },
+    "disposition_id": {
+      "label": "Final unit disposition",
+      "definition": "Link return decision, transfusion record, discard or incident closure, with time and actors.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_transfusion",
+        "reconcile_reaction",
+        "confirm_disposition",
+        "accept_return",
+        "discard_component",
+        "trace_emergency_disposition",
+        "close_deferred_outcome"
+      ]
+    },
+    "reaction_id": {
+      "label": "Reaction investigation",
+      "definition": "Identify associated unit, recipient, notifications and investigation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "report_reaction",
+        "reconcile_reaction",
+        "report_pending_reaction"
+      ]
+    },
+    "reason": {
+      "label": "Hold or disposition reason",
+      "definition": "Document discrepancy, expiry, investigation or wastage with traceable evidence.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "hold_unit",
+        "issue_emergency",
+        "return_to_quarantine",
+        "discard_component",
+        "cancel_request",
+        "issue_with_specimen_deferred"
+      ]
+    },
+    "deferred_specimen_record": {
+      "label": "Authorized specimen deferral",
+      "definition": "Trace the approved local exception including outstanding specimen or testing, responsible reviewer and reconciliation deadline.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "issue_with_specimen_deferred",
+        "resolve_deferred_review",
+        "close_deferred_outcome",
+        "resolve_deferred_investigation"
+      ]
+    },
+    "review_evidence": {
+      "label": "Completed post-issue review",
+      "definition": "Reviewed follow-up, sampled or unavailable specimen disposition, tests and escalation evidence according to local policy.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "resolve_deferred_review",
+        "close_deferred_outcome",
+        "resolve_deferred_investigation"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "verify_request",
+      "role": "blood bank technologist",
+      "required": [
+        "request_id",
+        "patient_id",
+        "specimen_id",
+        "identity_resolved"
+      ],
+      "available_from": [
+        "requested",
+        "held"
+      ],
+      "result_state": "verified",
+      "server_rules": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_unit",
+      "role": "blood bank technologist",
+      "required": [
+        "request_id",
+        "reason"
+      ],
+      "available_from": [
+        "requested",
+        "verified",
+        "reserved"
+      ],
+      "result_state": "held",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reserve_compatible",
+      "role": "transfusion specialist",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "identity_resolved",
+        "routine_eligible"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "reserved",
+      "server_rules": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "routine_eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "issue_routine",
+      "role": "blood bank technologist",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "issue_id",
+        "identity_resolved",
+        "routine_eligible"
+      ],
+      "available_from": [
+        "reserved"
+      ],
+      "result_state": "issued",
+      "server_rules": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "routine_eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "issue_emergency",
+      "role": "authorized transfusion clinician",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "reason"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "issued",
+      "server_rules": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "emergency_eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_transfusion",
+      "role": "transfusion clinician",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id"
+      ],
+      "available_from": [
+        "issued"
+      ],
+      "result_state": "transfused",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "report_reaction",
+      "role": "transfusion clinician",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "reaction_id"
+      ],
+      "available_from": [
+        "issued",
+        "transfused"
+      ],
+      "result_state": "investigating",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_reaction",
+      "role": "transfusion specialist",
+      "required": [
+        "unit_id",
+        "reaction_id",
+        "disposition_id"
+      ],
+      "available_from": [
+        "investigating"
+      ],
+      "result_state": "traced",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_disposition",
+      "role": "blood bank technologist",
+      "required": [
+        "unit_id",
+        "disposition_id"
+      ],
+      "available_from": [
+        "transfused"
+      ],
+      "result_state": "traced",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "return_to_quarantine",
+      "role": "blood bank technologist",
+      "required": [
+        "unit_id",
+        "issue_id",
+        "reason"
+      ],
+      "available_from": [
+        "issued"
+      ],
+      "result_state": "returned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_return",
+      "role": "transfusion specialist",
+      "required": [
+        "unit_id",
+        "disposition_id"
+      ],
+      "available_from": [
+        "returned"
+      ],
+      "result_state": "traced",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "discard_component",
+      "role": "transfusion specialist",
+      "required": [
+        "unit_id",
+        "disposition_id",
+        "reason"
+      ],
+      "available_from": [
+        "returned",
+        "held"
+      ],
+      "result_state": "discarded",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_request",
+      "role": "transfusion specialist",
+      "required": [
+        "request_id",
+        "reason"
+      ],
+      "available_from": [
+        "requested",
+        "verified",
+        "held",
+        "reserved"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "issue_with_specimen_deferred",
+      "role": "authorized transfusion clinician",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "request_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "deferred_specimen_record",
+        "reason"
+      ],
+      "available_from": [
+        "requested"
+      ],
+      "result_state": "issued_pending_review",
+      "server_rules": [
+        [
+          "eq",
+          "identity_resolved",
+          true
+        ],
+        [
+          "eq",
+          "emergency_eligible",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resolve_deferred_review",
+      "role": "transfusion specialist",
+      "required": [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "review_evidence"
+      ],
+      "available_from": [
+        "issued_pending_review"
+      ],
+      "result_state": "issued",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "trace_emergency_disposition",
+      "role": "transfusion clinician",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id"
+      ],
+      "available_from": [
+        "issued_pending_review"
+      ],
+      "result_state": "pending_review_with_outcome",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close_deferred_outcome",
+      "role": "transfusion specialist",
+      "required": [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "disposition_id",
+        "review_evidence"
+      ],
+      "available_from": [
+        "pending_review_with_outcome"
+      ],
+      "result_state": "traced",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "report_pending_reaction",
+      "role": "transfusion clinician",
+      "required": [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "reaction_id"
+      ],
+      "available_from": [
+        "issued_pending_review",
+        "pending_review_with_outcome"
+      ],
+      "result_state": "investigating_pending_review",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resolve_deferred_investigation",
+      "role": "transfusion specialist",
+      "required": [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "review_evidence"
+      ],
+      "available_from": [
+        "investigating_pending_review"
+      ],
+      "result_state": "investigating",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

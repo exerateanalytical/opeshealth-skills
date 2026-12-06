@@ -1,131 +1,61 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized integration engineer, valid synthetic HL7Message, state draft",
-      "when": "receive message",
-      "then": "Persist receive_message; emit hl7-v2-integration.receive_message; return updated version"
+      "id": "hl7-v2-integration-01",
+      "name": "Enhanced acknowledgment after durable intake",
+      "initial": "draft",
+      "actions": [
+        "receive_message",
+        "accept_to_inbox",
+        "apply_business_event",
+        "settle_ack"
+      ],
+      "expected_state": "confirmed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized integration engineer, valid synthetic HL7Message, state receive_message",
-      "when": "parse agreed version",
-      "then": "Persist parse_agreed_version; emit hl7-v2-integration.parse_agreed_version; return updated version"
+      "id": "hl7-v2-integration-02",
+      "name": "Acknowledgment transmission outage",
+      "initial": "draft",
+      "actions": [
+        "receive_message",
+        "accept_to_inbox",
+        "apply_business_event",
+        "record_ack_outage",
+        "resend_ack"
+      ],
+      "expected_state": "confirmed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized integration engineer, valid synthetic HL7Message, state parse_agreed_version",
-      "when": "validate profile",
-      "then": "Persist validate_profile; emit hl7-v2-integration.validate_profile; return updated version"
+      "id": "hl7-v2-integration-03",
+      "name": "Corrected event after quarantine",
+      "initial": "draft",
+      "actions": [
+        "receive_message",
+        "quarantine_message",
+        "review_for_replay",
+        "accept_to_inbox",
+        "apply_business_event",
+        "settle_ack"
+      ],
+      "expected_state": "confirmed"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized integration engineer, valid synthetic HL7Message, state validate_profile",
-      "when": "deduplicate",
-      "then": "Persist deduplicate; emit hl7-v2-integration.deduplicate; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized integration engineer, valid synthetic HL7Message, state deduplicate",
-      "when": "process",
-      "then": "Persist process; emit hl7-v2-integration.process; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized integration engineer, valid synthetic HL7Message, state process",
-      "when": "acknowledge",
-      "then": "Persist acknowledge; emit hl7-v2-integration.acknowledge; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: ACK semantics explicit",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: quarantine invalid message",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: replay safe",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "negative_ack",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "reconcile_message",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "reconcile_message",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "reconcile_message",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "negative_ack",
-      "then": "Honor agreed acknowledgment mode; distinguish transport and application acknowledgment; deduplicate within sender scope; quarantine invalid messages."
+      "id": "hl7-v2-integration-04",
+      "name": "Irreconcilable message",
+      "initial": "draft",
+      "actions": [
+        "receive_message",
+        "quarantine_message",
+        "reject_message"
+      ],
+      "expected_state": "rejected"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

@@ -1,92 +1,110 @@
 {
-  "primary_role": "discharging clinician",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-discharge.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-discharge.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-discharge.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "patient-discharge.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "review readiness",
-      "permission": "patient-discharge.t01",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "reconcile medicines",
-      "permission": "patient-discharge.t02",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "document summary",
-      "permission": "patient-discharge.t03",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "arrange follow-up",
-      "permission": "patient-discharge.t04",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "sign",
-      "permission": "patient-discharge.t05",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "release bed",
-      "permission": "patient-discharge.t06",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "readiness_withdrawn",
-      "permission": "patient-discharge.report_exception",
-      "role": "discharging clinician"
-    },
-    {
-      "action": "review_discharge",
-      "permission": "patient-discharge.resolve_exception",
-      "role": "responsible clinician"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "custody handover officer",
+    "discharge coordinator",
+    "receiving clinician",
+    "reconciling clinician",
+    "responsible clinician",
+    "ward nurse"
+  ],
+  "permissions": [
+    {
+      "action": "propose_discharge",
+      "permission": "patient-discharge.propose_discharge",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "reconcile_medication_list",
+      "permission": "patient-discharge.reconcile_medication_list",
+      "role": "reconciling clinician"
+    },
+    {
+      "action": "coordinate_followup",
+      "permission": "patient-discharge.coordinate_followup",
+      "role": "discharge coordinator"
+    },
+    {
+      "action": "withdraw_readiness",
+      "permission": "patient-discharge.withdraw_readiness",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "authorize_discharge",
+      "permission": "patient-discharge.authorize_discharge",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "document_instructions",
+      "permission": "patient-discharge.document_instructions",
+      "role": "ward nurse"
+    },
+    {
+      "action": "confirm_departure",
+      "permission": "patient-discharge.confirm_departure",
+      "role": "ward nurse"
+    },
+    {
+      "action": "document_unplanned_departure",
+      "permission": "patient-discharge.document_unplanned_departure",
+      "role": "ward nurse"
+    },
+    {
+      "action": "switch_to_transfer",
+      "permission": "patient-discharge.switch_to_transfer",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "resume_inpatient_care",
+      "permission": "patient-discharge.resume_inpatient_care",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "accept_transfer",
+      "permission": "patient-discharge.accept_transfer",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "verify_death",
+      "permission": "patient-discharge.verify_death",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "record_post_death_handover",
+      "permission": "patient-discharge.record_post_death_handover",
+      "role": "custody handover officer"
+    },
+    {
+      "action": "withdraw_signed_discharge",
+      "permission": "patient-discharge.withdraw_signed_discharge",
+      "role": "responsible clinician"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

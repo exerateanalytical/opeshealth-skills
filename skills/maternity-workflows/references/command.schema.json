@@ -1,0 +1,479 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "register_episode"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "pregnancy_id": {
+              "$ref": "#/$defs/pregnancy_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "pregnancy_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_antenatal_visit"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "encounter_id": {
+              "$ref": "#/$defs/encounter_id"
+            },
+            "observation_id": {
+              "$ref": "#/$defs/observation_id"
+            }
+          },
+          "required": [
+            "encounter_id",
+            "observation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "enter_delivery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "pregnancy_id": {
+              "$ref": "#/$defs/pregnancy_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "pregnancy_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_delivery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "delivery_id": {
+              "$ref": "#/$defs/delivery_id"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            }
+          },
+          "required": [
+            "delivery_id",
+            "occurred_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "link_newborn"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "newborn_id": {
+              "$ref": "#/$defs/newborn_id"
+            },
+            "birth_record_id": {
+              "$ref": "#/$defs/birth_record_id"
+            },
+            "link_id": {
+              "$ref": "#/$defs/link_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "newborn_id",
+            "birth_record_id",
+            "link_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "flag_identity_discrepancy"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "birth_record_id": {
+              "$ref": "#/$defs/birth_record_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "birth_record_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "resolve_birth_link"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "birth_record_id": {
+              "$ref": "#/$defs/birth_record_id"
+            }
+          },
+          "required": [
+            "review_id",
+            "birth_record_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_outcome"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "outcome_id": {
+              "$ref": "#/$defs/outcome_id"
+            }
+          },
+          "required": [
+            "outcome_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "complete_followup_plan"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "postnatal_plan_id": {
+              "$ref": "#/$defs/postnatal_plan_id"
+            }
+          },
+          "required": [
+            "postnatal_plan_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "call_urgent_team"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {},
+          "required": [],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_urgent_handover"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "handover_id": {
+              "$ref": "#/$defs/handover_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "handover_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Patient",
+      "description": "Verified or clearly marked provisional patient record in the current facility."
+    },
+    "encounter_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Encounter",
+      "description": "Clinical encounter for this patient and facility. Verify both links on the server."
+    },
+    "observation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Observation",
+      "description": "Time-stamped observation with source, units if quantitative, assessment context and status."
+    },
+    "handover_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Handover",
+      "description": "Versioned handover with patient context, outstanding items, origin and destination."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receipt",
+      "description": "Receiving party acknowledgement correlated to the exact sending record and version."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Reason",
+      "description": "Specific attribution or reason entered by the responsible professional."
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "title": "Time of event",
+      "description": "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Review record",
+      "description": "Signed decision record citing the evidence reviewed, responsible professional and issue version."
+    },
+    "pregnancy_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Maternal episode",
+      "description": "Episode associated with the mother's patient identity. Reuse for continuing antenatal encounters."
+    },
+    "delivery_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Birth event",
+      "description": "Versioned delivery event with maternal episode, date, location and qualified attending professional."
+    },
+    "birth_record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Individual birth record",
+      "description": "Distinct per-birth event reference, even for repeated births from the same delivery."
+    },
+    "newborn_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Newborn patient",
+      "description": "Separate verified or provisional newborn identity. Distinct from the maternal identifier."
+    },
+    "link_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Maternal/newborn relationship",
+      "description": "Verified relationship bound to the individual birth record and both identities."
+    },
+    "postnatal_plan_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Postnatal plan",
+      "description": "Documented follow-up for the mother and applicable infant records, with responsible providers."
+    },
+    "outcome_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Pregnancy outcome",
+      "description": "Clinician-recorded outcome and care pathway, including an outcome with no newborn identity where applicable."
+    }
+  }
+}

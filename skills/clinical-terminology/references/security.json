@@ -1,92 +1,85 @@
 {
-  "primary_role": "terminology steward",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-terminology.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-terminology.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-terminology.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-terminology.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "register source",
-      "permission": "clinical-terminology.t01",
-      "role": "terminology steward"
-    },
-    {
-      "action": "verify license",
-      "permission": "clinical-terminology.t02",
-      "role": "terminology steward"
-    },
-    {
-      "action": "import version",
-      "permission": "clinical-terminology.t03",
-      "role": "terminology steward"
-    },
-    {
-      "action": "validate concepts",
-      "permission": "clinical-terminology.t04",
-      "role": "terminology steward"
-    },
-    {
-      "action": "publish",
-      "permission": "clinical-terminology.t05",
-      "role": "terminology steward"
-    },
-    {
-      "action": "retire",
-      "permission": "clinical-terminology.t06",
-      "role": "terminology steward"
-    },
-    {
-      "action": "source_or_license_mismatch",
-      "permission": "clinical-terminology.report_exception",
-      "role": "terminology steward"
-    },
-    {
-      "action": "review_import_quarantine",
-      "permission": "clinical-terminology.resolve_exception",
-      "role": "terminology steward"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "terminology importer",
+    "terminology steward",
+    "terminology validator"
+  ],
+  "permissions": [
+    {
+      "action": "authorize_import",
+      "permission": "clinical-terminology.authorize_import",
+      "role": "terminology steward"
+    },
+    {
+      "action": "stage_snapshot",
+      "permission": "clinical-terminology.stage_snapshot",
+      "role": "terminology importer"
+    },
+    {
+      "action": "append_page",
+      "permission": "clinical-terminology.append_page",
+      "role": "terminology importer"
+    },
+    {
+      "action": "quarantine",
+      "permission": "clinical-terminology.quarantine",
+      "role": "terminology steward"
+    },
+    {
+      "action": "validate_snapshot",
+      "permission": "clinical-terminology.validate_snapshot",
+      "role": "terminology validator"
+    },
+    {
+      "action": "publish_snapshot",
+      "permission": "clinical-terminology.publish_snapshot",
+      "role": "terminology steward"
+    },
+    {
+      "action": "deprecate_selectability",
+      "permission": "clinical-terminology.deprecate_selectability",
+      "role": "terminology steward"
+    },
+    {
+      "action": "withdraw",
+      "permission": "clinical-terminology.withdraw",
+      "role": "terminology steward"
+    },
+    {
+      "action": "reject_import",
+      "permission": "clinical-terminology.reject_import",
+      "role": "terminology steward"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "release_version",
+    "source_uri"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

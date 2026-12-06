@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "collect"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "specimen_id": {
+              "$ref": "#/$defs/specimen_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "collected_at": {
+              "$ref": "#/$defs/collected_at"
+            }
+          },
+          "required": [
+            "order_id",
+            "specimen_id",
+            "patient_id",
+            "collected_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "specimen_id": {
+              "$ref": "#/$defs/specimen_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "specimen_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "recollect"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "prior_specimen_id": {
+              "$ref": "#/$defs/prior_specimen_id"
+            },
+            "specimen_id": {
+              "$ref": "#/$defs/specimen_id"
+            },
+            "collected_at": {
+              "$ref": "#/$defs/collected_at"
+            }
+          },
+          "required": [
+            "order_id",
+            "patient_id",
+            "prior_specimen_id",
+            "specimen_id",
+            "collected_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accession"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "specimen_id": {
+              "$ref": "#/$defs/specimen_id"
+            },
+            "accession_id": {
+              "$ref": "#/$defs/accession_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            }
+          },
+          "required": [
+            "specimen_id",
+            "accession_id",
+            "patient_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_observations"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "accession_id": {
+              "$ref": "#/$defs/accession_id"
+            },
+            "result_set_id": {
+              "$ref": "#/$defs/result_set_id"
+            }
+          },
+          "required": [
+            "accession_id",
+            "result_set_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "release_routine"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "result_set_id": {
+              "$ref": "#/$defs/result_set_id"
+            },
+            "report_id": {
+              "$ref": "#/$defs/report_id"
+            },
+            "critical": {
+              "$ref": "#/$defs/critical"
+            },
+            "release_ok": {
+              "$ref": "#/$defs/release_ok"
+            }
+          },
+          "required": [
+            "result_set_id",
+            "report_id",
+            "critical",
+            "release_ok"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "release_critical"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "result_set_id": {
+              "$ref": "#/$defs/result_set_id"
+            },
+            "report_id": {
+              "$ref": "#/$defs/report_id"
+            },
+            "critical": {
+              "$ref": "#/$defs/critical"
+            },
+            "release_ok": {
+              "$ref": "#/$defs/release_ok"
+            },
+            "recipient_id": {
+              "$ref": "#/$defs/recipient_id"
+            }
+          },
+          "required": [
+            "result_set_id",
+            "report_id",
+            "critical",
+            "release_ok",
+            "recipient_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "retry_contact"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "report_id": {
+              "$ref": "#/$defs/report_id"
+            },
+            "recipient_id": {
+              "$ref": "#/$defs/recipient_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "report_id",
+            "recipient_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "acknowledge_critical"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "report_id": {
+              "$ref": "#/$defs/report_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "recipient_id": {
+              "$ref": "#/$defs/recipient_id"
+            }
+          },
+          "required": [
+            "report_id",
+            "receipt_id",
+            "recipient_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "amend_report"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "report_id": {
+              "$ref": "#/$defs/report_id"
+            },
+            "result_set_id": {
+              "$ref": "#/$defs/result_set_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "report_id",
+            "result_set_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "close"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "report_id": {
+              "$ref": "#/$defs/report_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "report_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "cancel"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "order_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Laboratory order",
+      "description": "Reference the active order and ordering encounter."
+    },
+    "specimen_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Current specimen",
+      "description": "Identify the physical container and its collection record."
+    },
+    "prior_specimen_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Rejected specimen",
+      "description": "Reference the retained rejected specimen and original accession trail."
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Patient",
+      "description": "Bind collection and accession to the order subject."
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "title": "Collection time",
+      "description": "Preserve actual collection time and offset separately from entry time."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Reason",
+      "description": "Record why the specimen, result or order needs an exception."
+    },
+    "accession_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Accession",
+      "description": "Identifier allocated by the receiving laboratory."
+    },
+    "result_set_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Result set",
+      "description": "Versioned observations with analyte, system, units, method, flags and source laboratory."
+    },
+    "report_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Report version",
+      "description": "Immutable reporting version linked to its predecessor on amendment."
+    },
+    "critical": {
+      "type": "boolean",
+      "title": "Closed-loop notification required",
+      "description": "Derive from the laboratory's active approved reporting policy and reviewer determination."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Delivery evidence",
+      "description": "Record authorized recipient, report version, channel, time and acknowledgment."
+    },
+    "recipient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Responsible recipient",
+      "description": "Resolve the ordering team or approved covering recipient."
+    },
+    "release_ok": {
+      "type": "boolean",
+      "title": "Release checks complete",
+      "description": "Derive from specimen identity, quality control and signer's privileges."
+    }
+  }
+}

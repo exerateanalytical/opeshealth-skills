@@ -1,92 +1,96 @@
 {
-  "primary_role": "security administrator",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-rbac.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-rbac.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-rbac.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "healthcare-rbac.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "define role",
-      "permission": "healthcare-rbac.t01",
-      "role": "security administrator"
-    },
-    {
-      "action": "map permission",
-      "permission": "healthcare-rbac.t02",
-      "role": "security administrator"
-    },
-    {
-      "action": "review scope",
-      "permission": "healthcare-rbac.t03",
-      "role": "security administrator"
-    },
-    {
-      "action": "approve grant",
-      "permission": "healthcare-rbac.t04",
-      "role": "security administrator"
-    },
-    {
-      "action": "enforce",
-      "permission": "healthcare-rbac.t05",
-      "role": "security administrator"
-    },
-    {
-      "action": "review access",
-      "permission": "healthcare-rbac.t06",
-      "role": "security administrator"
-    },
-    {
-      "action": "scope_violation_or_expired_grant",
-      "permission": "healthcare-rbac.report_exception",
-      "role": "security administrator"
-    },
-    {
-      "action": "review_access_grant",
-      "permission": "healthcare-rbac.resolve_exception",
-      "role": "security approver"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": true,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "access administrator",
+    "access approver",
+    "access requester",
+    "access reviewer",
+    "audit service",
+    "emergency access service",
+    "identity service"
+  ],
+  "permissions": [
+    {
+      "action": "request_grant",
+      "permission": "healthcare-rbac.request_grant",
+      "role": "access requester"
+    },
+    {
+      "action": "approve_grant",
+      "permission": "healthcare-rbac.approve_grant",
+      "role": "access approver"
+    },
+    {
+      "action": "deny_grant",
+      "permission": "healthcare-rbac.deny_grant",
+      "role": "access approver"
+    },
+    {
+      "action": "activate_grant",
+      "permission": "healthcare-rbac.activate_grant",
+      "role": "identity service"
+    },
+    {
+      "action": "activate_emergency_access",
+      "permission": "healthcare-rbac.activate_emergency_access",
+      "role": "emergency access service"
+    },
+    {
+      "action": "queue_emergency_review",
+      "permission": "healthcare-rbac.queue_emergency_review",
+      "role": "audit service"
+    },
+    {
+      "action": "review_emergency_use",
+      "permission": "healthcare-rbac.review_emergency_use",
+      "role": "access reviewer"
+    },
+    {
+      "action": "revoke_access",
+      "permission": "healthcare-rbac.revoke_access",
+      "role": "access administrator"
+    },
+    {
+      "action": "expire_access",
+      "permission": "healthcare-rbac.expire_access",
+      "role": "identity service"
+    }
+  ],
+  "independent_of": {
+    "approve_grant": [
+      "request_grant"
+    ]
+  },
+  "actor_fields": {
+    "request_grant": "requester_id",
+    "approve_grant": "approver_id"
+  },
+  "stable_fields": [
+    "principal_id",
+    "scope_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

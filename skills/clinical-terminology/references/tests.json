@@ -1,131 +1,55 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized terminology steward, valid synthetic CodeSystemVersion, state draft",
-      "when": "register source",
-      "then": "Persist register_source; emit clinical-terminology.register_source; return updated version"
+      "id": "clinical-terminology-01",
+      "name": "Complete multi-page expansion",
+      "initial": "proposed",
+      "actions": [
+        "authorize_import",
+        "stage_snapshot",
+        "append_page",
+        "append_page",
+        "validate_snapshot",
+        "publish_snapshot",
+        "deprecate_selectability",
+        "withdraw"
+      ],
+      "expected_state": "retired"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized terminology steward, valid synthetic CodeSystemVersion, state register_source",
-      "when": "verify license",
-      "then": "Persist verify_license; emit clinical-terminology.verify_license; return updated version"
+      "id": "clinical-terminology-02",
+      "name": "Quarantined mixed snapshot restarted",
+      "initial": "proposed",
+      "actions": [
+        "authorize_import",
+        "stage_snapshot",
+        "append_page",
+        "quarantine",
+        "authorize_import",
+        "stage_snapshot",
+        "append_page",
+        "validate_snapshot",
+        "publish_snapshot",
+        "withdraw"
+      ],
+      "expected_state": "retired"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized terminology steward, valid synthetic CodeSystemVersion, state verify_license",
-      "when": "import version",
-      "then": "Persist import_version; emit clinical-terminology.import_version; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized terminology steward, valid synthetic CodeSystemVersion, state import_version",
-      "when": "validate concepts",
-      "then": "Persist validate_concepts; emit clinical-terminology.validate_concepts; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized terminology steward, valid synthetic CodeSystemVersion, state validate_concepts",
-      "when": "publish",
-      "then": "Persist publish; emit clinical-terminology.publish; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized terminology steward, valid synthetic CodeSystemVersion, state publish",
-      "when": "retire",
-      "then": "Persist retire; emit clinical-terminology.retire; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Never conflate ICD-10 and ICD-10-CM",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: reject missing system",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: preserve inactive concepts and expansion metadata",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "source_or_license_mismatch",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "review_import_quarantine",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "review_import_quarantine",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "review_import_quarantine",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "source_or_license_mismatch",
-      "then": "Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance."
+      "id": "clinical-terminology-03",
+      "name": "Use not licensed",
+      "initial": "proposed",
+      "actions": [
+        "quarantine",
+        "reject_import"
+      ],
+      "expected_state": "rejected"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

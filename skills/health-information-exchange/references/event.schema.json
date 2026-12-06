@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "health-information-exchange committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "health-information-exchange"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.request_exchange"
+        },
+        "from_state": {
+          "enum": [
+            "draft"
+          ]
+        },
+        "to_state": {
+          "const": "requested"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.hold_identity"
+        },
+        "from_state": {
+          "enum": [
+            "requested"
+          ]
+        },
+        "to_state": {
+          "const": "identity_hold"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.match_subject"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "identity_hold"
+          ]
+        },
+        "to_state": {
+          "const": "identified"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.authorize_scope"
+        },
+        "from_state": {
+          "enum": [
+            "identified"
+          ]
+        },
+        "to_state": {
+          "const": "permitted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.deny_exchange"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "identity_hold",
+            "identified",
+            "permitted"
+          ]
+        },
+        "to_state": {
+          "const": "denied"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.commit_disclosure"
+        },
+        "from_state": {
+          "enum": [
+            "permitted"
+          ]
+        },
+        "to_state": {
+          "const": "sent"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.accept_receipt"
+        },
+        "from_state": {
+          "enum": [
+            "sent",
+            "awaiting_confirmation"
+          ]
+        },
+        "to_state": {
+          "const": "receipt_recorded"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.mark_receipt_missing"
+        },
+        "from_state": {
+          "enum": [
+            "sent"
+          ]
+        },
+        "to_state": {
+          "const": "awaiting_confirmation"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-information-exchange.reconcile_absent_delivery"
+        },
+        "from_state": {
+          "enum": [
+            "awaiting_confirmation"
+          ]
+        },
+        "to_state": {
+          "const": "identified"
+        }
+      }
+    }
+  ]
+}

@@ -1,205 +1,187 @@
 {
+  "version": "2.0.0",
   "entity": "ImagingStudy",
-  "actor": "imaging administrator",
+  "initial_state": "incoming",
+  "outcomes": [
+    "reconciled",
+    "rejected"
+  ],
   "states": [
-    "draft",
-    "resolve_order",
-    "create_worklist",
-    "receive_instances",
-    "validate_uids",
-    "store",
-    "retrieve",
-    "reconcile"
+    "awaiting_commitment",
+    "committed",
+    "incoming",
+    "matched",
+    "quarantined",
+    "reconciled",
+    "rejected",
+    "staged"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "resolve_order",
-      "action": "resolve order",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.resolve_order",
-      "permission": "dicom-pacs-integration.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "match_order",
+      "from": [
+        "incoming"
       ],
-      "policy_required": true
+      "to": "matched",
+      "role": "PACS integration service",
+      "required_fields": [
+        "order_id",
+        "study_uid",
+        "series_uid",
+        "instance_uid"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "resolve_order",
-      "to_state": "create_worklist",
-      "action": "create worklist",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.create_worklist",
-      "permission": "dicom-pacs-integration.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "hold_unmatched",
+      "from": [
+        "incoming"
       ],
-      "policy_required": true
+      "to": "quarantined",
+      "role": "PACS integration service",
+      "required_fields": [
+        "instance_uid",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "create_worklist",
-      "to_state": "receive_instances",
-      "action": "receive instances",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.receive_instances",
-      "permission": "dicom-pacs-integration.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "stage_instance",
+      "from": [
+        "matched"
       ],
-      "policy_required": true
+      "to": "staged",
+      "role": "PACS integration service",
+      "required_fields": [
+        "study_uid",
+        "series_uid",
+        "instance_uid",
+        "representation_digest"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "receive_instances",
-      "to_state": "validate_uids",
-      "action": "validate UIDs",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.validate_uids",
-      "permission": "dicom-pacs-integration.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "quarantine_conflict",
+      "from": [
+        "matched",
+        "staged"
       ],
-      "policy_required": true
+      "to": "quarantined",
+      "role": "PACS integration service",
+      "required_fields": [
+        "instance_uid",
+        "representation_digest",
+        "prior_digest",
+        "reason"
+      ],
+      "guards": [
+        [
+          "different",
+          "representation_digest",
+          "prior_digest"
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "validate_uids",
-      "to_state": "store",
-      "action": "store",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.store",
-      "permission": "dicom-pacs-integration.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "approve_resolution",
+      "from": [
+        "quarantined"
       ],
-      "policy_required": true
+      "to": "matched",
+      "role": "imaging administrator",
+      "required_fields": [
+        "order_id",
+        "instance_uid",
+        "review_id",
+        "decision"
+      ],
+      "guards": [
+        [
+          "eq",
+          "decision",
+          "accept"
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "store",
-      "to_state": "retrieve",
-      "action": "retrieve",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.retrieve",
-      "permission": "dicom-pacs-integration.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reject_instance",
+      "from": [
+        "quarantined"
       ],
-      "policy_required": true
+      "to": "rejected",
+      "role": "imaging administrator",
+      "required_fields": [
+        "instance_uid",
+        "review_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T07",
-      "from_state": "retrieve",
-      "to_state": "reconcile",
-      "action": "reconcile",
-      "actor": "imaging administrator",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "dicom-pacs-integration.reconcile",
-      "permission": "dicom-pacs-integration.t07",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "request_commitment",
+      "from": [
+        "staged"
       ],
-      "policy_required": true
+      "to": "awaiting_commitment",
+      "role": "PACS integration service",
+      "required_fields": [
+        "instance_uid",
+        "transaction_uid"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_commitment_failure",
+      "from": [
+        "awaiting_commitment"
+      ],
+      "to": "staged",
+      "role": "PACS integration service",
+      "required_fields": [
+        "transaction_uid",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_commitment",
+      "from": [
+        "awaiting_commitment"
+      ],
+      "to": "committed",
+      "role": "PACS integration service",
+      "required_fields": [
+        "transaction_uid",
+        "instance_uid",
+        "evidence_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "verify_retrieval",
+      "from": [
+        "committed"
+      ],
+      "to": "reconciled",
+      "role": "imaging administrator",
+      "required_fields": [
+        "study_uid",
+        "instance_uid",
+        "evidence_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "A different file digest can represent an alternate transfer syntax. Preserve both inputs and compare semantic content under the documented reconciliation policy before classifying a conflict.",
+    "Reject cross-patient or cross-study collisions until resolved. Never overwrite the retained object. Deduplicate a byte-identical replay within its verified scope without duplicating commitment work.",
+    "An accepted storage request is distinct from a positive storage commitment for every referenced SOP instance. Track mixed success per instance, verify retrieval, and require the configured retention policy before source cleanup."
+  ],
+  "inherited_requirements": [
     "Never overwrite conflicting instance",
     "access logged",
     "preserve study identifiers",
     "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "uid_content_conflict",
-    "resolution": "resolve_quarantine",
-    "reporter_role": "imaging administrator",
-    "reviewer_role": "imaging administrator",
-    "required_resolution_fields": [
-      "study_uid",
-      "series_uid",
-      "sop_instance_uid",
-      "content_hash"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "resolve_order",
-      "create_worklist",
-      "receive_instances",
-      "validate_uids",
-      "store",
-      "retrieve",
-      "reconcile"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

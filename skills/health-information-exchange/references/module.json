@@ -1,0 +1,343 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "receipt_recorded",
+    "denied"
+  ],
+  "fields": {
+    "participant_id": [
+      "id",
+      "Receiving participant",
+      "Trusted directory identifier scoped to the exchange agreement."
+    ],
+    "subject_id": [
+      "id",
+      "Resolved patient",
+      "Scoped identity link, carrying its source and match assurance in a restricted registry."
+    ],
+    "purpose": [
+      "code",
+      "Purpose of use",
+      "Approved purpose selected for this access or release decision."
+    ],
+    "basis_id": [
+      "id",
+      "Authority for disclosure",
+      "Versioned consent, agreement or other locally approved authority with scope, time and decision evidence."
+    ],
+    "identity_evidence": [
+      "id",
+      "Identity evidence",
+      "Reviewed match evidence. An ambiguous match requires an identity steward to resolve."
+    ],
+    "release_authorized": [
+      "boolean",
+      "Release currently authorized",
+      "Server evaluates subject, recipient, purpose, data classes, validity and revocation immediately before committing disclosure."
+    ],
+    "package_id": [
+      "id",
+      "Disclosure package",
+      "Immutable minimal payload and version recorded in a restricted exchange ledger."
+    ],
+    "delivery_id": [
+      "id",
+      "Partner delivery",
+      "Partner-scoped delivery ID, separate from clinical action or treatment."
+    ],
+    "reason": [
+      "code",
+      "Decision reason",
+      "Redacted code for denial, revocation, uncertainty or delivery exception."
+    ],
+    "receipt_id": [
+      "id",
+      "Partner receipt",
+      "Correlated partner acknowledgment for this delivery and version."
+    ]
+  },
+  "actions": [
+    [
+      "request_exchange",
+      [
+        "draft"
+      ],
+      "requested",
+      "exchange requester",
+      [
+        "participant_id",
+        "purpose"
+      ]
+    ],
+    [
+      "hold_identity",
+      [
+        "requested"
+      ],
+      "identity_hold",
+      "exchange service",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "match_subject",
+      [
+        "requested",
+        "identity_hold"
+      ],
+      "identified",
+      "identity steward",
+      [
+        "subject_id",
+        "identity_evidence"
+      ]
+    ],
+    [
+      "authorize_scope",
+      [
+        "identified"
+      ],
+      "permitted",
+      "privacy reviewer",
+      [
+        "basis_id",
+        "release_authorized"
+      ]
+    ],
+    [
+      "deny_exchange",
+      [
+        "requested",
+        "identity_hold",
+        "identified",
+        "permitted"
+      ],
+      "denied",
+      "privacy reviewer",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "commit_disclosure",
+      [
+        "permitted"
+      ],
+      "sent",
+      "exchange service",
+      [
+        "package_id",
+        "delivery_id",
+        "basis_id",
+        "release_authorized"
+      ]
+    ],
+    [
+      "accept_receipt",
+      [
+        "sent",
+        "awaiting_confirmation"
+      ],
+      "receipt_recorded",
+      "exchange service",
+      [
+        "receipt_id",
+        "delivery_id"
+      ]
+    ],
+    [
+      "mark_receipt_missing",
+      [
+        "sent"
+      ],
+      "awaiting_confirmation",
+      "exchange service",
+      [
+        "delivery_id",
+        "reason"
+      ]
+    ],
+    [
+      "reconcile_absent_delivery",
+      [
+        "awaiting_confirmation"
+      ],
+      "identified",
+      "exchange reviewer",
+      [
+        "delivery_id",
+        "receipt_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Identity hold queue",
+      "identity steward",
+      [
+        "participant_id",
+        "purpose",
+        "subject_id",
+        "identity_evidence",
+        "reason"
+      ],
+      [
+        "match_subject"
+      ],
+      "Show candidate evidence within authorized scope, allow unresolved holds and keep receiving-facility identity distinct from requesting-facility identity."
+    ],
+    [
+      "Disclosure decision",
+      "privacy reviewer",
+      [
+        "subject_id",
+        "participant_id",
+        "purpose",
+        "basis_id",
+        "release_authorized",
+        "reason"
+      ],
+      [
+        "authorize_scope",
+        "deny_exchange"
+      ],
+      "Show data classes, authority scope and expiry with an audit reference. Recompute the decision during release and display subsequent revocation separately."
+    ],
+    [
+      "Receipt reconciliation",
+      "exchange reviewer",
+      [
+        "package_id",
+        "delivery_id",
+        "receipt_id",
+        "reason"
+      ],
+      [
+        "reconcile_absent_delivery"
+      ],
+      "Compare partner outcomes and version before authorizing a fresh decision. Use an explicit negative receipt or comparable partner evidence for an absent prior delivery."
+    ],
+    [
+      "Exchange request",
+      "exchange requester",
+      [
+        "participant_id",
+        "purpose",
+        "subject_id",
+        "delivery_id",
+        "receipt_id"
+      ],
+      [
+        "request_exchange"
+      ],
+      "Preview receiving organization and purpose, then show scoped identity, delivery status and outstanding recipient receipts."
+    ]
+  ],
+  "handoffs": [
+    [
+      "master-patient-index",
+      "hold_identity",
+      "Ask an identity steward to resolve the scoped patient candidate. Correlate the adjudication or continue the hold. Never send data while the match is unresolved."
+    ],
+    [
+      "clinical-audit-trails",
+      "commit_disclosure",
+      "Record participant, subject reference, purpose, authority, released revision and decision time. Acknowledge by delivery key and replay only a missing audit event."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Verified delivery and receipt",
+      [
+        "request_exchange",
+        "match_subject",
+        "authorize_scope",
+        "commit_disclosure",
+        "accept_receipt"
+      ],
+      "receipt_recorded"
+    ],
+    [
+      "Revocation between authorization and release",
+      [
+        "request_exchange",
+        "match_subject",
+        "authorize_scope",
+        "deny_exchange"
+      ],
+      "denied"
+    ],
+    [
+      "Identity stewardship and lost receipt",
+      [
+        "request_exchange",
+        "hold_identity",
+        "match_subject",
+        "authorize_scope",
+        "commit_disclosure",
+        "mark_receipt_missing",
+        "accept_receipt"
+      ],
+      "receipt_recorded"
+    ],
+    [
+      "New decision after an absent delivery",
+      [
+        "request_exchange",
+        "match_subject",
+        "authorize_scope",
+        "commit_disclosure",
+        "mark_receipt_missing",
+        "reconcile_absent_delivery",
+        "authorize_scope",
+        "commit_disclosure",
+        "accept_receipt"
+      ],
+      "receipt_recorded"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Consent, v4.0.1",
+      "https://hl7.org/fhir/R4/consent.html",
+      "Consent records and provisions for actor, purpose, period and data scope. The facility determines the lawful basis, decision service and revocation process."
+    ]
+  ],
+  "rules": [
+    "Establish reciprocal participant trust and verify identity in both the requesting and receiving context. Minimize the package to the authorized data classes.",
+    "Reevaluate authorization on every new disclosure, including retry after confirmed absence. For queued transmissions fence the actual send against revocation according to the approved exchange agreement.",
+    "Record effective revocation and stop subsequent disclosures. Historical disclosures remain auditable. Handle recipient notification under the agreement.",
+    "Model sent, received, accepted, treated and closed separately in the relevant downstream clinical workflow. A transport receipt records receipt only."
+  ],
+  "guards": {
+    "authorize_scope": [
+      [
+        "eq",
+        "release_authorized",
+        true
+      ]
+    ],
+    "commit_disclosure": [
+      [
+        "eq",
+        "release_authorized",
+        true
+      ]
+    ]
+  },
+  "service_actions": [
+    "hold_identity",
+    "commit_disclosure",
+    "accept_receipt",
+    "mark_receipt_missing"
+  ],
+  "entity": "ExchangeRequest",
+  "title": "Health Information Exchange",
+  "inherited_requirements": [
+    "Revocation honored prospectively",
+    "purpose limited",
+    "no cross-tenant leakage",
+    "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields."
+  ]
+}

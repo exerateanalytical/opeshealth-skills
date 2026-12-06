@@ -1,184 +1,157 @@
 {
+  "version": "2.0.0",
   "entity": "SecurityControl",
-  "actor": "security engineer",
+  "initial_state": "draft",
+  "outcomes": [
+    "closed",
+    "false_alarm"
+  ],
   "states": [
+    "assessed",
+    "closed",
+    "contained",
+    "continuity_active",
     "draft",
-    "classify_data",
-    "model_threats",
-    "implement_controls",
-    "test",
-    "monitor",
-    "respond"
+    "false_alarm",
+    "recovered",
+    "restoring",
+    "triage"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "classify_data",
-      "action": "classify data",
-      "actor": "security engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-data-security.classify_data",
-      "permission": "healthcare-data-security.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "open_case",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "triage",
+      "role": "security analyst",
+      "required_fields": [
+        "incident_id",
+        "asset_id",
+        "evidence_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "classify_data",
-      "to_state": "model_threats",
-      "action": "model threats",
-      "actor": "security engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-data-security.model_threats",
-      "permission": "healthcare-data-security.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "dismiss_alert",
+      "from": [
+        "triage"
       ],
-      "policy_required": true
+      "to": "false_alarm",
+      "role": "security reviewer",
+      "required_fields": [
+        "review_id",
+        "evidence_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "model_threats",
-      "to_state": "implement_controls",
-      "action": "implement controls",
-      "actor": "security engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-data-security.implement_controls",
-      "permission": "healthcare-data-security.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "activate_continuity",
+      "from": [
+        "triage"
       ],
-      "policy_required": true
+      "to": "continuity_active",
+      "role": "incident commander",
+      "required_fields": [
+        "continuity_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "implement_controls",
-      "to_state": "test",
-      "action": "test",
-      "actor": "security engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-data-security.test",
-      "permission": "healthcare-data-security.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "contain_incident",
+      "from": [
+        "continuity_active"
       ],
-      "policy_required": true
+      "to": "contained",
+      "role": "incident responder",
+      "required_fields": [
+        "asset_id",
+        "containment_id",
+        "evidence_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "test",
-      "to_state": "monitor",
-      "action": "monitor",
-      "actor": "security engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-data-security.monitor",
-      "permission": "healthcare-data-security.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "assess_exposure",
+      "from": [
+        "contained"
       ],
-      "policy_required": true
+      "to": "assessed",
+      "role": "privacy lead",
+      "required_fields": [
+        "assessment_id",
+        "notice_decision"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "monitor",
-      "to_state": "respond",
-      "action": "respond",
-      "actor": "security engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "healthcare-data-security.respond",
-      "permission": "healthcare-data-security.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "start_restore",
+      "from": [
+        "assessed"
       ],
-      "policy_required": true
+      "to": "restoring",
+      "role": "recovery operator",
+      "required_fields": [
+        "recovery_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_restore_failure",
+      "from": [
+        "restoring"
+      ],
+      "to": "contained",
+      "role": "recovery operator",
+      "required_fields": [
+        "evidence_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "verify_recovery",
+      "from": [
+        "restoring"
+      ],
+      "to": "recovered",
+      "role": "recovery reviewer",
+      "required_fields": [
+        "recovery_id",
+        "controls_verified"
+      ],
+      "guards": [
+        [
+          "eq",
+          "controls_verified",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "close_case",
+      "from": [
+        "recovered"
+      ],
+      "to": "closed",
+      "role": "incident commander",
+      "required_fields": [
+        "assessment_id",
+        "review_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Classify assets and data, document trust boundaries, encrypt protected data in transit and at rest, isolate key access, and maintain tested, recoverable backups.",
+    "Protect evidence collection and transfer with provenance, access controls and retention. Retain only a minimum necessary incident summary in general operational dashboards.",
+    "Permit urgent containment alongside care continuity under the authorized response plan. Record both time lines, including decisions during disconnected operation.",
+    "Review the status of all notification obligations before closure. Any continuing notice must have a separately tracked, accountable case and due date."
+  ],
+  "inherited_requirements": [
     "No PHI in logs or test fixtures",
     "encrypt and manage keys",
     "verify restore",
     "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "security_incident",
-    "resolution": "verify_containment",
-    "reporter_role": "security engineer",
-    "reviewer_role": "security reviewer",
-    "required_resolution_fields": [
-      "incident_id",
-      "asset_id",
-      "control_id",
-      "evidence_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "classify_data",
-      "model_threats",
-      "implement_controls",
-      "test",
-      "monitor",
-      "respond"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

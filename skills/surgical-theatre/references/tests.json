@@ -1,131 +1,53 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized theatre coordinator, valid synthetic ProcedureCase, state draft",
-      "when": "schedule case",
-      "then": "Persist schedule_case; emit surgical-theatre.schedule_case; return updated version"
+      "id": "surgical-theatre-01",
+      "name": "Safety hold resolved",
+      "initial": "requested",
+      "actions": [
+        "schedule_case",
+        "receive_case",
+        "hold_case",
+        "resolve_hold",
+        "confirm_sign_in",
+        "complete_time_out",
+        "record_procedure",
+        "record_sign_out",
+        "accept_recovery"
+      ],
+      "expected_state": "recovered"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized theatre coordinator, valid synthetic ProcedureCase, state schedule_case",
-      "when": "verify consent",
-      "then": "Persist verify_consent; emit surgical-theatre.verify_consent; return updated version"
+      "id": "surgical-theatre-02",
+      "name": "Urgent case still verified",
+      "initial": "requested",
+      "actions": [
+        "start_urgent_case",
+        "confirm_sign_in",
+        "complete_time_out",
+        "record_procedure",
+        "record_sign_out",
+        "accept_recovery"
+      ],
+      "expected_state": "recovered"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized theatre coordinator, valid synthetic ProcedureCase, state verify_consent",
-      "when": "confirm team and site",
-      "then": "Persist confirm_team_and_site; emit surgical-theatre.confirm_team_and_site; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized theatre coordinator, valid synthetic ProcedureCase, state confirm_team_and_site",
-      "when": "record safety checks",
-      "then": "Persist record_safety_checks; emit surgical-theatre.record_safety_checks; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized theatre coordinator, valid synthetic ProcedureCase, state record_safety_checks",
-      "when": "document procedure",
-      "then": "Persist document_procedure; emit surgical-theatre.document_procedure; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized theatre coordinator, valid synthetic ProcedureCase, state document_procedure",
-      "when": "handover recovery",
-      "then": "Persist handover_recovery; emit surgical-theatre.handover_recovery; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Approved surgical checklist",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: no false completion",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: site discrepancy blocks routine progression",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "site_or_consent_mismatch",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "reverify_case",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "reverify_case",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "reverify_case",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "site_or_consent_mismatch",
-      "then": "Stop affected routine procedure until identity, site and consent discrepancy resolved; emergency policy requires documented authorized exception."
+      "id": "surgical-theatre-03",
+      "name": "Cancelled after review",
+      "initial": "requested",
+      "actions": [
+        "start_urgent_case",
+        "hold_case",
+        "cancel_case"
+      ],
+      "expected_state": "cancelled"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

@@ -1,0 +1,491 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "draft_regimen"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "medication_code": {
+              "$ref": "#/$defs/medication_code"
+            },
+            "regimen_id": {
+              "$ref": "#/$defs/regimen_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "medication_code",
+            "regimen_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "flag_review"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "patient_id",
+            "review_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "clear_review"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "regimen_id": {
+              "$ref": "#/$defs/regimen_id"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "cleared": {
+              "$ref": "#/$defs/cleared"
+            }
+          },
+          "required": [
+            "patient_id",
+            "regimen_id",
+            "review_id",
+            "cleared"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "sign"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "regimen_id": {
+              "$ref": "#/$defs/regimen_id"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "cleared": {
+              "$ref": "#/$defs/cleared"
+            }
+          },
+          "required": [
+            "patient_id",
+            "order_id",
+            "regimen_id",
+            "review_id",
+            "cleared"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "transmit"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "destination_id": {
+              "$ref": "#/$defs/destination_id"
+            }
+          },
+          "required": [
+            "order_id",
+            "destination_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_delivery"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "order_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "request_withdrawal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "order_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_withdrawal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "order_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_replacement"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "replacement_id": {
+              "$ref": "#/$defs/replacement_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "order_id",
+            "replacement_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reconcile_completed"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "fulfilment_id": {
+              "$ref": "#/$defs/fulfilment_id"
+            }
+          },
+          "required": [
+            "order_id",
+            "fulfilment_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "discard_draft"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "patient_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Patient",
+      "description": "Verify identity under the encounter before signing."
+    },
+    "medication_code": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Formulary item",
+      "description": "Reference current formulary system and version for the selected product."
+    },
+    "regimen_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reviewed regimen",
+      "description": "Versioned structured prescribed regimen with amount, approved units, route, timing, duration and conditions where relevant."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Safety review",
+      "description": "Record current medicines, allergy information including unknown status, alerts and clinical resolution."
+    },
+    "cleared": {
+      "type": "boolean",
+      "title": "Review complete",
+      "description": "Compute from the latest signed review and absence of unresolved blocking alerts."
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Signed order",
+      "description": "Immutable prescription identifier and version used for dispensing."
+    },
+    "replacement_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Replacement order",
+      "description": "Identify independently signed replacement within the same patient scope."
+    },
+    "destination_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Dispensing destination",
+      "description": "Authorized pharmacy endpoint or documented paper delivery route."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Receiving-system evidence",
+      "description": "Identify which action and order version the pharmacy accepted."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Clarification, discontinuation or replacement reason",
+      "description": "Preserve authorship and retain the original signed order."
+    },
+    "fulfilment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Dispense outcome",
+      "description": "Reference matched final pharmacy supply or documented completion evidence."
+    }
+  }
+}

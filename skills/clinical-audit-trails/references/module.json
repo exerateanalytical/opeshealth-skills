@@ -1,0 +1,329 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "archived",
+    "escalated"
+  ],
+  "fields": {
+    "audit_id": [
+      "id",
+      "Audit event",
+      "Immutable event identity within the facility or tenant."
+    ],
+    "actor_id": [
+      "id",
+      "Responsible identity",
+      "Authenticated staff, service or governed unknown actor when the audit policy permits."
+    ],
+    "outcome": [
+      "enum:success|denied|failure|unknown",
+      "Outcome",
+      "Result of the underlying access or operation."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Event time",
+      "Original action timestamp with offset and clock-source provenance."
+    ],
+    "correlation_id": [
+      "id",
+      "Correlation",
+      "Reference linking the protected action to its audit and delivery evidence."
+    ],
+    "checkpoint_id": [
+      "id",
+      "Integrity checkpoint",
+      "Protected signing or verification checkpoint and sequence bounds."
+    ],
+    "integrity_ok": [
+      "boolean",
+      "Integrity verified",
+      "Trusted verifier validated checkpoint, ordering and completeness according to the approved integrity design."
+    ],
+    "incident_id": [
+      "id",
+      "Audit incident",
+      "Restricted incident opened for gaps or integrity failure."
+    ],
+    "review_id": [
+      "id",
+      "Review record",
+      "Authorized review of anomalies or an approved retention decision."
+    ],
+    "export_id": [
+      "id",
+      "Evidence export",
+      "Restricted export with scope, purpose, recipient and receipt."
+    ],
+    "retention_due": [
+      "boolean",
+      "Eligible for archival",
+      "Trusted retention decision including legal hold and business requirements."
+    ]
+  },
+  "actions": [
+    [
+      "capture_event",
+      [
+        "draft"
+      ],
+      "captured",
+      "audit producer",
+      [
+        "audit_id",
+        "actor_id",
+        "occurred_at",
+        "outcome",
+        "correlation_id"
+      ]
+    ],
+    [
+      "append_event",
+      [
+        "captured"
+      ],
+      "stored",
+      "audit service",
+      [
+        "audit_id",
+        "checkpoint_id"
+      ]
+    ],
+    [
+      "spool_event",
+      [
+        "captured"
+      ],
+      "pending_append",
+      "audit producer",
+      [
+        "audit_id",
+        "correlation_id"
+      ]
+    ],
+    [
+      "flush_spool",
+      [
+        "pending_append"
+      ],
+      "stored",
+      "audit service",
+      [
+        "audit_id",
+        "checkpoint_id"
+      ]
+    ],
+    [
+      "verify_chain",
+      [
+        "stored"
+      ],
+      "verified",
+      "integrity verifier",
+      [
+        "audit_id",
+        "checkpoint_id",
+        "integrity_ok"
+      ]
+    ],
+    [
+      "flag_gap",
+      [
+        "stored",
+        "pending_append"
+      ],
+      "escalated",
+      "integrity verifier",
+      [
+        "incident_id",
+        "checkpoint_id"
+      ]
+    ],
+    [
+      "review_event",
+      [
+        "verified"
+      ],
+      "reviewed",
+      "audit reviewer",
+      [
+        "review_id"
+      ]
+    ],
+    [
+      "export_evidence",
+      [
+        "reviewed"
+      ],
+      "exported",
+      "authorized evidence custodian",
+      [
+        "review_id",
+        "export_id"
+      ]
+    ],
+    [
+      "archive_event",
+      [
+        "reviewed",
+        "exported"
+      ],
+      "archived",
+      "retention custodian",
+      [
+        "review_id",
+        "checkpoint_id",
+        "retention_due"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Delivery and integrity",
+      "integrity verifier",
+      [
+        "audit_id",
+        "occurred_at",
+        "outcome",
+        "correlation_id",
+        "checkpoint_id",
+        "integrity_ok",
+        "incident_id"
+      ],
+      [
+        "verify_chain",
+        "flag_gap"
+      ],
+      "Show expected and observed sequence, lag, clock provenance and checkpoint. Limit detail search to the authorized audit scope."
+    ],
+    [
+      "Custody and export",
+      "authorized evidence custodian",
+      [
+        "audit_id",
+        "review_id",
+        "checkpoint_id",
+        "export_id"
+      ],
+      [
+        "export_evidence"
+      ],
+      "Preview included event IDs, permitted scope, redactions and recipient. Assign a receipt and audit the export itself."
+    ],
+    [
+      "Audit review",
+      "audit reviewer",
+      [
+        "audit_id",
+        "actor_id",
+        "occurred_at",
+        "outcome",
+        "correlation_id",
+        "review_id"
+      ],
+      [
+        "review_event"
+      ],
+      "Review scoped events and clock provenance. Store review evidence separately from the immutable original and present outstanding anomalies."
+    ],
+    [
+      "Retention decision",
+      "retention custodian",
+      [
+        "audit_id",
+        "review_id",
+        "checkpoint_id",
+        "retention_due"
+      ],
+      [
+        "archive_event"
+      ],
+      "Show retention schedule, legal hold status and archive verification evidence before moving records to protected archival storage."
+    ]
+  ],
+  "handoffs": [
+    [
+      "healthcare-data-security",
+      "flag_gap",
+      "Create a restricted incident for missing or unverifiable evidence. Confirm receipt by incident ID, preserve original evidence and reconcile gaps in a separate record."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Reviewed and retained",
+      [
+        "capture_event",
+        "append_event",
+        "verify_chain",
+        "review_event",
+        "archive_event"
+      ],
+      "archived"
+    ],
+    [
+      "Offline delivery and export",
+      [
+        "capture_event",
+        "spool_event",
+        "flush_spool",
+        "verify_chain",
+        "review_event",
+        "export_evidence",
+        "archive_event"
+      ],
+      "archived"
+    ],
+    [
+      "Integrity incident escalated",
+      [
+        "capture_event",
+        "append_event",
+        "flag_gap"
+      ],
+      "escalated"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 AuditEvent, v4.0.1",
+      "https://hl7.org/fhir/R4/auditevent.html",
+      "Map event outcome, agent, source, type and implicated entities. Storage integrity, spooling and retention are local implementation choices."
+    ]
+  ],
+  "rules": [
+    "Record allowed and denied actions using minimum identifying data. Restrict clinical payloads, tokens, credentials and unbounded free text in audit events.",
+    "Use append-only controls, an independently protected verifier and gap detection. Reconciliation appends explanatory records while retaining the original sequence.",
+    "Prevent data loss on sink outage using a protected bounded spool and monitored capacity. Apply an approved downtime policy for each affected action and test it.",
+    "Archival preserves provenance, retrieval, retention and legal hold. Keep export and access to audit evidence auditable through an independently protected path."
+  ],
+  "guards": {
+    "verify_chain": [
+      [
+        "eq",
+        "integrity_ok",
+        true
+      ]
+    ],
+    "archive_event": [
+      [
+        "eq",
+        "retention_due",
+        true
+      ]
+    ]
+  },
+  "service_actions": [
+    "capture_event",
+    "append_event",
+    "spool_event",
+    "flush_spool"
+  ],
+  "entity": "AuditRecord",
+  "title": "Clinical Audit Trails",
+  "inherited_requirements": [
+    "No secrets or unnecessary clinical content",
+    "tamper evidence",
+    "access to audit logged",
+    "Append-only audit; restricted export; record failed access attempts and integrity gaps; do not allow administrators to silently erase history."
+  ]
+}

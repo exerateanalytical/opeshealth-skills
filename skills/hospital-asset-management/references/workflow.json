@@ -1,184 +1,135 @@
 {
+  "version": "2.0.0",
   "entity": "Asset",
-  "actor": "asset manager",
+  "initial_state": "unregistered",
+  "outcomes": [
+    "retired"
+  ],
   "states": [
-    "draft",
-    "register_asset",
-    "assign_location",
-    "schedule_maintenance",
-    "record_service",
-    "review_condition",
-    "retire"
+    "available",
+    "awaiting_test",
+    "out_of_service",
+    "registered",
+    "retired",
+    "unregistered"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "register_asset",
-      "action": "register asset",
-      "actor": "asset manager",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-asset-management.register_asset",
-      "permission": "hospital-asset-management.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "register_asset",
+      "from": [
+        "unregistered"
       ],
-      "policy_required": true
+      "to": "registered",
+      "role": "asset officer",
+      "required_fields": [
+        "asset_id",
+        "location_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "register_asset",
-      "to_state": "assign_location",
-      "action": "assign location",
-      "actor": "asset manager",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-asset-management.assign_location",
-      "permission": "hospital-asset-management.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "commission",
+      "from": [
+        "registered"
       ],
-      "policy_required": true
+      "to": "available",
+      "role": "biomedical engineer",
+      "required_fields": [
+        "evidence_id",
+        "available_from"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "assign_location",
-      "to_state": "schedule_maintenance",
-      "action": "schedule maintenance",
-      "actor": "asset manager",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-asset-management.schedule_maintenance",
-      "permission": "hospital-asset-management.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "relocate",
+      "from": [
+        "available"
       ],
-      "policy_required": true
+      "to": "available",
+      "role": "asset officer",
+      "required_fields": [
+        "location_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "schedule_maintenance",
-      "to_state": "record_service",
-      "action": "record service",
-      "actor": "asset manager",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-asset-management.record_service",
-      "permission": "hospital-asset-management.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "remove_from_service",
+      "from": [
+        "available",
+        "registered"
       ],
-      "policy_required": true
+      "to": "out_of_service",
+      "role": "biomedical engineer",
+      "required_fields": [
+        "reason",
+        "work_order"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "record_service",
-      "to_state": "review_condition",
-      "action": "review condition",
-      "actor": "asset manager",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-asset-management.review_condition",
-      "permission": "hospital-asset-management.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_repair",
+      "from": [
+        "out_of_service"
       ],
-      "policy_required": true
+      "to": "awaiting_test",
+      "role": "service technician",
+      "required_fields": [
+        "work_order",
+        "evidence_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "review_condition",
-      "to_state": "retire",
-      "action": "retire",
-      "actor": "asset manager",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-asset-management.retire",
-      "permission": "hospital-asset-management.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "fail_test",
+      "from": [
+        "awaiting_test"
       ],
-      "policy_required": true
+      "to": "out_of_service",
+      "role": "biomedical engineer",
+      "required_fields": [
+        "work_order",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "pass_test",
+      "from": [
+        "awaiting_test"
+      ],
+      "to": "available",
+      "role": "biomedical engineer",
+      "required_fields": [
+        "evidence_id",
+        "available_from"
+      ],
+      "guards": []
+    },
+    {
+      "action": "retire_asset",
+      "from": [
+        "out_of_service",
+        "registered",
+        "available"
+      ],
+      "to": "retired",
+      "role": "asset controller",
+      "required_fields": [
+        "reason",
+        "evidence_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Preserve serial identifiers and service history across transfers. Link preventive schedules and overdue work to the asset.",
+    "Make the unavailable flag visible to scheduling. Require an authorized release after work, with testing appropriate to that device."
+  ],
+  "inherited_requirements": [
     "Maintenance evidence retained",
     "unsafe equipment flagged",
     "disposal approved",
     "Remove unsafe equipment from clinical availability; return only after documented inspection; retain maintenance history."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "unsafe_asset",
-    "resolution": "approve_return_to_service",
-    "reporter_role": "asset manager",
-    "reviewer_role": "biomedical engineer",
-    "required_resolution_fields": [
-      "asset_id",
-      "maintenance_order_id",
-      "safety_status",
-      "test_evidence_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "register_asset",
-      "assign_location",
-      "schedule_maintenance",
-      "record_service",
-      "review_condition",
-      "retire"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Remove unsafe equipment from clinical availability; return only after documented inspection; retain maintenance history."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

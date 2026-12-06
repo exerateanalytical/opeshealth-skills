@@ -1,0 +1,276 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "reconciled",
+    "withdrawn"
+  ],
+  "fields": {
+    "coverage_id": [
+      "id",
+      "Coverage",
+      "Enrollment and effective dates used on the service date."
+    ],
+    "authorization_id": [
+      "id",
+      "Authorization",
+      "Payer reference where preauthorization is required under the plan."
+    ],
+    "claim_id": [
+      "id",
+      "Claim",
+      "Stable claim family identifier across submissions."
+    ],
+    "submission_id": [
+      "id",
+      "Submission",
+      "Distinct attempt referencing the prior submission on correction or appeal."
+    ],
+    "denial_code": [
+      "code",
+      "Denial reason",
+      "Original payer code and version in the source response."
+    ],
+    "amount": [
+      "nonnegative-decimal",
+      "Adjudicated amount",
+      "Exact amount granted by the payer."
+    ],
+    "currency": [
+      "code",
+      "Currency",
+      "ISO currency code for the adjudication or remittance."
+    ],
+    "remittance_id": [
+      "id",
+      "Remittance",
+      "Distinct payer remittance correlated with the claim and ledger."
+    ],
+    "reason": [
+      "text",
+      "Review rationale",
+      "Explanation and supporting references for an appeal or withdrawal."
+    ]
+  },
+  "actions": [
+    [
+      "verify_coverage",
+      [
+        "draft"
+      ],
+      "verified",
+      "claims officer",
+      [
+        "coverage_id"
+      ]
+    ],
+    [
+      "record_authorization",
+      [
+        "verified"
+      ],
+      "authorized",
+      "claims officer",
+      [
+        "authorization_id"
+      ]
+    ],
+    [
+      "submit_claim",
+      [
+        "verified",
+        "authorized",
+        "resubmission"
+      ],
+      "submitted",
+      "claims officer",
+      [
+        "claim_id",
+        "submission_id"
+      ]
+    ],
+    [
+      "record_denial",
+      [
+        "submitted"
+      ],
+      "denied",
+      "claims reviewer",
+      [
+        "claim_id",
+        "denial_code"
+      ]
+    ],
+    [
+      "open_appeal",
+      [
+        "denied"
+      ],
+      "resubmission",
+      "claims reviewer",
+      [
+        "claim_id",
+        "reason"
+      ]
+    ],
+    [
+      "record_award",
+      [
+        "submitted"
+      ],
+      "adjudicated",
+      "claims reviewer",
+      [
+        "claim_id",
+        "amount",
+        "currency"
+      ]
+    ],
+    [
+      "record_remittance",
+      [
+        "adjudicated"
+      ],
+      "reconciled",
+      "reconciliation officer",
+      [
+        "claim_id",
+        "remittance_id",
+        "currency"
+      ]
+    ],
+    [
+      "withdraw_claim",
+      [
+        "draft",
+        "verified",
+        "authorized",
+        "denied"
+      ],
+      "withdrawn",
+      "claims officer",
+      [
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Coverage and submission",
+      "claims officer",
+      [
+        "coverage_id",
+        "authorization_id",
+        "claim_id",
+        "submission_id",
+        "reason"
+      ],
+      [
+        "verify_coverage",
+        "record_authorization",
+        "submit_claim",
+        "withdraw_claim"
+      ],
+      "Render benefit period, payer, authorization and submission history independently. Show explicit pending status on timeout."
+    ],
+    [
+      "Denials and adjudication",
+      "claims reviewer",
+      [
+        "claim_id",
+        "denial_code",
+        "amount",
+        "currency",
+        "reason"
+      ],
+      [
+        "record_denial",
+        "open_appeal",
+        "record_award"
+      ],
+      "List denied lines, approved lines and appeal rights from the payer contract. Retain original submission on resubmission."
+    ],
+    [
+      "Remittance match",
+      "reconciliation officer",
+      [
+        "claim_id",
+        "remittance_id",
+        "currency"
+      ],
+      [
+        "record_remittance"
+      ],
+      "Display bank receipt and payer advice beside claim lines and allocate any residual to the exception queue."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hospital-billing",
+      "record_award",
+      "Billing updates payer responsibility after matching the claim version. An award leaves the cash balance unreconciled until remittance."
+    ],
+    [
+      "hospital-accounting",
+      "record_remittance",
+      "Match remittance to bank and claim once. Unmatched receipts stay in suspense with a named reconciliation owner."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Straight adjudication",
+      [
+        "verify_coverage",
+        "submit_claim",
+        "record_award",
+        "record_remittance"
+      ],
+      "reconciled"
+    ],
+    [
+      "Appeal after denial",
+      [
+        "verify_coverage",
+        "record_authorization",
+        "submit_claim",
+        "record_denial",
+        "open_appeal",
+        "submit_claim",
+        "record_award",
+        "record_remittance"
+      ],
+      "reconciled"
+    ],
+    [
+      "Withdraw unresolved denial",
+      [
+        "verify_coverage",
+        "submit_claim",
+        "record_denial",
+        "withdraw_claim"
+      ],
+      "withdrawn"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 ClaimResponse",
+      "https://hl7.org/fhir/R4/claimresponse.html",
+      "Candidate response mapping for line adjudication, errors and payment details."
+    ]
+  ],
+  "rules": [
+    "Use the actual payer contract to determine coverage dates, required authorization and appeal time limits.",
+    "Keep eligibility, authorization, adjudication and receipt of funds as distinct facts. Allocate partial awards per line and preserve uncovered patient or secondary-payer responsibility."
+  ],
+  "stable_fields": [
+    "claim_id"
+  ],
+  "entity": "Claim",
+  "title": "Health Insurance",
+  "inherited_requirements": [
+    "No fabricated eligibility",
+    "track denials and appeals",
+    "local payer contracts prevail",
+    "Track authorization separately from payment; preserve original claim and resubmission identifiers; reconcile partial adjudication and appeals."
+  ]
+}

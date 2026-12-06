@@ -1,0 +1,448 @@
+{
+  "initial": "ordered",
+  "terminal": [
+    "closed",
+    "cancelled"
+  ],
+  "fields": {
+    "order_id": [
+      "id",
+      "Laboratory order",
+      "Reference the active order and ordering encounter."
+    ],
+    "specimen_id": [
+      "id",
+      "Current specimen",
+      "Identify the physical container and its collection record."
+    ],
+    "prior_specimen_id": [
+      "id",
+      "Rejected specimen",
+      "Reference the retained rejected specimen and original accession trail."
+    ],
+    "patient_id": [
+      "id",
+      "Patient",
+      "Bind collection and accession to the order subject."
+    ],
+    "collected_at": [
+      "datetime",
+      "Collection time",
+      "Preserve actual collection time and offset separately from entry time."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Record why the specimen, result or order needs an exception."
+    ],
+    "accession_id": [
+      "id",
+      "Accession",
+      "Identifier allocated by the receiving laboratory."
+    ],
+    "result_set_id": [
+      "id",
+      "Result set",
+      "Versioned observations with analyte, system, units, method, flags and source laboratory."
+    ],
+    "report_id": [
+      "id",
+      "Report version",
+      "Immutable reporting version linked to its predecessor on amendment."
+    ],
+    "critical": [
+      "boolean",
+      "Closed-loop notification required",
+      "Derive from the laboratory's active approved reporting policy and reviewer determination."
+    ],
+    "receipt_id": [
+      "id",
+      "Delivery evidence",
+      "Record authorized recipient, report version, channel, time and acknowledgment."
+    ],
+    "recipient_id": [
+      "id",
+      "Responsible recipient",
+      "Resolve the ordering team or approved covering recipient."
+    ],
+    "release_ok": [
+      "boolean",
+      "Release checks complete",
+      "Derive from specimen identity, quality control and signer's privileges."
+    ]
+  },
+  "actions": [
+    [
+      "collect",
+      [
+        "ordered"
+      ],
+      "collected",
+      "specimen collector",
+      [
+        "order_id",
+        "specimen_id",
+        "patient_id",
+        "collected_at"
+      ]
+    ],
+    [
+      "reject",
+      [
+        "collected",
+        "accessioned"
+      ],
+      "rejected",
+      "laboratory technologist",
+      [
+        "specimen_id",
+        "reason"
+      ]
+    ],
+    [
+      "recollect",
+      [
+        "rejected"
+      ],
+      "collected",
+      "specimen collector",
+      [
+        "order_id",
+        "patient_id",
+        "prior_specimen_id",
+        "specimen_id",
+        "collected_at"
+      ]
+    ],
+    [
+      "accession",
+      [
+        "collected"
+      ],
+      "accessioned",
+      "laboratory technologist",
+      [
+        "specimen_id",
+        "accession_id",
+        "patient_id"
+      ]
+    ],
+    [
+      "record_observations",
+      [
+        "accessioned",
+        "analyzing"
+      ],
+      "analyzing",
+      "laboratory technologist",
+      [
+        "accession_id",
+        "result_set_id"
+      ]
+    ],
+    [
+      "release_routine",
+      [
+        "analyzing"
+      ],
+      "released",
+      "authorized laboratory reviewer",
+      [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok"
+      ]
+    ],
+    [
+      "release_critical",
+      [
+        "analyzing"
+      ],
+      "notification_due",
+      "authorized laboratory reviewer",
+      [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok",
+        "recipient_id"
+      ]
+    ],
+    [
+      "retry_contact",
+      [
+        "notification_due"
+      ],
+      "notification_due",
+      "results coordinator",
+      [
+        "report_id",
+        "recipient_id",
+        "reason"
+      ]
+    ],
+    [
+      "acknowledge_critical",
+      [
+        "notification_due"
+      ],
+      "released",
+      "results coordinator",
+      [
+        "report_id",
+        "receipt_id",
+        "recipient_id"
+      ]
+    ],
+    [
+      "amend_report",
+      [
+        "released",
+        "notification_due"
+      ],
+      "analyzing",
+      "authorized laboratory reviewer",
+      [
+        "report_id",
+        "result_set_id",
+        "reason"
+      ]
+    ],
+    [
+      "close",
+      [
+        "released"
+      ],
+      "closed",
+      "results coordinator",
+      [
+        "report_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "cancel",
+      [
+        "ordered",
+        "rejected"
+      ],
+      "cancelled",
+      "ordering clinician",
+      [
+        "order_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Specimen collection",
+      "specimen collector",
+      [
+        "order_id",
+        "patient_id",
+        "specimen_id",
+        "prior_specimen_id",
+        "collected_at"
+      ],
+      [
+        "collect",
+        "recollect"
+      ],
+      "Show the rejected container alongside its distinct replacement. Display positive identity verification before printing labels."
+    ],
+    [
+      "Laboratory bench",
+      "laboratory technologist",
+      [
+        "specimen_id",
+        "accession_id",
+        "patient_id",
+        "result_set_id",
+        "reason"
+      ],
+      [
+        "reject",
+        "accession",
+        "record_observations"
+      ],
+      "Separate rejected specimens from the processing queue. Preserve preliminary results between instrument updates."
+    ],
+    [
+      "Report authorization",
+      "authorized laboratory reviewer",
+      [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok",
+        "recipient_id",
+        "reason"
+      ],
+      [
+        "release_routine",
+        "release_critical",
+        "amend_report"
+      ],
+      "Compare prior and proposed versions. Make pending critical notification visible immediately after release."
+    ],
+    [
+      "Results communication",
+      "results coordinator",
+      [
+        "report_id",
+        "recipient_id",
+        "receipt_id",
+        "reason"
+      ],
+      [
+        "retry_contact",
+        "acknowledge_critical",
+        "close"
+      ],
+      "Show current owner, outstanding calls, covering recipients, timestamps and the specific version acknowledged."
+    ],
+    [
+      "Order maintenance",
+      "ordering clinician",
+      [
+        "order_id",
+        "reason"
+      ],
+      [
+        "cancel"
+      ],
+      "Show collected or released material before offering cancellation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "outpatient-encounter",
+      "release_routine",
+      "Deliver the signed result with order and report version. Reconcile failed deliveries against the results inbox."
+    ],
+    [
+      "clinical-documentation",
+      "release_critical",
+      "Create an owned communication task and record recipient acknowledgment. Reassign overdue work under laboratory policy."
+    ],
+    [
+      "clinical-documentation",
+      "amend_report",
+      "Flag the superseded version and keep it retrievable. Repeat delivery and notification for the replacement as required."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Routine result to ordering team",
+      [
+        "collect",
+        "accession",
+        "record_observations",
+        "release_routine",
+        "close"
+      ],
+      "closed"
+    ],
+    [
+      "Recollection followed by critical result acknowledgment",
+      [
+        "collect",
+        "reject",
+        "recollect",
+        "accession",
+        "record_observations",
+        "release_critical",
+        "retry_contact",
+        "acknowledge_critical",
+        "close"
+      ],
+      "closed"
+    ],
+    [
+      "Correct a released version",
+      [
+        "collect",
+        "accession",
+        "record_observations",
+        "release_routine",
+        "amend_report",
+        "release_critical",
+        "acknowledge_critical",
+        "close"
+      ],
+      "closed"
+    ],
+    [
+      "Cancelled order",
+      [
+        "cancel"
+      ],
+      "cancelled"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Specimen",
+      "https://hl7.org/fhir/R4/specimen.html",
+      "Specimen identification, collection and usability."
+    ],
+    [
+      "HL7 FHIR R4 DiagnosticReport",
+      "https://hl7.org/fhir/R4/diagnosticreport.html",
+      "Report release status, referenced result observations, subject and order."
+    ]
+  ],
+  "rules": [
+    "Preserve each rejected specimen and its reason. A replacement receives a new identity and collection time.",
+    "Validate units, method, reportable ranges and critical-result rules against the laboratory's approved version. Failed quality control prevents affected analytes from release.",
+    "Track outstanding critical communications by report version even while an amendment is being prepared. A transport receipt alone cannot close this task.",
+    "Treat this chart as one report episode. A correction to a closed episode starts a linked amendment episode retaining the original signature, notifications and result values."
+  ],
+  "guards": {
+    "recollect": [
+      [
+        "different",
+        "specimen_id",
+        "prior_specimen_id"
+      ]
+    ],
+    "release_routine": [
+      [
+        "eq",
+        "critical",
+        false
+      ],
+      [
+        "eq",
+        "release_ok",
+        true
+      ]
+    ],
+    "release_critical": [
+      [
+        "eq",
+        "critical",
+        true
+      ],
+      [
+        "eq",
+        "release_ok",
+        true
+      ]
+    ]
+  },
+  "stable_fields": [
+    "order_id",
+    "patient_id"
+  ],
+  "entity": "LabOrder",
+  "title": "Laboratory Information System",
+  "inherited_requirements": [
+    "Specimen mismatch quarantine",
+    "critical result acknowledgment",
+    "corrections versioned",
+    "Never reuse rejected specimen identity; release verified results only; corrected results retain prior version and notify recipients; track critical-result acknowledgment."
+  ]
+}

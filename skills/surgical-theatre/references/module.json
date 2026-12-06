@@ -1,0 +1,369 @@
+{
+  "initial": "requested",
+  "terminal": [
+    "cancelled",
+    "recovered"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "policy_id": [
+      "id",
+      "Approved policy version",
+      "Published, locally approved, in-scope policy version in force for this event."
+    ],
+    "review_id": [
+      "id",
+      "Review record",
+      "Signed decision record citing the evidence reviewed, responsible professional and issue version."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "case_id": [
+      "id",
+      "Theatre case",
+      "Scheduled or urgent case for one patient and responsible service."
+    ],
+    "verification_id": [
+      "id",
+      "Pre-procedure verification",
+      "Attributed verification of patient, planned procedure, site and consent evidence or the applicable documented emergency authority."
+    ],
+    "timeout_id": [
+      "id",
+      "Team time-out",
+      "Team-confirmed, contemporaneous checkpoint tied to the case, site and procedure."
+    ],
+    "signout_id": [
+      "id",
+      "Theatre sign-out",
+      "Completed local checklist record, including identified count or specimen discrepancies and assigned follow-up."
+    ],
+    "procedure_id": [
+      "id",
+      "Procedure record",
+      "Procedure actually performed, team, time, site, outcome and deviations."
+    ],
+    "discrepancy_id": [
+      "id",
+      "Safety discrepancy",
+      "Named unresolved discrepancy recorded with its source and responsible reviewer."
+    ]
+  },
+  "actions": [
+    [
+      "schedule_case",
+      [
+        "requested"
+      ],
+      "listed",
+      "theatre coordinator",
+      [
+        "case_id"
+      ]
+    ],
+    [
+      "start_urgent_case",
+      [
+        "requested"
+      ],
+      "verifying",
+      "theatre coordinator",
+      [
+        "case_id"
+      ]
+    ],
+    [
+      "receive_case",
+      [
+        "listed"
+      ],
+      "verifying",
+      "theatre nurse",
+      [
+        "case_id",
+        "patient_id"
+      ]
+    ],
+    [
+      "hold_case",
+      [
+        "verifying",
+        "checked"
+      ],
+      "on_hold",
+      "theatre nurse",
+      [
+        "discrepancy_id",
+        "reason"
+      ]
+    ],
+    [
+      "resolve_hold",
+      [
+        "on_hold"
+      ],
+      "verifying",
+      "responsible surgeon",
+      [
+        "review_id",
+        "discrepancy_id"
+      ]
+    ],
+    [
+      "confirm_sign_in",
+      [
+        "verifying"
+      ],
+      "checked",
+      "theatre nurse",
+      [
+        "policy_id",
+        "verification_id"
+      ]
+    ],
+    [
+      "complete_time_out",
+      [
+        "checked"
+      ],
+      "ready",
+      "responsible surgeon",
+      [
+        "timeout_id"
+      ]
+    ],
+    [
+      "reopen_verification",
+      [
+        "ready"
+      ],
+      "verifying",
+      "responsible surgeon",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "record_procedure",
+      [
+        "ready"
+      ],
+      "operated",
+      "responsible surgeon",
+      [
+        "procedure_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_sign_out",
+      [
+        "operated"
+      ],
+      "recovery_pending",
+      "theatre nurse",
+      [
+        "signout_id",
+        "handover_id"
+      ]
+    ],
+    [
+      "accept_recovery",
+      [
+        "recovery_pending"
+      ],
+      "recovered",
+      "recovery nurse",
+      [
+        "receipt_id",
+        "handover_id"
+      ]
+    ],
+    [
+      "cancel_case",
+      [
+        "requested",
+        "listed",
+        "verifying",
+        "on_hold",
+        "checked",
+        "ready"
+      ],
+      "cancelled",
+      "responsible surgeon",
+      [
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Theatre list",
+      "theatre coordinator",
+      [
+        "case_id"
+      ],
+      [
+        "schedule_case",
+        "start_urgent_case"
+      ],
+      "Show planned site, location and verified patient context; distinguish urgent unlisted cases from scheduled cases."
+    ],
+    [
+      "Team checklist",
+      "theatre nurse",
+      [
+        "case_id",
+        "patient_id",
+        "policy_id",
+        "verification_id",
+        "discrepancy_id",
+        "reason",
+        "signout_id",
+        "handover_id",
+        "encounter_id"
+      ],
+      [
+        "receive_case",
+        "hold_case",
+        "confirm_sign_in",
+        "record_sign_out"
+      ],
+      "Show sign-in, time-out and sign-out as separate checkpoints. Display the unresolved discrepancy to the full authorized team. Never preselect a completed check."
+    ],
+    [
+      "Procedure verification",
+      "responsible surgeon",
+      [
+        "review_id",
+        "discrepancy_id",
+        "timeout_id",
+        "reason",
+        "procedure_id",
+        "occurred_at"
+      ],
+      [
+        "resolve_hold",
+        "complete_time_out",
+        "reopen_verification",
+        "record_procedure",
+        "cancel_case"
+      ],
+      "Require fresh verification after a material discrepancy or team/site change. Record actual procedure and times even when they differ from the schedule."
+    ],
+    [
+      "Recovery receipt",
+      "recovery nurse",
+      [
+        "handover_id",
+        "receipt_id"
+      ],
+      [
+        "accept_recovery"
+      ],
+      "Display postoperative instructions, specimen disposition, counts and outstanding actions with named owners for handover."
+    ]
+  ],
+  "handoffs": [
+    [
+      "nursing-workflows",
+      "record_sign_out",
+      "Assign postoperative tasks with accountable receiving team. Reconcile count or specimen discrepancy tasks independently from patient handover."
+    ],
+    [
+      "inpatient-management",
+      "accept_recovery",
+      "Update care ownership after actual transfer to recovery. Keep the clinical episode open if onward bed movement is pending."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Safety hold resolved",
+      [
+        "schedule_case",
+        "receive_case",
+        "hold_case",
+        "resolve_hold",
+        "confirm_sign_in",
+        "complete_time_out",
+        "record_procedure",
+        "record_sign_out",
+        "accept_recovery"
+      ],
+      "recovered"
+    ],
+    [
+      "Urgent case still verified",
+      [
+        "start_urgent_case",
+        "confirm_sign_in",
+        "complete_time_out",
+        "record_procedure",
+        "record_sign_out",
+        "accept_recovery"
+      ],
+      "recovered"
+    ],
+    [
+      "Cancelled after review",
+      [
+        "start_urgent_case",
+        "hold_case",
+        "cancel_case"
+      ],
+      "cancelled"
+    ]
+  ],
+  "sources": [
+    [
+      "WHO Surgical Safety Checklist implementation resources",
+      "https://www.who.int/teams/integrated-health-services/patient-safety/research/safe-surgery/tool-and-resources",
+      "Supports local adaptation of sign-in, time-out and sign-out."
+    ],
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ]
+  ],
+  "rules": [
+    "Check patient, site, procedure and consent under the facility-approved theatre policy. Record evidence and authorized exception separately; an urgency flag alone supplies no consent.",
+    "Document counts, specimens, equipment concerns and clinical follow-up at sign-out. A receiving signature does not close related safety incidents.",
+    "When the checklist system is offline, preserve actual care and contemporaneous paper evidence. Reconcile later without backdating an electronic attestation."
+  ],
+  "entity": "ProcedureCase",
+  "title": "Surgical Theatre",
+  "inherited_requirements": [
+    "Approved surgical checklist",
+    "no false completion",
+    "site discrepancy blocks routine progression",
+    "Stop affected routine procedure until identity, site and consent discrepancy resolved; emergency policy requires documented authorized exception."
+  ]
+}

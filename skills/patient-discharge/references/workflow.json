@@ -1,184 +1,239 @@
 {
+  "version": "2.0.0",
   "entity": "DischargeSummary",
-  "actor": "discharging clinician",
+  "initial_state": "in_care",
+  "outcomes": [
+    "departed",
+    "unplanned_departure",
+    "transferred",
+    "death_recorded"
+  ],
   "states": [
-    "draft",
-    "review_readiness",
-    "reconcile_medicines",
-    "document_summary",
-    "arrange_follow_up",
-    "sign",
-    "release_bed"
+    "authorized",
+    "briefed",
+    "death_recorded",
+    "departed",
+    "in_care",
+    "medicines_reviewed",
+    "plan_ready",
+    "post_death_care",
+    "preparing",
+    "transfer_pending",
+    "transferred",
+    "unplanned_departure"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "review_readiness",
-      "action": "review readiness",
-      "actor": "discharging clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-discharge.review_readiness",
-      "permission": "patient-discharge.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "propose_discharge",
+      "from": [
+        "in_care"
       ],
-      "policy_required": true
+      "to": "preparing",
+      "role": "responsible clinician",
+      "required_fields": [
+        "readiness_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "review_readiness",
-      "to_state": "reconcile_medicines",
-      "action": "reconcile medicines",
-      "actor": "discharging clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-discharge.reconcile_medicines",
-      "permission": "patient-discharge.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reconcile_medication_list",
+      "from": [
+        "preparing"
       ],
-      "policy_required": true
+      "to": "medicines_reviewed",
+      "role": "reconciling clinician",
+      "required_fields": [
+        "med_review_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "reconcile_medicines",
-      "to_state": "document_summary",
-      "action": "document summary",
-      "actor": "discharging clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-discharge.document_summary",
-      "permission": "patient-discharge.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "coordinate_followup",
+      "from": [
+        "medicines_reviewed"
       ],
-      "policy_required": true
+      "to": "plan_ready",
+      "role": "discharge coordinator",
+      "required_fields": [
+        "followup_id",
+        "owner_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "document_summary",
-      "to_state": "arrange_follow_up",
-      "action": "arrange follow-up",
-      "actor": "discharging clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-discharge.arrange_follow_up",
-      "permission": "patient-discharge.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "withdraw_readiness",
+      "from": [
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready"
       ],
-      "policy_required": true
+      "to": "in_care",
+      "role": "responsible clinician",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "arrange_follow_up",
-      "to_state": "sign",
-      "action": "sign",
-      "actor": "discharging clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-discharge.sign",
-      "permission": "patient-discharge.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "authorize_discharge",
+      "from": [
+        "plan_ready"
       ],
-      "policy_required": true
+      "to": "authorized",
+      "role": "responsible clinician",
+      "required_fields": [
+        "summary_id",
+        "readiness_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "sign",
-      "to_state": "release_bed",
-      "action": "release bed",
-      "actor": "discharging clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "patient-discharge.release_bed",
-      "permission": "patient-discharge.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "document_instructions",
+      "from": [
+        "authorized"
       ],
-      "policy_required": true
+      "to": "briefed",
+      "role": "ward nurse",
+      "required_fields": [
+        "instructions_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_departure",
+      "from": [
+        "briefed"
+      ],
+      "to": "departed",
+      "role": "ward nurse",
+      "required_fields": [
+        "departure_id",
+        "occurred_at"
+      ],
+      "guards": []
+    },
+    {
+      "action": "document_unplanned_departure",
+      "from": [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed"
+      ],
+      "to": "unplanned_departure",
+      "role": "ward nurse",
+      "required_fields": [
+        "departure_id",
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "switch_to_transfer",
+      "from": [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed"
+      ],
+      "to": "transfer_pending",
+      "role": "responsible clinician",
+      "required_fields": [
+        "transfer_order_id",
+        "handover_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "resume_inpatient_care",
+      "from": [
+        "transfer_pending"
+      ],
+      "to": "in_care",
+      "role": "responsible clinician",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "accept_transfer",
+      "from": [
+        "transfer_pending"
+      ],
+      "to": "transferred",
+      "role": "receiving clinician",
+      "required_fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "verify_death",
+      "from": [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed",
+        "transfer_pending"
+      ],
+      "to": "post_death_care",
+      "role": "responsible clinician",
+      "required_fields": [
+        "verification_id",
+        "occurred_at"
+      ],
+      "guards": []
+    },
+    {
+      "action": "record_post_death_handover",
+      "from": [
+        "post_death_care"
+      ],
+      "to": "death_recorded",
+      "role": "custody handover officer",
+      "required_fields": [
+        "mortuary_handover_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "withdraw_signed_discharge",
+      "from": [
+        "authorized",
+        "briefed"
+      ],
+      "to": "in_care",
+      "role": "responsible clinician",
+      "required_fields": [
+        "summary_id",
+        "withdrawal_id",
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "A signed summary, physical departure, financial settlement and bed turnover represent independent facts with separate owners. Settlement cannot fabricate or delay a clinical disposition.",
+    "Reconcile actual medicine instructions and follow-up owner using locally approved content. Keep pending results tasks active after the visit closes.",
+    "Handle unplanned departure, refusal or inability to receive instructions and transfer distinctly.",
+    "Use a locally authorized verifying professional. Recording a verified death, certification of cause, custody transfer, notifications and physical bed release are distinct responsibilities. Never infer death from inactivity or an absent patient.",
+    "After authorization, a readiness change emits a signed withdrawal for clinical documentation and ADT. A drafted readiness change is local. Confirm the withdrawal references the current signed version before distributing it."
+  ],
+  "inherited_requirements": [
     "Clinical authorization required",
     "financial dispute separate",
     "patient instructions recorded",
     "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "readiness_withdrawn",
-    "resolution": "review_discharge",
-    "reporter_role": "discharging clinician",
-    "reviewer_role": "responsible clinician",
-    "required_resolution_fields": [
-      "admission_id",
-      "summary_id",
-      "reason",
-      "followup_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "review_readiness",
-      "reconcile_medicines",
-      "document_summary",
-      "arrange_follow_up",
-      "sign",
-      "release_bed"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

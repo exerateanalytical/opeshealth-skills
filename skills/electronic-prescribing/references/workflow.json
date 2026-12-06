@@ -1,185 +1,215 @@
 {
+  "version": "2.0.0",
   "entity": "Prescription",
-  "actor": "prescriber",
+  "initial_state": "draft",
+  "outcomes": [
+    "fulfilled",
+    "withdrawn",
+    "superseded"
+  ],
   "states": [
+    "active",
     "draft",
-    "review_allergies_and_current_medicines",
-    "select_formulary_item",
-    "enter_dose_route_frequency",
-    "review_alerts",
-    "sign",
-    "transmit"
+    "fulfilled",
+    "needs_review",
+    "pending_delivery",
+    "reviewed",
+    "signed",
+    "specified",
+    "superseded",
+    "withdrawal_pending",
+    "withdrawn"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "review_allergies_and_current_medicines",
-      "action": "review allergies and current medicines",
-      "actor": "prescriber",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "electronic-prescribing.review_allergies_and_current_medicines",
-      "permission": "electronic-prescribing.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "draft_regimen",
+      "from": [
+        "draft",
+        "needs_review"
       ],
-      "policy_required": true
+      "to": "specified",
+      "role": "prescriber",
+      "required_fields": [
+        "patient_id",
+        "medication_code",
+        "regimen_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "review_allergies_and_current_medicines",
-      "to_state": "select_formulary_item",
-      "action": "select formulary item",
-      "actor": "prescriber",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "electronic-prescribing.select_formulary_item",
-      "permission": "electronic-prescribing.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "flag_review",
+      "from": [
+        "specified"
       ],
-      "policy_required": true
+      "to": "needs_review",
+      "role": "medication reviewer",
+      "required_fields": [
+        "patient_id",
+        "review_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "select_formulary_item",
-      "to_state": "enter_dose_route_frequency",
-      "action": "enter dose route frequency",
-      "actor": "prescriber",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "electronic-prescribing.enter_dose_route_frequency",
-      "permission": "electronic-prescribing.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "clear_review",
+      "from": [
+        "specified",
+        "needs_review"
       ],
-      "policy_required": true
+      "to": "reviewed",
+      "role": "medication reviewer",
+      "required_fields": [
+        "patient_id",
+        "regimen_id",
+        "review_id",
+        "cleared"
+      ],
+      "guards": [
+        [
+          "eq",
+          "cleared",
+          true
+        ]
+      ]
     },
     {
-      "id": "T04",
-      "from_state": "enter_dose_route_frequency",
-      "to_state": "review_alerts",
-      "action": "review alerts",
-      "actor": "prescriber",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "electronic-prescribing.review_alerts",
-      "permission": "electronic-prescribing.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
-      ],
-      "policy_required": true
-    },
-    {
-      "id": "T05",
-      "from_state": "review_alerts",
-      "to_state": "sign",
       "action": "sign",
-      "actor": "prescriber",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "electronic-prescribing.sign",
-      "permission": "electronic-prescribing.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "from": [
+        "reviewed"
       ],
-      "policy_required": true
+      "to": "signed",
+      "role": "prescriber",
+      "required_fields": [
+        "patient_id",
+        "order_id",
+        "regimen_id",
+        "review_id",
+        "cleared"
+      ],
+      "guards": [
+        [
+          "eq",
+          "cleared",
+          true
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "sign",
-      "to_state": "transmit",
       "action": "transmit",
-      "actor": "prescriber",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "electronic-prescribing.transmit",
-      "permission": "electronic-prescribing.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "from": [
+        "signed",
+        "pending_delivery"
       ],
-      "policy_required": true
+      "to": "pending_delivery",
+      "role": "prescription service",
+      "required_fields": [
+        "order_id",
+        "destination_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_delivery",
+      "from": [
+        "pending_delivery"
+      ],
+      "to": "active",
+      "role": "prescription service",
+      "required_fields": [
+        "order_id",
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "request_withdrawal",
+      "from": [
+        "signed",
+        "pending_delivery",
+        "active"
+      ],
+      "to": "withdrawal_pending",
+      "role": "prescriber",
+      "required_fields": [
+        "order_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_withdrawal",
+      "from": [
+        "withdrawal_pending"
+      ],
+      "to": "withdrawn",
+      "role": "prescription service",
+      "required_fields": [
+        "order_id",
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_replacement",
+      "from": [
+        "withdrawal_pending"
+      ],
+      "to": "superseded",
+      "role": "prescription service",
+      "required_fields": [
+        "order_id",
+        "replacement_id",
+        "receipt_id"
+      ],
+      "guards": [
+        [
+          "different",
+          "order_id",
+          "replacement_id"
+        ]
+      ]
+    },
+    {
+      "action": "reconcile_completed",
+      "from": [
+        "active"
+      ],
+      "to": "fulfilled",
+      "role": "pharmacist",
+      "required_fields": [
+        "order_id",
+        "fulfilment_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "discard_draft",
+      "from": [
+        "draft",
+        "specified",
+        "needs_review",
+        "reviewed"
+      ],
+      "to": "withdrawn",
+      "role": "prescriber",
+      "required_fields": [
+        "patient_id",
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Source the regimen and terminology from the approved local formulary. Support explicit unknown allergy information and document safety decisions without inventing defaults.",
+    "Invalidate stale safety reviews when regimen, patient context or material allergy data changes. Validate signer scope and review version transactionally at signing.",
+    "Replacement requires a distinct signed order. Reconcile cancellation and original supplies before presenting final status. A pharmacy acceptance does not indicate dispensing or administration.",
+    "For untransmitted signed orders, withdrawal confirmation records verified absence of downstream delivery. For transmitted versions require receipt by the destination or documented reconciliation."
+  ],
+  "inherited_requirements": [
     "No AI-generated dose defaults",
     "units explicit",
     "cancel and replace signed order",
     "Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "safety_alert",
-    "resolution": "review_prescription_alert",
-    "reporter_role": "prescriber",
-    "reviewer_role": "prescriber",
-    "required_resolution_fields": [
-      "order_id",
-      "medication_code",
-      "alert_id",
-      "review_reason",
-      "formulary_version"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "review_allergies_and_current_medicines",
-      "select_formulary_item",
-      "enter_dose_route_frequency",
-      "review_alerts",
-      "sign",
-      "transmit"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

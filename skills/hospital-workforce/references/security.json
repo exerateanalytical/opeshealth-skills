@@ -1,92 +1,84 @@
 {
-  "primary_role": "HR officer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-workforce.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-workforce.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-workforce.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-workforce.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "register staff",
-      "permission": "hospital-workforce.t01",
-      "role": "HR officer"
-    },
-    {
-      "action": "verify credentials",
-      "permission": "hospital-workforce.t02",
-      "role": "HR officer"
-    },
-    {
-      "action": "assign role",
-      "permission": "hospital-workforce.t03",
-      "role": "HR officer"
-    },
-    {
-      "action": "schedule shift",
-      "permission": "hospital-workforce.t04",
-      "role": "HR officer"
-    },
-    {
-      "action": "record attendance",
-      "permission": "hospital-workforce.t05",
-      "role": "HR officer"
-    },
-    {
-      "action": "review exceptions",
-      "permission": "hospital-workforce.t06",
-      "role": "HR officer"
-    },
-    {
-      "action": "credential_expired",
-      "permission": "hospital-workforce.report_exception",
-      "role": "HR officer"
-    },
-    {
-      "action": "verify_renewal",
-      "permission": "hospital-workforce.resolve_exception",
-      "role": "credentialing officer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "HR officer",
+    "credentialing officer",
+    "privilege approver",
+    "scheduler"
+  ],
+  "permissions": [
+    {
+      "action": "onboard",
+      "permission": "hospital-workforce.onboard",
+      "role": "HR officer"
+    },
+    {
+      "action": "verify_credential",
+      "permission": "hospital-workforce.verify_credential",
+      "role": "credentialing officer"
+    },
+    {
+      "action": "authorize_role",
+      "permission": "hospital-workforce.authorize_role",
+      "role": "privilege approver"
+    },
+    {
+      "action": "assign_shift",
+      "permission": "hospital-workforce.assign_shift",
+      "role": "scheduler"
+    },
+    {
+      "action": "complete_shift",
+      "permission": "hospital-workforce.complete_shift",
+      "role": "scheduler"
+    },
+    {
+      "action": "suspend_privilege",
+      "permission": "hospital-workforce.suspend_privilege",
+      "role": "credentialing officer"
+    },
+    {
+      "action": "assign_cover",
+      "permission": "hospital-workforce.assign_cover",
+      "role": "scheduler"
+    },
+    {
+      "action": "end_assignment",
+      "permission": "hospital-workforce.end_assignment",
+      "role": "HR officer"
+    }
+  ],
+  "independent_of": {
+    "authorize_role": [
+      "verify_credential"
+    ]
+  },
+  "actor_fields": {},
+  "stable_fields": [
+    "staff_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

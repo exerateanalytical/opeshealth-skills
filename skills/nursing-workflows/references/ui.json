@@ -1,154 +1,583 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "nurse sees authorized pending NursingTask records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive assignment",
-      "purpose": "Perform receive assignment on NursingTask",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify patient",
-      "purpose": "Perform verify patient on NursingTask",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review care plan",
-      "purpose": "Perform review care plan on NursingTask",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record observations",
-      "purpose": "Perform record observations on NursingTask",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "complete task",
-      "purpose": "Perform complete task on NursingTask",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "handover",
-      "purpose": "Perform handover on NursingTask",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Do not mark omitted work complete; record reason and handover unresolved tasks; escalate concerning observations under approved policy.",
+      "title": "My ward tasks",
+      "role": "assigned nurse",
       "fields": [
         "task_id",
         "assignment_id",
-        "omission_reason",
-        "escalation_time"
+        "patient_id",
+        "encounter_id",
+        "observation_id",
+        "care_record_id",
+        "occurred_at",
+        "omission_code",
+        "reason",
+        "owner_id",
+        "handover_id",
+        "escalation_id"
       ],
       "actions": [
-        "task_omitted",
-        "review_omission"
+        "accept_task",
+        "verify_context",
+        "record_observation",
+        "report_concern",
+        "review_task",
+        "complete_task",
+        "document_omission",
+        "offer_handover",
+        "offer_concern_handover",
+        "offer_reassessment_handover"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Separate confirmed completion, overdue and unrecorded tasks. Display patient context at the point of recording and retain missing or declined observations."
+    },
+    {
+      "title": "Escalation inbox",
+      "role": "responsible clinician",
+      "fields": [
+        "escalation_id",
+        "receipt_id",
+        "task_id",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "acknowledge_concern",
+        "withdraw_ordered_task"
+      ],
+      "interaction": "Show original observations, times and assigned nurse. Acknowledgement records receipt; document the follow-up plan separately."
+    },
+    {
+      "title": "Shift handover",
+      "role": "receiving nurse",
+      "fields": [
+        "handover_id",
+        "receipt_id",
+        "assignment_id",
+        "reason",
+        "escalation_id",
+        "owner_id"
+      ],
+      "actions": [
+        "accept_handover",
+        "decline_handover",
+        "accept_concern_handover",
+        "decline_concern_handover",
+        "accept_reassessment_handover",
+        "decline_reassessment_handover"
+      ],
+      "interaction": "Show unresolved tasks and their original due time. Record named receiver and fallback owner if handover is declined."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "task_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_context",
+        "review_task"
+      ]
     },
-    {
-      "key": "assignment_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_context",
+        "review_task"
+      ]
     },
-    {
-      "key": "omission_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "observation_id": {
+      "label": "Observation",
+      "definition": "Time-stamped observation with source, units if quantitative, assessment context and status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_observation"
+      ]
     },
-    {
-      "key": "escalation_time",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "document_omission",
+        "decline_handover",
+        "withdraw_ordered_task",
+        "decline_concern_handover",
+        "decline_reassessment_handover"
+      ]
+    },
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "offer_handover",
+        "offer_concern_handover",
+        "offer_reassessment_handover"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "acknowledge_concern",
+        "accept_handover",
+        "accept_concern_handover",
+        "accept_reassessment_handover"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "complete_task",
+        "document_omission"
+      ]
+    },
+    "owner_id": {
+      "label": "Follow-up owner",
+      "definition": "Identifiable person or accepted team responsible for the outstanding follow-up.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "document_omission",
+        "accept_concern_handover",
+        "accept_reassessment_handover"
+      ]
+    },
+    "task_id": {
+      "label": "Nursing task",
+      "definition": "Patient-specific nursing instruction with current order status and permitted profession.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_task",
+        "review_task",
+        "withdraw_ordered_task"
+      ]
+    },
+    "assignment_id": {
+      "label": "Nursing assignment",
+      "definition": "Current active nurse/ward/task authorization.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_task",
+        "accept_handover",
+        "accept_concern_handover",
+        "accept_reassessment_handover"
+      ]
+    },
+    "care_record_id": {
+      "label": "Care performed",
+      "definition": "Signed contemporaneous record of what was performed and when.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "complete_task"
+      ]
+    },
+    "omission_code": {
+      "label": "Reason category",
+      "definition": "Locally mapped category for a confirmed non-performance, distinct from unknown status.",
+      "type": "enum:refused|held|unavailable|missed|other",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "refused",
+          "held",
+          "unavailable",
+          "missed",
+          "other"
+        ]
+      },
+      "required_by": [
+        "document_omission"
+      ]
+    },
+    "escalation_id": {
+      "label": "Escalation",
+      "definition": "Persistent escalation addressed to a responsible clinician and associated with the task and observation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "report_concern",
+        "offer_concern_handover",
+        "accept_concern_handover",
+        "decline_concern_handover",
+        "offer_reassessment_handover",
+        "accept_reassessment_handover",
+        "decline_reassessment_handover"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "accept_task",
+      "role": "assigned nurse",
+      "required": [
+        "task_id",
+        "assignment_id"
+      ],
+      "available_from": [
+        "available"
+      ],
+      "result_state": "assigned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_context",
+      "role": "assigned nurse",
+      "required": [
+        "patient_id",
+        "encounter_id"
+      ],
+      "available_from": [
+        "assigned"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_observation",
+      "role": "assigned nurse",
+      "required": [
+        "observation_id"
+      ],
+      "available_from": [
+        "ready"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "report_concern",
+      "role": "assigned nurse",
+      "required": [
+        "escalation_id"
+      ],
+      "available_from": [
+        "assigned",
+        "ready"
+      ],
+      "result_state": "attention",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "acknowledge_concern",
+      "role": "responsible clinician",
+      "required": [
+        "receipt_id"
+      ],
+      "available_from": [
+        "attention"
+      ],
+      "result_state": "reassessment_due",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_task",
+      "role": "assigned nurse",
+      "required": [
+        "task_id",
+        "patient_id",
+        "encounter_id"
+      ],
+      "available_from": [
+        "reassessment_due"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "complete_task",
+      "role": "assigned nurse",
+      "required": [
+        "care_record_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "ready"
+      ],
+      "result_state": "performed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "document_omission",
+      "role": "assigned nurse",
+      "required": [
+        "omission_code",
+        "reason",
+        "occurred_at",
+        "owner_id"
+      ],
+      "available_from": [
+        "assigned",
+        "ready",
+        "attention",
+        "reassessment_due"
+      ],
+      "result_state": "omitted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "offer_handover",
+      "role": "assigned nurse",
+      "required": [
+        "handover_id"
+      ],
+      "available_from": [
+        "assigned",
+        "ready"
+      ],
+      "result_state": "handover_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_handover",
+      "role": "receiving nurse",
+      "required": [
+        "receipt_id",
+        "assignment_id"
+      ],
+      "available_from": [
+        "handover_pending"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "decline_handover",
+      "role": "receiving nurse",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "handover_pending"
+      ],
+      "result_state": "assigned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw_ordered_task",
+      "role": "responsible clinician",
+      "required": [
+        "task_id",
+        "reason"
+      ],
+      "available_from": [
+        "available",
+        "assigned",
+        "ready"
+      ],
+      "result_state": "withdrawn",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "offer_concern_handover",
+      "role": "assigned nurse",
+      "required": [
+        "handover_id",
+        "escalation_id"
+      ],
+      "available_from": [
+        "attention"
+      ],
+      "result_state": "concern_handover_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_concern_handover",
+      "role": "receiving nurse",
+      "required": [
+        "receipt_id",
+        "assignment_id",
+        "escalation_id",
+        "owner_id"
+      ],
+      "available_from": [
+        "concern_handover_pending"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "decline_concern_handover",
+      "role": "receiving nurse",
+      "required": [
+        "reason",
+        "escalation_id"
+      ],
+      "available_from": [
+        "concern_handover_pending"
+      ],
+      "result_state": "attention",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "offer_reassessment_handover",
+      "role": "assigned nurse",
+      "required": [
+        "handover_id",
+        "escalation_id"
+      ],
+      "available_from": [
+        "reassessment_due"
+      ],
+      "result_state": "reassessment_handover_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_reassessment_handover",
+      "role": "receiving nurse",
+      "required": [
+        "receipt_id",
+        "assignment_id",
+        "escalation_id",
+        "owner_id"
+      ],
+      "available_from": [
+        "reassessment_handover_pending"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "decline_reassessment_handover",
+      "role": "receiving nurse",
+      "required": [
+        "reason",
+        "escalation_id"
+      ],
+      "available_from": [
+        "reassessment_handover_pending"
+      ],
+      "result_state": "reassessment_due",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,96 +1,52 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "HR officer sees authorized pending StaffAssignment records",
+      "title": "Credential review",
+      "role": "credentialing officer",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
+        "staff_id",
+        "credential_id",
+        "expiry",
+        "reason"
+      ],
+      "actions": [
+        "verify_credential",
+        "suspend_privilege"
+      ],
+      "interaction": "Show the issuer, verification date, expiry and all affected assignments. Suspension immediately shows downstream reconciliation status."
     },
     {
-      "name": "detail",
-      "purpose": "review record and timeline",
+      "title": "Staff roster",
+      "role": "scheduler",
       "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
+        "shift_id",
+        "staff_id",
+        "replacement_id"
+      ],
+      "actions": [
+        "assign_shift",
+        "complete_shift",
+        "assign_cover"
+      ],
+      "interaction": "Surface coverage gaps by shift and identify a qualified replacement. Keep historic authorship attached to the original worker."
     },
     {
-      "name": "register staff",
-      "purpose": "Perform register staff on StaffAssignment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
+      "title": "Employee lifecycle",
+      "role": "HR officer",
+      "fields": [
+        "staff_id",
+        "reason"
+      ],
+      "actions": [
+        "onboard",
+        "end_assignment"
+      ],
+      "interaction": "Display overlapping assignments, end dates and handovers. Ending an assignment retains authored records."
     },
     {
-      "name": "verify credentials",
-      "purpose": "Perform verify credentials on StaffAssignment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "assign role",
-      "purpose": "Perform assign role on StaffAssignment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "schedule shift",
-      "purpose": "Perform schedule shift on StaffAssignment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record attendance",
-      "purpose": "Perform record attendance on StaffAssignment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review exceptions",
-      "purpose": "Perform review exceptions on StaffAssignment",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Disable expired privileged clinical assignments; preserve historical authorship; separate credential verification from access approval.",
+      "title": "Clinical privilege authorization",
+      "role": "privilege approver",
       "fields": [
         "staff_id",
         "credential_id",
@@ -98,57 +54,257 @@
         "role_id"
       ],
       "actions": [
-        "credential_expired",
-        "verify_renewal"
+        "authorize_role"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
-      ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "interaction": "Show verified scope and dates. Present clinical privileges separately from generic staff access."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "staff_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "staff_id": {
+      "label": "Staff record",
+      "definition": "Unique employee or practitioner reference in the facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "onboard"
+      ]
     },
-    {
-      "key": "credential_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "credential_id": {
+      "label": "Professional credential",
+      "definition": "Issuer and verified professional registration evidence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_credential"
+      ]
     },
-    {
-      "key": "expiry",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "expiry": {
+      "label": "Credential expiry",
+      "definition": "Last eligible date according to the verified issuer and timezone policy.",
+      "type": "date",
+      "constraints": {
+        "type": "string",
+        "format": "date",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(?![\\s\\S])"
+      },
+      "required_by": [
+        "verify_credential"
+      ]
     },
-    {
-      "key": "role_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "role_id": {
+      "label": "Scoped assignment",
+      "definition": "Approved privilege bundle for this facility and period.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_role"
+      ]
+    },
+    "shift_id": {
+      "label": "Shift",
+      "definition": "Rota entry with location and coverage interval.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assign_shift",
+        "complete_shift",
+        "assign_cover"
+      ]
+    },
+    "replacement_id": {
+      "label": "Replacement worker",
+      "definition": "Credentialed incoming staff reference.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "assign_cover"
+      ]
+    },
+    "reason": {
+      "label": "Assignment change reason",
+      "definition": "Expiry, suspension, leave or separation rationale.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "suspend_privilege",
+        "end_assignment"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "onboard",
+      "role": "HR officer",
+      "required": [
+        "staff_id"
+      ],
+      "available_from": [
+        "candidate"
+      ],
+      "result_state": "awaiting_verification",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_credential",
+      "role": "credentialing officer",
+      "required": [
+        "credential_id",
+        "expiry"
+      ],
+      "available_from": [
+        "awaiting_verification",
+        "suspended"
+      ],
+      "result_state": "verified",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "authorize_role",
+      "role": "privilege approver",
+      "required": [
+        "role_id"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "assign_shift",
+      "role": "scheduler",
+      "required": [
+        "shift_id"
+      ],
+      "available_from": [
+        "active"
+      ],
+      "result_state": "rostered",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "complete_shift",
+      "role": "scheduler",
+      "required": [
+        "shift_id"
+      ],
+      "available_from": [
+        "rostered"
+      ],
+      "result_state": "active",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "suspend_privilege",
+      "role": "credentialing officer",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "active",
+        "rostered",
+        "verified"
+      ],
+      "result_state": "suspended",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "assign_cover",
+      "role": "scheduler",
+      "required": [
+        "shift_id",
+        "replacement_id"
+      ],
+      "available_from": [
+        "suspended"
+      ],
+      "result_state": "suspended",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "end_assignment",
+      "role": "HR officer",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "active",
+        "suspended",
+        "verified",
+        "rostered",
+        "awaiting_verification"
+      ],
+      "result_state": "ended",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

@@ -1,154 +1,582 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "discharging clinician sees authorized pending DischargeSummary records",
+      "title": "Clinical discharge review",
+      "role": "responsible clinician",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "review readiness",
-      "purpose": "Perform review readiness on DischargeSummary",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile medicines",
-      "purpose": "Perform reconcile medicines on DischargeSummary",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "document summary",
-      "purpose": "Perform document summary on DischargeSummary",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "arrange follow-up",
-      "purpose": "Perform arrange follow-up on DischargeSummary",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "sign",
-      "purpose": "Perform sign on DischargeSummary",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "release bed",
-      "purpose": "Perform release bed on DischargeSummary",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature.",
-      "fields": [
-        "admission_id",
+        "patient_id",
+        "encounter_id",
+        "readiness_id",
         "summary_id",
         "reason",
-        "followup_id"
+        "transfer_order_id",
+        "handover_id",
+        "verification_id",
+        "occurred_at",
+        "withdrawal_id"
       ],
       "actions": [
-        "readiness_withdrawn",
-        "review_discharge"
+        "propose_discharge",
+        "withdraw_readiness",
+        "authorize_discharge",
+        "switch_to_transfer",
+        "resume_inpatient_care",
+        "verify_death",
+        "withdraw_signed_discharge"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Simultaneously display clinical readiness, outstanding results and actual bed occupancy. Enable withdrawal after signature via a linked version, retaining the old summary."
+    },
+    {
+      "title": "Medicines review",
+      "role": "reconciling clinician",
+      "fields": [
+        "med_review_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "reconcile_medication_list"
+      ],
+      "interaction": "Show pre-admission list, current orders and discharge medicines. Track discrepancies and patient-reported details before recording the review."
+    },
+    {
+      "title": "Continuity of care",
+      "role": "discharge coordinator",
+      "fields": [
+        "followup_id",
+        "owner_id"
+      ],
+      "actions": [
+        "coordinate_followup"
+      ],
+      "interaction": "Name an owner per outstanding item and show due date and fallback contact. Coordinate with the receiving practice or clinic as applicable."
+    },
+    {
+      "title": "Departure desk",
+      "role": "ward nurse",
+      "fields": [
+        "instructions_id",
+        "departure_id",
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ],
+      "actions": [
+        "document_instructions",
+        "confirm_departure",
+        "document_unplanned_departure"
+      ],
+      "interaction": "Record communication method, delivery or documented exception, and departure separately. A missing settlement never changes recorded physical facts."
+    },
+    {
+      "title": "Transfer handover",
+      "role": "receiving clinician",
+      "fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "accept_transfer"
+      ],
+      "interaction": "Confirm actual acceptance of responsibility. A transfer message receipt does not complete the receiving assessment."
+    },
+    {
+      "title": "Post-death handover",
+      "role": "custody handover officer",
+      "fields": [
+        "mortuary_handover_id",
+        "patient_id",
+        "occurred_at"
+      ],
+      "actions": [
+        "record_post_death_handover"
+      ],
+      "interaction": "Show verified identity and authorized disposition only. Track physical custody separately from the recorded time of death, including downtime reconciliation."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "admission_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "summary_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "summary_id": {
+      "label": "Summary version",
+      "definition": "Signed summary version associated with this episode. Preserve its predecessor.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_discharge",
+        "withdraw_signed_discharge"
+      ]
     },
-    {
-      "key": "followup_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "owner_id": {
+      "label": "Follow-up owner",
+      "definition": "Identifiable person or accepted team responsible for the outstanding follow-up.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "coordinate_followup",
+        "document_unplanned_departure"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "withdraw_readiness",
+        "document_unplanned_departure",
+        "resume_inpatient_care",
+        "withdraw_signed_discharge"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "confirm_departure",
+        "document_unplanned_departure",
+        "verify_death"
+      ]
+    },
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "switch_to_transfer",
+        "accept_transfer"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_transfer"
+      ]
+    },
+    "readiness_id": {
+      "label": "Clinical readiness review",
+      "definition": "Authorized clinician's review of current status, intended disposition and applicable barriers.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "propose_discharge",
+        "authorize_discharge"
+      ]
+    },
+    "med_review_id": {
+      "label": "Medication reconciliation",
+      "definition": "Signed reconciliation with explicit disposition for active, stopped or changed medicines and an unresolved discrepancy plan where applicable.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reconcile_medication_list"
+      ]
+    },
+    "followup_id": {
+      "label": "Follow-up and pending results plan",
+      "definition": "Plan with named owner for each open result, outstanding task and applicable appointment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "coordinate_followup"
+      ]
+    },
+    "instructions_id": {
+      "label": "Instructions record",
+      "definition": "Accessible communication record with preferred language and documented delivery, refusal or inability to receive instructions.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "document_instructions"
+      ]
+    },
+    "departure_id": {
+      "label": "Actual departure event",
+      "definition": "Observed physical departure associated with the correct encounter and location.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_departure",
+        "document_unplanned_departure"
+      ]
+    },
+    "transfer_order_id": {
+      "label": "Transfer authorization",
+      "definition": "Authorized change in destination and responsible receiving team.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "switch_to_transfer"
+      ]
+    },
+    "verification_id": {
+      "label": "Verification of death",
+      "definition": "Signed verification record from a professional authorized at this facility. Bind to the exact patient and episode and record time as observed or otherwise established under local policy.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_death"
+      ]
+    },
+    "mortuary_handover_id": {
+      "label": "Post-death custody handover",
+      "definition": "Authorized recipient, positive identity check or explicit provisional identity, transfer time and local custody record.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_post_death_handover"
+      ]
+    },
+    "withdrawal_id": {
+      "label": "Signed discharge withdrawal",
+      "definition": "Immutable revision that retracts the identified discharge summary, records the withdrawing clinician and reason, and starts delivery reconciliation.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "withdraw_signed_discharge"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "propose_discharge",
+      "role": "responsible clinician",
+      "required": [
+        "readiness_id"
+      ],
+      "available_from": [
+        "in_care"
+      ],
+      "result_state": "preparing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reconcile_medication_list",
+      "role": "reconciling clinician",
+      "required": [
+        "med_review_id"
+      ],
+      "available_from": [
+        "preparing"
+      ],
+      "result_state": "medicines_reviewed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "coordinate_followup",
+      "role": "discharge coordinator",
+      "required": [
+        "followup_id",
+        "owner_id"
+      ],
+      "available_from": [
+        "medicines_reviewed"
+      ],
+      "result_state": "plan_ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw_readiness",
+      "role": "responsible clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready"
+      ],
+      "result_state": "in_care",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "authorize_discharge",
+      "role": "responsible clinician",
+      "required": [
+        "summary_id",
+        "readiness_id"
+      ],
+      "available_from": [
+        "plan_ready"
+      ],
+      "result_state": "authorized",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "document_instructions",
+      "role": "ward nurse",
+      "required": [
+        "instructions_id"
+      ],
+      "available_from": [
+        "authorized"
+      ],
+      "result_state": "briefed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_departure",
+      "role": "ward nurse",
+      "required": [
+        "departure_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "briefed"
+      ],
+      "result_state": "departed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "document_unplanned_departure",
+      "role": "ward nurse",
+      "required": [
+        "departure_id",
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ],
+      "available_from": [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed"
+      ],
+      "result_state": "unplanned_departure",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "switch_to_transfer",
+      "role": "responsible clinician",
+      "required": [
+        "transfer_order_id",
+        "handover_id"
+      ],
+      "available_from": [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed"
+      ],
+      "result_state": "transfer_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resume_inpatient_care",
+      "role": "responsible clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "transfer_pending"
+      ],
+      "result_state": "in_care",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_transfer",
+      "role": "receiving clinician",
+      "required": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "transfer_pending"
+      ],
+      "result_state": "transferred",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_death",
+      "role": "responsible clinician",
+      "required": [
+        "verification_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed",
+        "transfer_pending"
+      ],
+      "result_state": "post_death_care",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_post_death_handover",
+      "role": "custody handover officer",
+      "required": [
+        "mortuary_handover_id"
+      ],
+      "available_from": [
+        "post_death_care"
+      ],
+      "result_state": "death_recorded",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw_signed_discharge",
+      "role": "responsible clinician",
+      "required": [
+        "summary_id",
+        "withdrawal_id",
+        "reason"
+      ],
+      "available_from": [
+        "authorized",
+        "briefed"
+      ],
+      "result_state": "in_care",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

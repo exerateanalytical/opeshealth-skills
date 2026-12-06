@@ -1,87 +1,95 @@
 {
-  "primary_role": "identity steward",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "master-patient-index.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "master-patient-index.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "master-patient-index.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "master-patient-index.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "normalize identifiers",
-      "permission": "master-patient-index.t01",
-      "role": "identity steward"
-    },
-    {
-      "action": "search candidates",
-      "permission": "master-patient-index.t02",
-      "role": "identity steward"
-    },
-    {
-      "action": "review evidence",
-      "permission": "master-patient-index.t03",
-      "role": "identity steward"
-    },
-    {
-      "action": "approve link",
-      "permission": "master-patient-index.t04",
-      "role": "identity steward"
-    },
-    {
-      "action": "publish mapping",
-      "permission": "master-patient-index.t05",
-      "role": "identity steward"
-    },
-    {
-      "action": "incorrect_merge",
-      "permission": "master-patient-index.report_exception",
-      "role": "identity steward"
-    },
-    {
-      "action": "review_unmerge",
-      "permission": "master-patient-index.resolve_exception",
-      "role": "identity steward"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "identity service",
+    "identity steward",
+    "registration supervisor"
+  ],
+  "permissions": [
+    {
+      "action": "compare_evidence",
+      "permission": "master-patient-index.compare_evidence",
+      "role": "identity steward"
+    },
+    {
+      "action": "request_more_evidence",
+      "permission": "master-patient-index.request_more_evidence",
+      "role": "identity steward"
+    },
+    {
+      "action": "supply_evidence",
+      "permission": "master-patient-index.supply_evidence",
+      "role": "registration supervisor"
+    },
+    {
+      "action": "retain_distinct",
+      "permission": "master-patient-index.retain_distinct",
+      "role": "identity steward"
+    },
+    {
+      "action": "approve_link",
+      "permission": "master-patient-index.approve_link",
+      "role": "identity steward"
+    },
+    {
+      "action": "publish_mapping",
+      "permission": "master-patient-index.publish_mapping",
+      "role": "identity service"
+    },
+    {
+      "action": "confirm_distribution",
+      "permission": "master-patient-index.confirm_distribution",
+      "role": "identity service"
+    },
+    {
+      "action": "challenge_mapping",
+      "permission": "master-patient-index.challenge_mapping",
+      "role": "identity steward"
+    },
+    {
+      "action": "reverse_link",
+      "permission": "master-patient-index.reverse_link",
+      "role": "identity steward"
+    },
+    {
+      "action": "withdraw_uncommitted_case",
+      "permission": "master-patient-index.withdraw_uncommitted_case",
+      "role": "identity steward"
+    },
+    {
+      "action": "review_released_link",
+      "permission": "master-patient-index.review_released_link",
+      "role": "identity steward"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "source_id",
+    "target_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

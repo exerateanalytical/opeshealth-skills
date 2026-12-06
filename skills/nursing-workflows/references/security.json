@@ -1,92 +1,127 @@
 {
-  "primary_role": "nurse",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "nursing-workflows.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "nursing-workflows.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "nursing-workflows.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "nursing-workflows.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "receive assignment",
-      "permission": "nursing-workflows.t01",
-      "role": "nurse"
-    },
-    {
-      "action": "verify patient",
-      "permission": "nursing-workflows.t02",
-      "role": "nurse"
-    },
-    {
-      "action": "review care plan",
-      "permission": "nursing-workflows.t03",
-      "role": "nurse"
-    },
-    {
-      "action": "record observations",
-      "permission": "nursing-workflows.t04",
-      "role": "nurse"
-    },
-    {
-      "action": "complete task",
-      "permission": "nursing-workflows.t05",
-      "role": "nurse"
-    },
-    {
-      "action": "handover",
-      "permission": "nursing-workflows.t06",
-      "role": "nurse"
-    },
-    {
-      "action": "task_omitted",
-      "permission": "nursing-workflows.report_exception",
-      "role": "nurse"
-    },
-    {
-      "action": "review_omission",
-      "permission": "nursing-workflows.resolve_exception",
-      "role": "nurse supervisor"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "assigned nurse",
+    "receiving nurse",
+    "responsible clinician"
+  ],
+  "permissions": [
+    {
+      "action": "accept_task",
+      "permission": "nursing-workflows.accept_task",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "verify_context",
+      "permission": "nursing-workflows.verify_context",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "record_observation",
+      "permission": "nursing-workflows.record_observation",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "report_concern",
+      "permission": "nursing-workflows.report_concern",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "acknowledge_concern",
+      "permission": "nursing-workflows.acknowledge_concern",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "review_task",
+      "permission": "nursing-workflows.review_task",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "complete_task",
+      "permission": "nursing-workflows.complete_task",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "document_omission",
+      "permission": "nursing-workflows.document_omission",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "offer_handover",
+      "permission": "nursing-workflows.offer_handover",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "accept_handover",
+      "permission": "nursing-workflows.accept_handover",
+      "role": "receiving nurse"
+    },
+    {
+      "action": "decline_handover",
+      "permission": "nursing-workflows.decline_handover",
+      "role": "receiving nurse"
+    },
+    {
+      "action": "withdraw_ordered_task",
+      "permission": "nursing-workflows.withdraw_ordered_task",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "offer_concern_handover",
+      "permission": "nursing-workflows.offer_concern_handover",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "accept_concern_handover",
+      "permission": "nursing-workflows.accept_concern_handover",
+      "role": "receiving nurse"
+    },
+    {
+      "action": "decline_concern_handover",
+      "permission": "nursing-workflows.decline_concern_handover",
+      "role": "receiving nurse"
+    },
+    {
+      "action": "offer_reassessment_handover",
+      "permission": "nursing-workflows.offer_reassessment_handover",
+      "role": "assigned nurse"
+    },
+    {
+      "action": "accept_reassessment_handover",
+      "permission": "nursing-workflows.accept_reassessment_handover",
+      "role": "receiving nurse"
+    },
+    {
+      "action": "decline_reassessment_handover",
+      "permission": "nursing-workflows.decline_reassessment_handover",
+      "role": "receiving nurse"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

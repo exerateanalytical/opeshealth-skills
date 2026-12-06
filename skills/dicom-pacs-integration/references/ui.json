@@ -1,165 +1,422 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "imaging administrator sees authorized pending ImagingStudy records",
+      "title": "Ingest and commitment monitor",
+      "role": "PACS integration service",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "resolve order",
-      "purpose": "Perform resolve order on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "create worklist",
-      "purpose": "Perform create worklist on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "receive instances",
-      "purpose": "Perform receive instances on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate UIDs",
-      "purpose": "Perform validate UIDs on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "store",
-      "purpose": "Perform store on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "retrieve",
-      "purpose": "Perform retrieve on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile",
-      "purpose": "Perform reconcile on ImagingStudy",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately.",
-      "fields": [
+        "order_id",
         "study_uid",
         "series_uid",
-        "sop_instance_uid",
-        "content_hash"
+        "instance_uid",
+        "representation_digest",
+        "prior_digest",
+        "transaction_uid",
+        "evidence_id",
+        "reason"
       ],
       "actions": [
-        "uid_content_conflict",
-        "resolve_quarantine"
+        "match_order",
+        "hold_unmatched",
+        "stage_instance",
+        "quarantine_conflict",
+        "request_commitment",
+        "record_commitment_failure",
+        "confirm_commitment"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Display stored, pending commitment, per-instance failure and retrievability separately. Keep transport diagnostics free of protected attributes."
+    },
+    {
+      "title": "Reconciliation console",
+      "role": "imaging administrator",
+      "fields": [
+        "order_id",
+        "study_uid",
+        "instance_uid",
+        "review_id",
+        "decision",
+        "reason",
+        "evidence_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "approve_resolution",
+        "reject_instance",
+        "verify_retrieval"
+      ],
+      "interaction": "Compare worklist context and representation metadata. Show authority for identity corrections, each retained variant and retrieval evidence."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "study_uid",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "study_uid": {
+      "label": "Study Instance UID",
+      "definition": "Validate DICOM UID representation and preserve its original value.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "match_order",
+        "stage_instance",
+        "verify_retrieval"
+      ]
     },
-    {
-      "key": "series_uid",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "series_uid": {
+      "label": "Series Instance UID",
+      "definition": "Validate series membership under the correct study.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "match_order",
+        "stage_instance"
+      ]
     },
-    {
-      "key": "sop_instance_uid",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "instance_uid": {
+      "label": "SOP Instance UID",
+      "definition": "Scope collisions to the relevant repository and object identity.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "match_order",
+        "hold_unmatched",
+        "stage_instance",
+        "quarantine_conflict",
+        "approve_resolution",
+        "reject_instance",
+        "request_commitment",
+        "confirm_commitment",
+        "verify_retrieval"
+      ]
     },
-    {
-      "key": "content_hash",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "order_id": {
+      "label": "Order reference",
+      "definition": "Verify the accession and patient match against the worklist.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "match_order",
+        "approve_resolution"
+      ]
+    },
+    "representation_digest": {
+      "label": "Received representation digest",
+      "definition": "Hash the incoming representation using the repository's documented algorithm.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "stage_instance",
+        "quarantine_conflict"
+      ]
+    },
+    "prior_digest": {
+      "label": "Stored representation digest",
+      "definition": "Read from immutable repository metadata for the prior object.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "quarantine_conflict"
+      ]
+    },
+    "review_id": {
+      "label": "Reconciliation decision",
+      "definition": "Link decision, reviewer, expected source representation and evidence.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "approve_resolution",
+        "reject_instance"
+      ]
+    },
+    "transaction_uid": {
+      "label": "Commit transaction",
+      "definition": "Idempotency and correlation identifier for storage commitment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "request_commitment",
+        "record_commitment_failure",
+        "confirm_commitment"
+      ]
+    },
+    "decision": {
+      "label": "Reconciliation disposition",
+      "definition": "Technical review accepts a representation with retained provenance.",
+      "type": "enum:accept|reject",
+      "constraints": {
+        "type": "string",
+        "enum": [
+          "accept",
+          "reject"
+        ]
+      },
+      "required_by": [
+        "approve_resolution"
+      ]
+    },
+    "evidence_id": {
+      "label": "Storage evidence",
+      "definition": "Match durable storage and commitment evidence to the requested SOP instance set.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_commitment",
+        "verify_retrieval"
+      ]
+    },
+    "reason": {
+      "label": "Quarantine or failure reason",
+      "definition": "Document the actual reason or remote failure status.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "hold_unmatched",
+        "quarantine_conflict",
+        "reject_instance",
+        "record_commitment_failure"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "match_order",
+      "role": "PACS integration service",
+      "required": [
+        "order_id",
+        "study_uid",
+        "series_uid",
+        "instance_uid"
+      ],
+      "available_from": [
+        "incoming"
+      ],
+      "result_state": "matched",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_unmatched",
+      "role": "PACS integration service",
+      "required": [
+        "instance_uid",
+        "reason"
+      ],
+      "available_from": [
+        "incoming"
+      ],
+      "result_state": "quarantined",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "stage_instance",
+      "role": "PACS integration service",
+      "required": [
+        "study_uid",
+        "series_uid",
+        "instance_uid",
+        "representation_digest"
+      ],
+      "available_from": [
+        "matched"
+      ],
+      "result_state": "staged",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "quarantine_conflict",
+      "role": "PACS integration service",
+      "required": [
+        "instance_uid",
+        "representation_digest",
+        "prior_digest",
+        "reason"
+      ],
+      "available_from": [
+        "matched",
+        "staged"
+      ],
+      "result_state": "quarantined",
+      "server_rules": [
+        [
+          "different",
+          "representation_digest",
+          "prior_digest"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "approve_resolution",
+      "role": "imaging administrator",
+      "required": [
+        "order_id",
+        "instance_uid",
+        "review_id",
+        "decision"
+      ],
+      "available_from": [
+        "quarantined"
+      ],
+      "result_state": "matched",
+      "server_rules": [
+        [
+          "eq",
+          "decision",
+          "accept"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_instance",
+      "role": "imaging administrator",
+      "required": [
+        "instance_uid",
+        "review_id",
+        "reason"
+      ],
+      "available_from": [
+        "quarantined"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_commitment",
+      "role": "PACS integration service",
+      "required": [
+        "instance_uid",
+        "transaction_uid"
+      ],
+      "available_from": [
+        "staged"
+      ],
+      "result_state": "awaiting_commitment",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_commitment_failure",
+      "role": "PACS integration service",
+      "required": [
+        "transaction_uid",
+        "reason"
+      ],
+      "available_from": [
+        "awaiting_commitment"
+      ],
+      "result_state": "staged",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_commitment",
+      "role": "PACS integration service",
+      "required": [
+        "transaction_uid",
+        "instance_uid",
+        "evidence_id"
+      ],
+      "available_from": [
+        "awaiting_commitment"
+      ],
+      "result_state": "committed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_retrieval",
+      "role": "imaging administrator",
+      "required": [
+        "study_uid",
+        "instance_uid",
+        "evidence_id"
+      ],
+      "available_from": [
+        "committed"
+      ],
+      "result_state": "reconciled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

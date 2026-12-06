@@ -1,92 +1,137 @@
 {
-  "primary_role": "nurse",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "medication-administration.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "medication-administration.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "medication-administration.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "medication-administration.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "review order",
-      "permission": "medication-administration.t01",
-      "role": "nurse"
-    },
-    {
-      "action": "verify patient and medicine",
-      "permission": "medication-administration.t02",
-      "role": "nurse"
-    },
-    {
-      "action": "check scheduled dose",
-      "permission": "medication-administration.t03",
-      "role": "nurse"
-    },
-    {
-      "action": "document administration",
-      "permission": "medication-administration.t04",
-      "role": "nurse"
-    },
-    {
-      "action": "record response",
-      "permission": "medication-administration.t05",
-      "role": "nurse"
-    },
-    {
-      "action": "escalate omission",
-      "permission": "medication-administration.t06",
-      "role": "nurse"
-    },
-    {
-      "action": "dose_refused_or_omitted",
-      "permission": "medication-administration.report_exception",
-      "role": "nurse"
-    },
-    {
-      "action": "review_omitted_dose",
-      "permission": "medication-administration.resolve_exception",
-      "role": "nurse supervisor"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "administering nurse",
+    "clinical record reviewer",
+    "responsible clinician"
+  ],
+  "permissions": [
+    {
+      "action": "verify",
+      "permission": "medication-administration.verify",
+      "role": "administering nurse"
+    },
+    {
+      "action": "hold",
+      "permission": "medication-administration.hold",
+      "role": "administering nurse"
+    },
+    {
+      "action": "administer",
+      "permission": "medication-administration.administer",
+      "role": "administering nurse"
+    },
+    {
+      "action": "document_refusal",
+      "permission": "medication-administration.document_refusal",
+      "role": "administering nurse"
+    },
+    {
+      "action": "document_missed",
+      "permission": "medication-administration.document_missed",
+      "role": "administering nurse"
+    },
+    {
+      "action": "escalate_omission",
+      "permission": "medication-administration.escalate_omission",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "record_followup",
+      "permission": "medication-administration.record_followup",
+      "role": "administering nurse"
+    },
+    {
+      "action": "append_correction",
+      "permission": "medication-administration.append_correction",
+      "role": "clinical record reviewer"
+    },
+    {
+      "action": "close_episode",
+      "permission": "medication-administration.close_episode",
+      "role": "clinical record reviewer"
+    },
+    {
+      "action": "cancel_before_due",
+      "permission": "medication-administration.cancel_before_due",
+      "role": "responsible clinician"
+    },
+    {
+      "action": "start_infusion",
+      "permission": "medication-administration.start_infusion",
+      "role": "administering nurse"
+    },
+    {
+      "action": "record_rate_change",
+      "permission": "medication-administration.record_rate_change",
+      "role": "administering nurse"
+    },
+    {
+      "action": "pause_infusion",
+      "permission": "medication-administration.pause_infusion",
+      "role": "administering nurse"
+    },
+    {
+      "action": "resume_infusion",
+      "permission": "medication-administration.resume_infusion",
+      "role": "administering nurse"
+    },
+    {
+      "action": "stop_infusion",
+      "permission": "medication-administration.stop_infusion",
+      "role": "administering nurse"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [
+    "occurrence_id",
+    "order_id",
+    "patient_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {
+    "administer": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "start_infusion": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "document_refusal": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "document_missed": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "cancel_before_due": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ]
+  },
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

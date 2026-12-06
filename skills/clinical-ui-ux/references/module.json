@@ -1,0 +1,301 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "reviewed",
+    "deferred"
+  ],
+  "fields": {
+    "task_id": [
+      "id",
+      "Clinical task",
+      "Task under review, including owning role and critical decision."
+    ],
+    "screen_id": [
+      "id",
+      "Screen and revision",
+      "Route, component revision and target build identifier."
+    ],
+    "patient_context": [
+      "text",
+      "Patient context display",
+      "Description of the approved identifiers and encounter context visible during the task using synthetic examples."
+    ],
+    "viewport": [
+      "text",
+      "Display configuration",
+      "Browser viewport, zoom, input modality and orientation used during evaluation."
+    ],
+    "keyboard_evidence": [
+      "id",
+      "Keyboard evidence",
+      "Trace through focus order, modal return, errors and task completion."
+    ],
+    "usability_evidence": [
+      "id",
+      "Clinical task evidence",
+      "Synthetic walkthrough with task owner, observations and patient context checks."
+    ],
+    "finding_id": [
+      "id",
+      "Usability finding",
+      "Specific issue including affected role, state and reproducible evidence."
+    ],
+    "fix_id": [
+      "id",
+      "Remediation",
+      "Change and build that address an identified finding."
+    ],
+    "accessible": [
+      "boolean",
+      "Accessibility acceptance",
+      "Reviewer verified relevant accessibility criteria with manual and automated evidence in the defined scope."
+    ],
+    "task_passed": [
+      "boolean",
+      "Task acceptance",
+      "Task owner confirmed the scoped safety-critical task and recovery flow."
+    ]
+  },
+  "actions": [
+    [
+      "scope_task",
+      [
+        "draft"
+      ],
+      "scoped",
+      "clinical designer",
+      [
+        "task_id",
+        "screen_id",
+        "patient_context"
+      ]
+    ],
+    [
+      "prepare_candidate",
+      [
+        "scoped"
+      ],
+      "candidate",
+      "frontend engineer",
+      [
+        "screen_id",
+        "viewport"
+      ]
+    ],
+    [
+      "record_accessibility",
+      [
+        "candidate"
+      ],
+      "accessible_candidate",
+      "accessibility reviewer",
+      [
+        "keyboard_evidence",
+        "accessible"
+      ]
+    ],
+    [
+      "open_finding",
+      [
+        "candidate",
+        "accessible_candidate"
+      ],
+      "needs_rework",
+      "usability reviewer",
+      [
+        "finding_id"
+      ]
+    ],
+    [
+      "submit_revision",
+      [
+        "needs_rework"
+      ],
+      "candidate",
+      "frontend engineer",
+      [
+        "fix_id",
+        "screen_id"
+      ]
+    ],
+    [
+      "accept_task",
+      [
+        "accessible_candidate"
+      ],
+      "reviewed",
+      "clinical task owner",
+      [
+        "usability_evidence",
+        "task_passed"
+      ]
+    ],
+    [
+      "defer_candidate",
+      [
+        "needs_rework",
+        "scoped"
+      ],
+      "deferred",
+      "clinical task owner",
+      [
+        "finding_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Task walkthrough",
+      "clinical designer",
+      [
+        "task_id",
+        "screen_id",
+        "patient_context",
+        "viewport"
+      ],
+      [
+        "scope_task"
+      ],
+      "Place task priority and synthetic patient identity before navigation and counts. Enumerate alternate queue states, small screens and correction actions."
+    ],
+    [
+      "Keyboard and zoom review",
+      "accessibility reviewer",
+      [
+        "screen_id",
+        "viewport",
+        "keyboard_evidence",
+        "accessible"
+      ],
+      [
+        "record_accessibility"
+      ],
+      "Record actual focus destination, visible error text and reflow evidence at the tested zoom. Reserve fixed elements only when they leave focused controls visible."
+    ],
+    [
+      "Clinical review",
+      "clinical task owner",
+      [
+        "task_id",
+        "finding_id",
+        "usability_evidence",
+        "task_passed"
+      ],
+      [
+        "accept_task",
+        "defer_candidate"
+      ],
+      "Show conflicting patient context, severity, owner and residual findings. Preserve evidence links when the candidate is deferred."
+    ],
+    [
+      "Candidate revisions",
+      "frontend engineer",
+      [
+        "screen_id",
+        "viewport",
+        "fix_id",
+        "finding_id"
+      ],
+      [
+        "prepare_candidate",
+        "submit_revision"
+      ],
+      "Preview old and revised interaction states side by side, with the exact tested build and viewport. Link changes to the original finding."
+    ],
+    [
+      "Usability findings",
+      "usability reviewer",
+      [
+        "screen_id",
+        "task_id",
+        "finding_id",
+        "viewport",
+        "patient_context"
+      ],
+      [
+        "open_finding"
+      ],
+      "Capture the blocked task, affected role and reproduction evidence. Highlight wrong-patient and inaccessible-control cases for prompt review."
+    ]
+  ],
+  "handoffs": [
+    [
+      "clinical-workflow-testing",
+      "open_finding",
+      "Queue the affected screen revision and failing steps for regression. Require a linked rerun on the fixed build and reconcile unacknowledged assignments."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Keyboard and clinical review both pass",
+      [
+        "scope_task",
+        "prepare_candidate",
+        "record_accessibility",
+        "accept_task"
+      ],
+      "reviewed"
+    ],
+    [
+      "Wrong-context finding goes through rework",
+      [
+        "scope_task",
+        "prepare_candidate",
+        "record_accessibility",
+        "open_finding",
+        "submit_revision",
+        "record_accessibility",
+        "accept_task"
+      ],
+      "reviewed"
+    ],
+    [
+      "Unresolved usability issue deferred",
+      [
+        "scope_task",
+        "prepare_candidate",
+        "open_finding",
+        "defer_candidate"
+      ],
+      "deferred"
+    ]
+  ],
+  "sources": [
+    [
+      "W3C Web Content Accessibility Guidelines 2.2",
+      "https://www.w3.org/TR/WCAG22/",
+      "WCAG 2.2 level AA is the design target. Check reflow, non-color information, focus order and visibility, input errors, status announcements and applicable target-size criteria."
+    ]
+  ],
+  "rules": [
+    "Use the existing design tokens and approved Lucide icons. Render priority, held, signed and corrected status with text or another redundant cue.",
+    "On each patient switch invalidate stale requests and clear wrong-patient drafts and detail panes safely. Confirm patient context again for clinically consequential writes.",
+    "Test equal-name synthetic patients, loading, offline, stale, empty, denied and error states. Preserve drafts according to the facility's privacy controls. Announce changing queue results without stealing focus.",
+    "Exercise the shortest workflows with clinicians using keyboard, touch and zoom. Count task errors and record exactly which routes and states were reviewed."
+  ],
+  "guards": {
+    "record_accessibility": [
+      [
+        "eq",
+        "accessible",
+        true
+      ]
+    ],
+    "accept_task": [
+      [
+        "eq",
+        "task_passed",
+        true
+      ]
+    ]
+  },
+  "service_actions": [],
+  "entity": "ClinicalScreen",
+  "title": "Clinical UI UX",
+  "inherited_requirements": [
+    "Persistent patient context",
+    "no glow or color collision",
+    "critical states not color only",
+    "Keep patient context visible and distinguish same-name patients; keyboard and focus tests; no color-only meaning, clipping, glow or page overflow."
+  ]
+}

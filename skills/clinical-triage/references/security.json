@@ -1,92 +1,87 @@
 {
-  "primary_role": "triage nurse",
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "emergency clinician",
+    "receiving clinician",
+    "triage nurse"
+  ],
   "permissions": [
     {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-triage.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-triage.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-triage.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-triage.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "identify patient",
-      "permission": "clinical-triage.t01",
+      "action": "start_assessment",
+      "permission": "clinical-triage.start_assessment",
       "role": "triage nurse"
     },
     {
-      "action": "screen emergency",
-      "permission": "clinical-triage.t02",
+      "action": "record_observation",
+      "permission": "clinical-triage.record_observation",
       "role": "triage nurse"
     },
     {
-      "action": "record vitals",
-      "permission": "clinical-triage.t03",
+      "action": "assign_priority",
+      "permission": "clinical-triage.assign_priority",
       "role": "triage nurse"
     },
     {
-      "action": "assign approved acuity",
-      "permission": "clinical-triage.t04",
-      "role": "triage nurse"
-    },
-    {
-      "action": "route queue",
-      "permission": "clinical-triage.t05",
+      "action": "enqueue",
+      "permission": "clinical-triage.enqueue",
       "role": "triage nurse"
     },
     {
       "action": "reassess",
-      "permission": "clinical-triage.t06",
+      "permission": "clinical-triage.reassess",
       "role": "triage nurse"
     },
     {
-      "action": "emergency_detected",
-      "permission": "clinical-triage.report_exception",
+      "action": "call_for_consultation",
+      "permission": "clinical-triage.call_for_consultation",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "escalate_now",
+      "permission": "clinical-triage.escalate_now",
       "role": "triage nurse"
     },
     {
-      "action": "handover_emergency",
-      "permission": "clinical-triage.resolve_exception",
+      "action": "accept_emergency",
+      "permission": "clinical-triage.accept_emergency",
       "role": "emergency clinician"
+    },
+    {
+      "action": "left_before_seen",
+      "permission": "clinical-triage.left_before_seen",
+      "role": "triage nurse"
+    },
+    {
+      "action": "record_waiting_observation",
+      "permission": "clinical-triage.record_waiting_observation",
+      "role": "triage nurse"
     }
   ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
-    "tenant",
-    "facility",
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
     "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

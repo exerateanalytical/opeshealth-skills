@@ -1,2 +1,15 @@
-PASS: 40 skills; 844 acceptance scenario specifications; structural checks only
-PASS: 40 cross-file exception, action-permission, dependency and field contracts
+{
+  "release": "2.0.0",
+  "skills": 40,
+  "states": 364,
+  "actions": 423,
+  "edges": 638,
+  "fields": 465,
+  "screens": 148,
+  "scenarios": 151,
+  "handoffs": 97,
+  "source_mappings": 65,
+  "command_schemas": 40,
+  "event_schemas": 40,
+  "api_paths": 40
+}

@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "surgical-theatre committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "surgical-theatre"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.schedule_case"
+        },
+        "from_state": {
+          "enum": [
+            "requested"
+          ]
+        },
+        "to_state": {
+          "const": "listed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.start_urgent_case"
+        },
+        "from_state": {
+          "enum": [
+            "requested"
+          ]
+        },
+        "to_state": {
+          "const": "verifying"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.receive_case"
+        },
+        "from_state": {
+          "enum": [
+            "listed"
+          ]
+        },
+        "to_state": {
+          "const": "verifying"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.hold_case"
+        },
+        "from_state": {
+          "enum": [
+            "verifying",
+            "checked"
+          ]
+        },
+        "to_state": {
+          "const": "on_hold"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.resolve_hold"
+        },
+        "from_state": {
+          "enum": [
+            "on_hold"
+          ]
+        },
+        "to_state": {
+          "const": "verifying"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.confirm_sign_in"
+        },
+        "from_state": {
+          "enum": [
+            "verifying"
+          ]
+        },
+        "to_state": {
+          "const": "checked"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.complete_time_out"
+        },
+        "from_state": {
+          "enum": [
+            "checked"
+          ]
+        },
+        "to_state": {
+          "const": "ready"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.reopen_verification"
+        },
+        "from_state": {
+          "enum": [
+            "ready"
+          ]
+        },
+        "to_state": {
+          "const": "verifying"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.record_procedure"
+        },
+        "from_state": {
+          "enum": [
+            "ready"
+          ]
+        },
+        "to_state": {
+          "const": "operated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.record_sign_out"
+        },
+        "from_state": {
+          "enum": [
+            "operated"
+          ]
+        },
+        "to_state": {
+          "const": "recovery_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.accept_recovery"
+        },
+        "from_state": {
+          "enum": [
+            "recovery_pending"
+          ]
+        },
+        "to_state": {
+          "const": "recovered"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "surgical-theatre.cancel_case"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "listed",
+            "verifying",
+            "on_hold",
+            "checked",
+            "ready"
+          ]
+        },
+        "to_state": {
+          "const": "cancelled"
+        }
+      }
+    }
+  ]
+}

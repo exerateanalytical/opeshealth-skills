@@ -1,154 +1,334 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "claims officer sees authorized pending Claim records",
+      "title": "Coverage and submission",
+      "role": "claims officer",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "verify coverage",
-      "purpose": "Perform verify coverage on Claim",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "capture authorization",
-      "purpose": "Perform capture authorization on Claim",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "prepare claim",
-      "purpose": "Perform prepare claim on Claim",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate",
-      "purpose": "Perform validate on Claim",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "submit",
-      "purpose": "Perform submit on Claim",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "reconcile response",
-      "purpose": "Perform reconcile response on Claim",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Track authorization separately from payment; preserve original claim and resubmission identifiers; reconcile partial adjudication and appeals.",
-      "fields": [
-        "claim_id",
         "coverage_id",
-        "denial_code",
-        "appeal_id"
+        "authorization_id",
+        "claim_id",
+        "submission_id",
+        "reason"
       ],
       "actions": [
-        "claim_denied",
-        "review_appeal"
+        "verify_coverage",
+        "record_authorization",
+        "submit_claim",
+        "withdraw_claim"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Render benefit period, payer, authorization and submission history independently. Show explicit pending status on timeout."
+    },
+    {
+      "title": "Denials and adjudication",
+      "role": "claims reviewer",
+      "fields": [
+        "claim_id",
+        "denial_code",
+        "amount",
+        "currency",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "record_denial",
+        "open_appeal",
+        "record_award"
+      ],
+      "interaction": "List denied lines, approved lines and appeal rights from the payer contract. Retain original submission on resubmission."
+    },
+    {
+      "title": "Remittance match",
+      "role": "reconciliation officer",
+      "fields": [
+        "claim_id",
+        "remittance_id",
+        "currency"
+      ],
+      "actions": [
+        "record_remittance"
+      ],
+      "interaction": "Display bank receipt and payer advice beside claim lines and allocate any residual to the exception queue."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "claim_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "coverage_id": {
+      "label": "Coverage",
+      "definition": "Enrollment and effective dates used on the service date.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_coverage"
+      ]
     },
-    {
-      "key": "coverage_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "authorization_id": {
+      "label": "Authorization",
+      "definition": "Payer reference where preauthorization is required under the plan.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_authorization"
+      ]
     },
-    {
-      "key": "denial_code",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "claim_id": {
+      "label": "Claim",
+      "definition": "Stable claim family identifier across submissions.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "submit_claim",
+        "record_denial",
+        "open_appeal",
+        "record_award",
+        "record_remittance"
+      ]
     },
-    {
-      "key": "appeal_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "submission_id": {
+      "label": "Submission",
+      "definition": "Distinct attempt referencing the prior submission on correction or appeal.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "submit_claim"
+      ]
+    },
+    "denial_code": {
+      "label": "Denial reason",
+      "definition": "Original payer code and version in the source response.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_denial"
+      ]
+    },
+    "amount": {
+      "label": "Adjudicated amount",
+      "definition": "Exact amount granted by the payer.",
+      "type": "nonnegative-decimal",
+      "constraints": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])",
+        "maxLength": 48
+      },
+      "required_by": [
+        "record_award"
+      ]
+    },
+    "currency": {
+      "label": "Currency",
+      "definition": "ISO currency code for the adjudication or remittance.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_award",
+        "record_remittance"
+      ]
+    },
+    "remittance_id": {
+      "label": "Remittance",
+      "definition": "Distinct payer remittance correlated with the claim and ledger.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_remittance"
+      ]
+    },
+    "reason": {
+      "label": "Review rationale",
+      "definition": "Explanation and supporting references for an appeal or withdrawal.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "open_appeal",
+        "withdraw_claim"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "verify_coverage",
+      "role": "claims officer",
+      "required": [
+        "coverage_id"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "verified",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_authorization",
+      "role": "claims officer",
+      "required": [
+        "authorization_id"
+      ],
+      "available_from": [
+        "verified"
+      ],
+      "result_state": "authorized",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "submit_claim",
+      "role": "claims officer",
+      "required": [
+        "claim_id",
+        "submission_id"
+      ],
+      "available_from": [
+        "verified",
+        "authorized",
+        "resubmission"
+      ],
+      "result_state": "submitted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_denial",
+      "role": "claims reviewer",
+      "required": [
+        "claim_id",
+        "denial_code"
+      ],
+      "available_from": [
+        "submitted"
+      ],
+      "result_state": "denied",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "open_appeal",
+      "role": "claims reviewer",
+      "required": [
+        "claim_id",
+        "reason"
+      ],
+      "available_from": [
+        "denied"
+      ],
+      "result_state": "resubmission",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_award",
+      "role": "claims reviewer",
+      "required": [
+        "claim_id",
+        "amount",
+        "currency"
+      ],
+      "available_from": [
+        "submitted"
+      ],
+      "result_state": "adjudicated",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_remittance",
+      "role": "reconciliation officer",
+      "required": [
+        "claim_id",
+        "remittance_id",
+        "currency"
+      ],
+      "available_from": [
+        "adjudicated"
+      ],
+      "result_state": "reconciled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw_claim",
+      "role": "claims officer",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "draft",
+        "verified",
+        "authorized",
+        "denied"
+      ],
+      "result_state": "withdrawn",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

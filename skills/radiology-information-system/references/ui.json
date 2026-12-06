@@ -1,165 +1,476 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "radiographer sees authorized pending ImagingOrder records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive order",
-      "purpose": "Perform receive order on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "screen contraindications",
-      "purpose": "Perform screen contraindications on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "schedule",
-      "purpose": "Perform schedule on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "acquire images",
-      "purpose": "Perform acquire images on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "interpret",
-      "purpose": "Perform interpret on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "sign report",
-      "purpose": "Perform sign report on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "notify",
-      "purpose": "Perform notify on ImagingOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication.",
+      "title": "Imaging schedule",
+      "role": "radiology coordinator",
       "fields": [
         "order_id",
-        "study_uid",
-        "screening_id",
-        "resolution_reason"
+        "patient_id",
+        "slot_at",
+        "reason",
+        "report_id",
+        "receipt_id"
       ],
       "actions": [
-        "identity_or_safety_mismatch",
-        "reverify_imaging_order"
+        "schedule_exam",
+        "cancel_exam",
+        "record_call_attempt",
+        "confirm_call",
+        "close_report"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Keep unresolved urgency calls in a persistent work queue independent of appointment status."
+    },
+    {
+      "title": "Acquisition worklist",
+      "role": "radiographer",
+      "fields": [
+        "patient_id",
+        "order_id",
+        "study_uid",
+        "image_set_id",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "hold_exam",
+        "acquire_study"
+      ],
+      "interaction": "Display matching order, patient and modality together. Quarantine mismatches and prevent unintended worklist selection."
+    },
+    {
+      "title": "Modality screening",
+      "role": "radiology clinician",
+      "fields": [
+        "patient_id",
+        "screening_id",
+        "clearance"
+      ],
+      "actions": [
+        "clear_screening"
+      ],
+      "interaction": "Show pending responses and credentialed reviewer before releasing the slot for acquisition."
+    },
+    {
+      "title": "Interpretation and amendments",
+      "role": "interpreting clinician",
+      "fields": [
+        "study_uid",
+        "image_set_id",
+        "report_id",
+        "urgent",
+        "reason"
+      ],
+      "actions": [
+        "request_additional_images",
+        "sign_routine",
+        "sign_urgent",
+        "request_addendum"
+      ],
+      "interaction": "Display prior report versions and linked images. Provide a separate notification workflow for urgent findings."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "order_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "order_id": {
+      "label": "Imaging order",
+      "definition": "Reference requester, encounter, indication and requested procedure.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "schedule_exam",
+        "hold_exam",
+        "acquire_study",
+        "cancel_exam"
+      ]
     },
-    {
-      "key": "study_uid",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Resolve order subject using approved identity checks.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "schedule_exam",
+        "clear_screening"
+      ]
     },
-    {
-      "key": "screening_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "screening_id": {
+      "label": "Safety screening",
+      "definition": "Versioned modality-specific screening assessment with reviewer and outcomes.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "clear_screening"
+      ]
     },
-    {
-      "key": "resolution_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "clearance": {
+      "label": "Acquisition clearance",
+      "definition": "Computed from the applicable reviewed modality screening.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "clear_screening"
+      ]
+    },
+    "slot_at": {
+      "label": "Scheduled time",
+      "definition": "Store location, modality and offset with the appointment.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "schedule_exam"
+      ]
+    },
+    "study_uid": {
+      "label": "Study Instance UID",
+      "definition": "Validate DICOM UID syntax and imaging order association.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "acquire_study",
+        "request_additional_images",
+        "sign_routine",
+        "sign_urgent",
+        "request_addendum"
+      ]
+    },
+    "image_set_id": {
+      "label": "Acquisition evidence",
+      "definition": "Reference received series, completeness and image quality.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "acquire_study",
+        "request_additional_images"
+      ]
+    },
+    "report_id": {
+      "label": "Signed report version",
+      "definition": "Preserve findings and author signature, including prior-version linkage.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "sign_routine",
+        "sign_urgent",
+        "record_call_attempt",
+        "confirm_call",
+        "request_addendum",
+        "close_report"
+      ]
+    },
+    "urgent": {
+      "label": "Communication required",
+      "definition": "Determined by authorized interpreting clinician using local policy.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "sign_routine",
+        "sign_urgent"
+      ]
+    },
+    "reason": {
+      "label": "Exception reason",
+      "definition": "Specify the mismatch, quality issue, amended finding or cancellation reason.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "hold_exam",
+        "request_additional_images",
+        "record_call_attempt",
+        "request_addendum",
+        "cancel_exam"
+      ]
+    },
+    "receipt_id": {
+      "label": "Result acknowledgment",
+      "definition": "Reference report version, recipient and acknowledgment time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_call",
+        "close_report"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "schedule_exam",
+      "role": "radiology coordinator",
+      "required": [
+        "order_id",
+        "patient_id",
+        "slot_at"
+      ],
+      "available_from": [
+        "requested",
+        "held"
+      ],
+      "result_state": "scheduled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "hold_exam",
+      "role": "radiographer",
+      "required": [
+        "order_id",
+        "reason"
+      ],
+      "available_from": [
+        "requested",
+        "scheduled"
+      ],
+      "result_state": "held",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "clear_screening",
+      "role": "radiology clinician",
+      "required": [
+        "patient_id",
+        "screening_id",
+        "clearance"
+      ],
+      "available_from": [
+        "scheduled"
+      ],
+      "result_state": "cleared",
+      "server_rules": [
+        [
+          "eq",
+          "clearance",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "acquire_study",
+      "role": "radiographer",
+      "required": [
+        "order_id",
+        "study_uid",
+        "image_set_id"
+      ],
+      "available_from": [
+        "cleared",
+        "limited"
+      ],
+      "result_state": "acquired",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_additional_images",
+      "role": "interpreting clinician",
+      "required": [
+        "study_uid",
+        "image_set_id",
+        "reason"
+      ],
+      "available_from": [
+        "acquired"
+      ],
+      "result_state": "limited",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "sign_routine",
+      "role": "interpreting clinician",
+      "required": [
+        "study_uid",
+        "report_id",
+        "urgent"
+      ],
+      "available_from": [
+        "acquired"
+      ],
+      "result_state": "reported",
+      "server_rules": [
+        [
+          "eq",
+          "urgent",
+          false
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "sign_urgent",
+      "role": "interpreting clinician",
+      "required": [
+        "study_uid",
+        "report_id",
+        "urgent"
+      ],
+      "available_from": [
+        "acquired"
+      ],
+      "result_state": "call_due",
+      "server_rules": [
+        [
+          "eq",
+          "urgent",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_call_attempt",
+      "role": "radiology coordinator",
+      "required": [
+        "report_id",
+        "reason"
+      ],
+      "available_from": [
+        "call_due"
+      ],
+      "result_state": "call_due",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_call",
+      "role": "radiology coordinator",
+      "required": [
+        "report_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "call_due"
+      ],
+      "result_state": "reported",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_addendum",
+      "role": "interpreting clinician",
+      "required": [
+        "study_uid",
+        "report_id",
+        "reason"
+      ],
+      "available_from": [
+        "reported",
+        "call_due"
+      ],
+      "result_state": "acquired",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close_report",
+      "role": "radiology coordinator",
+      "required": [
+        "report_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "reported"
+      ],
+      "result_state": "closed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_exam",
+      "role": "radiology coordinator",
+      "required": [
+        "order_id",
+        "reason"
+      ],
+      "available_from": [
+        "requested",
+        "scheduled",
+        "held",
+        "cleared"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

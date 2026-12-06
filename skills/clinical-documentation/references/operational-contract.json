@@ -1,105 +1,32 @@
 {
-  "version": "1.2.0",
-  "entity": "ClinicalNote",
-  "required_context_keys": [
-    "note_id",
-    "encounter_id",
-    "author_id",
-    "prior_version",
-    "signature_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "clinical-documentation.start_draft",
+    "clinical-documentation.open_signed_amendment",
+    "clinical-documentation.save_draft",
+    "clinical-documentation.submit_for_attestation",
+    "clinical-documentation.request_revision",
+    "clinical-documentation.sign_record",
+    "clinical-documentation.sign_amendment",
+    "clinical-documentation.publish_version",
+    "clinical-documentation.retry_recipient",
+    "clinical-documentation.confirm_release",
+    "clinical-documentation.withdraw_draft"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "signed note correction",
-    "review_owner": "note author",
-    "recovery_checkpoint": "amend_if_needed",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "clinical-documentation.publish_version",
+      "consumer": "health-information-exchange",
+      "responsibility": "Disclose only to authorized participants for the applicable purpose. Deliver predecessor and new version identifiers for corrections and retain per-recipient receipts."
+    },
+    {
+      "event_type": "clinical-documentation.sign_amendment",
+      "consumer": "clinical-audit-trails",
+      "responsibility": "Append attestation metadata and predecessor linkage. Verify content hash separately and avoid copying narrative into debug logs."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "signed_note_error",
-    "resolution": "sign_amendment",
-    "reporter_role": "clinician",
-    "reviewer_role": "clinician",
-    "required_resolution_fields": [
-      "note_id",
-      "prior_version",
-      "amendment_reason",
-      "signature_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "open_encounter",
-      "draft_note",
-      "validate_required_fields",
-      "sign",
-      "publish",
-      "amend_if_needed"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Original signed content remains accessible; linked amendment preserves author, time and provenance; notify recipients when required."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "outpatient-encounter",
-    "health-information-exchange"
-  ],
-  "integration_contract": {
-    "event_type": "clinical-documentation.exception_resolved",
-    "consumers": [
-      "outpatient-encounter",
-      "health-information-exchange"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

@@ -1,125 +1,39 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized accountant, valid synthetic Journal, state draft",
-      "when": "receive financial event",
-      "then": "Persist receive_financial_event; emit hospital-accounting.receive_financial_event; return updated version"
+      "id": "hospital-accounting-01",
+      "name": "Balanced posting and close",
+      "initial": "draft",
+      "actions": [
+        "prepare_journal",
+        "submit_balanced",
+        "post_journal",
+        "reconcile_journal",
+        "close_period_entry"
+      ],
+      "expected_state": "closed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized accountant, valid synthetic Journal, state receive_financial_event",
-      "when": "validate accounts",
-      "then": "Persist validate_accounts; emit hospital-accounting.validate_accounts; return updated version"
-    },
-    {
-      "id": "WF-03",
-      "given": "Authorized accountant, valid synthetic Journal, state validate_accounts",
-      "when": "post balanced journal",
-      "then": "Persist post_balanced_journal; emit hospital-accounting.post_balanced_journal; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized accountant, valid synthetic Journal, state post_balanced_journal",
-      "when": "reconcile",
-      "then": "Persist reconcile; emit hospital-accounting.reconcile; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized accountant, valid synthetic Journal, state reconcile",
-      "when": "close period",
-      "then": "Persist close_period; emit hospital-accounting.close_period; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Debit equals credit",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: no deletion of posted entries",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: segregation of duties",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "unbalanced_journal",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "review_correcting_entry",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "review_correcting_entry",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "review_correcting_entry",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "unbalanced_journal",
-      "then": "Exact decimal balanced entries; closed periods protected; reverse rather than mutate posted journals; segregate posting and approval."
+      "id": "hospital-accounting-02",
+      "name": "Return and reverse",
+      "initial": "draft",
+      "actions": [
+        "prepare_journal",
+        "submit_balanced",
+        "return_for_correction",
+        "prepare_journal",
+        "submit_balanced",
+        "post_journal",
+        "post_reversal"
+      ],
+      "expected_state": "reversed"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

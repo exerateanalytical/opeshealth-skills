@@ -1,0 +1,353 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "closed",
+    "false_alarm"
+  ],
+  "fields": {
+    "incident_id": [
+      "id",
+      "Incident",
+      "Restricted case identifier."
+    ],
+    "asset_id": [
+      "id",
+      "Affected asset",
+      "Scoped inventory reference with owner and service criticality."
+    ],
+    "evidence_id": [
+      "id",
+      "Evidence reference",
+      "Access-controlled evidence pointer and integrity details, with no credentials or clinical content in alert text."
+    ],
+    "continuity_id": [
+      "id",
+      "Care continuity plan",
+      "Approved downtime or continuity measures for services affected by containment."
+    ],
+    "containment_id": [
+      "id",
+      "Containment record",
+      "Change reference identifying authorized isolation and residual exposure."
+    ],
+    "assessment_id": [
+      "id",
+      "Privacy assessment",
+      "Restricted assessment of data categories, impacted people, current scope and jurisdiction."
+    ],
+    "notice_decision": [
+      "enum:required|not_required|pending",
+      "Notification determination",
+      "Decision from the authorized privacy lead under the locally applicable requirements."
+    ],
+    "recovery_id": [
+      "id",
+      "Recovery evidence",
+      "Isolated restore evidence for service, consistency, access controls and reconciliation."
+    ],
+    "controls_verified": [
+      "boolean",
+      "Recovery controls verified",
+      "Independent recovery verification of controlled access and essential services on the tested revision."
+    ],
+    "review_id": [
+      "id",
+      "Closure review",
+      "Decision record including action ownership, access and retention controls."
+    ]
+  },
+  "actions": [
+    [
+      "open_case",
+      [
+        "draft"
+      ],
+      "triage",
+      "security analyst",
+      [
+        "incident_id",
+        "asset_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "dismiss_alert",
+      [
+        "triage"
+      ],
+      "false_alarm",
+      "security reviewer",
+      [
+        "review_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "activate_continuity",
+      [
+        "triage"
+      ],
+      "continuity_active",
+      "incident commander",
+      [
+        "continuity_id"
+      ]
+    ],
+    [
+      "contain_incident",
+      [
+        "continuity_active"
+      ],
+      "contained",
+      "incident responder",
+      [
+        "asset_id",
+        "containment_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "assess_exposure",
+      [
+        "contained"
+      ],
+      "assessed",
+      "privacy lead",
+      [
+        "assessment_id",
+        "notice_decision"
+      ]
+    ],
+    [
+      "start_restore",
+      [
+        "assessed"
+      ],
+      "restoring",
+      "recovery operator",
+      [
+        "recovery_id"
+      ]
+    ],
+    [
+      "record_restore_failure",
+      [
+        "restoring"
+      ],
+      "contained",
+      "recovery operator",
+      [
+        "evidence_id"
+      ]
+    ],
+    [
+      "verify_recovery",
+      [
+        "restoring"
+      ],
+      "recovered",
+      "recovery reviewer",
+      [
+        "recovery_id",
+        "controls_verified"
+      ]
+    ],
+    [
+      "close_case",
+      [
+        "recovered"
+      ],
+      "closed",
+      "incident commander",
+      [
+        "assessment_id",
+        "review_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Incident coordination",
+      "incident commander",
+      [
+        "incident_id",
+        "asset_id",
+        "continuity_id",
+        "containment_id",
+        "assessment_id",
+        "review_id"
+      ],
+      [
+        "activate_continuity",
+        "close_case"
+      ],
+      "Keep essential care services, owner, last verified state and restoration priority visible. Restrict detailed evidence to the incident team."
+    ],
+    [
+      "Exposure review",
+      "privacy lead",
+      [
+        "incident_id",
+        "evidence_id",
+        "assessment_id",
+        "notice_decision"
+      ],
+      [
+        "assess_exposure"
+      ],
+      "Show jurisdiction decisions, responsible lead, decision deadline and notice status in the protected case. Keep pending notification work independently assigned."
+    ],
+    [
+      "Recovery validation",
+      "recovery reviewer",
+      [
+        "asset_id",
+        "recovery_id",
+        "controls_verified",
+        "evidence_id"
+      ],
+      [
+        "verify_recovery"
+      ],
+      "Require isolated restore results, recovered data version, access verification and handover to the service owner."
+    ],
+    [
+      "Alert intake",
+      "security analyst",
+      [
+        "incident_id",
+        "asset_id",
+        "evidence_id"
+      ],
+      [
+        "open_case"
+      ],
+      "Open a protected case with a minimal alert summary. Keep potentially identifying evidence in its controlled store."
+    ],
+    [
+      "Triage review",
+      "security reviewer",
+      [
+        "incident_id",
+        "review_id",
+        "evidence_id"
+      ],
+      [
+        "dismiss_alert"
+      ],
+      "Require a linked false-alarm disposition and review evidence. Retain the alert and its disposition for follow-up."
+    ],
+    [
+      "Containment execution",
+      "incident responder",
+      [
+        "incident_id",
+        "continuity_id",
+        "asset_id",
+        "containment_id",
+        "evidence_id"
+      ],
+      [
+        "contain_incident"
+      ],
+      "Show authorized asset boundaries and active care continuity measures alongside the isolation decision."
+    ],
+    [
+      "Recovery workbench",
+      "recovery operator",
+      [
+        "incident_id",
+        "recovery_id",
+        "asset_id",
+        "evidence_id"
+      ],
+      [
+        "start_restore",
+        "record_restore_failure"
+      ],
+      "Show preserved checkpoints and restore verification progress. Mark failed attempts individually and route back for exposure reassessment."
+    ]
+  ],
+  "handoffs": [
+    [
+      "offline-hospital-deployment",
+      "start_restore",
+      "Coordinate the approved restoration procedure, record receipt and tested asset version, and keep clinical continuity active if restoration fails."
+    ],
+    [
+      "clinical-audit-trails",
+      "open_case",
+      "Associate access-restricted evidence with its audit correlation. Escalate delayed audit delivery via the protected local spool."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Contain and restore",
+      [
+        "open_case",
+        "activate_continuity",
+        "contain_incident",
+        "assess_exposure",
+        "start_restore",
+        "verify_recovery",
+        "close_case"
+      ],
+      "closed"
+    ],
+    [
+      "Failed restoration retested",
+      [
+        "open_case",
+        "activate_continuity",
+        "contain_incident",
+        "assess_exposure",
+        "start_restore",
+        "record_restore_failure",
+        "assess_exposure",
+        "start_restore",
+        "verify_recovery",
+        "close_case"
+      ],
+      "closed"
+    ],
+    [
+      "Benign alert reviewed",
+      [
+        "open_case",
+        "dismiss_alert"
+      ],
+      "false_alarm"
+    ]
+  ],
+  "sources": [
+    [
+      "NIST SP 800-61 Revision 3",
+      "https://www.nist.gov/publications/incident-response-recommendations-and-considerations-cybersecurity-risk-management-csf",
+      "Detection, response, recovery and continuous improvement. Regulatory deadlines and notification criteria require local determination."
+    ]
+  ],
+  "rules": [
+    "Classify assets and data, document trust boundaries, encrypt protected data in transit and at rest, isolate key access, and maintain tested, recoverable backups.",
+    "Protect evidence collection and transfer with provenance, access controls and retention. Retain only a minimum necessary incident summary in general operational dashboards.",
+    "Permit urgent containment alongside care continuity under the authorized response plan. Record both time lines, including decisions during disconnected operation.",
+    "Review the status of all notification obligations before closure. Any continuing notice must have a separately tracked, accountable case and due date."
+  ],
+  "guards": {
+    "verify_recovery": [
+      [
+        "eq",
+        "controls_verified",
+        true
+      ]
+    ]
+  },
+  "service_actions": [],
+  "entity": "SecurityControl",
+  "title": "Healthcare Data Security",
+  "inherited_requirements": [
+    "No PHI in logs or test fixtures",
+    "encrypt and manage keys",
+    "verify restore",
+    "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
+  ]
+}

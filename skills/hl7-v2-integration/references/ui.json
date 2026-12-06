@@ -1,154 +1,392 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "integration engineer sees authorized pending HL7Message records",
+      "title": "Quarantine desk",
+      "role": "integration reviewer",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive message",
-      "purpose": "Perform receive message on HL7Message",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "parse agreed version",
-      "purpose": "Perform parse agreed version on HL7Message",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate profile",
-      "purpose": "Perform validate profile on HL7Message",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "deduplicate",
-      "purpose": "Perform deduplicate on HL7Message",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "process",
-      "purpose": "Perform process on HL7Message",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "acknowledge",
-      "purpose": "Perform acknowledge on HL7Message",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Honor agreed acknowledgment mode; distinguish transport and application acknowledgment; deduplicate within sender scope; quarantine invalid messages.",
-      "fields": [
+        "partner_id",
         "message_control_id",
-        "sending_application",
-        "version",
-        "ack_code"
+        "message_digest",
+        "delivery_reason",
+        "replay_link",
+        "ack_id"
       ],
       "actions": [
-        "negative_ack",
-        "reconcile_message"
+        "review_for_replay",
+        "reject_message"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show the redacted validation error, previous outcome and proposed repair linkage. Keep the original bytes immutable while recording an approved replay."
+    },
+    {
+      "title": "Delivery evidence",
+      "role": "integration reviewer",
+      "fields": [
+        "partner_id",
+        "message_control_id",
+        "profile_version",
+        "message_digest",
+        "acceptance_id",
+        "ack_id",
+        "application_result",
+        "delivery_reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "reject_message"
+      ],
+      "interaction": "Show both transport and application ACK state read-only. Inspect control ID, prior digest, retry stage and quarantine reason before issuing a correlated rejection."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
+  "service_actions": [
+    "receive_message",
+    "accept_to_inbox",
+    "quarantine_message",
+    "reuse_prior_ack",
+    "apply_business_event",
+    "mark_business_error",
+    "settle_ack",
+    "record_ack_outage",
+    "resend_ack"
   ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "message_control_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "field_dictionary": {
+    "partner_id": {
+      "label": "Interface partner",
+      "definition": "Configured sending and receiving applications and facilities, including the processing environment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "receive_message"
+      ]
     },
-    {
-      "key": "sending_application",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "message_control_id": {
+      "label": "Message control ID",
+      "definition": "MSH-10 correlated within the sender, facility and route.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "receive_message"
+      ]
     },
-    {
-      "key": "version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "profile_version": {
+      "label": "Interface specification",
+      "definition": "Partner message version, event, local constraints and agreed MSH-15 and MSH-16 acknowledgment mode.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "receive_message"
+      ]
     },
-    {
-      "key": "ack_code",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "message_digest": {
+      "label": "Message digest",
+      "definition": "Protected fingerprint of canonical incoming bytes for repeat detection.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "receive_message",
+        "review_for_replay"
+      ]
+    },
+    "acceptance_id": {
+      "label": "Durable acceptance",
+      "definition": "Inbox and commit-ack evidence keyed by partner, message control ID and digest.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_to_inbox"
+      ]
+    },
+    "application_result": {
+      "label": "Application outcome",
+      "definition": "Evidence that the business effect was processed or a specific application error recorded.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "apply_business_event",
+        "mark_business_error",
+        "settle_ack",
+        "resend_ack"
+      ]
+    },
+    "ack_id": {
+      "label": "Acknowledgment reference",
+      "definition": "Evidence of the outbound acknowledgment and correlated MSA-2.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reuse_prior_ack",
+        "settle_ack",
+        "resend_ack",
+        "reject_message"
+      ]
+    },
+    "delivery_reason": {
+      "label": "Failure reason",
+      "definition": "Nonidentifying transport, application, mapping or duplicate conflict category.",
+      "type": "code",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 160
+      },
+      "required_by": [
+        "quarantine_message",
+        "mark_business_error",
+        "record_ack_outage",
+        "reject_message"
+      ]
+    },
+    "replay_link": {
+      "label": "Repair lineage",
+      "definition": "Reconciliation record linking original message, approved correction and replay attempt.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_for_replay"
+      ]
+    },
+    "same_content": {
+      "label": "Duplicate content match",
+      "definition": "Server comparison with the first inbox entry for the same sender and message key.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "reuse_prior_ack"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "receive_message",
+      "role": "interface service",
+      "required": [
+        "partner_id",
+        "message_control_id",
+        "profile_version",
+        "message_digest"
+      ],
+      "available_from": [
+        "draft"
+      ],
+      "result_state": "received",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_to_inbox",
+      "role": "interface service",
+      "required": [
+        "acceptance_id"
+      ],
+      "available_from": [
+        "received"
+      ],
+      "result_state": "accepted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "quarantine_message",
+      "role": "interface service",
+      "required": [
+        "delivery_reason"
+      ],
+      "available_from": [
+        "received",
+        "accepted"
+      ],
+      "result_state": "quarantined",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reuse_prior_ack",
+      "role": "interface service",
+      "required": [
+        "ack_id",
+        "same_content"
+      ],
+      "available_from": [
+        "received"
+      ],
+      "result_state": "confirmed",
+      "server_rules": [
+        [
+          "eq",
+          "same_content",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "apply_business_event",
+      "role": "receiving service",
+      "required": [
+        "application_result"
+      ],
+      "available_from": [
+        "accepted"
+      ],
+      "result_state": "applied",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "mark_business_error",
+      "role": "receiving service",
+      "required": [
+        "application_result",
+        "delivery_reason"
+      ],
+      "available_from": [
+        "accepted"
+      ],
+      "result_state": "quarantined",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "settle_ack",
+      "role": "interface service",
+      "required": [
+        "ack_id",
+        "application_result"
+      ],
+      "available_from": [
+        "applied"
+      ],
+      "result_state": "confirmed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_ack_outage",
+      "role": "interface service",
+      "required": [
+        "delivery_reason"
+      ],
+      "available_from": [
+        "applied"
+      ],
+      "result_state": "ack_pending",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "resend_ack",
+      "role": "interface service",
+      "required": [
+        "ack_id",
+        "application_result"
+      ],
+      "available_from": [
+        "ack_pending"
+      ],
+      "result_state": "confirmed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_for_replay",
+      "role": "integration reviewer",
+      "required": [
+        "replay_link",
+        "message_digest"
+      ],
+      "available_from": [
+        "quarantined"
+      ],
+      "result_state": "received",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject_message",
+      "role": "integration reviewer",
+      "required": [
+        "ack_id",
+        "delivery_reason"
+      ],
+      "available_from": [
+        "quarantined"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

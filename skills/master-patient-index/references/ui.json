@@ -1,143 +1,392 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "identity steward sees authorized pending IdentityLink records",
+      "title": "Identity reconciliation",
+      "role": "identity steward",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "normalize identifiers",
-      "purpose": "Perform normalize identifiers on IdentityLink",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "search candidates",
-      "purpose": "Perform search candidates on IdentityLink",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review evidence",
-      "purpose": "Perform review evidence on IdentityLink",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "approve link",
-      "purpose": "Perform approve link on IdentityLink",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "publish mapping",
-      "purpose": "Perform publish mapping on IdentityLink",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Preserve source identifiers and provenance; never auto-merge ambiguous records; notify affected systems of correction.",
-      "fields": [
-        "link_id",
-        "source_patient_ids",
-        "merge_version",
-        "decision_reason"
+        "source_id",
+        "target_id",
+        "evidence_id",
+        "decision_id",
+        "reason",
+        "reversal_id",
+        "review_id",
+        "mapping_id"
       ],
       "actions": [
-        "incorrect_merge",
-        "review_unmerge"
+        "compare_evidence",
+        "request_more_evidence",
+        "retain_distinct",
+        "approve_link",
+        "challenge_mapping",
+        "reverse_link",
+        "withdraw_uncommitted_case",
+        "review_released_link"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show source/target domains, conflicting evidence and dependent records. Require an explicit survivor choice. Reserve independent approval for material merge or unmerge decisions under local authority."
+    },
+    {
+      "title": "Supplemental evidence",
+      "role": "registration supervisor",
+      "fields": [
+        "evidence_id",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "supply_evidence"
+      ],
+      "interaction": "Show only the outstanding questions on the assigned case."
+    },
+    {
+      "title": "Distribution monitor",
+      "role": "identity service",
+      "fields": [
+        "mapping_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "publish_mapping",
+        "confirm_distribution"
+      ],
+      "interaction": "Track acknowledgement per authorized consumer and expose unprocessed revisions for retry."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "link_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "evidence_id": {
+      "label": "Evidence record",
+      "definition": "Protected source record supporting the decision, scoped to the case.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "compare_evidence",
+        "supply_evidence"
+      ]
     },
-    {
-      "key": "source_patient_ids",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "request_more_evidence",
+        "challenge_mapping",
+        "withdraw_uncommitted_case",
+        "review_released_link"
+      ]
     },
-    {
-      "key": "merge_version",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "review_id": {
+      "label": "Review record",
+      "definition": "Signed decision record citing the evidence reviewed, responsible professional and issue version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "reverse_link"
+      ]
     },
-    {
-      "key": "decision_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_distribution"
+      ]
+    },
+    "source_id": {
+      "label": "Source identity",
+      "definition": "Record with disputed or retiring links. Preserve its assigning system, attributes and provenance.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "compare_evidence",
+        "approve_link"
+      ]
+    },
+    "target_id": {
+      "label": "Surviving identity",
+      "definition": "Independently verified target distinct from the source.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "compare_evidence",
+        "approve_link"
+      ]
+    },
+    "decision_id": {
+      "label": "Steward decision",
+      "definition": "Immutable adjudication containing who approved the link and the evidence version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "retain_distinct",
+        "approve_link"
+      ]
+    },
+    "mapping_id": {
+      "label": "Mapping revision",
+      "definition": "Immutable version of the relationship to be distributed to connected systems.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "publish_mapping",
+        "confirm_distribution",
+        "review_released_link"
+      ]
+    },
+    "reversal_id": {
+      "label": "Reversal proposal",
+      "definition": "Case-specific proposed undo with reviewed downstream impact and record attribution.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "challenge_mapping",
+        "reverse_link",
+        "review_released_link"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "compare_evidence",
+      "role": "identity steward",
+      "required": [
+        "source_id",
+        "target_id",
+        "evidence_id"
+      ],
+      "available_from": [
+        "proposed"
+      ],
+      "result_state": "in_review",
+      "server_rules": [
+        [
+          "different",
+          "source_id",
+          "target_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "request_more_evidence",
+      "role": "identity steward",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "in_review"
+      ],
+      "result_state": "awaiting_evidence",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "supply_evidence",
+      "role": "registration supervisor",
+      "required": [
+        "evidence_id"
+      ],
+      "available_from": [
+        "awaiting_evidence"
+      ],
+      "result_state": "in_review",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "retain_distinct",
+      "role": "identity steward",
+      "required": [
+        "decision_id"
+      ],
+      "available_from": [
+        "in_review"
+      ],
+      "result_state": "distinct",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "approve_link",
+      "role": "identity steward",
+      "required": [
+        "source_id",
+        "target_id",
+        "decision_id"
+      ],
+      "available_from": [
+        "in_review"
+      ],
+      "result_state": "authorized",
+      "server_rules": [
+        [
+          "different",
+          "source_id",
+          "target_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "publish_mapping",
+      "role": "identity service",
+      "required": [
+        "mapping_id"
+      ],
+      "available_from": [
+        "authorized"
+      ],
+      "result_state": "distributed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_distribution",
+      "role": "identity service",
+      "required": [
+        "mapping_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "distributed"
+      ],
+      "result_state": "released",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "challenge_mapping",
+      "role": "identity steward",
+      "required": [
+        "reason",
+        "reversal_id"
+      ],
+      "available_from": [
+        "authorized",
+        "distributed"
+      ],
+      "result_state": "challenged",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reverse_link",
+      "role": "identity steward",
+      "required": [
+        "review_id",
+        "reversal_id"
+      ],
+      "available_from": [
+        "challenged"
+      ],
+      "result_state": "restored",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "withdraw_uncommitted_case",
+      "role": "identity steward",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "proposed",
+        "awaiting_evidence"
+      ],
+      "result_state": "withdrawn",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_released_link",
+      "role": "identity steward",
+      "required": [
+        "mapping_id",
+        "reversal_id",
+        "reason"
+      ],
+      "available_from": [
+        "proposed"
+      ],
+      "result_state": "challenged",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

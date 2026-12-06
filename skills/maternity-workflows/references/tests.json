@@ -1,131 +1,64 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized midwife, valid synthetic MaternityEpisode, state draft",
-      "when": "register pregnancy",
-      "then": "Persist register_pregnancy; emit maternity-workflows.register_pregnancy; return updated version"
+      "id": "maternity-workflows-01",
+      "name": "Repeated antenatal encounters and birth",
+      "initial": "presented",
+      "actions": [
+        "register_episode",
+        "record_antenatal_visit",
+        "record_antenatal_visit",
+        "enter_delivery",
+        "record_delivery",
+        "link_newborn",
+        "record_outcome",
+        "complete_followup_plan"
+      ],
+      "expected_state": "completed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized midwife, valid synthetic MaternityEpisode, state register_pregnancy",
-      "when": "record antenatal assessment",
-      "then": "Persist record_antenatal_assessment; emit maternity-workflows.record_antenatal_assessment; return updated version"
+      "id": "maternity-workflows-02",
+      "name": "Multiple births with link review",
+      "initial": "presented",
+      "actions": [
+        "enter_delivery",
+        "record_delivery",
+        "link_newborn",
+        "flag_identity_discrepancy",
+        "resolve_birth_link",
+        "link_newborn",
+        "record_outcome",
+        "complete_followup_plan"
+      ],
+      "expected_state": "completed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized midwife, valid synthetic MaternityEpisode, state record_antenatal_assessment",
-      "when": "document birth plan",
-      "then": "Persist document_birth_plan; emit maternity-workflows.document_birth_plan; return updated version"
+      "id": "maternity-workflows-03",
+      "name": "Loss without newborn registration",
+      "initial": "presented",
+      "actions": [
+        "register_episode",
+        "record_outcome",
+        "complete_followup_plan"
+      ],
+      "expected_state": "completed"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized midwife, valid synthetic MaternityEpisode, state document_birth_plan",
-      "when": "record delivery",
-      "then": "Persist record_delivery; emit maternity-workflows.record_delivery; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized midwife, valid synthetic MaternityEpisode, state record_delivery",
-      "when": "link newborn",
-      "then": "Persist link_newborn; emit maternity-workflows.link_newborn; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized midwife, valid synthetic MaternityEpisode, state link_newborn",
-      "when": "postnatal follow-up",
-      "then": "Persist postnatal_follow_up; emit maternity-workflows.postnatal_follow_up; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Separate maternal/newborn identities",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: urgent escalation",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: approved obstetric pathways",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "newborn_identity_mismatch",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "verify_maternal_link",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "verify_maternal_link",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "verify_maternal_link",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "newborn_identity_mismatch",
-      "then": "Newborn has independent identity and linked maternal record; preserve multiple births and distinguish stillbirth records per local policy."
+      "id": "maternity-workflows-04",
+      "name": "Emergency presentation",
+      "initial": "presented",
+      "actions": [
+        "call_urgent_team",
+        "accept_urgent_handover"
+      ],
+      "expected_state": "transferred"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

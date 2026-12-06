@@ -1,92 +1,84 @@
 {
-  "primary_role": "asset manager",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-asset-management.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-asset-management.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-asset-management.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-asset-management.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "register asset",
-      "permission": "hospital-asset-management.t01",
-      "role": "asset manager"
-    },
-    {
-      "action": "assign location",
-      "permission": "hospital-asset-management.t02",
-      "role": "asset manager"
-    },
-    {
-      "action": "schedule maintenance",
-      "permission": "hospital-asset-management.t03",
-      "role": "asset manager"
-    },
-    {
-      "action": "record service",
-      "permission": "hospital-asset-management.t04",
-      "role": "asset manager"
-    },
-    {
-      "action": "review condition",
-      "permission": "hospital-asset-management.t05",
-      "role": "asset manager"
-    },
-    {
-      "action": "retire",
-      "permission": "hospital-asset-management.t06",
-      "role": "asset manager"
-    },
-    {
-      "action": "unsafe_asset",
-      "permission": "hospital-asset-management.report_exception",
-      "role": "asset manager"
-    },
-    {
-      "action": "approve_return_to_service",
-      "permission": "hospital-asset-management.resolve_exception",
-      "role": "biomedical engineer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "asset controller",
+    "asset officer",
+    "biomedical engineer",
+    "service technician"
+  ],
+  "permissions": [
+    {
+      "action": "register_asset",
+      "permission": "hospital-asset-management.register_asset",
+      "role": "asset officer"
+    },
+    {
+      "action": "commission",
+      "permission": "hospital-asset-management.commission",
+      "role": "biomedical engineer"
+    },
+    {
+      "action": "relocate",
+      "permission": "hospital-asset-management.relocate",
+      "role": "asset officer"
+    },
+    {
+      "action": "remove_from_service",
+      "permission": "hospital-asset-management.remove_from_service",
+      "role": "biomedical engineer"
+    },
+    {
+      "action": "record_repair",
+      "permission": "hospital-asset-management.record_repair",
+      "role": "service technician"
+    },
+    {
+      "action": "fail_test",
+      "permission": "hospital-asset-management.fail_test",
+      "role": "biomedical engineer"
+    },
+    {
+      "action": "pass_test",
+      "permission": "hospital-asset-management.pass_test",
+      "role": "biomedical engineer"
+    },
+    {
+      "action": "retire_asset",
+      "permission": "hospital-asset-management.retire_asset",
+      "role": "asset controller"
+    }
+  ],
+  "independent_of": {
+    "pass_test": [
+      "record_repair"
+    ]
+  },
+  "actor_fields": {},
+  "stable_fields": [
+    "asset_id"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

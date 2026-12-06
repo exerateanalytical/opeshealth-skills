@@ -1,154 +1,437 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "ICU clinician sees authorized pending ICUEpisode records",
+      "title": "Monitoring timeline",
+      "role": "ICU nurse",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "admit",
-      "purpose": "Perform admit on ICUEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record monitoring plan",
-      "purpose": "Perform record monitoring plan on ICUEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "capture observations",
-      "purpose": "Perform capture observations on ICUEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "review trends",
-      "purpose": "Perform review trends on ICUEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "document interventions",
-      "purpose": "Perform document interventions on ICUEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "handover",
-      "purpose": "Perform handover on ICUEpisode",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway.",
-      "fields": [
-        "admission_id",
+        "patient_id",
+        "encounter_id",
         "device_id",
-        "last_observation_time",
-        "backup_monitoring_plan"
+        "observation_id",
+        "occurred_at",
+        "gap_id",
+        "reason",
+        "backup_entry_id"
       ],
       "actions": [
-        "monitoring_interruption",
-        "restore_monitoring"
+        "record_observation",
+        "report_interruption",
+        "record_fallback"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Separate actual observations from missing intervals. Display measurement and receipt time, device binding and fallback source. Mark stale data visibly without suppressing manual recording."
+    },
+    {
+      "title": "Critical care review",
+      "role": "ICU clinician",
+      "fields": [
+        "episode_id",
+        "monitoring_plan_id",
+        "review_id",
+        "gap_id",
+        "verification_id",
+        "reason",
+        "handover_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "accept_referral",
+        "decline_referral",
+        "activate_monitoring",
+        "verify_restoration",
+        "review_course",
+        "initiate_handover",
+        "defer_transfer"
+      ],
+      "interaction": "Show unresolved monitoring gaps and care ownership during transfer. A plan change must retain its predecessor, time and author."
+    },
+    {
+      "title": "Receiving team",
+      "role": "receiving clinician",
+      "fields": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "actions": [
+        "receive_handover"
+      ],
+      "interaction": "Show last verified observations, continuing needs, active gaps and responsible ward team."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "admission_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "device_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": []
     },
-    {
-      "key": "last_observation_time",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "observation_id": {
+      "label": "Observation",
+      "definition": "Time-stamped observation with source, units if quantitative, assessment context and status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_observation"
+      ]
     },
-    {
-      "key": "backup_monitoring_plan",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_observation",
+        "record_fallback"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "decline_referral",
+        "report_interruption",
+        "defer_transfer"
+      ]
+    },
+    "handover_id": {
+      "label": "Handover",
+      "definition": "Versioned handover with patient context, outstanding items, origin and destination.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "initiate_handover",
+        "receive_handover"
+      ]
+    },
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "receive_handover"
+      ]
+    },
+    "episode_id": {
+      "label": "ICU episode",
+      "definition": "Current critical care episode and local care team.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_referral"
+      ]
+    },
+    "monitoring_plan_id": {
+      "label": "Monitoring plan",
+      "definition": "Current clinician-approved plan with relevant devices, observations, fallback method and review ownership.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "activate_monitoring"
+      ]
+    },
+    "device_id": {
+      "label": "Bound device",
+      "definition": "Verified device assigned to this patient and location for the observation interval.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_observation"
+      ]
+    },
+    "gap_id": {
+      "label": "Monitoring gap",
+      "definition": "Start and end or open-ended gap with device, timestamps and fallback status.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "report_interruption",
+        "verify_restoration"
+      ]
+    },
+    "backup_entry_id": {
+      "label": "Fallback observation record",
+      "definition": "Actual manually obtained observation or approved alternate-source entry with observed time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_fallback"
+      ]
+    },
+    "verification_id": {
+      "label": "Monitoring verification",
+      "definition": "Evidence that device attribution and signal continuity were checked by an authorized reviewer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "verify_restoration"
+      ]
+    },
+    "review_id": {
+      "label": "Clinical review",
+      "definition": "Clinician assessment of trends, treatment context and observation completeness.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "review_course"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "accept_referral",
+      "role": "ICU clinician",
+      "required": [
+        "episode_id"
+      ],
+      "available_from": [
+        "referred"
+      ],
+      "result_state": "accepted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "decline_referral",
+      "role": "ICU clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "referred"
+      ],
+      "result_state": "declined",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "activate_monitoring",
+      "role": "ICU clinician",
+      "required": [
+        "monitoring_plan_id"
+      ],
+      "available_from": [
+        "accepted"
+      ],
+      "result_state": "monitored",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_observation",
+      "role": "ICU nurse",
+      "required": [
+        "observation_id",
+        "device_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "monitored"
+      ],
+      "result_state": "monitored",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "report_interruption",
+      "role": "ICU nurse",
+      "required": [
+        "gap_id",
+        "reason"
+      ],
+      "available_from": [
+        "monitored"
+      ],
+      "result_state": "fallback",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_fallback",
+      "role": "ICU nurse",
+      "required": [
+        "backup_entry_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "fallback"
+      ],
+      "result_state": "fallback",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "verify_restoration",
+      "role": "ICU clinician",
+      "required": [
+        "gap_id",
+        "verification_id"
+      ],
+      "available_from": [
+        "fallback"
+      ],
+      "result_state": "monitored",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "review_course",
+      "role": "ICU clinician",
+      "required": [
+        "review_id"
+      ],
+      "available_from": [
+        "monitored"
+      ],
+      "result_state": "monitored",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "initiate_handover",
+      "role": "ICU clinician",
+      "required": [
+        "handover_id"
+      ],
+      "available_from": [
+        "monitored",
+        "fallback"
+      ],
+      "result_state": "transferring",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "defer_transfer",
+      "role": "ICU clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "transferring"
+      ],
+      "result_state": "accepted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "receive_handover",
+      "role": "receiving clinician",
+      "required": [
+        "handover_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "transferring"
+      ],
+      "result_state": "handed_over",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

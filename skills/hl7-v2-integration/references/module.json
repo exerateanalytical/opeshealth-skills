@@ -1,0 +1,326 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "confirmed",
+    "rejected"
+  ],
+  "fields": {
+    "partner_id": [
+      "id",
+      "Interface partner",
+      "Configured sending and receiving applications and facilities, including the processing environment."
+    ],
+    "message_control_id": [
+      "id",
+      "Message control ID",
+      "MSH-10 correlated within the sender, facility and route."
+    ],
+    "profile_version": [
+      "text",
+      "Interface specification",
+      "Partner message version, event, local constraints and agreed MSH-15 and MSH-16 acknowledgment mode."
+    ],
+    "message_digest": [
+      "text",
+      "Message digest",
+      "Protected fingerprint of canonical incoming bytes for repeat detection."
+    ],
+    "acceptance_id": [
+      "id",
+      "Durable acceptance",
+      "Inbox and commit-ack evidence keyed by partner, message control ID and digest."
+    ],
+    "application_result": [
+      "id",
+      "Application outcome",
+      "Evidence that the business effect was processed or a specific application error recorded."
+    ],
+    "ack_id": [
+      "id",
+      "Acknowledgment reference",
+      "Evidence of the outbound acknowledgment and correlated MSA-2."
+    ],
+    "delivery_reason": [
+      "code",
+      "Failure reason",
+      "Nonidentifying transport, application, mapping or duplicate conflict category."
+    ],
+    "replay_link": [
+      "id",
+      "Repair lineage",
+      "Reconciliation record linking original message, approved correction and replay attempt."
+    ],
+    "same_content": [
+      "boolean",
+      "Duplicate content match",
+      "Server comparison with the first inbox entry for the same sender and message key."
+    ]
+  },
+  "actions": [
+    [
+      "receive_message",
+      [
+        "draft"
+      ],
+      "received",
+      "interface service",
+      [
+        "partner_id",
+        "message_control_id",
+        "profile_version",
+        "message_digest"
+      ]
+    ],
+    [
+      "accept_to_inbox",
+      [
+        "received"
+      ],
+      "accepted",
+      "interface service",
+      [
+        "acceptance_id"
+      ]
+    ],
+    [
+      "quarantine_message",
+      [
+        "received",
+        "accepted"
+      ],
+      "quarantined",
+      "interface service",
+      [
+        "delivery_reason"
+      ]
+    ],
+    [
+      "reuse_prior_ack",
+      [
+        "received"
+      ],
+      "confirmed",
+      "interface service",
+      [
+        "ack_id",
+        "same_content"
+      ]
+    ],
+    [
+      "apply_business_event",
+      [
+        "accepted"
+      ],
+      "applied",
+      "receiving service",
+      [
+        "application_result"
+      ]
+    ],
+    [
+      "mark_business_error",
+      [
+        "accepted"
+      ],
+      "quarantined",
+      "receiving service",
+      [
+        "application_result",
+        "delivery_reason"
+      ]
+    ],
+    [
+      "settle_ack",
+      [
+        "applied"
+      ],
+      "confirmed",
+      "interface service",
+      [
+        "ack_id",
+        "application_result"
+      ]
+    ],
+    [
+      "record_ack_outage",
+      [
+        "applied"
+      ],
+      "ack_pending",
+      "interface service",
+      [
+        "delivery_reason"
+      ]
+    ],
+    [
+      "resend_ack",
+      [
+        "ack_pending"
+      ],
+      "confirmed",
+      "interface service",
+      [
+        "ack_id",
+        "application_result"
+      ]
+    ],
+    [
+      "review_for_replay",
+      [
+        "quarantined"
+      ],
+      "received",
+      "integration reviewer",
+      [
+        "replay_link",
+        "message_digest"
+      ]
+    ],
+    [
+      "reject_message",
+      [
+        "quarantined"
+      ],
+      "rejected",
+      "integration reviewer",
+      [
+        "ack_id",
+        "delivery_reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Quarantine desk",
+      "integration reviewer",
+      [
+        "partner_id",
+        "message_control_id",
+        "message_digest",
+        "delivery_reason",
+        "replay_link",
+        "ack_id"
+      ],
+      [
+        "review_for_replay",
+        "reject_message"
+      ],
+      "Show the redacted validation error, previous outcome and proposed repair linkage. Keep the original bytes immutable while recording an approved replay."
+    ],
+    [
+      "Delivery evidence",
+      "integration reviewer",
+      [
+        "partner_id",
+        "message_control_id",
+        "profile_version",
+        "message_digest",
+        "acceptance_id",
+        "ack_id",
+        "application_result",
+        "delivery_reason"
+      ],
+      [
+        "reject_message"
+      ],
+      "Show both transport and application ACK state read-only. Inspect control ID, prior digest, retry stage and quarantine reason before issuing a correlated rejection."
+    ]
+  ],
+  "handoffs": [
+    [
+      "admission-discharge-transfer",
+      "apply_business_event",
+      "For an ADT interface, dispatch the mapped event by facility and encounter. Record application acceptance separately from transport ACK, quarantine inconsistent movement, and reconcile before replay."
+    ],
+    [
+      "clinical-audit-trails",
+      "reject_message",
+      "Persist the rejection reason, sender scope and correlation key. Reconcile missing audit receipts independently of the clinical message."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Enhanced acknowledgment after durable intake",
+      [
+        "receive_message",
+        "accept_to_inbox",
+        "apply_business_event",
+        "settle_ack"
+      ],
+      "confirmed"
+    ],
+    [
+      "Acknowledgment transmission outage",
+      [
+        "receive_message",
+        "accept_to_inbox",
+        "apply_business_event",
+        "record_ack_outage",
+        "resend_ack"
+      ],
+      "confirmed"
+    ],
+    [
+      "Corrected event after quarantine",
+      [
+        "receive_message",
+        "quarantine_message",
+        "review_for_replay",
+        "accept_to_inbox",
+        "apply_business_event",
+        "settle_ack"
+      ],
+      "confirmed"
+    ],
+    [
+      "Irreconcilable message",
+      [
+        "receive_message",
+        "quarantine_message",
+        "reject_message"
+      ],
+      "rejected"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 Version 2.5.1, Chapter 2 Control",
+      "https://hl7.eu/HL7v2x/v251/std251/ch02.html",
+      "Message envelope, acknowledgment modes, MSA correlation and relevant control fields. Each deployment pins its negotiated profile and supported events."
+    ]
+  ],
+  "rules": [
+    "Keep original-mode and enhanced-mode acknowledgments separate. In enhanced mode distinguish commit acceptance from application outcomes and honor the negotiated ACK conditions.",
+    "Use transactional intake and the partner-specific duplicate key. When the control ID repeats with different content, quarantine both references for review. A matching duplicate may reuse only the recorded stage-appropriate outcome.",
+    "For an applied event with a failed ACK delivery, retransmit the acknowledgment without applying the clinical event again. Apply mapping corrections via a linked replay with owner approval.",
+    "Configure inbound message size, supported character sets, escape handling, sender identities and routing against partner fixtures before enabling an interface."
+  ],
+  "guards": {
+    "reuse_prior_ack": [
+      [
+        "eq",
+        "same_content",
+        true
+      ]
+    ]
+  },
+  "service_actions": [
+    "receive_message",
+    "accept_to_inbox",
+    "quarantine_message",
+    "reuse_prior_ack",
+    "apply_business_event",
+    "mark_business_error",
+    "settle_ack",
+    "record_ack_outage",
+    "resend_ack"
+  ],
+  "entity": "HL7Message",
+  "title": "HL7 v2 Integration",
+  "inherited_requirements": [
+    "ACK semantics explicit",
+    "quarantine invalid message",
+    "replay safe",
+    "Honor agreed acknowledgment mode; distinguish transport and application acknowledgment; deduplicate within sender scope; quarantine invalid messages."
+  ]
+}

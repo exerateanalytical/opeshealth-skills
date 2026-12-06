@@ -1,154 +1,529 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "referring clinician sees authorized pending Referral records",
+      "title": "Author and track referrals",
+      "role": "referring clinician",
       "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "document reason",
-      "purpose": "Perform document reason on Referral",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "select destination",
-      "purpose": "Perform select destination on Referral",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "verify consent basis",
-      "purpose": "Perform verify consent basis on Referral",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "send",
-      "purpose": "Perform send on Referral",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "acknowledge receipt",
-      "purpose": "Perform acknowledge receipt on Referral",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "record outcome",
-      "purpose": "Perform record outcome on Referral",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Track sent, received, accepted, declined, attended and outcome separately; acknowledgment is not proof of treatment.",
-      "fields": [
-        "referral_id",
+        "patient_id",
+        "request_id",
         "destination_id",
-        "rejection_reason",
-        "followup_owner"
+        "authority_id",
+        "outcome_id",
+        "review_id",
+        "reason",
+        "owner_id"
       ],
       "actions": [
-        "referral_rejected",
-        "reroute_referral"
+        "authorize_request",
+        "reroute",
+        "close_loop",
+        "return_without_treatment",
+        "cancel_request"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Display sent, delivered, accepted, attended and outcome-reviewed as distinct milestones. Show latest accountable team and unresolved tasks, including nonattendance."
+    },
+    {
+      "title": "Outbound delivery",
+      "role": "referral coordinator",
+      "fields": [
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "attempt_id"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "dispatch",
+        "retry_transport"
+      ],
+      "interaction": "Recheck authority for this recipient and purpose. A changed destination requires a fresh authorization and a new identified transmission."
+    },
+    {
+      "title": "Incoming scheduling",
+      "role": "receiving coordinator",
+      "fields": [
+        "receipt_id",
+        "appointment_id",
+        "occurred_at"
+      ],
+      "actions": [
+        "confirm_receipt",
+        "book_visit",
+        "record_no_show"
+      ],
+      "interaction": "Permit acknowledgement as soon as the request is readable. Record missed appointments explicitly after checking attendance."
+    },
+    {
+      "title": "Receiving clinical review",
+      "role": "receiving clinician",
+      "fields": [
+        "decision_id",
+        "owner_id",
+        "encounter_id",
+        "reason",
+        "occurred_at",
+        "outcome_id"
+      ],
+      "actions": [
+        "accept_request",
+        "decline_request",
+        "record_attendance",
+        "send_outcome"
+      ],
+      "interaction": "Present the reason for referral and permitted supporting records. Acceptance, an actual visit and an outcome report each require their own evidence."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "referral_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Verified or clearly marked provisional patient record in the current facility.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_request"
+      ]
     },
-    {
-      "key": "destination_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "encounter_id": {
+      "label": "Encounter",
+      "definition": "Clinical encounter for this patient and facility. Verify both links on the server.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_attendance"
+      ]
     },
-    {
-      "key": "rejection_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "destination_id": {
+      "label": "Receiving service",
+      "definition": "Active authorized destination able to receive this referral or transfer.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_request",
+        "dispatch",
+        "retry_transport",
+        "reroute"
+      ]
     },
-    {
-      "key": "followup_owner",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "receipt_id": {
+      "label": "Receipt",
+      "definition": "Receiving party acknowledgement correlated to the exact sending record and version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "confirm_receipt"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Specific attribution or reason entered by the responsible professional.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "decline_request",
+        "reroute",
+        "return_without_treatment",
+        "cancel_request"
+      ]
+    },
+    "occurred_at": {
+      "label": "Time of event",
+      "definition": "Offset-aware time the event was observed. Retain entry time separately for delayed records.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "record_no_show",
+        "record_attendance"
+      ]
+    },
+    "owner_id": {
+      "label": "Follow-up owner",
+      "definition": "Identifiable person or accepted team responsible for the outstanding follow-up.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_request",
+        "return_without_treatment"
+      ]
+    },
+    "review_id": {
+      "label": "Review record",
+      "definition": "Signed decision record citing the evidence reviewed, responsible professional and issue version.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "close_loop"
+      ]
+    },
+    "request_id": {
+      "label": "Referral request",
+      "definition": "Signed version of the referral with clinical question, urgency, requesting clinician and supporting records.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_request",
+        "dispatch",
+        "retry_transport"
+      ]
+    },
+    "authority_id": {
+      "label": "Disclosure authority",
+      "definition": "Current purpose, permitted recipient and consent or other applicable disclosure basis, verified at send time.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "authorize_request",
+        "dispatch",
+        "retry_transport",
+        "reroute"
+      ]
+    },
+    "decision_id": {
+      "label": "Triage decision",
+      "definition": "Receiving service decision separate from message delivery, with assigned accountable team.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accept_request",
+        "decline_request"
+      ]
+    },
+    "appointment_id": {
+      "label": "Receiving visit",
+      "definition": "Scheduled or actual receiving encounter, associated with this request.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "book_visit",
+        "record_no_show"
+      ]
+    },
+    "outcome_id": {
+      "label": "Outcome report",
+      "definition": "Authorized recipient's versioned outcome or no-treatment report distinct from acceptance or attendance.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "send_outcome",
+        "close_loop"
+      ]
+    },
+    "attempt_id": {
+      "label": "Delivery attempt",
+      "definition": "Attempt correlated to the original referral and destination. Preserve original request identity on network retry.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "dispatch",
+        "retry_transport"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "authorize_request",
+      "role": "referring clinician",
+      "required": [
+        "patient_id",
+        "request_id",
+        "destination_id",
+        "authority_id"
+      ],
+      "available_from": [
+        "proposed"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "dispatch",
+      "role": "referral coordinator",
+      "required": [
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "attempt_id"
+      ],
+      "available_from": [
+        "ready"
+      ],
+      "result_state": "sent",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "retry_transport",
+      "role": "referral coordinator",
+      "required": [
+        "request_id",
+        "destination_id",
+        "authority_id",
+        "attempt_id"
+      ],
+      "available_from": [
+        "sent"
+      ],
+      "result_state": "sent",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "confirm_receipt",
+      "role": "receiving coordinator",
+      "required": [
+        "receipt_id"
+      ],
+      "available_from": [
+        "sent"
+      ],
+      "result_state": "received",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accept_request",
+      "role": "receiving clinician",
+      "required": [
+        "decision_id",
+        "owner_id"
+      ],
+      "available_from": [
+        "received"
+      ],
+      "result_state": "accepted",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "decline_request",
+      "role": "receiving clinician",
+      "required": [
+        "decision_id",
+        "reason"
+      ],
+      "available_from": [
+        "received"
+      ],
+      "result_state": "declined",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reroute",
+      "role": "referring clinician",
+      "required": [
+        "destination_id",
+        "authority_id",
+        "reason"
+      ],
+      "available_from": [
+        "declined"
+      ],
+      "result_state": "ready",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "book_visit",
+      "role": "receiving coordinator",
+      "required": [
+        "appointment_id"
+      ],
+      "available_from": [
+        "accepted",
+        "missed"
+      ],
+      "result_state": "booked",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_no_show",
+      "role": "receiving coordinator",
+      "required": [
+        "appointment_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "booked"
+      ],
+      "result_state": "missed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_attendance",
+      "role": "receiving clinician",
+      "required": [
+        "encounter_id",
+        "occurred_at"
+      ],
+      "available_from": [
+        "booked",
+        "accepted"
+      ],
+      "result_state": "seen",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "send_outcome",
+      "role": "receiving clinician",
+      "required": [
+        "outcome_id"
+      ],
+      "available_from": [
+        "seen"
+      ],
+      "result_state": "awaiting_review",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close_loop",
+      "role": "referring clinician",
+      "required": [
+        "outcome_id",
+        "review_id"
+      ],
+      "available_from": [
+        "awaiting_review"
+      ],
+      "result_state": "completed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "return_without_treatment",
+      "role": "referring clinician",
+      "required": [
+        "reason",
+        "owner_id"
+      ],
+      "available_from": [
+        "declined",
+        "missed"
+      ],
+      "result_state": "returned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel_request",
+      "role": "referring clinician",
+      "required": [
+        "reason"
+      ],
+      "available_from": [
+        "proposed",
+        "ready",
+        "sent",
+        "received",
+        "accepted",
+        "booked"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

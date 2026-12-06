@@ -1,50 +1,45 @@
 ---
 name: electronic-prescribing
-description: Implement, audit and test electronic prescribing workflows for healthcare software; use when designing Prescription lifecycle, permissions, screens or integration.
+description: "Design, implement or audit electronic prescribing in hospital software. Use for Prescription records, prescription editor, or tasks such as draft regimen, flag review, clear review."
 ---
+
 # Electronic Prescribing
 
-Primary actor: prescriber. Domain entity: Prescription.
+Inspect the existing Prescription model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Workflow
-1. review allergies and current medicines.
-2. select formulary item.
-3. enter dose route frequency.
-4. review alerts.
-5. sign.
-6. transmit.
+## Decisions to preserve
 
-## Non-negotiable invariants
-- No AI-generated dose defaults
-- units explicit
-- cancel and replace signed order
+- Source the regimen and terminology from the approved local formulary. Support explicit unknown allergy information and document safety decisions without inventing defaults.
+- Invalidate stale safety reviews when regimen, patient context or material allergy data changes. Validate signer scope and review version transactionally at signing.
+- Replacement requires a distinct signed order. Reconcile cancellation and original supplies before presenting final status. A pharmacy acceptance does not indicate dispensing or administration.
+- For untransmitted signed orders, withdrawal confirmation records verified absence of downstream delivery. For transmitted versions require receipt by the destination or documented reconciliation.
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+## Use on a project
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Review then full supply.** draft regimen → clear review → sign → transmit → confirm delivery → reconcile completed. Expected outcome: `fulfilled`.
+- **Clarification and signed replacement.** draft regimen → flag review → draft regimen → clear review → sign → transmit → confirm delivery → request withdrawal → confirm replacement. Expected outcome: `superseded`.
+
+## Handoffs
+
+- On `transmit`, coordinate with `pharmacy-management`. Deduplicate transmission by signed version. A transport receipt records receipt while fill status remains separate.
+- On `request_withdrawal`, coordinate with `pharmacy-management`. Queue cancellation immediately, stop new local supply where authorized and reconcile any prior or in-flight fills until confirmed.
+- On `confirm_replacement`, coordinate with `clinical-audit-trails`. Link original and replacement prescriptions, approval and downstream confirmation without deleting the original.
 
 ## References
-- Candidate standards: FHIR MedicationRequest;UCUM. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems.
-- Report `safety_alert`; resolve via `review_prescription_alert` by prescriber. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: clinical-decision-support, pharmacy-management. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

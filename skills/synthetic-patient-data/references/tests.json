@@ -1,131 +1,53 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized test engineer, valid synthetic SyntheticScenario, state draft",
-      "when": "define cohort",
-      "then": "Persist define_cohort; emit synthetic-patient-data.define_cohort; return updated version"
+      "id": "synthetic-patient-data-01",
+      "name": "Verified isolated cohort lifecycle",
+      "initial": "draft",
+      "actions": [
+        "define_cohort",
+        "generate_records",
+        "validate_cohort",
+        "load_fixture",
+        "reconcile_import",
+        "remove_fixture"
+      ],
+      "expected_state": "removed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized test engineer, valid synthetic SyntheticScenario, state define_cohort",
-      "when": "generate fictitious identity",
-      "then": "Persist generate_fictitious_identity; emit synthetic-patient-data.generate_fictitious_identity; return updated version"
+      "id": "synthetic-patient-data-02",
+      "name": "Chronology repair and regeneration",
+      "initial": "draft",
+      "actions": [
+        "define_cohort",
+        "generate_records",
+        "hold_cohort",
+        "generate_records",
+        "validate_cohort",
+        "load_fixture",
+        "reconcile_import",
+        "remove_fixture"
+      ],
+      "expected_state": "removed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized test engineer, valid synthetic SyntheticScenario, state generate_fictitious_identity",
-      "when": "generate coherent events",
-      "then": "Persist generate_coherent_events; emit synthetic-patient-data.generate_coherent_events; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized test engineer, valid synthetic SyntheticScenario, state generate_coherent_events",
-      "when": "validate links",
-      "then": "Persist validate_links; emit synthetic-patient-data.validate_links; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized test engineer, valid synthetic SyntheticScenario, state validate_links",
-      "when": "load isolated database",
-      "then": "Persist load_isolated_database; emit synthetic-patient-data.load_isolated_database; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized test engineer, valid synthetic SyntheticScenario, state load_isolated_database",
-      "when": "clean up",
-      "then": "Persist clean_up; emit synthetic-patient-data.clean_up; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Never use real patient identifiers",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: fixed seed",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: chronological consistency",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "identity_or_chronology_failure",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "regenerate_invalid_cohort",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "regenerate_invalid_cohort",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "regenerate_invalid_cohort",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "identity_or_chronology_failure",
-      "then": "No real patient data; deterministic seed; preserve realistic referential and temporal constraints; isolate and remove only synthetic cohort."
+      "id": "synthetic-patient-data-03",
+      "name": "Unresolved source provenance",
+      "initial": "draft",
+      "actions": [
+        "define_cohort",
+        "generate_records",
+        "hold_cohort",
+        "withhold_release"
+      ],
+      "expected_state": "withheld"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

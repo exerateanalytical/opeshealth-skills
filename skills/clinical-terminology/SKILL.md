@@ -1,50 +1,45 @@
 ---
 name: clinical-terminology
-description: Implement, audit and test clinical terminology workflows for healthcare software; use when designing CodeSystemVersion lifecycle, permissions, screens or integration.
+description: "Design, implement or audit clinical terminology in hospital software. Use for CodeSystemVersion records, source and licensing registry, or tasks such as authorize import, stage snapshot, append page."
 ---
+
 # Clinical Terminology
 
-Primary actor: terminology steward. Domain entity: CodeSystemVersion.
+Inspect the existing CodeSystemVersion model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Workflow
-1. register source.
-2. verify license.
-3. import version.
-4. validate concepts.
-5. publish.
-6. retire.
+## Decisions to preserve
 
-## Non-negotiable invariants
-- Never conflate ICD-10 and ICD-10-CM
-- reject missing system
-- preserve inactive concepts and expansion metadata
+- Store the source coding system and version explicitly for each selectable code. A hierarchy-only grouping node may be retained without a code. Quarantine selectable entries whose source cannot be resolved; never substitute LOINC for a missing system.
+- Keep WHO ICD-10, ICD-10-CM, LOINC and SNOMED CT editions as distinct identified systems. Record cross-maps, relationship and authority separately from original coding.
+- Preserve expansion metadata, parameters, pagination, recursive hierarchy, inactive/abstract concepts and designations, including language/use. Offset pagination may be unsuitable for a hierarchical expansion: require a reproducible combination supported by the source.
+- Stage a complete snapshot before atomically publishing. Check page sequence and content digest, reject mixed versions or conflicting retries and keep the prior snapshot available after failed imports.
+- Removing an option from future entry changes versioned selectability without rewriting archived patient coding. Apply the actual license and local review to exports.
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+## Use on a project
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Complete multi-page expansion.** authorize import → stage snapshot → append page → append page → validate snapshot → publish snapshot → deprecate selectability → withdraw. Expected outcome: `retired`.
+- **Quarantined mixed snapshot restarted.** authorize import → stage snapshot → append page → quarantine → authorize import → stage snapshot → append page → validate snapshot → publish snapshot → withdraw. Expected outcome: `retired`.
+
+## Handoffs
+
+- On `publish_snapshot`, coordinate with `fhir-interoperability`. Expose immutable published terminology versions and expansion metadata. Reconcile consumers by canonical, version and digest before activating.
+- On `withdraw`, coordinate with `clinical-decision-support`. Identify rules pinned to the release, notify their owners and retain historical resolution subject to license. Record replacement review and receipts.
 
 ## References
-- Candidate standards: FHIR CodeSystem,ValueSet,ConceptMap;SNOMED CT;LOINC. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance.
-- Report `source_or_license_mismatch`; resolve via `review_import_quarantine` by terminology steward. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: fhir-interoperability, clinical-decision-support. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

@@ -1,50 +1,45 @@
 ---
 name: nursing-workflows
-description: Implement, audit and test nursing workflows for healthcare software; use when designing NursingTask lifecycle, permissions, screens or integration.
+description: "Design, implement or audit nursing workflows in hospital software. Use for NursingTask records, my ward tasks, or tasks such as accept task, verify context, record observation."
 ---
+
 # Nursing Workflows
 
-Primary actor: nurse. Domain entity: NursingTask.
+Inspect the existing NursingTask model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Workflow
-1. receive assignment.
-2. verify patient.
-3. review care plan.
-4. record observations.
-5. complete task.
-6. handover.
+## Decisions to preserve
 
-## Non-negotiable invariants
-- Record omitted care with reason
-- escalate abnormal observations
-- scope of practice enforced
+- Repeated bedside observations remain separately attributable. Scope of practice and assignment are enforced at write time.
+- An alert acknowledgement does not resolve an abnormal observation or prove an intervention. Carry open escalations and omissions through shift handover.
+- Prevent a missed or refused task being reported as performed; if a later attempt is authorized, create a linked occurrence.
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+## Use on a project
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Observed and performed.** accept task → verify context → record observation → complete task. Expected outcome: `performed`.
+- **Concern reassessed.** accept task → verify context → report concern → acknowledge concern → review task → complete task. Expected outcome: `performed`.
+
+## Handoffs
+
+- On `report_concern`, coordinate with `inpatient-management`. Notify the current responsible clinician. If electronic receipt is delayed, use the locally defined urgent contact route and reconcile timestamps.
+- On `complete_task`, coordinate with `medication-administration`. For linked medication tasks reconcile against the actual administration record. Completing a checklist must never generate a dose administration automatically.
+- On `accept_concern_handover`, coordinate with `inpatient-management`. Transfer the open escalation and its required follow-up to the named accepting owner. Receipt ends this nursing assignment. Reconcile persistent open clinical tasks separately.
+- On `accept_reassessment_handover`, coordinate with `inpatient-management`. Transfer the open escalation and its required follow-up to the named accepting owner. Receipt ends this nursing assignment. Reconcile persistent open clinical tasks separately.
 
 ## References
-- Candidate standards: FHIR Task,Observation,CarePlan. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Do not mark omitted work complete; record reason and handover unresolved tasks; escalate concerning observations under approved policy.
-- Report `task_omitted`; resolve via `review_omission` by nurse supervisor. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: medication-administration, inpatient-management. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

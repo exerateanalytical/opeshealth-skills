@@ -1,0 +1,664 @@
+{
+  "initial": "requested",
+  "terminal": [
+    "traced",
+    "discarded",
+    "cancelled"
+  ],
+  "fields": {
+    "request_id": [
+      "id",
+      "Clinical request",
+      "Verify order and patient or approved provisional identity."
+    ],
+    "patient_id": [
+      "id",
+      "Intended recipient",
+      "Use validated identity and encounter with the applicable facility protocol."
+    ],
+    "specimen_id": [
+      "id",
+      "Recipient specimen",
+      "Resolve collection provenance, identity and current testing record."
+    ],
+    "unit_id": [
+      "id",
+      "Component unit",
+      "Resolve a unique component and division from the locally adopted product identification scheme."
+    ],
+    "compatibility_id": [
+      "id",
+      "Compatibility evidence",
+      "Link reviewed results, specimen, unit and patient."
+    ],
+    "routine_eligible": [
+      "boolean",
+      "Eligible for routine issue",
+      "Calculated from reviewed compatibility, inventory, expiry and identity at issue."
+    ],
+    "identity_resolved": [
+      "boolean",
+      "Identity linkage confirmed",
+      "Computed from verified patient or approved provisional ID and labeled product. A mismatch remains unresolved until reconciled."
+    ],
+    "authorization_id": [
+      "id",
+      "Approved emergency release record",
+      "Versioned local emergency release pathway and signature with reason and responsible clinical actor."
+    ],
+    "emergency_eligible": [
+      "boolean",
+      "Eligible under emergency policy",
+      "Authoritative transfusion service decision; never infer eligibility from urgency alone."
+    ],
+    "issue_id": [
+      "id",
+      "Issue and custody record",
+      "Track component, recipient or destination, transport and handover time."
+    ],
+    "disposition_id": [
+      "id",
+      "Final unit disposition",
+      "Link return decision, transfusion record, discard or incident closure, with time and actors."
+    ],
+    "reaction_id": [
+      "id",
+      "Reaction investigation",
+      "Identify associated unit, recipient, notifications and investigation."
+    ],
+    "reason": [
+      "text",
+      "Hold or disposition reason",
+      "Document discrepancy, expiry, investigation or wastage with traceable evidence."
+    ],
+    "deferred_specimen_record": [
+      "id",
+      "Authorized specimen deferral",
+      "Trace the approved local exception including outstanding specimen or testing, responsible reviewer and reconciliation deadline."
+    ],
+    "review_evidence": [
+      "id",
+      "Completed post-issue review",
+      "Reviewed follow-up, sampled or unavailable specimen disposition, tests and escalation evidence according to local policy."
+    ]
+  },
+  "actions": [
+    [
+      "verify_request",
+      [
+        "requested",
+        "held"
+      ],
+      "verified",
+      "blood bank technologist",
+      [
+        "request_id",
+        "patient_id",
+        "specimen_id",
+        "identity_resolved"
+      ]
+    ],
+    [
+      "hold_unit",
+      [
+        "requested",
+        "verified",
+        "reserved"
+      ],
+      "held",
+      "blood bank technologist",
+      [
+        "request_id",
+        "reason"
+      ]
+    ],
+    [
+      "reserve_compatible",
+      [
+        "verified"
+      ],
+      "reserved",
+      "transfusion specialist",
+      [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "identity_resolved",
+        "routine_eligible"
+      ]
+    ],
+    [
+      "issue_routine",
+      [
+        "reserved"
+      ],
+      "issued",
+      "blood bank technologist",
+      [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "issue_id",
+        "identity_resolved",
+        "routine_eligible"
+      ]
+    ],
+    [
+      "issue_emergency",
+      [
+        "verified"
+      ],
+      "issued",
+      "authorized transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "reason"
+      ]
+    ],
+    [
+      "record_transfusion",
+      [
+        "issued"
+      ],
+      "transfused",
+      "transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id"
+      ]
+    ],
+    [
+      "report_reaction",
+      [
+        "issued",
+        "transfused"
+      ],
+      "investigating",
+      "transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "reaction_id"
+      ]
+    ],
+    [
+      "reconcile_reaction",
+      [
+        "investigating"
+      ],
+      "traced",
+      "transfusion specialist",
+      [
+        "unit_id",
+        "reaction_id",
+        "disposition_id"
+      ]
+    ],
+    [
+      "confirm_disposition",
+      [
+        "transfused"
+      ],
+      "traced",
+      "blood bank technologist",
+      [
+        "unit_id",
+        "disposition_id"
+      ]
+    ],
+    [
+      "return_to_quarantine",
+      [
+        "issued"
+      ],
+      "returned",
+      "blood bank technologist",
+      [
+        "unit_id",
+        "issue_id",
+        "reason"
+      ]
+    ],
+    [
+      "accept_return",
+      [
+        "returned"
+      ],
+      "traced",
+      "transfusion specialist",
+      [
+        "unit_id",
+        "disposition_id"
+      ]
+    ],
+    [
+      "discard_component",
+      [
+        "returned",
+        "held"
+      ],
+      "discarded",
+      "transfusion specialist",
+      [
+        "unit_id",
+        "disposition_id",
+        "reason"
+      ]
+    ],
+    [
+      "cancel_request",
+      [
+        "requested",
+        "verified",
+        "held",
+        "reserved"
+      ],
+      "cancelled",
+      "transfusion specialist",
+      [
+        "request_id",
+        "reason"
+      ]
+    ],
+    [
+      "issue_with_specimen_deferred",
+      [
+        "requested"
+      ],
+      "issued_pending_review",
+      "authorized transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "request_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "deferred_specimen_record",
+        "reason"
+      ]
+    ],
+    [
+      "resolve_deferred_review",
+      [
+        "issued_pending_review"
+      ],
+      "issued",
+      "transfusion specialist",
+      [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "review_evidence"
+      ]
+    ],
+    [
+      "trace_emergency_disposition",
+      [
+        "issued_pending_review"
+      ],
+      "pending_review_with_outcome",
+      "transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id"
+      ]
+    ],
+    [
+      "close_deferred_outcome",
+      [
+        "pending_review_with_outcome"
+      ],
+      "traced",
+      "transfusion specialist",
+      [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "disposition_id",
+        "review_evidence"
+      ]
+    ],
+    [
+      "report_pending_reaction",
+      [
+        "issued_pending_review",
+        "pending_review_with_outcome"
+      ],
+      "investigating_pending_review",
+      "transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "reaction_id"
+      ]
+    ],
+    [
+      "resolve_deferred_investigation",
+      [
+        "investigating_pending_review"
+      ],
+      "investigating",
+      "transfusion specialist",
+      [
+        "request_id",
+        "patient_id",
+        "unit_id",
+        "deferred_specimen_record",
+        "review_evidence"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Specimen and component custody",
+      "blood bank technologist",
+      [
+        "request_id",
+        "patient_id",
+        "specimen_id",
+        "unit_id",
+        "identity_resolved",
+        "compatibility_id",
+        "routine_eligible",
+        "issue_id",
+        "disposition_id",
+        "reason"
+      ],
+      [
+        "verify_request",
+        "hold_unit",
+        "issue_routine",
+        "confirm_disposition",
+        "return_to_quarantine"
+      ],
+      "Show recipient and component identity together. Keep issued and returned-in-quarantine stock visibly separate. Require a custody receipt."
+    ],
+    [
+      "Compatibility and disposition review",
+      "transfusion specialist",
+      [
+        "patient_id",
+        "unit_id",
+        "compatibility_id",
+        "identity_resolved",
+        "routine_eligible",
+        "reaction_id",
+        "disposition_id",
+        "request_id",
+        "reason",
+        "deferred_specimen_record",
+        "review_evidence"
+      ],
+      [
+        "reserve_compatible",
+        "reconcile_reaction",
+        "accept_return",
+        "discard_component",
+        "cancel_request",
+        "resolve_deferred_review",
+        "close_deferred_outcome",
+        "resolve_deferred_investigation"
+      ],
+      "Present paired specimen/unit evidence, held stock, investigation tasks and final disposition. Never default a return to available inventory."
+    ],
+    [
+      "Emergency release documentation",
+      "authorized transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "authorization_id",
+        "issue_id",
+        "identity_resolved",
+        "emergency_eligible",
+        "reason",
+        "request_id",
+        "deferred_specimen_record"
+      ],
+      [
+        "issue_emergency",
+        "issue_with_specimen_deferred"
+      ],
+      "Display the authorized emergency policy version and approver. Record outstanding tests and the reconciliation owner."
+    ],
+    [
+      "Bedside and reaction tracking",
+      "transfusion clinician",
+      [
+        "patient_id",
+        "unit_id",
+        "issue_id",
+        "disposition_id",
+        "reaction_id"
+      ],
+      [
+        "record_transfusion",
+        "report_reaction",
+        "trace_emergency_disposition",
+        "report_pending_reaction"
+      ],
+      "Display the specific unit and recipient. Keep reaction notification available independently of routine documentation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "nursing-workflows",
+      "issue_routine",
+      "Track custody to the named receiving team; request final disposition and reconcile issued units without a documented outcome."
+    ],
+    [
+      "nursing-workflows",
+      "issue_emergency",
+      "Transmit the emergency-release flag and pending follow-up ownership with the unit identifiers and await a custody acknowledgment."
+    ],
+    [
+      "hospital-quality-management",
+      "report_reaction",
+      "Create an owned haemovigilance case with a limited disclosure and a reporting deadline from approved local policy. Retain acknowledgment and outcome."
+    ],
+    [
+      "nursing-workflows",
+      "issue_with_specimen_deferred",
+      "Deliver emergency issue with component identity and follow-up owner. Verify custody and keep the deferred specimen obligation open independently of the bedside outcome."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Routine issue and traced outcome",
+      [
+        "verify_request",
+        "reserve_compatible",
+        "issue_routine",
+        "record_transfusion",
+        "confirm_disposition"
+      ],
+      "traced"
+    ],
+    [
+      "Emergency release and reaction investigation",
+      [
+        "verify_request",
+        "issue_emergency",
+        "report_reaction",
+        "reconcile_reaction"
+      ],
+      "traced"
+    ],
+    [
+      "Return with discard decision",
+      [
+        "verify_request",
+        "reserve_compatible",
+        "issue_routine",
+        "return_to_quarantine",
+        "discard_component"
+      ],
+      "discarded"
+    ],
+    [
+      "Identity hold without issue",
+      [
+        "hold_unit",
+        "cancel_request"
+      ],
+      "cancelled"
+    ],
+    [
+      "Specimen deferred and bedside outcome recorded before review",
+      [
+        "issue_with_specimen_deferred",
+        "trace_emergency_disposition",
+        "close_deferred_outcome"
+      ],
+      "traced"
+    ],
+    [
+      "Reaction acknowledged during deferred review",
+      [
+        "issue_with_specimen_deferred",
+        "report_pending_reaction",
+        "resolve_deferred_investigation",
+        "reconcile_reaction"
+      ],
+      "traced"
+    ],
+    [
+      "Suitable return after custody review",
+      [
+        "verify_request",
+        "reserve_compatible",
+        "issue_routine",
+        "return_to_quarantine",
+        "accept_return"
+      ],
+      "traced"
+    ],
+    [
+      "Deferred review complete before bedside outcome",
+      [
+        "issue_with_specimen_deferred",
+        "resolve_deferred_review",
+        "record_transfusion",
+        "confirm_disposition"
+      ],
+      "traced"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 BiologicallyDerivedProduct",
+      "https://hl7.org/fhir/R4/biologicallyderivedproduct.html",
+      "Product identifiers, request linkage, collection, processing and storage data. Additional local custody and clinical records are required."
+    ],
+    [
+      "ICCBBA ISBT 128 and Traceability",
+      "https://iccbba.org/wp-content/uploads/2025/08/1a7593_6ec5f14b8a7a4084bd0028f69cff3b3d.pdf",
+      "Product-level identification when using ISBT 128. Obtain applicable licensed implementation materials."
+    ]
+  ],
+  "rules": [
+    "Do not encode blood-group compatibility, testing protocols or release criteria from this package. Link local transfusion service approvals and signed decisions.",
+    "Urgent access may use an approved provisional patient identifier. A known identity mismatch, recalled unit or undocumented authorization cannot be cleared by setting an emergency flag.",
+    "Emergency release before a specimen is available uses the separate authorized specimen-deferred flow. Preserve recipient linkage and a named follow-up task through the bedside outcome, return, adverse-event investigation and closure.",
+    "Reconcile component/division identifiers, custody and final fate. Each return stays quarantined pending an explicit suitability decision. Maintain a separately reopenable haemovigilance case for late reactions and recalls.",
+    "Reserve each custody issue identifier once across routine, emergency and specimen-deferred routes. Check component availability independently in the authoritative blood inventory at release to prevent a second active custody issue for the same unit under a new identifier."
+  ],
+  "guards": {
+    "verify_request": [
+      [
+        "eq",
+        "identity_resolved",
+        true
+      ]
+    ],
+    "reserve_compatible": [
+      [
+        "eq",
+        "identity_resolved",
+        true
+      ],
+      [
+        "eq",
+        "routine_eligible",
+        true
+      ]
+    ],
+    "issue_routine": [
+      [
+        "eq",
+        "identity_resolved",
+        true
+      ],
+      [
+        "eq",
+        "routine_eligible",
+        true
+      ]
+    ],
+    "issue_emergency": [
+      [
+        "eq",
+        "identity_resolved",
+        true
+      ],
+      [
+        "eq",
+        "emergency_eligible",
+        true
+      ]
+    ],
+    "issue_with_specimen_deferred": [
+      [
+        "eq",
+        "identity_resolved",
+        true
+      ],
+      [
+        "eq",
+        "emergency_eligible",
+        true
+      ]
+    ]
+  },
+  "stable_fields": [
+    "patient_id",
+    "request_id",
+    "unit_id"
+  ],
+  "entity": "BloodUnit",
+  "title": "Blood Bank Management",
+  "inherited_requirements": [
+    "No release without approved compatibility or documented emergency exception",
+    "chain of custody",
+    "Hold mismatched units; trace issue, return, wastage, transfusion and reaction; emergency release only via approved authorized pathway."
+  ],
+  "effect_keys": {
+    "issue_routine": [
+      "blood_component_issue",
+      "issue_id"
+    ],
+    "issue_emergency": [
+      "blood_component_issue",
+      "issue_id"
+    ],
+    "issue_with_specimen_deferred": [
+      "blood_component_issue",
+      "issue_id"
+    ]
+  }
+}

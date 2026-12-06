@@ -1,0 +1,14 @@
+{
+  "name": "opes-health-skills",
+  "owner": {
+    "name": "OPES Health Systems"
+  },
+  "plugins": [
+    {
+      "name": "opes-health",
+      "source": "./",
+      "description": "Hospital, clinical workflow and health information exchange engineering skills."
+    }
+  ],
+  "description": "OPES Health Systems engineering skills for clinical and hospital software."
+}

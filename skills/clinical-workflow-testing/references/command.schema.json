@@ -1,0 +1,372 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "scope_run"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "requirement_id": {
+              "$ref": "#/$defs/requirement_id"
+            },
+            "build_id": {
+              "$ref": "#/$defs/build_id"
+            },
+            "fixture_id": {
+              "$ref": "#/$defs/fixture_id"
+            }
+          },
+          "required": [
+            "requirement_id",
+            "build_id",
+            "fixture_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "start_run"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "run_id": {
+              "$ref": "#/$defs/run_id"
+            },
+            "fixture_id": {
+              "$ref": "#/$defs/fixture_id"
+            },
+            "build_id": {
+              "$ref": "#/$defs/build_id"
+            }
+          },
+          "required": [
+            "run_id",
+            "fixture_id",
+            "build_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "collect_pass"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            },
+            "required_passed": {
+              "$ref": "#/$defs/required_passed"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "required_passed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "collect_failure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            },
+            "defect_id": {
+              "$ref": "#/$defs/defect_id"
+            }
+          },
+          "required": [
+            "evidence_id",
+            "defect_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_unrun"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "reason",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "submit_fix"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "defect_id": {
+              "$ref": "#/$defs/defect_id"
+            },
+            "fix_build_id": {
+              "$ref": "#/$defs/fix_build_id"
+            }
+          },
+          "required": [
+            "defect_id",
+            "fix_build_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_evidence"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "independent_id": {
+              "$ref": "#/$defs/independent_id"
+            },
+            "implementer_id": {
+              "$ref": "#/$defs/implementer_id"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            },
+            "required_passed": {
+              "$ref": "#/$defs/required_passed"
+            }
+          },
+          "required": [
+            "independent_id",
+            "implementer_id",
+            "evidence_id",
+            "required_passed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_evidence"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "reason",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "requirement_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Acceptance requirement",
+      "description": "Traceable workflow contract and intended actor."
+    },
+    "build_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Build under test",
+      "description": "Immutable application revision plus environment and configuration identity."
+    },
+    "fixture_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Fixture revision",
+      "description": "Synthetic cohort manifest and seed for this run."
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Run identity",
+      "description": "Evidence-preserving ID unique to this suite attempt."
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Evidence reference",
+      "description": "Redacted artifacts, expected and observed state, and structured result for this run."
+    },
+    "defect_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Defect",
+      "description": "Reproducible failing behavior linked to original evidence and affected requirement."
+    },
+    "fix_build_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Candidate correction",
+      "description": "Exact candidate build or configuration after correction."
+    },
+    "independent_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reviewer identity",
+      "description": "Session-bound independent reviewer."
+    },
+    "implementer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Implementer identity",
+      "description": "Authoritative change owner of the candidate."
+    },
+    "required_passed": {
+      "type": "boolean",
+      "title": "Required checks passed",
+      "description": "Trusted aggregation confirms all scoped required checks actually ran and passed under the declared flake policy."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Block reason",
+      "description": "Environment, missing fixture, missing evidence, unresolved flake or failed requirement."
+    }
+  }
+}

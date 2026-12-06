@@ -1,50 +1,44 @@
 ---
 name: healthcare-data-security
-description: Implement, audit and test healthcare data security workflows for healthcare software; use when designing SecurityControl lifecycle, permissions, screens or integration.
+description: "Design, implement or audit healthcare data security in hospital software. Use for SecurityControl records, incident coordination, or tasks such as open case, dismiss alert, activate continuity."
 ---
+
 # Healthcare Data Security
 
-Primary actor: security engineer. Domain entity: SecurityControl.
+Inspect the existing SecurityControl model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Workflow
-1. classify data.
-2. model threats.
-3. implement controls.
-4. test.
-5. monitor.
-6. respond.
+## Decisions to preserve
 
-## Non-negotiable invariants
-- No PHI in logs or test fixtures
-- encrypt and manage keys
-- verify restore
+- Classify assets and data, document trust boundaries, encrypt protected data in transit and at rest, isolate key access, and maintain tested, recoverable backups.
+- Protect evidence collection and transfer with provenance, access controls and retention. Retain only a minimum necessary incident summary in general operational dashboards.
+- Permit urgent containment alongside care continuity under the authorized response plan. Record both time lines, including decisions during disconnected operation.
+- Review the status of all notification obligations before closure. Any continuing notice must have a separately tracked, accountable case and due date.
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+## Use on a project
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Contain and restore.** open case → activate continuity → contain incident → assess exposure → start restore → verify recovery → close case. Expected outcome: `closed`.
+- **Failed restoration retested.** open case → activate continuity → contain incident → assess exposure → start restore → record restore failure → assess exposure → start restore → verify recovery → close case. Expected outcome: `closed`.
+
+## Handoffs
+
+- On `start_restore`, coordinate with `offline-hospital-deployment`. Coordinate the approved restoration procedure, record receipt and tested asset version, and keep clinical continuity active if restoration fails.
+- On `open_case`, coordinate with `clinical-audit-trails`. Associate access-restricted evidence with its audit correlation. Escalate delayed audit delivery via the protected local spool.
 
 ## References
-- Candidate standards: OWASP ASVS;ISO 27001 reference;local law. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release.
-- Report `security_incident`; resolve via `verify_containment` by security reviewer. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: clinical-audit-trails, offline-hospital-deployment. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

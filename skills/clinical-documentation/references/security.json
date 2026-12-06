@@ -1,92 +1,92 @@
 {
-  "primary_role": "clinician",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-documentation.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-documentation.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-documentation.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-documentation.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "open encounter",
-      "permission": "clinical-documentation.t01",
-      "role": "clinician"
-    },
-    {
-      "action": "draft note",
-      "permission": "clinical-documentation.t02",
-      "role": "clinician"
-    },
-    {
-      "action": "validate required fields",
-      "permission": "clinical-documentation.t03",
-      "role": "clinician"
-    },
-    {
-      "action": "sign",
-      "permission": "clinical-documentation.t04",
-      "role": "clinician"
-    },
-    {
-      "action": "publish",
-      "permission": "clinical-documentation.t05",
-      "role": "clinician"
-    },
-    {
-      "action": "amend if needed",
-      "permission": "clinical-documentation.t06",
-      "role": "clinician"
-    },
-    {
-      "action": "signed_note_error",
-      "permission": "clinical-documentation.report_exception",
-      "role": "clinician"
-    },
-    {
-      "action": "sign_amendment",
-      "permission": "clinical-documentation.resolve_exception",
-      "role": "clinician"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "attesting clinician",
+    "document author",
+    "records service"
+  ],
+  "permissions": [
+    {
+      "action": "start_draft",
+      "permission": "clinical-documentation.start_draft",
+      "role": "document author"
+    },
+    {
+      "action": "open_signed_amendment",
+      "permission": "clinical-documentation.open_signed_amendment",
+      "role": "document author"
+    },
+    {
+      "action": "save_draft",
+      "permission": "clinical-documentation.save_draft",
+      "role": "document author"
+    },
+    {
+      "action": "submit_for_attestation",
+      "permission": "clinical-documentation.submit_for_attestation",
+      "role": "document author"
+    },
+    {
+      "action": "request_revision",
+      "permission": "clinical-documentation.request_revision",
+      "role": "attesting clinician"
+    },
+    {
+      "action": "sign_record",
+      "permission": "clinical-documentation.sign_record",
+      "role": "attesting clinician"
+    },
+    {
+      "action": "sign_amendment",
+      "permission": "clinical-documentation.sign_amendment",
+      "role": "attesting clinician"
+    },
+    {
+      "action": "publish_version",
+      "permission": "clinical-documentation.publish_version",
+      "role": "records service"
+    },
+    {
+      "action": "retry_recipient",
+      "permission": "clinical-documentation.retry_recipient",
+      "role": "records service"
+    },
+    {
+      "action": "confirm_release",
+      "permission": "clinical-documentation.confirm_release",
+      "role": "records service"
+    },
+    {
+      "action": "withdraw_draft",
+      "permission": "clinical-documentation.withdraw_draft",
+      "role": "document author"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

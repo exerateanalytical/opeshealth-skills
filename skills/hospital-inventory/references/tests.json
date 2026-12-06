@@ -1,137 +1,45 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state draft",
-      "when": "receive goods",
-      "then": "Persist receive_goods; emit hospital-inventory.receive_goods; return updated version"
+      "id": "hospital-inventory-01",
+      "name": "Two issues deplete a lot",
+      "initial": "awaiting_receipt",
+      "actions": [
+        "receive_lot",
+        "release_lot",
+        "issue_partial",
+        "issue_balance"
+      ],
+      "expected_state": "depleted"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state receive_goods",
-      "when": "inspect",
-      "then": "Persist inspect; emit hospital-inventory.inspect; return updated version"
+      "id": "hospital-inventory-02",
+      "name": "Recall and dispose",
+      "initial": "awaiting_receipt",
+      "actions": [
+        "receive_lot",
+        "release_lot",
+        "quarantine",
+        "dispose_lot"
+      ],
+      "expected_state": "disposed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state inspect",
-      "when": "record lot",
-      "then": "Persist record_lot; emit hospital-inventory.record_lot; return updated version"
-    },
-    {
-      "id": "WF-04",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state record_lot",
-      "when": "store",
-      "then": "Persist store; emit hospital-inventory.store; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state store",
-      "when": "issue",
-      "then": "Persist issue; emit hospital-inventory.issue; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state issue",
-      "when": "count",
-      "then": "Persist count; emit hospital-inventory.count; return updated version"
-    },
-    {
-      "id": "WF-07",
-      "given": "Authorized storekeeper, valid synthetic StockMovement, state count",
-      "when": "reconcile",
-      "then": "Persist reconcile; emit hospital-inventory.reconcile; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: No silent negative stock",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: expiry quarantine",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: adjustment approval",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "expired_or_recalled_lot",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "quarantine_lot",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "quarantine_lot",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "quarantine_lot",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "expired_or_recalled_lot",
-      "then": "Quarantined lots cannot issue; reconcile counts through approved adjustments; prevent negative available stock and duplicate movements."
+      "id": "hospital-inventory-03",
+      "name": "Return at receiving",
+      "initial": "awaiting_receipt",
+      "actions": [
+        "receive_lot",
+        "return_supplier"
+      ],
+      "expected_state": "returned"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

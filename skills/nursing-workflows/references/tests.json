@@ -1,131 +1,91 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized nurse, valid synthetic NursingTask, state draft",
-      "when": "receive assignment",
-      "then": "Persist receive_assignment; emit nursing-workflows.receive_assignment; return updated version"
+      "id": "nursing-workflows-01",
+      "name": "Observed and performed",
+      "initial": "available",
+      "actions": [
+        "accept_task",
+        "verify_context",
+        "record_observation",
+        "complete_task"
+      ],
+      "expected_state": "performed"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized nurse, valid synthetic NursingTask, state receive_assignment",
-      "when": "verify patient",
-      "then": "Persist verify_patient; emit nursing-workflows.verify_patient; return updated version"
+      "id": "nursing-workflows-02",
+      "name": "Concern reassessed",
+      "initial": "available",
+      "actions": [
+        "accept_task",
+        "verify_context",
+        "report_concern",
+        "acknowledge_concern",
+        "review_task",
+        "complete_task"
+      ],
+      "expected_state": "performed"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized nurse, valid synthetic NursingTask, state verify_patient",
-      "when": "review care plan",
-      "then": "Persist review_care_plan; emit nursing-workflows.review_care_plan; return updated version"
+      "id": "nursing-workflows-03",
+      "name": "Refused task",
+      "initial": "available",
+      "actions": [
+        "accept_task",
+        "verify_context",
+        "document_omission"
+      ],
+      "expected_state": "omitted"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized nurse, valid synthetic NursingTask, state review_care_plan",
-      "when": "record observations",
-      "then": "Persist record_observations; emit nursing-workflows.record_observations; return updated version"
+      "id": "nursing-workflows-04",
+      "name": "Refused handover reassigned",
+      "initial": "available",
+      "actions": [
+        "accept_task",
+        "offer_handover",
+        "decline_handover",
+        "offer_handover",
+        "accept_handover"
+      ],
+      "expected_state": "transferred"
     },
     {
-      "id": "WF-05",
-      "given": "Authorized nurse, valid synthetic NursingTask, state record_observations",
-      "when": "complete task",
-      "then": "Persist complete_task; emit nursing-workflows.complete_task; return updated version"
+      "id": "nursing-workflows-05",
+      "name": "Declined shift handover retains an unacknowledged concern",
+      "initial": "available",
+      "actions": [
+        "accept_task",
+        "report_concern",
+        "offer_concern_handover",
+        "decline_concern_handover",
+        "acknowledge_concern",
+        "review_task",
+        "complete_task"
+      ],
+      "expected_state": "performed"
     },
     {
-      "id": "WF-06",
-      "given": "Authorized nurse, valid synthetic NursingTask, state complete_task",
-      "when": "handover",
-      "then": "Persist handover; emit nursing-workflows.handover; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: Record omitted care with reason",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: escalate abnormal observations",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: scope of practice enforced",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "task_omitted",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "review_omission",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "review_omission",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "review_omission",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "task_omitted",
-      "then": "Do not mark omitted work complete; record reason and handover unresolved tasks; escalate concerning observations under approved policy."
+      "id": "nursing-workflows-06",
+      "name": "Declined transfer of reassessment keeps it due",
+      "initial": "available",
+      "actions": [
+        "accept_task",
+        "report_concern",
+        "acknowledge_concern",
+        "offer_reassessment_handover",
+        "decline_reassessment_handover",
+        "review_task",
+        "complete_task"
+      ],
+      "expected_state": "performed"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

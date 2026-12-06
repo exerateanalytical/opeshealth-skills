@@ -1,0 +1,474 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "match_order"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "study_uid": {
+              "$ref": "#/$defs/study_uid"
+            },
+            "series_uid": {
+              "$ref": "#/$defs/series_uid"
+            },
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            }
+          },
+          "required": [
+            "order_id",
+            "study_uid",
+            "series_uid",
+            "instance_uid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "hold_unmatched"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "instance_uid",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "stage_instance"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "study_uid": {
+              "$ref": "#/$defs/study_uid"
+            },
+            "series_uid": {
+              "$ref": "#/$defs/series_uid"
+            },
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "representation_digest": {
+              "$ref": "#/$defs/representation_digest"
+            }
+          },
+          "required": [
+            "study_uid",
+            "series_uid",
+            "instance_uid",
+            "representation_digest"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "quarantine_conflict"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "representation_digest": {
+              "$ref": "#/$defs/representation_digest"
+            },
+            "prior_digest": {
+              "$ref": "#/$defs/prior_digest"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "instance_uid",
+            "representation_digest",
+            "prior_digest",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "approve_resolution"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "decision": {
+              "$ref": "#/$defs/decision"
+            }
+          },
+          "required": [
+            "order_id",
+            "instance_uid",
+            "review_id",
+            "decision"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_instance"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "instance_uid",
+            "review_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "request_commitment"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "transaction_uid": {
+              "$ref": "#/$defs/transaction_uid"
+            }
+          },
+          "required": [
+            "instance_uid",
+            "transaction_uid"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_commitment_failure"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "transaction_uid": {
+              "$ref": "#/$defs/transaction_uid"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "transaction_uid",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_commitment"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "transaction_uid": {
+              "$ref": "#/$defs/transaction_uid"
+            },
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "transaction_uid",
+            "instance_uid",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify_retrieval"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "study_uid": {
+              "$ref": "#/$defs/study_uid"
+            },
+            "instance_uid": {
+              "$ref": "#/$defs/instance_uid"
+            },
+            "evidence_id": {
+              "$ref": "#/$defs/evidence_id"
+            }
+          },
+          "required": [
+            "study_uid",
+            "instance_uid",
+            "evidence_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "study_uid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Study Instance UID",
+      "description": "Validate DICOM UID representation and preserve its original value."
+    },
+    "series_uid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Series Instance UID",
+      "description": "Validate series membership under the correct study."
+    },
+    "instance_uid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "SOP Instance UID",
+      "description": "Scope collisions to the relevant repository and object identity."
+    },
+    "order_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Order reference",
+      "description": "Verify the accession and patient match against the worklist."
+    },
+    "representation_digest": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Received representation digest",
+      "description": "Hash the incoming representation using the repository's documented algorithm."
+    },
+    "prior_digest": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Stored representation digest",
+      "description": "Read from immutable repository metadata for the prior object."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reconciliation decision",
+      "description": "Link decision, reviewer, expected source representation and evidence."
+    },
+    "transaction_uid": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Commit transaction",
+      "description": "Idempotency and correlation identifier for storage commitment."
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "accept",
+        "reject"
+      ],
+      "title": "Reconciliation disposition",
+      "description": "Technical review accepts a representation with retained provenance."
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Storage evidence",
+      "description": "Match durable storage and commitment evidence to the requested SOP instance set."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Quarantine or failure reason",
+      "description": "Document the actual reason or remote failure status."
+    }
+  }
+}

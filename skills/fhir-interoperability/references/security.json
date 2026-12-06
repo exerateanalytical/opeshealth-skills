@@ -1,92 +1,82 @@
 {
-  "primary_role": "integration engineer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "fhir-interoperability.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "fhir-interoperability.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "fhir-interoperability.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "fhir-interoperability.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "discover capability",
-      "permission": "fhir-interoperability.t01",
-      "role": "integration engineer"
-    },
-    {
-      "action": "validate profile",
-      "permission": "fhir-interoperability.t02",
-      "role": "integration engineer"
-    },
-    {
-      "action": "authorize",
-      "permission": "fhir-interoperability.t03",
-      "role": "integration engineer"
-    },
-    {
-      "action": "submit",
-      "permission": "fhir-interoperability.t04",
-      "role": "integration engineer"
-    },
-    {
-      "action": "handle response",
-      "permission": "fhir-interoperability.t05",
-      "role": "integration engineer"
-    },
-    {
-      "action": "reconcile",
-      "permission": "fhir-interoperability.t06",
-      "role": "integration engineer"
-    },
-    {
-      "action": "remote_rejection",
-      "permission": "fhir-interoperability.report_exception",
-      "role": "integration engineer"
-    },
-    {
-      "action": "reconcile_exchange",
-      "permission": "fhir-interoperability.resolve_exception",
-      "role": "integration operator"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "integration engineer",
+    "integration reviewer",
+    "interface service"
+  ],
+  "permissions": [
+    {
+      "action": "bind_partner",
+      "permission": "fhir-interoperability.bind_partner",
+      "role": "integration engineer"
+    },
+    {
+      "action": "validate_payload",
+      "permission": "fhir-interoperability.validate_payload",
+      "role": "integration engineer"
+    },
+    {
+      "action": "reject_payload",
+      "permission": "fhir-interoperability.reject_payload",
+      "role": "integration engineer"
+    },
+    {
+      "action": "deliver_request",
+      "permission": "fhir-interoperability.deliver_request",
+      "role": "interface service"
+    },
+    {
+      "action": "confirm_response",
+      "permission": "fhir-interoperability.confirm_response",
+      "role": "interface service"
+    },
+    {
+      "action": "mark_uncertain",
+      "permission": "fhir-interoperability.mark_uncertain",
+      "role": "interface service"
+    },
+    {
+      "action": "confirm_by_lookup",
+      "permission": "fhir-interoperability.confirm_by_lookup",
+      "role": "integration reviewer"
+    },
+    {
+      "action": "authorize_retry",
+      "permission": "fhir-interoperability.authorize_retry",
+      "role": "integration reviewer"
+    },
+    {
+      "action": "record_rejection",
+      "permission": "fhir-interoperability.record_rejection",
+      "role": "integration reviewer"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

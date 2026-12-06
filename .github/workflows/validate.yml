@@ -1,0 +1,81 @@
+name: Validate OPES health skills
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      DISABLE_AUTOUPDATER: "1"
+      DISABLE_TELEMETRY: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate contracts and run reference-model tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/opes-validation"
+          source "$RUNNER_TEMP/opes-validation/bin/activate"
+          python -m pip install --disable-pip-version-check jsonschema==4.25.1 PyYAML==6.0.3 openapi-spec-validator==0.7.2
+          python validate.py
+          python model_tests.py
+          python -m quality.test_wire
+          python quality/check_openapi.py
+      - name: Install the published Claude Code CLI in the runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/opes-tools" @anthropic-ai/claude-code@2.1.332
+          echo "$RUNNER_TEMP/opes-tools/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Install the checkout in a fresh Claude Code project and verify all 40 skills
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CLAUDE_CONFIG_DIR="$RUNNER_TEMP/opes-claude-config"
+          export OPES_TEST_PROJECT="$RUNNER_TEMP/opes-consumer"
+          mkdir -p "$CLAUDE_CONFIG_DIR" "$OPES_TEST_PROJECT"
+          cd "$OPES_TEST_PROJECT"
+          git init -q
+          claude --version
+          claude plugin validate "$GITHUB_WORKSPACE" --strict --json > validation.json
+          claude plugin marketplace add "$GITHUB_WORKSPACE" --scope project
+          claude plugin install opes-health@opes-health-skills --scope project
+          claude plugin list --json > installed.json
+          claude plugin details opes-health > inventory.txt
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          from pathlib import Path
+
+          source = Path(os.environ["GITHUB_WORKSPACE"])
+          expected = {entry["name"] for entry in json.loads((source / "manifest.json").read_text())}
+          validation = json.loads(Path("validation.json").read_text())
+          assert len(expected) == 40
+          assert validation["success"] and validation["strict"]
+          assert set(validation["provides"]["skills"]) == {"opes-health:" + name for name in expected}
+          installed = json.loads(Path("installed.json").read_text())
+          entry, = [item for item in installed if item["id"] == "opes-health@opes-health-skills"]
+          version = json.loads((source / ".claude-plugin" / "plugin.json").read_text())["version"]
+          assert entry["scope"] == "project" and entry["enabled"] and entry["version"] == version
+          assert Path(entry["projectPath"]).resolve() == Path.cwd().resolve()
+          cache = Path(entry["installPath"]) / "skills"
+          assert {p.parent.name for p in cache.glob("*/SKILL.md")} == expected
+          for path in (source / "skills").rglob("*"):
+              if path.is_file():
+                  assert (cache / path.relative_to(source / "skills")).read_bytes() == path.read_bytes(), path
+          details = Path("inventory.txt").read_text()
+          line = re.search(r"^\s*Skills \(40\)\s+(.+)$", details, re.MULTILINE)
+          assert line and {name.strip() for name in line.group(1).split(",")} == expected
+          print(f"Claude Code loaded all {len(expected)} skills from OPES {version} in a fresh project.")
+          PY

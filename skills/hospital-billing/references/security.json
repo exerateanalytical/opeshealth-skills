@@ -1,92 +1,115 @@
 {
-  "primary_role": "billing clerk",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-billing.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-billing.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-billing.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-billing.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "capture charge",
-      "permission": "hospital-billing.t01",
-      "role": "billing clerk"
-    },
-    {
-      "action": "validate tariff",
-      "permission": "hospital-billing.t02",
-      "role": "billing clerk"
-    },
-    {
-      "action": "allocate payer",
-      "permission": "hospital-billing.t03",
-      "role": "billing clerk"
-    },
-    {
-      "action": "issue invoice",
-      "permission": "hospital-billing.t04",
-      "role": "billing clerk"
-    },
-    {
-      "action": "receive payment",
-      "permission": "hospital-billing.t05",
-      "role": "billing clerk"
-    },
-    {
-      "action": "reconcile",
-      "permission": "hospital-billing.t06",
-      "role": "billing clerk"
-    },
-    {
-      "action": "refund_or_payment_dispute",
-      "permission": "hospital-billing.report_exception",
-      "role": "billing clerk"
-    },
-    {
-      "action": "approve_adjustment",
-      "permission": "hospital-billing.resolve_exception",
-      "role": "finance approver"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": true,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "billing clerk",
+    "billing supervisor",
+    "cashier",
+    "finance approver"
+  ],
+  "permissions": [
+    {
+      "action": "price_charge",
+      "permission": "hospital-billing.price_charge",
+      "role": "billing clerk"
+    },
+    {
+      "action": "allocate_payer",
+      "permission": "hospital-billing.allocate_payer",
+      "role": "billing clerk"
+    },
+    {
+      "action": "issue_invoice",
+      "permission": "hospital-billing.issue_invoice",
+      "role": "billing clerk"
+    },
+    {
+      "action": "receive_partial",
+      "permission": "hospital-billing.receive_partial",
+      "role": "cashier"
+    },
+    {
+      "action": "settle_invoice",
+      "permission": "hospital-billing.settle_invoice",
+      "role": "cashier"
+    },
+    {
+      "action": "raise_dispute",
+      "permission": "hospital-billing.raise_dispute",
+      "role": "billing clerk"
+    },
+    {
+      "action": "approve_credit",
+      "permission": "hospital-billing.approve_credit",
+      "role": "finance approver"
+    },
+    {
+      "action": "reinstate_receivable",
+      "permission": "hospital-billing.reinstate_receivable",
+      "role": "finance approver"
+    },
+    {
+      "action": "void_draft",
+      "permission": "hospital-billing.void_draft",
+      "role": "billing supervisor"
+    },
+    {
+      "action": "uphold_settlement",
+      "permission": "hospital-billing.uphold_settlement",
+      "role": "finance approver"
+    }
+  ],
+  "independent_of": {
+    "approve_credit": [
+      "raise_dispute"
+    ],
+    "uphold_settlement": [
+      "raise_dispute"
+    ],
+    "reinstate_receivable": [
+      "raise_dispute"
+    ]
+  },
+  "actor_fields": {},
+  "stable_fields": [
+    "invoice_id",
+    "charge_id",
+    "currency"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {
+    "receive_partial": [
+      "cash_receipt",
+      "receipt_id"
+    ],
+    "settle_invoice": [
+      "cash_receipt",
+      "receipt_id"
+    ],
+    "approve_credit": [
+      "invoice_credit",
+      "credit_id"
+    ]
+  },
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

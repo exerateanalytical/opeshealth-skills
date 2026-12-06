@@ -1,49 +1,43 @@
 ---
 name: patient-registration
-description: Implement, audit and test patient registration workflows for healthcare software; use when designing Patient lifecycle, permissions, screens or integration.
+description: "Design, implement or audit patient registration in hospital software. Use for Patient records, registration and identity search, or tasks such as search directory, open provisional, select verified existing."
 ---
+
 # Patient Registration
 
-Primary actor: registrar. Domain entity: Patient.
+Inspect the existing Patient model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Workflow
-1. search identity.
-2. verify demographics.
-3. check duplicates.
-4. register.
-5. issue identifier.
+## Decisions to preserve
 
-## Non-negotiable invariants
-- Never merge automatically
-- temporary identity supported
-- minimum necessary demographics
+- Allocate temporary identifiers safely during downtime, retaining facility namespace and origin when systems reconnect.
+- Never merge candidate records during registration. Search or enrollment disagreement remains on the identity team's queue.
+- Enforce unique active issuer/value pairs under simultaneous registrations. Link the provisional record to the adjudicated identity without losing orders or encounter history.
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+## Use on a project
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Known patient.** search directory → select verified existing. Expected outcome: `existing_selected`.
+- **Urgent unidentified arrival.** open provisional → search directory → send for review → confirm existing match. Expected outcome: `existing_selected`.
+
+## Handoffs
+
+- On `send_for_review`, coordinate with `master-patient-index`. Accept the assessment request by search identifier. Maintain a pending task when delivery fails and reconcile the signed decision before issuing an additional permanent identifier.
+- On `open_provisional`, coordinate with `clinical-triage`. Accept the provisional identifier for care and reconcile later identifiers through a versioned identity-link notification. Copy neither billing status nor duplicate flags into a clinical gate.
 
 ## References
-- Candidate standards: FHIR Patient,Identifier. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Do not issue another permanent identifier until ambiguous match is reviewed; temporary identity remains available for urgent care.
-- Report `suspected_duplicate`; resolve via `resolve_identity` by identity steward. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: master-patient-index. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

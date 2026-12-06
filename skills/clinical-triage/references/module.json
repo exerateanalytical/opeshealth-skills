@@ -1,0 +1,335 @@
+{
+  "initial": "arrived",
+  "terminal": [
+    "seen",
+    "diverted",
+    "left"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "observation_id": [
+      "id",
+      "Observation",
+      "Time-stamped observation with source, units if quantitative, assessment context and status."
+    ],
+    "policy_id": [
+      "id",
+      "Approved policy version",
+      "Published, locally approved, in-scope policy version in force for this event."
+    ],
+    "destination_id": [
+      "id",
+      "Receiving service",
+      "Active authorized destination able to receive this referral or transfer."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "acuity": [
+      "code",
+      "Triage category",
+      "Clinician-selected category allowed by the versioned facility policy and the applicable patient group."
+    ],
+    "queue_id": [
+      "id",
+      "Clinical queue",
+      "Authorized receiving team worklist for this patient's current intended service."
+    ],
+    "reassessment_id": [
+      "id",
+      "Reassessment entry",
+      "New time-stamped reassessment with identified assessor and reason; retain previous category history."
+    ]
+  },
+  "actions": [
+    [
+      "start_assessment",
+      [
+        "arrived"
+      ],
+      "assessing",
+      "triage nurse",
+      [
+        "encounter_id"
+      ]
+    ],
+    [
+      "record_observation",
+      [
+        "assessing"
+      ],
+      "assessing",
+      "triage nurse",
+      [
+        "observation_id"
+      ]
+    ],
+    [
+      "assign_priority",
+      [
+        "assessing"
+      ],
+      "classified",
+      "triage nurse",
+      [
+        "policy_id",
+        "acuity"
+      ]
+    ],
+    [
+      "enqueue",
+      [
+        "classified"
+      ],
+      "waiting",
+      "triage nurse",
+      [
+        "queue_id"
+      ]
+    ],
+    [
+      "reassess",
+      [
+        "waiting"
+      ],
+      "assessing",
+      "triage nurse",
+      [
+        "reassessment_id"
+      ]
+    ],
+    [
+      "call_for_consultation",
+      [
+        "waiting"
+      ],
+      "seen",
+      "receiving clinician",
+      [
+        "receipt_id"
+      ]
+    ],
+    [
+      "escalate_now",
+      [
+        "arrived",
+        "assessing",
+        "classified",
+        "waiting"
+      ],
+      "emergency_called",
+      "triage nurse",
+      []
+    ],
+    [
+      "accept_emergency",
+      [
+        "emergency_called"
+      ],
+      "diverted",
+      "emergency clinician",
+      [
+        "receipt_id"
+      ]
+    ],
+    [
+      "left_before_seen",
+      [
+        "arrived",
+        "assessing",
+        "classified",
+        "waiting"
+      ],
+      "left",
+      "triage nurse",
+      [
+        "occurred_at",
+        "reason"
+      ]
+    ],
+    [
+      "record_waiting_observation",
+      [
+        "waiting"
+      ],
+      "waiting",
+      "triage nurse",
+      [
+        "observation_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Triage queue and assessment",
+      "triage nurse",
+      [
+        "patient_id",
+        "encounter_id",
+        "observation_id",
+        "acuity",
+        "policy_id",
+        "queue_id",
+        "reassessment_id",
+        "occurred_at",
+        "reason"
+      ],
+      [
+        "start_assessment",
+        "record_observation",
+        "assign_priority",
+        "enqueue",
+        "reassess",
+        "escalate_now",
+        "left_before_seen",
+        "record_waiting_observation"
+      ],
+      "Show emergency-call action from arrival even with provisional identity. Track waiting time, acuity version, outstanding reviews and unacknowledged calls. Preserve unknown or declined observations explicitly."
+    ],
+    [
+      "Emergency intake",
+      "emergency clinician",
+      [
+        "receipt_id",
+        "patient_id",
+        "encounter_id",
+        "handover_id",
+        "destination_id"
+      ],
+      [
+        "accept_emergency"
+      ],
+      "Render emergency calls immediately. Distinguish an actual team handover from delivery of an electronic notification."
+    ],
+    [
+      "Consultation intake",
+      "receiving clinician",
+      [
+        "receipt_id",
+        "queue_id"
+      ],
+      [
+        "call_for_consultation"
+      ],
+      "Show the current priority and last reassessment; an unanswered call remains on the queue."
+    ]
+  ],
+  "handoffs": [
+    [
+      "emergency-department",
+      "escalate_now",
+      "Alert the receiving team immediately. Use bedside or telephone handover during outage and reconcile the electronic acknowledgement afterwards."
+    ],
+    [
+      "outpatient-encounter",
+      "call_for_consultation",
+      "Open or resume a single scoped encounter. A duplicate call or notification must preserve the original consultation start."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Emergency on arrival",
+      [
+        "escalate_now",
+        "accept_emergency"
+      ],
+      "diverted"
+    ],
+    [
+      "Patient deteriorates while waiting",
+      [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "reassess",
+        "escalate_now",
+        "accept_emergency"
+      ],
+      "diverted"
+    ],
+    [
+      "Routine consultation",
+      [
+        "start_assessment",
+        "record_observation",
+        "assign_priority",
+        "enqueue",
+        "call_for_consultation"
+      ],
+      "seen"
+    ],
+    [
+      "Left waiting",
+      [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "left_before_seen"
+      ],
+      "left"
+    ],
+    [
+      "Waiting observations retain queue position",
+      [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "record_waiting_observation",
+        "record_waiting_observation",
+        "call_for_consultation"
+      ],
+      "seen"
+    ]
+  ],
+  "sources": [
+    [
+      "WHO Interagency Integrated Triage Tool",
+      "https://www.who.int/tools/triage",
+      "Reference for facility selection and clinical approval of triage content. Local deployments must select the appropriate tool and version."
+    ],
+    [
+      "HL7 FHIR R4 Observation",
+      "https://www.hl7.org/fhir/R4/observation.html",
+      "Maps recorded observations, subject, time, value, units and unavailable values."
+    ]
+  ],
+  "rules": [
+    "Permit direct emergency response without identity completion, payment, vitals, an acuity score or access to the routine triage policy.",
+    "Require approved policy and a human decision to assign a routine priority. Preserve observation units, timestamps and missing-value reasons.",
+    "Retain original queue arrival time across reassessment. Never infer that a patient has been seen from a page, SMS, elapsed time or payment."
+  ],
+  "entity": "TriageAssessment",
+  "title": "Clinical Triage",
+  "inherited_requirements": [
+    "Emergency bypasses payment",
+    "no invented thresholds",
+    "escalate deterioration",
+    "Immediate emergency handover from any state without payment, permanent ID or routine vitals prerequisite; repeat assessment while waiting."
+  ]
+}

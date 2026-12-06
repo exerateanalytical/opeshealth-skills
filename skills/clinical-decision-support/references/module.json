@@ -1,0 +1,397 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "retired",
+    "abandoned"
+  ],
+  "fields": {
+    "rule_id": [
+      "id",
+      "Knowledge artifact",
+      "Canonical artifact identity, owner and intended use."
+    ],
+    "rule_version": [
+      "text",
+      "Rule release version",
+      "Immutable version containing approved logic, evidence and input dependencies."
+    ],
+    "evidence_id": [
+      "id",
+      "Evidence dossier",
+      "Link to applicable guideline edition, population, exclusions and local review."
+    ],
+    "test_run_id": [
+      "id",
+      "Verification run",
+      "Identify reproducible positive, negative, boundary and missing-data scenarios and outputs."
+    ],
+    "passed": [
+      "boolean",
+      "Verification complete",
+      "Derive from the signed run against the exact version."
+    ],
+    "author_id": [
+      "id",
+      "Author identity",
+      "Resolve from signed artifact provenance."
+    ],
+    "reviewer_id": [
+      "id",
+      "Reviewer identity",
+      "Resolve from authenticated approval and applicable independent reviewer privileges."
+    ],
+    "approval_id": [
+      "id",
+      "Approval decision",
+      "Facility/policy-scoped sign-off for exact rule digest and deployment scope."
+    ],
+    "deployment_id": [
+      "id",
+      "Activation receipt",
+      "Trace environments, rule digest, previous version and rollout state."
+    ],
+    "incident_id": [
+      "id",
+      "Safety incident",
+      "Trace evidence of invalid behavior, review and affected contexts."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Document failed testing, withdrawal, remediation or suspension."
+    ],
+    "monitoring_id": [
+      "id",
+      "Monitoring observations",
+      "Track ignored alerts, overrides, input coverage, latency and reviewer assessment without routine patient-identifying telemetry."
+    ]
+  },
+  "actions": [
+    [
+      "author",
+      [
+        "draft",
+        "revisions"
+      ],
+      "authored",
+      "knowledge author",
+      [
+        "rule_id",
+        "rule_version",
+        "author_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "record_failure",
+      [
+        "authored"
+      ],
+      "revisions",
+      "verification engineer",
+      [
+        "rule_version",
+        "test_run_id",
+        "reason"
+      ]
+    ],
+    [
+      "verify",
+      [
+        "authored"
+      ],
+      "verified",
+      "verification engineer",
+      [
+        "rule_version",
+        "test_run_id",
+        "passed"
+      ]
+    ],
+    [
+      "request_revision",
+      [
+        "verified"
+      ],
+      "revisions",
+      "clinical safety reviewer",
+      [
+        "rule_version",
+        "reviewer_id",
+        "reason"
+      ]
+    ],
+    [
+      "approve",
+      [
+        "verified"
+      ],
+      "approved",
+      "clinical safety reviewer",
+      [
+        "rule_version",
+        "evidence_id",
+        "test_run_id",
+        "author_id",
+        "reviewer_id",
+        "approval_id",
+        "passed"
+      ]
+    ],
+    [
+      "activate",
+      [
+        "approved"
+      ],
+      "active",
+      "release operator",
+      [
+        "rule_version",
+        "approval_id",
+        "deployment_id"
+      ]
+    ],
+    [
+      "review_monitoring",
+      [
+        "active"
+      ],
+      "active",
+      "clinical safety reviewer",
+      [
+        "rule_version",
+        "monitoring_id"
+      ]
+    ],
+    [
+      "suspend",
+      [
+        "active"
+      ],
+      "suspended",
+      "clinical safety reviewer",
+      [
+        "rule_version",
+        "incident_id",
+        "reason"
+      ]
+    ],
+    [
+      "retire",
+      [
+        "active",
+        "suspended",
+        "approved"
+      ],
+      "retired",
+      "release operator",
+      [
+        "rule_version",
+        "deployment_id",
+        "reason"
+      ]
+    ],
+    [
+      "abandon",
+      [
+        "draft",
+        "authored",
+        "revisions",
+        "verified"
+      ],
+      "abandoned",
+      "knowledge author",
+      [
+        "rule_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Knowledge authoring",
+      "knowledge author",
+      [
+        "rule_id",
+        "rule_version",
+        "author_id",
+        "evidence_id",
+        "reason"
+      ],
+      [
+        "author",
+        "abandon"
+      ],
+      "Show the target population, evidence edition, exclusions, dependent terminology versions and last reviewed change."
+    ],
+    [
+      "Rule verification",
+      "verification engineer",
+      [
+        "rule_version",
+        "test_run_id",
+        "passed",
+        "reason"
+      ],
+      [
+        "verify",
+        "record_failure"
+      ],
+      "Display failed and missing-input scenarios with expected and actual results for the precise rule digest."
+    ],
+    [
+      "Independent review and monitoring",
+      "clinical safety reviewer",
+      [
+        "rule_version",
+        "evidence_id",
+        "test_run_id",
+        "author_id",
+        "reviewer_id",
+        "approval_id",
+        "passed",
+        "monitoring_id",
+        "incident_id",
+        "reason"
+      ],
+      [
+        "request_revision",
+        "approve",
+        "review_monitoring",
+        "suspend"
+      ],
+      "Show evidence and test outcome beside the change. Provide an immediate suspension control and an affected-environment view."
+    ],
+    [
+      "Controlled release",
+      "release operator",
+      [
+        "rule_version",
+        "approval_id",
+        "deployment_id",
+        "reason"
+      ],
+      [
+        "activate",
+        "retire"
+      ],
+      "Show approved scope, previous approved version, rollout confirmation and rollback readiness."
+    ]
+  ],
+  "handoffs": [
+    [
+      "electronic-prescribing",
+      "activate",
+      "Publish only the authorized scope and immutable version. Require deployment receipt and surface unavailable analysis to a clinician."
+    ],
+    [
+      "clinical-audit-trails",
+      "suspend",
+      "Record the withdrawal evidence, notify consuming systems and reconcile their disablement receipts."
+    ],
+    [
+      "clinical-terminology",
+      "author",
+      "Resolve versioned code dependencies before testing. Retain failure when the required licensed release is missing."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Independent approval and suspension",
+      [
+        "author",
+        "verify",
+        "approve",
+        "activate",
+        "review_monitoring",
+        "suspend",
+        "retire"
+      ],
+      "retired"
+    ],
+    [
+      "Verification fails then rework",
+      [
+        "author",
+        "record_failure",
+        "author",
+        "verify",
+        "request_revision",
+        "author",
+        "verify",
+        "approve",
+        "activate",
+        "retire"
+      ],
+      "retired"
+    ],
+    [
+      "Withdraw a draft",
+      [
+        "abandon"
+      ],
+      "abandoned"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 PlanDefinition",
+      "https://hl7.org/fhir/R4/plandefinition.html",
+      "Knowledge artifact identity, version, lifecycle metadata, actions and conditional logic."
+    ],
+    [
+      "HL7 FHIR R4 Clinical Reasoning Module",
+      "https://hl7.org/fhir/R4/clinicalreasoning-module.html",
+      "Knowledge artifact management and evaluation interfaces."
+    ]
+  ],
+  "rules": [
+    "This lifecycle governs publication. Runtime decision support requires a separately tested input contract; record missing or stale data and distinguish unavailable analysis from a true negative.",
+    "Require separate author and accountable clinical reviewer; verify identities from authenticated evidence and compare the approved digest at activation. Never accept a client-provided verification flag alone.",
+    "A recommendation is displayed for clinician review. Capture override reasons under local policy and preserve evidence and rule version without independently initiating treatment.",
+    "Suspension invalidates cached versions across interfaces. Publish fixes as new versions; restore only a tested and still-approved version. Escalate delayed clinical notification independently of a background job."
+  ],
+  "guards": {
+    "verify": [
+      [
+        "eq",
+        "passed",
+        true
+      ]
+    ],
+    "approve": [
+      [
+        "eq",
+        "passed",
+        true
+      ],
+      [
+        "different",
+        "author_id",
+        "reviewer_id"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "rule_id"
+  ],
+  "independent_of": {
+    "approve": [
+      "author"
+    ]
+  },
+  "actor_fields": {
+    "author": "author_id",
+    "approve": "reviewer_id",
+    "request_revision": "reviewer_id"
+  },
+  "entity": "ClinicalRule",
+  "title": "Clinical Decision Support",
+  "inherited_requirements": [
+    "No unapproved rule activation",
+    "version evidence",
+    "record override",
+    "fail visibly",
+    "No self-approval of authored rule; version and test before activation; deactivate unsafe version; track alert overrides and missing-data behavior."
+  ]
+}

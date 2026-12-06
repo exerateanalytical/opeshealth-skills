@@ -1,0 +1,294 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "inpatient-management committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "inpatient-management"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.accept_admission"
+        },
+        "from_state": {
+          "enum": [
+            "requested"
+          ]
+        },
+        "to_state": {
+          "const": "placement_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.record_capacity_delay"
+        },
+        "from_state": {
+          "enum": [
+            "placement_pending"
+          ]
+        },
+        "to_state": {
+          "const": "placement_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.confirm_placement"
+        },
+        "from_state": {
+          "enum": [
+            "placement_pending"
+          ]
+        },
+        "to_state": {
+          "const": "placed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.receive_patient"
+        },
+        "from_state": {
+          "enum": [
+            "placed"
+          ]
+        },
+        "to_state": {
+          "const": "on_ward"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.review_round"
+        },
+        "from_state": {
+          "enum": [
+            "on_ward"
+          ]
+        },
+        "to_state": {
+          "const": "on_ward"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.propose_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "on_ward"
+          ]
+        },
+        "to_state": {
+          "const": "transfer_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.receive_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "on_ward"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.cancel_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "on_ward"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.start_discharge_plan"
+        },
+        "from_state": {
+          "enum": [
+            "on_ward"
+          ]
+        },
+        "to_state": {
+          "const": "discharge_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.withdraw_readiness"
+        },
+        "from_state": {
+          "enum": [
+            "discharge_pending"
+          ]
+        },
+        "to_state": {
+          "const": "on_ward"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.confirm_departure"
+        },
+        "from_state": {
+          "enum": [
+            "discharge_pending"
+          ]
+        },
+        "to_state": {
+          "const": "departed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.cancel_admission"
+        },
+        "from_state": {
+          "enum": [
+            "requested",
+            "placement_pending",
+            "placed"
+          ]
+        },
+        "to_state": {
+          "const": "cancelled"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.verify_death"
+        },
+        "from_state": {
+          "enum": [
+            "on_ward",
+            "transfer_pending",
+            "discharge_pending"
+          ]
+        },
+        "to_state": {
+          "const": "post_death_care"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "inpatient-management.record_post_death_handover"
+        },
+        "from_state": {
+          "enum": [
+            "post_death_care"
+          ]
+        },
+        "to_state": {
+          "const": "death_recorded"
+        }
+      }
+    }
+  ]
+}

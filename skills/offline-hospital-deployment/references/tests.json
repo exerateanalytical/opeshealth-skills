@@ -1,137 +1,60 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state draft",
-      "when": "inventory environment",
-      "then": "Persist inventory_environment; emit offline-hospital-deployment.inventory_environment; return updated version"
+      "id": "offline-hospital-deployment-01",
+      "name": "Planned offline upgrade",
+      "initial": "draft",
+      "actions": [
+        "verify_media",
+        "prove_recovery",
+        "apply_migration",
+        "pass_local_checks",
+        "accept_release"
+      ],
+      "expected_state": "accepted"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state inventory_environment",
-      "when": "verify signed artifacts",
-      "then": "Persist verify_signed_artifacts; emit offline-hospital-deployment.verify_signed_artifacts; return updated version"
+      "id": "offline-hospital-deployment-02",
+      "name": "Partial migration and validated recovery",
+      "initial": "draft",
+      "actions": [
+        "verify_media",
+        "prove_recovery",
+        "record_partial_migration",
+        "restore_checkpoint",
+        "verify_restored_site"
+      ],
+      "expected_state": "recovered"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state verify_signed_artifacts",
-      "when": "backup",
-      "then": "Persist backup; emit offline-hospital-deployment.backup; return updated version"
+      "id": "offline-hospital-deployment-03",
+      "name": "Forward recovery preserves new writes",
+      "initial": "draft",
+      "actions": [
+        "verify_media",
+        "prove_recovery",
+        "record_partial_migration",
+        "apply_forward_fix",
+        "pass_local_checks",
+        "accept_release"
+      ],
+      "expected_state": "accepted"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state backup",
-      "when": "install",
-      "then": "Persist install; emit offline-hospital-deployment.install; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state install",
-      "when": "run migration",
-      "then": "Persist run_migration; emit offline-hospital-deployment.run_migration; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state run_migration",
-      "when": "test restore",
-      "then": "Persist test_restore; emit offline-hospital-deployment.test_restore; return updated version"
-    },
-    {
-      "id": "WF-07",
-      "given": "Authorized platform engineer, valid synthetic Deployment, state test_restore",
-      "when": "accept",
-      "then": "Persist accept; emit offline-hospital-deployment.accept; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: No internet dependency for core care",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: rollback rehearsed",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: local time sync",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "migration_or_restore_failure",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "verify_recovery",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "verify_recovery",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "verify_recovery",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "migration_or_restore_failure",
-      "then": "Verify signed artifacts and tested backup before migration; rollback or forward fix per migration design; no production data in diagnostics; test offline operation."
+      "id": "offline-hospital-deployment-04",
+      "name": "Unverified installation media held",
+      "initial": "draft",
+      "actions": [
+        "reject_media"
+      ],
+      "expected_state": "halted"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

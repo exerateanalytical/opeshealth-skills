@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "bind_partner"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "endpoint_id": {
+              "$ref": "#/$defs/endpoint_id"
+            },
+            "capability_version": {
+              "$ref": "#/$defs/capability_version"
+            }
+          },
+          "required": [
+            "endpoint_id",
+            "capability_version"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "validate_payload"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "profile_uri": {
+              "$ref": "#/$defs/profile_uri"
+            },
+            "validation_id": {
+              "$ref": "#/$defs/validation_id"
+            }
+          },
+          "required": [
+            "profile_uri",
+            "validation_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "reject_payload"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "validation_id": {
+              "$ref": "#/$defs/validation_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "validation_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "deliver_request"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_key": {
+              "$ref": "#/$defs/request_key"
+            },
+            "release_authorized": {
+              "$ref": "#/$defs/release_authorized"
+            }
+          },
+          "required": [
+            "request_key",
+            "release_authorized"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_response"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "outcome_id": {
+              "$ref": "#/$defs/outcome_id"
+            },
+            "remote_confirmed": {
+              "$ref": "#/$defs/remote_confirmed"
+            }
+          },
+          "required": [
+            "outcome_id",
+            "remote_confirmed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "mark_uncertain"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_key": {
+              "$ref": "#/$defs/request_key"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "request_key",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_by_lookup"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "reconciliation_id": {
+              "$ref": "#/$defs/reconciliation_id"
+            },
+            "remote_confirmed": {
+              "$ref": "#/$defs/remote_confirmed"
+            }
+          },
+          "required": [
+            "reconciliation_id",
+            "remote_confirmed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "authorize_retry"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "request_key": {
+              "$ref": "#/$defs/request_key"
+            },
+            "reconciliation_id": {
+              "$ref": "#/$defs/reconciliation_id"
+            },
+            "write_absent": {
+              "$ref": "#/$defs/write_absent"
+            }
+          },
+          "required": [
+            "request_key",
+            "reconciliation_id",
+            "write_absent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_rejection"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "outcome_id": {
+              "$ref": "#/$defs/outcome_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "outcome_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "endpoint_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Partner endpoint",
+      "description": "Reference to a configured partner and tenant routing record."
+    },
+    "capability_version": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Capability snapshot",
+      "description": "Pinned capability statement snapshot, with supported operations and FHIR version."
+    },
+    "profile_uri": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:(?:%[0-9A-Fa-f]{2}|[A-Za-z0-9._~:/?#\\[\\]@!$&'()*+,;=-])+(?![\\s\\S])",
+      "title": "Canonical profile URI",
+      "description": "Implementation guide profile including separately pinned package and version in the validation report."
+    },
+    "validation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Validation evidence",
+      "description": "Reference to the profile, terminology and resource validation report for the exact payload digest."
+    },
+    "request_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Delivery key",
+      "description": "Application-scoped immutable request identity reused when checking an uncertain outcome."
+    },
+    "release_authorized": {
+      "type": "boolean",
+      "title": "Release authorization",
+      "description": "Current server policy decision for the intended partner, patient and operation."
+    },
+    "outcome_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Response evidence",
+      "description": "Restricted reference to the HTTP response, OperationOutcome when available and resource version."
+    },
+    "reconciliation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reconciliation evidence",
+      "description": "Read-back or partner evidence resolving the outcome of this exact logical operation."
+    },
+    "write_absent": {
+      "type": "boolean",
+      "title": "Absence confirmed",
+      "description": "Partner reconciliation confirms no committed write for the original logical operation."
+    },
+    "remote_confirmed": {
+      "type": "boolean",
+      "title": "Remote effect verified",
+      "description": "Correlated response or read-back confirms the intended effect."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Rejection reason",
+      "description": "Locally maintained, nonidentifying failure code."
+    }
+  }
+}

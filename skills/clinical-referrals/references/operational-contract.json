@@ -1,105 +1,40 @@
 {
-  "version": "1.2.0",
-  "entity": "Referral",
-  "required_context_keys": [
-    "referral_id",
-    "destination_id",
-    "consent_basis",
-    "receipt_id",
-    "outcome"
+  "version": "2.0.0",
+  "defined_events": [
+    "clinical-referrals.authorize_request",
+    "clinical-referrals.dispatch",
+    "clinical-referrals.retry_transport",
+    "clinical-referrals.confirm_receipt",
+    "clinical-referrals.accept_request",
+    "clinical-referrals.decline_request",
+    "clinical-referrals.reroute",
+    "clinical-referrals.book_visit",
+    "clinical-referrals.record_no_show",
+    "clinical-referrals.record_attendance",
+    "clinical-referrals.send_outcome",
+    "clinical-referrals.close_loop",
+    "clinical-referrals.return_without_treatment",
+    "clinical-referrals.cancel_request"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "rejection or nonattendance",
-    "review_owner": "referral coordinator",
-    "recovery_checkpoint": "select_destination",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "clinical-referrals.dispatch",
+      "consumer": "health-information-exchange",
+      "responsibility": "Authorize and deliver the minimum necessary referral payload. Correlate delivery receipts, detect duplicate transmission and reconcile scope revocation before any retry."
+    },
+    {
+      "event_type": "clinical-referrals.record_attendance",
+      "consumer": "outpatient-encounter",
+      "responsibility": "Link the actual consultation at the receiving facility. Return a versioned clinical outcome when authorized."
+    },
+    {
+      "event_type": "clinical-referrals.send_outcome",
+      "consumer": "clinical-documentation",
+      "responsibility": "Forward the specific signed outcome version to the authorized referrer. Reconcile repeated sends and notify of later corrected outcomes."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "referral_rejected",
-    "resolution": "reroute_referral",
-    "reporter_role": "referring clinician",
-    "reviewer_role": "referring clinician",
-    "required_resolution_fields": [
-      "referral_id",
-      "destination_id",
-      "rejection_reason",
-      "followup_owner"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "document_reason",
-      "select_destination",
-      "verify_consent_basis",
-      "send",
-      "acknowledge_receipt",
-      "record_outcome"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Track sent, received, accepted, declined, attended and outcome separately; acknowledgment is not proof of treatment."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "health-information-exchange",
-    "outpatient-encounter"
-  ],
-  "integration_contract": {
-    "event_type": "clinical-referrals.exception_resolved",
-    "consumers": [
-      "health-information-exchange",
-      "outpatient-encounter"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

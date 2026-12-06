@@ -1,0 +1,599 @@
+{
+  "initial": "scheduled",
+  "terminal": [
+    "closed",
+    "cancelled"
+  ],
+  "fields": {
+    "order_id": [
+      "id",
+      "Medication order",
+      "Reference active version and authorized dose instructions."
+    ],
+    "occurrence_id": [
+      "id",
+      "Dose occurrence",
+      "Unique clinical occurrence under the order, facility and patient."
+    ],
+    "patient_id": [
+      "id",
+      "Patient identity",
+      "Bind the patient at the bedside to order and occurrence."
+    ],
+    "verification_id": [
+      "id",
+      "Bedside verification",
+      "Versioned verification evidence including medicine, route and order status."
+    ],
+    "eligible": [
+      "boolean",
+      "Eligible occurrence",
+      "Derive identity, active order, clinical holds and prior administration from authoritative data."
+    ],
+    "event_time": [
+      "datetime",
+      "Actual event time",
+      "Keep time of clinical event distinct from recording time."
+    ],
+    "dose": [
+      "positive-decimal",
+      "Actual quantity administered",
+      "Capture actual supplied quantity without deriving instructions from this model."
+    ],
+    "unit": [
+      "code",
+      "Actual unit",
+      "Use the reviewed order's validated quantity unit or approved conversion."
+    ],
+    "route": [
+      "code",
+      "Actual route",
+      "Document according to approved order and applicable performing privileges."
+    ],
+    "reason": [
+      "text",
+      "Hold, omission or amendment reason",
+      "Capture clinical reason and source without fabricating an event."
+    ],
+    "omission_kind": [
+      "enum:refused|missed|held",
+      "Non-administration reason",
+      "Disposition is explicitly distinguished and verified against the selected action."
+    ],
+    "note_id": [
+      "id",
+      "Care note",
+      "Link to clinician notification, observed response or reconciliation."
+    ],
+    "amendment_id": [
+      "id",
+      "Amendment",
+      "Identify an append-only correction linked to the original administration."
+    ],
+    "infusion_id": [
+      "id",
+      "Infusion course",
+      "The specific ordered continuous course and uniquely traced device record, if used."
+    ],
+    "settings_record": [
+      "id",
+      "Verified device settings",
+      "Reference the signed order and verified rate/unit settings, captured from approved local workflow."
+    ],
+    "segment_id": [
+      "id",
+      "Timed segment",
+      "Append-only segment record with clock source, quantity, unit, start, pause or stop boundaries and provenance."
+    ],
+    "total_record": [
+      "id",
+      "Reconciled delivered volume",
+      "Verified actual administration across device, manual and downtime segment history."
+    ]
+  },
+  "actions": [
+    [
+      "verify",
+      [
+        "scheduled",
+        "held"
+      ],
+      "verified",
+      "administering nurse",
+      [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible"
+      ]
+    ],
+    [
+      "hold",
+      [
+        "scheduled",
+        "verified"
+      ],
+      "held",
+      "administering nurse",
+      [
+        "occurrence_id",
+        "event_time",
+        "reason",
+        "omission_kind"
+      ]
+    ],
+    [
+      "administer",
+      [
+        "verified"
+      ],
+      "given",
+      "administering nurse",
+      [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible",
+        "event_time",
+        "dose",
+        "unit",
+        "route"
+      ]
+    ],
+    [
+      "document_refusal",
+      [
+        "scheduled",
+        "verified",
+        "held"
+      ],
+      "not_given",
+      "administering nurse",
+      [
+        "occurrence_id",
+        "event_time",
+        "omission_kind",
+        "reason"
+      ]
+    ],
+    [
+      "document_missed",
+      [
+        "scheduled",
+        "verified",
+        "held"
+      ],
+      "not_given",
+      "administering nurse",
+      [
+        "occurrence_id",
+        "event_time",
+        "reason",
+        "omission_kind"
+      ]
+    ],
+    [
+      "escalate_omission",
+      [
+        "not_given"
+      ],
+      "reviewed",
+      "responsible clinician",
+      [
+        "occurrence_id",
+        "note_id"
+      ]
+    ],
+    [
+      "record_followup",
+      [
+        "given"
+      ],
+      "reviewed",
+      "administering nurse",
+      [
+        "occurrence_id",
+        "note_id"
+      ]
+    ],
+    [
+      "append_correction",
+      [
+        "given",
+        "not_given",
+        "reviewed"
+      ],
+      "corrected",
+      "clinical record reviewer",
+      [
+        "occurrence_id",
+        "amendment_id",
+        "reason",
+        "note_id"
+      ]
+    ],
+    [
+      "close_episode",
+      [
+        "reviewed",
+        "corrected"
+      ],
+      "closed",
+      "clinical record reviewer",
+      [
+        "occurrence_id",
+        "note_id"
+      ]
+    ],
+    [
+      "cancel_before_due",
+      [
+        "scheduled",
+        "held"
+      ],
+      "cancelled",
+      "responsible clinician",
+      [
+        "order_id",
+        "occurrence_id",
+        "reason"
+      ]
+    ],
+    [
+      "start_infusion",
+      [
+        "verified"
+      ],
+      "infusing",
+      "administering nurse",
+      [
+        "patient_id",
+        "order_id",
+        "occurrence_id",
+        "eligible",
+        "verification_id",
+        "event_time",
+        "infusion_id",
+        "settings_record",
+        "segment_id"
+      ]
+    ],
+    [
+      "record_rate_change",
+      [
+        "infusing"
+      ],
+      "infusing",
+      "administering nurse",
+      [
+        "order_id",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "event_time",
+        "eligible"
+      ]
+    ],
+    [
+      "pause_infusion",
+      [
+        "infusing"
+      ],
+      "paused",
+      "administering nurse",
+      [
+        "infusion_id",
+        "segment_id",
+        "event_time",
+        "reason"
+      ]
+    ],
+    [
+      "resume_infusion",
+      [
+        "paused"
+      ],
+      "infusing",
+      "administering nurse",
+      [
+        "order_id",
+        "patient_id",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "event_time",
+        "eligible",
+        "verification_id"
+      ]
+    ],
+    [
+      "stop_infusion",
+      [
+        "infusing",
+        "paused"
+      ],
+      "given",
+      "administering nurse",
+      [
+        "infusion_id",
+        "segment_id",
+        "event_time",
+        "reason",
+        "total_record"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Medication administration record",
+      "administering nurse",
+      [
+        "order_id",
+        "occurrence_id",
+        "patient_id",
+        "verification_id",
+        "eligible",
+        "event_time",
+        "dose",
+        "unit",
+        "route",
+        "reason",
+        "omission_kind",
+        "note_id"
+      ],
+      [
+        "verify",
+        "hold",
+        "administer",
+        "document_refusal",
+        "document_missed",
+        "record_followup"
+      ],
+      "Show scheduled and actual event times separately. Provide distinct administered, held, refused and missed actions without preselected completion."
+    ],
+    [
+      "Unadministered dose review",
+      "responsible clinician",
+      [
+        "order_id",
+        "occurrence_id",
+        "reason",
+        "note_id"
+      ],
+      [
+        "escalate_omission",
+        "cancel_before_due"
+      ],
+      "Show recorded omission, notification and responsible reviewer with associated order changes."
+    ],
+    [
+      "Record corrections",
+      "clinical record reviewer",
+      [
+        "occurrence_id",
+        "amendment_id",
+        "reason",
+        "note_id"
+      ],
+      [
+        "append_correction",
+        "close_episode"
+      ],
+      "Show original and amended evidence together; never present chart correction as another administration."
+    ],
+    [
+      "Infusion timeline",
+      "administering nurse",
+      [
+        "patient_id",
+        "order_id",
+        "occurrence_id",
+        "eligible",
+        "verification_id",
+        "event_time",
+        "infusion_id",
+        "settings_record",
+        "segment_id",
+        "reason",
+        "total_record"
+      ],
+      [
+        "start_infusion",
+        "record_rate_change",
+        "pause_infusion",
+        "resume_infusion",
+        "stop_infusion"
+      ],
+      "Display actual timed segments, pauses, device settings and expected order version. Flag stale clocks, overlapping segments and conflicting offline records for reconciliation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "nursing-workflows",
+      "document_refusal",
+      "Notify the current care owner of the refused occurrence using the local medication policy. Track acknowledgment and retain the original history."
+    ],
+    [
+      "electronic-prescribing",
+      "hold",
+      "Notify the responsible prescribing team if order review is required. Distinguish a held occurrence from discontinuation of the order."
+    ],
+    [
+      "clinical-audit-trails",
+      "append_correction",
+      "Audit the referenced original, amended record, approving actor and reason, and reconcile notifications."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Administered and documented",
+      [
+        "verify",
+        "administer",
+        "record_followup",
+        "close_episode"
+      ],
+      "closed"
+    ],
+    [
+      "Held then refused",
+      [
+        "verify",
+        "hold",
+        "document_refusal",
+        "escalate_omission",
+        "close_episode"
+      ],
+      "closed"
+    ],
+    [
+      "Corrected record",
+      [
+        "verify",
+        "administer",
+        "append_correction",
+        "close_episode"
+      ],
+      "closed"
+    ],
+    [
+      "Order discontinued before administration",
+      [
+        "cancel_before_due"
+      ],
+      "cancelled"
+    ],
+    [
+      "Infusion pauses and resumes before documented stop",
+      [
+        "verify",
+        "start_infusion",
+        "record_rate_change",
+        "pause_infusion",
+        "resume_infusion",
+        "stop_infusion",
+        "record_followup",
+        "close_episode"
+      ],
+      "closed"
+    ],
+    [
+      "Missed care is reconciled without administration",
+      [
+        "document_missed",
+        "escalate_omission",
+        "close_episode"
+      ],
+      "closed"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 MedicationAdministration",
+      "https://hl7.org/fhir/R4/medicationadministration.html",
+      "Administration status, reason, effective time and linkage to a prescription."
+    ]
+  ],
+  "rules": [
+    "Model one administration occurrence or infusion course. Validate time order, quantity, units, rates and device settings using approved order data and professionally verified device or bedside records. Resolve overlapping segments before deriving a total.",
+    "Enforce a unique administration per occurrence from all devices and downtime imports. Unknown or unobserved administration requires reconciliation with supporting evidence.",
+    "Treat verification and eligibility as server-derived, including a final check when signing. New clinical decisions and subsequent occurrences require current orders.",
+    "Preserve who observed the actual event and who recorded it, including offline documentation and corrected event times. Never reconstruct missed doses from scheduling data.",
+    "Claim the facility-issued occurrence identifier once across all recording devices, actors and records when recording an administration, infusion start, refusal, omission or cancellation. Later documentation, infusion segments and amendments retain the claimed identity. A subsequent clinically authorized occurrence uses its own identifier."
+  ],
+  "guards": {
+    "verify": [
+      [
+        "eq",
+        "eligible",
+        true
+      ]
+    ],
+    "administer": [
+      [
+        "eq",
+        "eligible",
+        true
+      ]
+    ],
+    "document_refusal": [
+      [
+        "eq",
+        "omission_kind",
+        "refused"
+      ]
+    ],
+    "hold": [
+      [
+        "eq",
+        "omission_kind",
+        "held"
+      ]
+    ],
+    "document_missed": [
+      [
+        "eq",
+        "omission_kind",
+        "missed"
+      ]
+    ],
+    "start_infusion": [
+      [
+        "eq",
+        "eligible",
+        true
+      ]
+    ],
+    "record_rate_change": [
+      [
+        "eq",
+        "eligible",
+        true
+      ]
+    ],
+    "resume_infusion": [
+      [
+        "eq",
+        "eligible",
+        true
+      ]
+    ]
+  },
+  "stable_fields": [
+    "occurrence_id",
+    "order_id",
+    "patient_id"
+  ],
+  "entity": "Administration",
+  "title": "Medication Administration",
+  "inherited_requirements": [
+    "Do not infer administration",
+    "record refusal and omission",
+    "approved dose checks",
+    "Distinguish administered, refused, held, omitted and unknown; never record an unadministered dose as given; prevent duplicate occurrence administration."
+  ],
+  "effect_keys": {
+    "administer": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "start_infusion": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "document_refusal": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "document_missed": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ],
+    "cancel_before_due": [
+      "dose_occurrence_outcome",
+      "occurrence_id"
+    ]
+  }
+}

@@ -1,105 +1,38 @@
 {
-  "version": "1.2.0",
-  "entity": "Encounter",
-  "required_context_keys": [
-    "encounter_id",
-    "diagnosis_codes",
-    "order_ids",
-    "note_version"
+  "version": "2.0.0",
+  "defined_events": [
+    "outpatient-encounter.begin_visit",
+    "outpatient-encounter.document_assessment",
+    "outpatient-encounter.record_order",
+    "outpatient-encounter.review_result",
+    "outpatient-encounter.assign_pending_results",
+    "outpatient-encounter.sign_and_close",
+    "outpatient-encounter.record_departure",
+    "outpatient-encounter.request_emergency_handover",
+    "outpatient-encounter.acknowledge_transfer",
+    "outpatient-encounter.open_late_result_review",
+    "outpatient-encounter.attempt_contact",
+    "outpatient-encounter.confirm_followup_disposition"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "unsigned or incomplete plan",
-    "review_owner": "treating clinician",
-    "recovery_checkpoint": "document_assessment",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "outpatient-encounter.record_order",
+      "consumer": "laboratory-information-system",
+      "responsibility": "For a laboratory order validate the patient/order correlation, accession separately and report acceptance or rejection. Keep an order worklist for unsent orders."
+    },
+    {
+      "event_type": "outpatient-encounter.sign_and_close",
+      "consumer": "clinical-documentation",
+      "responsibility": "Store the signed summary version and send any late results to their assigned owner. A corrected report triggers a new review task."
+    },
+    {
+      "event_type": "outpatient-encounter.request_emergency_handover",
+      "consumer": "emergency-department",
+      "responsibility": "Accept urgent handover via the available route and reconcile acknowledgement separately."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "patient_leaves",
-    "resolution": "document_incomplete_encounter",
-    "reporter_role": "clinician",
-    "reviewer_role": "clinician",
-    "required_resolution_fields": [
-      "encounter_id",
-      "departure_time",
-      "unfinished_order_ids",
-      "followup_plan"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "verify_identity",
-      "review_history",
-      "document_assessment",
-      "record_diagnosis",
-      "place_orders",
-      "sign_plan",
-      "close_encounter"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "clinical-referrals",
-    "clinical-documentation"
-  ],
-  "integration_contract": {
-    "event_type": "outpatient-encounter.exception_resolved",
-    "consumers": [
-      "clinical-referrals",
-      "clinical-documentation"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

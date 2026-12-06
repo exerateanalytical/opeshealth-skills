@@ -1,91 +1,383 @@
-"""Executable reference-model tests, not application/clinical validation."""
-import unittest,json,copy
+"""Run the OPES synthetic state, wire-contract and SQLite transaction tests."""
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from dataclasses import replace
 from pathlib import Path
-ROOT=Path(__file__).parent
-class Model:
- def __init__(self,w):
-  self.w=w; self.state=w['states'][0]; self.version=0; self.seen={}; self.events=[]; self.issues={}
- def execute(self,key,action,version,*,actor='a',role=None,scope=True,authorized=True,policy=True,payload=None,record='r',tenant='t',facility='f'):
-  if not authorized or not scope: raise PermissionError('scope')
-  e=self.w['exception_lifecycle']; payload=copy.deepcopy(payload or {})
-  transition=next((x for x in self.w['transitions'] if x['from_state']==self.state and x['action']==action),None)
-  allowed_roles={x['actor'] for x in self.w['transitions'] if x['action']==action}
-  if action==e['trigger']: allowed_roles={e['reporter_role']}
-  if action==e['resolution']: allowed_roles={e['reviewer_role']}
-  if role not in allowed_roles: raise PermissionError('role')
-  k=(tenant,facility,actor,record,key); fingerprint=(action,version,role,payload)
-  if k in self.seen:
-   if self.seen[k][0]!=fingerprint: raise ValueError('key conflict')
-   return self.seen[k][1]
-  if version!=self.version: raise ValueError('stale version')
-  if (tenant,facility,record)!=('t','f','r'): raise PermissionError('object scope')
-  if action==e['trigger']:
-   if self.state not in e['allowed_from_states']: raise ValueError('state')
-   issue_id=payload.get('issue_id')
-   if not isinstance(issue_id,str) or not issue_id or issue_id in self.issues: raise ValueError('issue id')
-   self.issues[issue_id]={'status':'open','reporter':actor}
-  elif action==e['resolution']:
-   issue=self.issues.get(payload.get('issue_id'))
-   if not issue or issue['status']!='open': raise ValueError('no open issue')
-   if e['separation_of_duties'] and actor==issue['reporter']: raise PermissionError('self approval')
-   if any(f not in payload or payload[f] is None or payload[f]=='' for f in e['required_resolution_fields']): raise ValueError('missing fields')
-   if not policy and not e['emergency_bypass']: raise ValueError('policy')
-   issue['status']='resolved'; issue['reviewer']=actor
-  else:
-   if transition is None: raise ValueError('transition')
-   if transition['policy_required'] and not policy: raise ValueError('policy')
-   if e['blocking'] and any(i['status']=='open' for i in self.issues.values()): raise ValueError('blocking issue')
-   self.state=transition['to_state']
-  self.version+=1; self.events.append((action,self.version)); result=(self.state,self.version); self.seen[k]=(fingerprint,result); return result
-class Tests(unittest.TestCase): pass
-def make(w,kind):
- def run(self):
-  m=Model(w); a=w['transitions'][0]['action']; role=w['transitions'][0]['actor']; e=w['exception_lifecycle']; report=dict(role=e['reporter_role'],payload={'issue_id':'i'},policy=False); resolve=dict(role=e['reviewer_role'],actor='b',payload={**{f:'synthetic' for f in e['required_resolution_fields']},'issue_id':'i'})
-  def cmd(key='x',action=a,version=0,**kwargs): return m.execute(key,action,version,**{'role':role,**kwargs})
-  def opened(): return cmd('open',e['trigger'],0,**report)
-  def closed(): return cmd('close',e['resolution'],1,**resolve)
-  if kind=='happy':
-   for i,t in enumerate(w['transitions']): self.assertEqual(cmd(str(i),t['action'],i,role=t['actor']),(t['to_state'],i+1))
-  elif kind=='duplicate':
-   r=cmd(); self.assertEqual(cmd(),r); self.assertEqual(len(m.events),1)
-  elif kind=='conflict':
-   cmd(); self.assertRaises(ValueError,cmd,payload={'changed':True})
-  elif kind=='stale':
-   cmd(); self.assertRaises(ValueError,cmd,'y')
-  elif kind in ('denied','wrong_role','cross_scope','cross_record','invalid_transition'):
-   kwargs={'denied':{'authorized':False},'wrong_role':{'role':'unauthorized'},'cross_scope':{'scope':False},'cross_record':{'record':'other'},'invalid_transition':{'action':'invalid'}}[kind]
-   self.assertRaises((ValueError,PermissionError),cmd,**kwargs); self.assertEqual(m.version,0)
-  elif kind=='policy':
-   if w['transitions'][0]['policy_required']: self.assertRaises(ValueError,cmd,policy=False)
-   else: cmd(policy=False)
-  elif kind=='report':
-   before=m.state; opened(); self.assertEqual(m.state,before); self.assertEqual(m.issues['i']['status'],'open')
-  elif kind=='resolve':
-   opened(); closed(); self.assertEqual(m.issues['i']['status'],'resolved'); self.assertEqual(m.state,w['states'][0])
-  elif kind=='missing_field':
-   opened(); bad=copy.deepcopy(resolve); del bad['payload'][e['required_resolution_fields'][0]]; self.assertRaises(ValueError,cmd,'close',e['resolution'],1,**bad); self.assertEqual(m.version,1)
-  elif kind=='wrong_reviewer':
-   opened(); self.assertRaises(PermissionError,cmd,'close',e['resolution'],1,**{**resolve,'role':'unauthorized'})
-  elif kind=='blocked':
-   opened()
-   if e['blocking']: self.assertRaises(ValueError,cmd,'next',a,1)
-   else: cmd('next',a,1,policy=False)
-  elif kind=='resolution_replay':
-   opened(); r=closed(); self.assertEqual(closed(),r); self.assertEqual(len(m.events),2)
-  elif kind=='self_review':
-   opened()
-   if e['separation_of_duties']: self.assertRaises(PermissionError,cmd,'close',e['resolution'],1,**{**resolve,'actor':'a'})
-   else: cmd('close',e['resolution'],1,**{**resolve,'actor':'a'})
-  elif kind=='duplicate_issue':
-   opened(); self.assertRaises(ValueError,cmd,'open2',e['trigger'],1,**report)
-  elif kind=='after_final':
-   for i,t in enumerate(w['transitions']): cmd(str(i),t['action'],i,role=t['actor'])
-   cmd('open',e['trigger'],m.version,**report); self.assertEqual(m.state,w['states'][-1])
-  elif kind=='resume':
-   opened(); closed(); cmd('next',a,2); self.assertEqual(m.state,w['transitions'][0]['to_state'])
- return run
-for p in sorted((ROOT/'skills').glob('*/references/workflow.json')):
- w=json.loads(p.read_text())
- for k in ['happy','duplicate','conflict','stale','denied','wrong_role','cross_scope','cross_record','invalid_transition','policy','report','resolve','missing_field','wrong_reviewer','blocked','resolution_replay','self_review','duplicate_issue','after_final','resume']:
-  setattr(Tests,'test_'+p.parent.parent.name.replace('-','_')+'_'+k,make(w,k))
-if __name__=='__main__': unittest.main(verbosity=1)
+from tempfile import TemporaryDirectory
+from threading import Barrier
+import sqlite3
+import unittest
+
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:
+    raise SystemExit("The contract tests require jsonschema >= 4.18. Install the documented QA dependencies.")
+
+from quality import reference
+from quality.contracts import field_schema, value_valid
+from quality.testing import (
+    CATALOG, FORMATS, SCOPE, Record, fixture, paths, sample, shortest_path_to_action,
+    transitions, validators, via_action,
+)
+
+
+def table_counts(db):
+    return tuple(db.execute(query).fetchone()[0] for query in
+                 ("SELECT COUNT(*) FROM events", "SELECT COUNT(*) FROM outbox"))
+
+
+class WorkflowTests(unittest.TestCase):
+    """A separate clean SQLite database for each generated test."""
+
+    def open_record(self, name):
+        db = reference.connect()
+        self.addCleanup(db.close)
+        return Record(db, name)
+
+    def rejected(self, record, grant, command, code):
+        before = table_counts(record.db)
+        with self.assertRaises(reference.Rejected) as failed:
+            record.call(grant, command)
+        self.assertEqual(failed.exception.code, code)
+        self.assertEqual(table_counts(record.db), before)
+
+    def edge(self, name, action, source):
+        rec = self.open_record(name)
+        rec.replay(paths(rec.module)[source])
+        if name == "outpatient-encounter" and action == "sign_and_close":
+            for accounted in list(rec.test_orders.values()):
+                if not accounted:
+                    rec.advance("assign_pending_results")
+        version = rec.version
+        event = rec.advance(action)
+        self.assertEqual((event["from_state"], event["to_state"], event["record_version"]),
+                         (source, transitions(rec.module)[action][2], version + 1))
+        command = rec.last_command
+        cmd_validator, event_validator = validators(name)
+        cmd_validator.validate({k: command[k] for k in ("action", "expected_version", "payload")})
+        event_validator.validate(event)
+        self.assertEqual((event["tenant_id"], event["facility_id"], event["record_id"]),
+                         (command["tenant"], command["facility"], command["record"]))
+        self.assertEqual((event["command_id"], event["correlation_id"]),
+                         (command["command_id"], command["correlation_id"]))
+        self.assertNotIn("payload", event)
+        sent = sorted(r[0] for r in rec.db.execute(
+            "SELECT destination FROM outbox WHERE event_id=?", (event["event_id"],)))
+        expected = sorted(dest for dest, emits, _ in rec.module["handoffs"] if emits == action)
+        self.assertEqual(sent, expected)
+        before = table_counts(rec.db)
+        self.assertEqual(rec.call(rec.last_grant, command), event)
+        self.assertEqual(table_counts(rec.db), before)
+
+    def scenario(self, name, example):
+        title, steps, expected = example
+        rec = self.open_record(name)
+        rec.replay(steps)
+        self.assertEqual(rec.state, expected, title)
+        self.assertEqual(rec.version, len(steps))
+
+    def authorization(self, name, action):
+        rec = self.open_record(name)
+        rec.replay(shortest_path_to_action(rec.module, action))
+        grant, cmd = rec.build(action)
+        for property_name in ("tenant", "facility", "record", "module", "role"):
+            with self.subTest(property=property_name):
+                self.rejected(rec, replace(grant, **{property_name: "outside-scope"}), cmd, 403)
+        self.rejected(rec, replace(grant, purpose=" "), cmd, 403)
+        self.rejected(rec, replace(grant, actor=""), cmd, 403)
+
+    def validation(self, name, action):
+        rec = self.open_record(name)
+        rec.replay(shortest_path_to_action(rec.module, action))
+        grant, cmd = rec.build(action)
+        self.rejected(rec, grant, {**cmd, "expected_version": True}, 422)
+        self.rejected(rec, grant, {**cmd, "payload": {**cmd["payload"], "unexpected": True}}, 422)
+        for key in cmd["payload"]:
+            with self.subTest(field=key):
+                absent = dict(cmd["payload"])
+                del absent[key]
+                self.rejected(rec, grant, {**cmd, "payload": absent}, 422)
+                self.rejected(rec, grant, {**cmd, "payload": {**cmd["payload"], key: None}}, 422)
+        self.rejected(rec, grant, {**cmd, "command_id": "invalid key"}, 400)
+        self.rejected(rec, grant, {**cmd, "expected_version": rec.version + 1}, 409)
+        rec.call(grant, cmd)
+        # Revoked scope must be checked even when a cached idempotent answer exists.
+        self.rejected(rec, replace(grant, role="revoked"), cmd, 403)
+        self.rejected(rec, grant, {**cmd, "expected_version": rec.version + 1}, 409)
+
+    def guard(self, name, action, index):
+        rec = self.open_record(name)
+        rec.replay(shortest_path_to_action(rec.module, action))
+        grant, cmd = rec.build(action)
+        cmd["payload"] = fixture(name, action, grant.actor, fail_guard=index)
+        self.rejected(rec, grant, cmd, 422)
+
+    def actor_binding(self, name, action, key):
+        rec = self.open_record(name)
+        rec.replay(shortest_path_to_action(rec.module, action))
+        grant, cmd = rec.build(action)
+        cmd["payload"][key] = "different-attester"
+        self.rejected(rec, grant, cmd, 403)
+
+    def independent(self, name, before, after):
+        rec = self.open_record(name)
+        route = via_action(rec.module, before, after)
+        self.assertIsNotNone(route, f"independent-review predecessor unreachable: {before} -> {after}")
+        rec.replay(route)
+        grant, cmd = rec.build(after, actor=rec.actors[before])
+        self.rejected(rec, grant, cmd, 403)
+        rec.advance(after)
+
+    def stable(self, name, key, before, after):
+        rec = self.open_record(name)
+        rec.replay(via_action(rec.module, before, after))
+        grant, cmd = rec.build(after)
+        cmd["payload"][key] = sample(rec.module["fields"][key][0], key, second=True)
+        self.rejected(rec, grant, cmd, 422)
+        rec.advance(after)
+
+    def invalid_state(self, name):
+        rec = self.open_record(name)
+        terminal = rec.module["terminal"][0]
+        rec.replay(paths(rec.module)[terminal])
+        action = next(row[0] for row in rec.module["actions"] if terminal not in row[1])
+        grant, cmd = rec.build(action)
+        self.rejected(rec, grant, cmd, 409)
+
+
+def add_case(label, method, *args):
+    def run(test):
+        method(test, *args)
+    run.__name__ = label
+    setattr(WorkflowTests, "test_" + label.replace("-", "_"), run)
+
+
+def register_contract_tests():
+    if len(CATALOG) != 40:
+        raise RuntimeError(f"Expected 40 modules, loaded {len(CATALOG)}")
+    for name, module in CATALOG.items():
+        for action, sources, _, _, _ in module["actions"]:
+            for source in sources:
+                add_case(f"{name}__{source}__{action}", WorkflowTests.edge, name, action, source)
+            add_case(f"{name}__{action}__authorization", WorkflowTests.authorization, name, action)
+            add_case(f"{name}__{action}__input", WorkflowTests.validation, name, action)
+            for i, _ in enumerate(module.get("guards", {}).get(action, [])):
+                add_case(f"{name}__{action}__guard_{i}", WorkflowTests.guard, name, action, i)
+        for action, key in module.get("actor_fields", {}).items():
+            add_case(f"{name}__{action}__attester", WorkflowTests.actor_binding, name, action, key)
+        for after, previous in module.get("independent_of", {}).items():
+            for before in previous:
+                add_case(f"{name}__{before}__independent_{after}", WorkflowTests.independent,
+                         name, before, after)
+        for key in module.get("stable_fields", []):
+            uses = [a[0] for a in module["actions"] if key in a[4]]
+            pairs = [(x, y) for x in uses for y in uses if via_action(module, x, y) is not None]
+            if pairs:
+                before, after = pairs[0]
+                add_case(f"{name}__stable_{key}", WorkflowTests.stable, name, key, before, after)
+        for i, case in enumerate(module["scenarios"], start=1):
+            add_case(f"{name}__case_{i:02d}", WorkflowTests.scenario, name, case)
+        add_case(f"{name}__state_guard", WorkflowTests.invalid_state, name)
+
+
+class PersistenceTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = str(Path(directory.name) / "hospital-example.db")
+        self.db = reference.connect(self.path)
+        self.addCleanup(self.db.close)
+        self.name = "clinical-triage"
+        self.record = Record(self.db, self.name)
+        self.action = "escalate_now"
+        self.target = "emergency-department"
+        self.scope = {"tenant": SCOPE["tenant"], "facility": SCOPE["facility"]}
+
+    def test_outbox_failure_rolls_back_and_retry_survives_restart(self):
+        grant, cmd = self.record.build(self.action)
+        self.db.execute("""CREATE TEMP TRIGGER synthetic_outbox_fault BEFORE INSERT ON outbox
+                           BEGIN SELECT RAISE(ABORT,'synthetic storage failure'); END""")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.record.call(grant, cmd)
+        self.assertEqual(table_counts(self.db), (0, 0))
+        self.db.execute("DROP TRIGGER synthetic_outbox_fault")
+        event = self.record.call(grant, cmd)
+        self.db.close()
+        reopened = reference.connect(self.path)
+        self.addCleanup(reopened.close)
+        self.assertEqual(reference.execute(reopened, CATALOG, grant, **cmd), event)
+        self.assertEqual(reference.pending(reopened, self.target, **self.scope), [event])
+        for scope in ({**self.scope, "tenant": "other"}, {**self.scope, "facility": "other"}):
+            self.assertEqual(reference.pending(reopened, self.target, **scope), [])
+            with self.assertRaises(reference.Rejected):
+                reference.acknowledge(reopened, self.target, event["event_id"], **scope)
+        with self.assertRaises(reference.Rejected):
+            reference.acknowledge(reopened, "wrong-destination", event["event_id"], **self.scope)
+        reference.acknowledge(reopened, self.target, event["event_id"], **self.scope)
+        reference.acknowledge(reopened, self.target, event["event_id"], **self.scope)
+        self.assertEqual(reference.pending(reopened, self.target, **self.scope), [])
+        self.assertEqual(table_counts(reopened), (1, 1))
+
+    def race(self, same_key):
+        ready = Barrier(2)
+        grant, command = self.record.build(self.action)
+
+        def worker(index):
+            db = reference.connect(self.path)
+            try:
+                ready.wait(timeout=10)
+                cmd = {**command, "command_id": "one-key" if same_key else f"key-{index}"}
+                try:
+                    return reference.execute(db, CATALOG, grant, **cmd)["event_id"]
+                except reference.Rejected as err:
+                    return err.code
+            finally:
+                db.close()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(worker, [0, 1]))
+        self.assertEqual(table_counts(self.db), (1, 1))
+        return results
+
+    def test_concurrent_duplicate_is_one_event(self):
+        first, second = self.race(same_key=True)
+        self.assertIsInstance(first, str)
+        self.assertEqual(first, second)
+
+    def test_concurrent_distinct_keys_at_same_revision(self):
+        results = self.race(same_key=False)
+        self.assertEqual(sum(isinstance(x, str) for x in results), 1)
+        self.assertIn(409, results)
+
+    def test_replay_after_later_version_and_scope_isolation(self):
+        grant, command = self.record.build(self.action)
+        first = self.record.advance(self.action)
+        self.record.advance("accept_emergency")
+        self.assertEqual(self.record.call(grant, command), first)
+        changed = {**command, "tenant": "tenant-b"}
+        isolated = self.record.call(replace(grant, tenant="tenant-b"), changed)
+        self.assertNotEqual(isolated["event_id"], first["event_id"])
+        self.assertEqual(isolated["record_version"], 1)
+        self.assertEqual(reference.pending(self.db, self.target, **self.scope), [first])
+
+    def test_second_open_order_prevents_closure_and_cannot_reuse_result(self):
+        rec = Record(self.db, "outpatient-encounter")
+        rec.replay(["begin_visit","document_assessment","record_order","record_order","review_result"])
+        reviewed_result = rec.last_command["payload"]["result_id"]
+        for action in ("sign_and_close","review_result"):
+            grant, cmd = rec.build(action)
+            if action == "review_result":
+                cmd["payload"]["result_id"] = reviewed_result
+            before = table_counts(self.db)
+            with self.assertRaises(reference.Rejected) as failure:
+                rec.call(grant, cmd)
+            self.assertEqual(failure.exception.code, 409 if action == "sign_and_close" else 422)
+            self.assertEqual(table_counts(self.db), before)
+        rec.advance("assign_pending_results")
+        self.assertEqual(rec.advance("sign_and_close")["to_state"], "completed")
+
+    def test_signed_discharge_withdrawal_reaches_both_consumers_for_the_correct_summary(self):
+        rec = Record(self.db, "patient-discharge")
+        rec.replay(["propose_discharge","reconcile_medication_list","coordinate_followup","authorize_discharge"])
+        grant, command = rec.build("withdraw_signed_discharge")
+        wrong = {**command,"payload":{**command["payload"],"summary_id":"unrelated-signed-summary"}}
+        with self.assertRaises(reference.Rejected) as failure:
+            rec.call(grant, wrong)
+        self.assertEqual(failure.exception.code, 422)
+        event = rec.advance("withdraw_signed_discharge")
+        self.assertEqual(rec.state, "in_care")
+        for receiver in ("admission-discharge-transfer","clinical-documentation"):
+            self.assertIn(event, reference.pending(self.db, receiver, **self.scope))
+
+    def test_refused_handover_preserves_outstanding_nursing_escalation(self):
+        rec = Record(self.db, "nursing-workflows")
+        rec.replay(["accept_task","report_concern","offer_concern_handover","decline_concern_handover"])
+        self.assertEqual(rec.state, "attention")
+        for forbidden in ("verify_context", "complete_task"):
+            grant, cmd = rec.build(forbidden)
+            with self.assertRaises(reference.Rejected) as denied:
+                rec.call(grant, cmd)
+            self.assertEqual(denied.exception.code, 409)
+        rec.replay(["acknowledge_concern","review_task","complete_task"])
+        self.assertEqual(rec.state, "performed")
+
+    def test_emergency_handoff_receipt_after_consumer_restart(self):
+        # A receiver resolves its own assignment and grant. A notification never
+        # supplies clinical authorization. No payment, permanent patient ID or
+        # vitals are prerequisites to either local emergency call.
+        source_event = self.record.advance(self.action)
+        self.assertEqual(reference.pending(self.db, self.target, **self.scope), [source_event])
+        receiver = Record(self.db, self.target)
+        grant, command = receiver.build("activate_response", key=source_event["event_id"])
+        command["correlation_id"] = source_event["correlation_id"]
+        with self.assertRaises(reference.Rejected):
+            receiver.call(replace(grant, role="unassigned"), command)
+        self.assertEqual(reference.pending(self.db, self.target, **self.scope), [source_event])
+        first = receiver.call(grant, command)
+        # Simulate losing the receiver acknowledgement after its durable commit.
+        with closing(reference.connect(self.path)) as db:
+            second = reference.execute(db, CATALOG, grant, **command)
+            self.assertEqual(second, first)
+            self.assertEqual(second["correlation_id"], source_event["correlation_id"])
+            self.assertEqual(second["record_version"], 1)
+            reference.acknowledge(db, self.target, source_event["event_id"], **self.scope)
+        self.assertEqual(reference.pending(self.db, self.target, **self.scope), [])
+        count = self.db.execute("SELECT COUNT(*) FROM events WHERE module=?", (self.target,)).fetchone()[0]
+        self.assertEqual(count, 1)
+
+    def test_idempotency_distinguishes_changed_payload_and_purpose(self):
+        grant, command = self.record.build("start_assessment")
+        committed = self.record.call(grant, command)
+        for altered_grant, altered in (
+            (grant, {**command, "payload": {"encounter_id": "another-encounter"}}),
+            (replace(grant, purpose="different-permitted-purpose"), command),
+        ):
+            with self.assertRaises(reference.Rejected) as error:
+                self.record.call(altered_grant, altered)
+            self.assertEqual(error.exception.code, 409)
+        self.assertEqual(self.record.call(grant, command), committed)
+        self.assertEqual(table_counts(self.db), (1, 0))
+
+    def test_wrong_or_missing_type_rejected_in_wire_schema(self):
+        cmd_validator, event_validator = validators(self.name)
+        self.assertFalse(cmd_validator.is_valid({"action": self.action, "expected_version": 0, "payload": {"x": 1}}))
+        self.assertFalse(cmd_validator.is_valid({"action": self.action, "expected_version": -1, "payload": {}}))
+        event = self.record.advance(self.action)
+        for tamper in ({"record_version": 0}, {"from_state": "handed_over"}, {"event_type": "other"},
+                       {"schema_version": "0.0.0"}, {"patient_name": "synthetic"}):
+            self.assertFalse(event_validator.is_valid({**event, **tamper}))
+
+
+class PrimitiveTests(unittest.TestCase):
+    def test_bounded_wire_and_runtime_fields(self):
+        values = {
+            "positive-decimal": (["0.01", "1.00"], ["0", "0.00", "1e4", "NaN", 2, "-1", "1\n"]),
+            "nonnegative-decimal": (["0", "1.003"], ["-1", "01", "", 0]),
+            "id": (["syn-patient-7"], ["", " space", "x" * 161, "valid\n"]),
+            "id-list": ([["one","two"]], [[], ["a","a"], [None]]),
+            "enum:accepted|declined": (["accepted"], ["unknown",None]),
+            "date": (["2024-02-29"], ["2026-02-29","2026-00-10"]),
+            "datetime": (["2024-02-29T09:01:00+01:00"], ["2026-02-30T12:00:00Z",
+                         "2026-04-01T09:00:00","2026-01-02T12:34:00+00:80"]),
+            "positive-integer": ([1], [True, "2", 0]),
+            "boolean": ([True, False], ["true", 1]),
+            "uri": (["urn:example:abc", "https://example.org/codes"], ["missing-scheme", "a b:c", "urn:invalid:%XX"]),
+        }
+        for kind, (good, bad) in values.items():
+            validator = Draft202012Validator(field_schema(kind), format_checker=FORMATS)
+            for permitted, group in ((True, good), (False, bad)):
+                for val in group:
+                    with self.subTest(kind=kind, value=val):
+                        self.assertEqual(value_valid(kind, val), permitted)
+                        self.assertEqual(validator.is_valid(val), permitted)
+
+
+def load_tests(loader, standard_tests, pattern):
+    """Include the domain transaction regressions in the default release run."""
+    from quality import test_business
+    standard_tests.addTests(loader.loadTestsFromModule(test_business))
+    return standard_tests
+
+
+register_contract_tests()
+if __name__ == "__main__":
+    unittest.main()

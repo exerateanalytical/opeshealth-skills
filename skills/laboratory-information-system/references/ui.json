@@ -1,165 +1,533 @@
 {
+  "version": "2.0.0",
   "screens": [
     {
-      "name": "work queue",
-      "purpose": "lab technologist sees authorized pending LabOrder records",
-      "fields": [
-        "identifier",
-        "status",
-        "assigned actor",
-        "last update",
-        "next action"
-      ]
-    },
-    {
-      "name": "detail",
-      "purpose": "review record and timeline",
-      "fields": [
-        "identifier",
-        "version",
-        "status",
-        "provenance",
-        "history"
-      ]
-    },
-    {
-      "name": "receive order",
-      "purpose": "Perform receive order on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "collect specimen",
-      "purpose": "Perform collect specimen on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "accession",
-      "purpose": "Perform accession on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "process",
-      "purpose": "Perform process on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "validate result",
-      "purpose": "Perform validate result on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "release",
-      "purpose": "Perform release on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "correct if needed",
-      "purpose": "Perform correct if needed on LabOrder",
-      "controls": [
-        "context",
-        "task-specific validated inputs",
-        "save or confirm",
-        "cancel",
-        "error feedback"
-      ]
-    },
-    {
-      "name": "exception review",
-      "purpose": "Never reuse rejected specimen identity; release verified results only; corrected results retain prior version and notify recipients; track critical-result acknowledgment.",
+      "title": "Specimen collection",
+      "role": "specimen collector",
       "fields": [
         "order_id",
+        "patient_id",
         "specimen_id",
-        "rejection_reason",
-        "replacement_specimen_id"
+        "prior_specimen_id",
+        "collected_at"
       ],
       "actions": [
-        "specimen_rejected",
-        "authorize_recollection"
+        "collect",
+        "recollect"
       ],
-      "states": [
-        "open",
-        "resolved",
-        "denied",
-        "conflict",
-        "offline"
+      "interaction": "Show the rejected container alongside its distinct replacement. Display positive identity verification before printing labels."
+    },
+    {
+      "title": "Laboratory bench",
+      "role": "laboratory technologist",
+      "fields": [
+        "specimen_id",
+        "accession_id",
+        "patient_id",
+        "result_set_id",
+        "reason"
       ],
-      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+      "actions": [
+        "reject",
+        "accession",
+        "record_observations"
+      ],
+      "interaction": "Separate rejected specimens from the processing queue. Preserve preliminary results between instrument updates."
+    },
+    {
+      "title": "Report authorization",
+      "role": "authorized laboratory reviewer",
+      "fields": [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok",
+        "recipient_id",
+        "reason"
+      ],
+      "actions": [
+        "release_routine",
+        "release_critical",
+        "amend_report"
+      ],
+      "interaction": "Compare prior and proposed versions. Make pending critical notification visible immediately after release."
+    },
+    {
+      "title": "Results communication",
+      "role": "results coordinator",
+      "fields": [
+        "report_id",
+        "recipient_id",
+        "receipt_id",
+        "reason"
+      ],
+      "actions": [
+        "retry_contact",
+        "acknowledge_critical",
+        "close"
+      ],
+      "interaction": "Show current owner, outstanding calls, covering recipients, timestamps and the specific version acknowledged."
+    },
+    {
+      "title": "Order maintenance",
+      "role": "ordering clinician",
+      "fields": [
+        "order_id",
+        "reason"
+      ],
+      "actions": [
+        "cancel"
+      ],
+      "interaction": "Show collected or released material before offering cancellation."
     }
   ],
-  "responsive": [
-    "360px",
-    "768px",
-    "1024px",
-    "1440px"
-  ],
-  "requirements": [
-    "keyboard accessible",
-    "no horizontal page overflow",
-    "explicit loading and error states",
-    "no color-only status",
-    "preserve unsaved changes with appropriate privacy controls"
-  ],
-  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
-  "field_contract": [
-    {
-      "key": "order_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+  "service_actions": [],
+  "field_dictionary": {
+    "order_id": {
+      "label": "Laboratory order",
+      "definition": "Reference the active order and ordering encounter.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "collect",
+        "recollect",
+        "cancel"
+      ]
     },
-    {
-      "key": "specimen_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "specimen_id": {
+      "label": "Current specimen",
+      "definition": "Identify the physical container and its collection record.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "collect",
+        "reject",
+        "recollect",
+        "accession"
+      ]
     },
-    {
-      "key": "rejection_reason",
-      "kind": "domain value",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "prior_specimen_id": {
+      "label": "Rejected specimen",
+      "definition": "Reference the retained rejected specimen and original accession trail.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "recollect"
+      ]
     },
-    {
-      "key": "replacement_specimen_id",
-      "kind": "reference",
-      "required_for": "exception resolution in reference model; map locally",
-      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    "patient_id": {
+      "label": "Patient",
+      "definition": "Bind collection and accession to the order subject.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "collect",
+        "recollect",
+        "accession"
+      ]
+    },
+    "collected_at": {
+      "label": "Collection time",
+      "definition": "Preserve actual collection time and offset separately from entry time.",
+      "type": "datetime",
+      "constraints": {
+        "type": "string",
+        "format": "date-time",
+        "maxLength": 2048,
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+      },
+      "required_by": [
+        "collect",
+        "recollect"
+      ]
+    },
+    "reason": {
+      "label": "Reason",
+      "definition": "Record why the specimen, result or order needs an exception.",
+      "type": "text",
+      "constraints": {
+        "type": "string",
+        "pattern": "\\S",
+        "minLength": 1,
+        "maxLength": 2000
+      },
+      "required_by": [
+        "reject",
+        "retry_contact",
+        "amend_report",
+        "cancel"
+      ]
+    },
+    "accession_id": {
+      "label": "Accession",
+      "definition": "Identifier allocated by the receiving laboratory.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "accession",
+        "record_observations"
+      ]
+    },
+    "result_set_id": {
+      "label": "Result set",
+      "definition": "Versioned observations with analyte, system, units, method, flags and source laboratory.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "record_observations",
+        "release_routine",
+        "release_critical",
+        "amend_report"
+      ]
+    },
+    "report_id": {
+      "label": "Report version",
+      "definition": "Immutable reporting version linked to its predecessor on amendment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "release_routine",
+        "release_critical",
+        "retry_contact",
+        "acknowledge_critical",
+        "amend_report",
+        "close"
+      ]
+    },
+    "critical": {
+      "label": "Closed-loop notification required",
+      "definition": "Derive from the laboratory's active approved reporting policy and reviewer determination.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "release_routine",
+        "release_critical"
+      ]
+    },
+    "receipt_id": {
+      "label": "Delivery evidence",
+      "definition": "Record authorized recipient, report version, channel, time and acknowledgment.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "acknowledge_critical",
+        "close"
+      ]
+    },
+    "recipient_id": {
+      "label": "Responsible recipient",
+      "definition": "Resolve the ordering team or approved covering recipient.",
+      "type": "id",
+      "constraints": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+        "maxLength": 160
+      },
+      "required_by": [
+        "release_critical",
+        "retry_contact",
+        "acknowledge_critical"
+      ]
+    },
+    "release_ok": {
+      "label": "Release checks complete",
+      "definition": "Derive from specimen identity, quality control and signer's privileges.",
+      "type": "boolean",
+      "constraints": {
+        "type": "boolean"
+      },
+      "required_by": [
+        "release_routine",
+        "release_critical"
+      ]
     }
-  ]
+  },
+  "forms": [
+    {
+      "action": "collect",
+      "role": "specimen collector",
+      "required": [
+        "order_id",
+        "specimen_id",
+        "patient_id",
+        "collected_at"
+      ],
+      "available_from": [
+        "ordered"
+      ],
+      "result_state": "collected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "reject",
+      "role": "laboratory technologist",
+      "required": [
+        "specimen_id",
+        "reason"
+      ],
+      "available_from": [
+        "collected",
+        "accessioned"
+      ],
+      "result_state": "rejected",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "recollect",
+      "role": "specimen collector",
+      "required": [
+        "order_id",
+        "patient_id",
+        "prior_specimen_id",
+        "specimen_id",
+        "collected_at"
+      ],
+      "available_from": [
+        "rejected"
+      ],
+      "result_state": "collected",
+      "server_rules": [
+        [
+          "different",
+          "specimen_id",
+          "prior_specimen_id"
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "accession",
+      "role": "laboratory technologist",
+      "required": [
+        "specimen_id",
+        "accession_id",
+        "patient_id"
+      ],
+      "available_from": [
+        "collected"
+      ],
+      "result_state": "accessioned",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "record_observations",
+      "role": "laboratory technologist",
+      "required": [
+        "accession_id",
+        "result_set_id"
+      ],
+      "available_from": [
+        "accessioned",
+        "analyzing"
+      ],
+      "result_state": "analyzing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "release_routine",
+      "role": "authorized laboratory reviewer",
+      "required": [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok"
+      ],
+      "available_from": [
+        "analyzing"
+      ],
+      "result_state": "released",
+      "server_rules": [
+        [
+          "eq",
+          "critical",
+          false
+        ],
+        [
+          "eq",
+          "release_ok",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "release_critical",
+      "role": "authorized laboratory reviewer",
+      "required": [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok",
+        "recipient_id"
+      ],
+      "available_from": [
+        "analyzing"
+      ],
+      "result_state": "notification_due",
+      "server_rules": [
+        [
+          "eq",
+          "critical",
+          true
+        ],
+        [
+          "eq",
+          "release_ok",
+          true
+        ]
+      ],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "retry_contact",
+      "role": "results coordinator",
+      "required": [
+        "report_id",
+        "recipient_id",
+        "reason"
+      ],
+      "available_from": [
+        "notification_due"
+      ],
+      "result_state": "notification_due",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "acknowledge_critical",
+      "role": "results coordinator",
+      "required": [
+        "report_id",
+        "receipt_id",
+        "recipient_id"
+      ],
+      "available_from": [
+        "notification_due"
+      ],
+      "result_state": "released",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "amend_report",
+      "role": "authorized laboratory reviewer",
+      "required": [
+        "report_id",
+        "result_set_id",
+        "reason"
+      ],
+      "available_from": [
+        "released",
+        "notification_due"
+      ],
+      "result_state": "analyzing",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "close",
+      "role": "results coordinator",
+      "required": [
+        "report_id",
+        "receipt_id"
+      ],
+      "available_from": [
+        "released"
+      ],
+      "result_state": "closed",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    },
+    {
+      "action": "cancel",
+      "role": "ordering clinician",
+      "required": [
+        "order_id",
+        "reason"
+      ],
+      "available_from": [
+        "ordered",
+        "rejected"
+      ],
+      "result_state": "cancelled",
+      "server_rules": [],
+      "actor_bound_field": null,
+      "feedback": "Show the recorded outcome and receipt. For refusal or conflict preserve the prior state and display the actionable reason."
+    }
+  ],
+  "component_mapping": {
+    "id": "Scoped record lookup or read-only evidence link",
+    "id-list": "Scoped multiselect with search",
+    "code": "Versioned code picker where bound to terminology",
+    "code-list": "Multi-code picker",
+    "enum": "Labeled select or radio group",
+    "decimal": "Exact-decimal input with unit or currency adjacent",
+    "date": "Calendar with typed alternative",
+    "datetime": "Time plus timezone and original source time",
+    "boolean": "Explicit yes/no decision; begin unset for required human input"
+  },
+  "layout": {
+    "desktop": "Place primary task, role and record identity first. Keep queue and detail adjacent where space allows. Use fieldsets for related decisions.",
+    "narrow": "Collapse to one column; place labels above controls. Move secondary fields behind an accessible detail view and confine scrolling to wide tables.",
+    "rhythm": "Use the product design tokens; baseline 16 px text, 8 px spacing increments and a visible focus ring. Switch density by task, without reducing the hit area for critical controls.",
+    "states": {
+      "loading": "Retain context, disable duplicate submits, announce progress.",
+      "empty": "Show whether the queue is empty or filtered; preserve a clear way back.",
+      "denied": "Hide sensitive evidence and identify the permission needed when appropriate.",
+      "conflict": "Retain draft inputs, show the current server version, require review before resubmission.",
+      "offline": "Show local capture and synchronization status separately. Reconcile the command ID before retry.",
+      "invalid": "Associate errors with labeled inputs, announce the summary and focus the first failing field.",
+      "success": "Show the durable receipt and distinguish downstream acknowledgment."
+    }
+  },
+  "evidence": "Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."
 }

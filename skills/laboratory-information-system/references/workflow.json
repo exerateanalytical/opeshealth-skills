@@ -1,205 +1,237 @@
 {
+  "version": "2.0.0",
   "entity": "LabOrder",
-  "actor": "lab technologist",
+  "initial_state": "ordered",
+  "outcomes": [
+    "closed",
+    "cancelled"
+  ],
   "states": [
-    "draft",
-    "receive_order",
-    "collect_specimen",
-    "accession",
-    "process",
-    "validate_result",
-    "release",
-    "correct_if_needed"
+    "accessioned",
+    "analyzing",
+    "cancelled",
+    "closed",
+    "collected",
+    "notification_due",
+    "ordered",
+    "rejected",
+    "released"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "receive_order",
-      "action": "receive order",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.receive_order",
-      "permission": "laboratory-information-system.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "collect",
+      "from": [
+        "ordered"
       ],
-      "policy_required": true
+      "to": "collected",
+      "role": "specimen collector",
+      "required_fields": [
+        "order_id",
+        "specimen_id",
+        "patient_id",
+        "collected_at"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "receive_order",
-      "to_state": "collect_specimen",
-      "action": "collect specimen",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.collect_specimen",
-      "permission": "laboratory-information-system.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reject",
+      "from": [
+        "collected",
+        "accessioned"
       ],
-      "policy_required": true
+      "to": "rejected",
+      "role": "laboratory technologist",
+      "required_fields": [
+        "specimen_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "collect_specimen",
-      "to_state": "accession",
+      "action": "recollect",
+      "from": [
+        "rejected"
+      ],
+      "to": "collected",
+      "role": "specimen collector",
+      "required_fields": [
+        "order_id",
+        "patient_id",
+        "prior_specimen_id",
+        "specimen_id",
+        "collected_at"
+      ],
+      "guards": [
+        [
+          "different",
+          "specimen_id",
+          "prior_specimen_id"
+        ]
+      ]
+    },
+    {
       "action": "accession",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.accession",
-      "permission": "laboratory-information-system.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "from": [
+        "collected"
       ],
-      "policy_required": true
+      "to": "accessioned",
+      "role": "laboratory technologist",
+      "required_fields": [
+        "specimen_id",
+        "accession_id",
+        "patient_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "accession",
-      "to_state": "process",
-      "action": "process",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.process",
-      "permission": "laboratory-information-system.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_observations",
+      "from": [
+        "accessioned",
+        "analyzing"
       ],
-      "policy_required": true
+      "to": "analyzing",
+      "role": "laboratory technologist",
+      "required_fields": [
+        "accession_id",
+        "result_set_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "process",
-      "to_state": "validate_result",
-      "action": "validate result",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.validate_result",
-      "permission": "laboratory-information-system.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "release_routine",
+      "from": [
+        "analyzing"
       ],
-      "policy_required": true
+      "to": "released",
+      "role": "authorized laboratory reviewer",
+      "required_fields": [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok"
+      ],
+      "guards": [
+        [
+          "eq",
+          "critical",
+          false
+        ],
+        [
+          "eq",
+          "release_ok",
+          true
+        ]
+      ]
     },
     {
-      "id": "T06",
-      "from_state": "validate_result",
-      "to_state": "release",
-      "action": "release",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.release",
-      "permission": "laboratory-information-system.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "release_critical",
+      "from": [
+        "analyzing"
       ],
-      "policy_required": true
+      "to": "notification_due",
+      "role": "authorized laboratory reviewer",
+      "required_fields": [
+        "result_set_id",
+        "report_id",
+        "critical",
+        "release_ok",
+        "recipient_id"
+      ],
+      "guards": [
+        [
+          "eq",
+          "critical",
+          true
+        ],
+        [
+          "eq",
+          "release_ok",
+          true
+        ]
+      ]
     },
     {
-      "id": "T07",
-      "from_state": "release",
-      "to_state": "correct_if_needed",
-      "action": "correct if needed",
-      "actor": "lab technologist",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "laboratory-information-system.correct_if_needed",
-      "permission": "laboratory-information-system.t07",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "retry_contact",
+      "from": [
+        "notification_due"
       ],
-      "policy_required": true
+      "to": "notification_due",
+      "role": "results coordinator",
+      "required_fields": [
+        "report_id",
+        "recipient_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "acknowledge_critical",
+      "from": [
+        "notification_due"
+      ],
+      "to": "released",
+      "role": "results coordinator",
+      "required_fields": [
+        "report_id",
+        "receipt_id",
+        "recipient_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "amend_report",
+      "from": [
+        "released",
+        "notification_due"
+      ],
+      "to": "analyzing",
+      "role": "authorized laboratory reviewer",
+      "required_fields": [
+        "report_id",
+        "result_set_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "close",
+      "from": [
+        "released"
+      ],
+      "to": "closed",
+      "role": "results coordinator",
+      "required_fields": [
+        "report_id",
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "cancel",
+      "from": [
+        "ordered",
+        "rejected"
+      ],
+      "to": "cancelled",
+      "role": "ordering clinician",
+      "required_fields": [
+        "order_id",
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Preserve each rejected specimen and its reason. A replacement receives a new identity and collection time.",
+    "Validate units, method, reportable ranges and critical-result rules against the laboratory's approved version. Failed quality control prevents affected analytes from release.",
+    "Track outstanding critical communications by report version even while an amendment is being prepared. A transport receipt alone cannot close this task.",
+    "Treat this chart as one report episode. A correction to a closed episode starts a linked amendment episode retaining the original signature, notifications and result values."
+  ],
+  "inherited_requirements": [
     "Specimen mismatch quarantine",
     "critical result acknowledgment",
     "corrections versioned",
     "Never reuse rejected specimen identity; release verified results only; corrected results retain prior version and notify recipients; track critical-result acknowledgment."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "specimen_rejected",
-    "resolution": "authorize_recollection",
-    "reporter_role": "lab technologist",
-    "reviewer_role": "laboratory scientist",
-    "required_resolution_fields": [
-      "order_id",
-      "specimen_id",
-      "rejection_reason",
-      "replacement_specimen_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_order",
-      "collect_specimen",
-      "accession",
-      "process",
-      "validate_result",
-      "release",
-      "correct_if_needed"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Never reuse rejected specimen identity; release verified results only; corrected results retain prior version and notify recipients; track critical-result acknowledgment."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

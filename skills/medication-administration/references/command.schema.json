@@ -1,0 +1,806 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "verify"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "verification_id": {
+              "$ref": "#/$defs/verification_id"
+            },
+            "eligible": {
+              "$ref": "#/$defs/eligible"
+            }
+          },
+          "required": [
+            "order_id",
+            "occurrence_id",
+            "patient_id",
+            "verification_id",
+            "eligible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "hold"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "omission_kind": {
+              "$ref": "#/$defs/omission_kind"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "event_time",
+            "reason",
+            "omission_kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "administer"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "verification_id": {
+              "$ref": "#/$defs/verification_id"
+            },
+            "eligible": {
+              "$ref": "#/$defs/eligible"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "dose": {
+              "$ref": "#/$defs/dose"
+            },
+            "unit": {
+              "$ref": "#/$defs/unit"
+            },
+            "route": {
+              "$ref": "#/$defs/route"
+            }
+          },
+          "required": [
+            "order_id",
+            "occurrence_id",
+            "patient_id",
+            "verification_id",
+            "eligible",
+            "event_time",
+            "dose",
+            "unit",
+            "route"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "document_refusal"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "omission_kind": {
+              "$ref": "#/$defs/omission_kind"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "event_time",
+            "omission_kind",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "document_missed"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "omission_kind": {
+              "$ref": "#/$defs/omission_kind"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "event_time",
+            "reason",
+            "omission_kind"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "escalate_omission"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "note_id": {
+              "$ref": "#/$defs/note_id"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "note_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_followup"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "note_id": {
+              "$ref": "#/$defs/note_id"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "note_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "append_correction"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "amendment_id": {
+              "$ref": "#/$defs/amendment_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "note_id": {
+              "$ref": "#/$defs/note_id"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "amendment_id",
+            "reason",
+            "note_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "close_episode"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "note_id": {
+              "$ref": "#/$defs/note_id"
+            }
+          },
+          "required": [
+            "occurrence_id",
+            "note_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "cancel_before_due"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "order_id",
+            "occurrence_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "start_infusion"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "occurrence_id": {
+              "$ref": "#/$defs/occurrence_id"
+            },
+            "eligible": {
+              "$ref": "#/$defs/eligible"
+            },
+            "verification_id": {
+              "$ref": "#/$defs/verification_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "infusion_id": {
+              "$ref": "#/$defs/infusion_id"
+            },
+            "settings_record": {
+              "$ref": "#/$defs/settings_record"
+            },
+            "segment_id": {
+              "$ref": "#/$defs/segment_id"
+            }
+          },
+          "required": [
+            "patient_id",
+            "order_id",
+            "occurrence_id",
+            "eligible",
+            "verification_id",
+            "event_time",
+            "infusion_id",
+            "settings_record",
+            "segment_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_rate_change"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "infusion_id": {
+              "$ref": "#/$defs/infusion_id"
+            },
+            "settings_record": {
+              "$ref": "#/$defs/settings_record"
+            },
+            "segment_id": {
+              "$ref": "#/$defs/segment_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "eligible": {
+              "$ref": "#/$defs/eligible"
+            }
+          },
+          "required": [
+            "order_id",
+            "infusion_id",
+            "settings_record",
+            "segment_id",
+            "event_time",
+            "eligible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "pause_infusion"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "infusion_id": {
+              "$ref": "#/$defs/infusion_id"
+            },
+            "segment_id": {
+              "$ref": "#/$defs/segment_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "infusion_id",
+            "segment_id",
+            "event_time",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "resume_infusion"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "$ref": "#/$defs/order_id"
+            },
+            "patient_id": {
+              "$ref": "#/$defs/patient_id"
+            },
+            "infusion_id": {
+              "$ref": "#/$defs/infusion_id"
+            },
+            "settings_record": {
+              "$ref": "#/$defs/settings_record"
+            },
+            "segment_id": {
+              "$ref": "#/$defs/segment_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "eligible": {
+              "$ref": "#/$defs/eligible"
+            },
+            "verification_id": {
+              "$ref": "#/$defs/verification_id"
+            }
+          },
+          "required": [
+            "order_id",
+            "patient_id",
+            "infusion_id",
+            "settings_record",
+            "segment_id",
+            "event_time",
+            "eligible",
+            "verification_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "stop_infusion"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "infusion_id": {
+              "$ref": "#/$defs/infusion_id"
+            },
+            "segment_id": {
+              "$ref": "#/$defs/segment_id"
+            },
+            "event_time": {
+              "$ref": "#/$defs/event_time"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "total_record": {
+              "$ref": "#/$defs/total_record"
+            }
+          },
+          "required": [
+            "infusion_id",
+            "segment_id",
+            "event_time",
+            "reason",
+            "total_record"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "order_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Medication order",
+      "description": "Reference active version and authorized dose instructions."
+    },
+    "occurrence_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Dose occurrence",
+      "description": "Unique clinical occurrence under the order, facility and patient."
+    },
+    "patient_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Patient identity",
+      "description": "Bind the patient at the bedside to order and occurrence."
+    },
+    "verification_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Bedside verification",
+      "description": "Versioned verification evidence including medicine, route and order status."
+    },
+    "eligible": {
+      "type": "boolean",
+      "title": "Eligible occurrence",
+      "description": "Derive identity, active order, clinical holds and prior administration from authoritative data."
+    },
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])",
+      "title": "Actual event time",
+      "description": "Keep time of clinical event distinct from recording time."
+    },
+    "dose": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Actual quantity administered",
+      "description": "Capture actual supplied quantity without deriving instructions from this model."
+    },
+    "unit": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Actual unit",
+      "description": "Use the reviewed order's validated quantity unit or approved conversion."
+    },
+    "route": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Actual route",
+      "description": "Document according to approved order and applicable performing privileges."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Hold, omission or amendment reason",
+      "description": "Capture clinical reason and source without fabricating an event."
+    },
+    "omission_kind": {
+      "type": "string",
+      "enum": [
+        "refused",
+        "missed",
+        "held"
+      ],
+      "title": "Non-administration reason",
+      "description": "Disposition is explicitly distinguished and verified against the selected action."
+    },
+    "note_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Care note",
+      "description": "Link to clinician notification, observed response or reconciliation."
+    },
+    "amendment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Amendment",
+      "description": "Identify an append-only correction linked to the original administration."
+    },
+    "infusion_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Infusion course",
+      "description": "The specific ordered continuous course and uniquely traced device record, if used."
+    },
+    "settings_record": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Verified device settings",
+      "description": "Reference the signed order and verified rate/unit settings, captured from approved local workflow."
+    },
+    "segment_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Timed segment",
+      "description": "Append-only segment record with clock source, quantity, unit, start, pause or stop boundaries and provenance."
+    },
+    "total_record": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reconciled delivered volume",
+      "description": "Verified actual administration across device, manual and downtime segment history."
+    }
+  }
+}

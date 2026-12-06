@@ -1,0 +1,389 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "accepted",
+    "recovered",
+    "halted"
+  ],
+  "fields": {
+    "release_id": [
+      "id",
+      "Release manifest",
+      "Versioned offline installation bundle with platform and database prerequisites."
+    ],
+    "artifact_digest": [
+      "text",
+      "Verified bundle digest",
+      "Digest matched against the signed manifest using the trusted local verification key."
+    ],
+    "signature_ok": [
+      "boolean",
+      "Authenticity confirmed",
+      "Trusted verification result for the exact artifacts and locally pinned trust anchor."
+    ],
+    "backup_id": [
+      "id",
+      "Pre-change recovery point",
+      "Recoverable, encrypted backup paired with journal position and configuration metadata."
+    ],
+    "restore_evidence": [
+      "id",
+      "Restore rehearsal",
+      "Isolated restore drill for the exact source version and applicable migration strategy."
+    ],
+    "downtime_id": [
+      "id",
+      "Clinical continuity window",
+      "Named downtime owner, approved service window and reconciliation procedure."
+    ],
+    "migration_id": [
+      "id",
+      "Migration attempt",
+      "Durable migration journal entry for plan, schema version and outcome."
+    ],
+    "health_evidence": [
+      "id",
+      "Service acceptance evidence",
+      "Results of local authentication, patient lookup, order flow, outage replay and backup checks."
+    ],
+    "essential_services_ok": [
+      "boolean",
+      "Essential services verified",
+      "Local service owner confirms the agreed essential functions on the installed revision."
+    ],
+    "recovery_decision": [
+      "enum:forward_fix|restore|stop",
+      "Recovery route",
+      "Approved decision accounting for post-change writes, service continuity and rollback compatibility."
+    ],
+    "failure_id": [
+      "id",
+      "Failure evidence",
+      "Redacted integrity, installer, migration, restore or smoke-test failure reference."
+    ]
+  },
+  "actions": [
+    [
+      "verify_media",
+      [
+        "draft"
+      ],
+      "verified",
+      "deployment operator",
+      [
+        "release_id",
+        "artifact_digest",
+        "signature_ok"
+      ]
+    ],
+    [
+      "reject_media",
+      [
+        "draft"
+      ],
+      "halted",
+      "deployment operator",
+      [
+        "release_id",
+        "failure_id"
+      ]
+    ],
+    [
+      "prove_recovery",
+      [
+        "verified"
+      ],
+      "ready",
+      "recovery operator",
+      [
+        "backup_id",
+        "restore_evidence",
+        "downtime_id"
+      ]
+    ],
+    [
+      "apply_migration",
+      [
+        "ready"
+      ],
+      "migrated",
+      "deployment operator",
+      [
+        "migration_id"
+      ]
+    ],
+    [
+      "record_partial_migration",
+      [
+        "ready",
+        "migrated"
+      ],
+      "recovery_required",
+      "deployment operator",
+      [
+        "failure_id",
+        "migration_id"
+      ]
+    ],
+    [
+      "pass_local_checks",
+      [
+        "migrated"
+      ],
+      "validated",
+      "site tester",
+      [
+        "health_evidence",
+        "essential_services_ok"
+      ]
+    ],
+    [
+      "accept_release",
+      [
+        "validated"
+      ],
+      "accepted",
+      "facility service owner",
+      [
+        "release_id",
+        "health_evidence",
+        "downtime_id"
+      ]
+    ],
+    [
+      "apply_forward_fix",
+      [
+        "recovery_required"
+      ],
+      "migrated",
+      "recovery operator",
+      [
+        "migration_id",
+        "recovery_decision"
+      ]
+    ],
+    [
+      "restore_checkpoint",
+      [
+        "recovery_required"
+      ],
+      "restoring",
+      "recovery operator",
+      [
+        "backup_id",
+        "recovery_decision"
+      ]
+    ],
+    [
+      "verify_restored_site",
+      [
+        "restoring"
+      ],
+      "recovered",
+      "facility service owner",
+      [
+        "health_evidence",
+        "essential_services_ok",
+        "restore_evidence"
+      ]
+    ],
+    [
+      "halt_recovery",
+      [
+        "restoring",
+        "recovery_required"
+      ],
+      "halted",
+      "facility service owner",
+      [
+        "failure_id",
+        "downtime_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Offline release console",
+      "deployment operator",
+      [
+        "release_id",
+        "artifact_digest",
+        "signature_ok",
+        "backup_id",
+        "migration_id",
+        "failure_id"
+      ],
+      [
+        "verify_media",
+        "reject_media",
+        "apply_migration",
+        "record_partial_migration"
+      ],
+      "Show local service dependencies, signed artifact verdict, backup checkpoint, migration journal and downtime status. Disable unverified packages before installation."
+    ],
+    [
+      "Recovery decision",
+      "recovery operator",
+      [
+        "backup_id",
+        "restore_evidence",
+        "downtime_id",
+        "failure_id",
+        "migration_id",
+        "recovery_decision"
+      ],
+      [
+        "prove_recovery",
+        "apply_forward_fix",
+        "restore_checkpoint"
+      ],
+      "Show schema and data compatibility, post-cutover writes and oldest unreconciled downtime work. Separate restore rehearsal from destructive activation."
+    ],
+    [
+      "Facility acceptance",
+      "facility service owner",
+      [
+        "release_id",
+        "health_evidence",
+        "essential_services_ok",
+        "restore_evidence",
+        "downtime_id",
+        "failure_id"
+      ],
+      [
+        "accept_release",
+        "verify_restored_site",
+        "halt_recovery"
+      ],
+      "Display local essential-service tests and unresolved downtime records, and identify who owns continued care when the site is held."
+    ],
+    [
+      "Local smoke acceptance",
+      "site tester",
+      [
+        "migration_id",
+        "health_evidence",
+        "essential_services_ok",
+        "release_id"
+      ],
+      [
+        "pass_local_checks"
+      ],
+      "Run the essential workflow checks with the WAN disconnected and show each service outcome and its linked evidence."
+    ]
+  ],
+  "handoffs": [
+    [
+      "clinical-workflow-testing",
+      "pass_local_checks",
+      "Request independent essential-workflow review on the exact installed build, record acknowledgment and preserve any unresolved downtime case for reconciliation."
+    ],
+    [
+      "healthcare-data-security",
+      "reject_media",
+      "Quarantine the candidate and deliver the integrity event with the bundle revision. Reconcile any missed alert without retrying the rejected installation."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Planned offline upgrade",
+      [
+        "verify_media",
+        "prove_recovery",
+        "apply_migration",
+        "pass_local_checks",
+        "accept_release"
+      ],
+      "accepted"
+    ],
+    [
+      "Partial migration and validated recovery",
+      [
+        "verify_media",
+        "prove_recovery",
+        "record_partial_migration",
+        "restore_checkpoint",
+        "verify_restored_site"
+      ],
+      "recovered"
+    ],
+    [
+      "Forward recovery preserves new writes",
+      [
+        "verify_media",
+        "prove_recovery",
+        "record_partial_migration",
+        "apply_forward_fix",
+        "pass_local_checks",
+        "accept_release"
+      ],
+      "accepted"
+    ],
+    [
+      "Unverified installation media held",
+      [
+        "reject_media"
+      ],
+      "halted"
+    ]
+  ],
+  "sources": [
+    [
+      "NIST SP 800-34 Revision 1",
+      "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+      "Contingency planning, business impact, alternate operations, recovery and exercises. Bind objectives and service priorities to the individual facility."
+    ]
+  ],
+  "rules": [
+    "Inventory local DNS, time, identity, keys, storage, power, peripherals and backups. Test clinical entry points with WAN disconnected and avoid requiring external activation for established care.",
+    "Rehearse restore on an isolated target. Protect current writes and downtime records before choosing rollback or forward recovery. Record version-specific limits of destructive migrations.",
+    "Serialize migration attempts by facility and deployment ID. Resume only from a recorded checkpoint after crash or restart, checking database state before repeating operations.",
+    "Verify order/result continuity and deduplicate buffered messages after service restoration. Have the facility service owner accept the recovered build against recorded recovery and data-loss objectives."
+  ],
+  "guards": {
+    "verify_media": [
+      [
+        "eq",
+        "signature_ok",
+        true
+      ]
+    ],
+    "pass_local_checks": [
+      [
+        "eq",
+        "essential_services_ok",
+        true
+      ]
+    ],
+    "apply_forward_fix": [
+      [
+        "eq",
+        "recovery_decision",
+        "forward_fix"
+      ]
+    ],
+    "restore_checkpoint": [
+      [
+        "eq",
+        "recovery_decision",
+        "restore"
+      ]
+    ],
+    "verify_restored_site": [
+      [
+        "eq",
+        "essential_services_ok",
+        true
+      ]
+    ]
+  },
+  "service_actions": [],
+  "entity": "Deployment",
+  "title": "Offline Hospital Deployment",
+  "inherited_requirements": [
+    "No internet dependency for core care",
+    "rollback rehearsed",
+    "local time sync",
+    "Verify signed artifacts and tested backup before migration; rollback or forward fix per migration design; no production data in diagnostics; test offline operation."
+  ]
+}

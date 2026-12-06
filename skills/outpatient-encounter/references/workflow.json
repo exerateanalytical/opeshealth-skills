@@ -1,205 +1,199 @@
 {
+  "version": "2.0.0",
   "entity": "Encounter",
-  "actor": "clinician",
+  "initial_state": "queued",
+  "outcomes": [
+    "completed",
+    "interrupted",
+    "transferred"
+  ],
   "states": [
-    "draft",
-    "verify_identity",
-    "review_history",
-    "document_assessment",
-    "record_diagnosis",
-    "place_orders",
-    "sign_plan",
-    "close_encounter"
+    "active",
+    "assessed",
+    "awaiting_results",
+    "callback_due",
+    "completed",
+    "handover_pending",
+    "interrupted",
+    "queued",
+    "transferred"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "verify_identity",
-      "action": "verify identity",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.verify_identity",
-      "permission": "outpatient-encounter.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "begin_visit",
+      "from": [
+        "queued"
       ],
-      "policy_required": true
+      "to": "active",
+      "role": "consulting clinician",
+      "required_fields": [
+        "patient_id",
+        "encounter_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "verify_identity",
-      "to_state": "review_history",
-      "action": "review history",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.review_history",
-      "permission": "outpatient-encounter.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "document_assessment",
+      "from": [
+        "active",
+        "assessed"
       ],
-      "policy_required": true
+      "to": "assessed",
+      "role": "consulting clinician",
+      "required_fields": [
+        "assessment_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "review_history",
-      "to_state": "document_assessment",
-      "action": "document assessment",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.document_assessment",
-      "permission": "outpatient-encounter.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_order",
+      "from": [
+        "assessed",
+        "awaiting_results"
       ],
-      "policy_required": true
+      "to": "awaiting_results",
+      "role": "consulting clinician",
+      "required_fields": [
+        "order_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "document_assessment",
-      "to_state": "record_diagnosis",
-      "action": "record diagnosis",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.record_diagnosis",
-      "permission": "outpatient-encounter.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "review_result",
+      "from": [
+        "awaiting_results"
       ],
-      "policy_required": true
+      "to": "awaiting_results",
+      "role": "consulting clinician",
+      "required_fields": [
+        "order_id",
+        "result_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "record_diagnosis",
-      "to_state": "place_orders",
-      "action": "place orders",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.place_orders",
-      "permission": "outpatient-encounter.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "assign_pending_results",
+      "from": [
+        "awaiting_results"
       ],
-      "policy_required": true
+      "to": "awaiting_results",
+      "role": "consulting clinician",
+      "required_fields": [
+        "order_id",
+        "followup_id",
+        "owner_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "place_orders",
-      "to_state": "sign_plan",
-      "action": "sign plan",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.sign_plan",
-      "permission": "outpatient-encounter.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "sign_and_close",
+      "from": [
+        "assessed",
+        "awaiting_results"
       ],
-      "policy_required": true
+      "to": "completed",
+      "role": "consulting clinician",
+      "required_fields": [
+        "summary_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T07",
-      "from_state": "sign_plan",
-      "to_state": "close_encounter",
-      "action": "close encounter",
-      "actor": "clinician",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "outpatient-encounter.close_encounter",
-      "permission": "outpatient-encounter.t07",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_departure",
+      "from": [
+        "queued",
+        "active",
+        "assessed",
+        "awaiting_results"
       ],
-      "policy_required": true
+      "to": "interrupted",
+      "role": "consulting clinician",
+      "required_fields": [
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "request_emergency_handover",
+      "from": [
+        "queued",
+        "active",
+        "assessed",
+        "awaiting_results"
+      ],
+      "to": "handover_pending",
+      "role": "consulting clinician",
+      "required_fields": [],
+      "guards": []
+    },
+    {
+      "action": "acknowledge_transfer",
+      "from": [
+        "handover_pending"
+      ],
+      "to": "transferred",
+      "role": "emergency clinician",
+      "required_fields": [
+        "receipt_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "open_late_result_review",
+      "from": [
+        "queued"
+      ],
+      "to": "callback_due",
+      "role": "consulting clinician",
+      "required_fields": [
+        "prior_encounter_id",
+        "result_id",
+        "owner_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "attempt_contact",
+      "from": [
+        "callback_due"
+      ],
+      "to": "callback_due",
+      "role": "consulting clinician",
+      "required_fields": [
+        "communication_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "confirm_followup_disposition",
+      "from": [
+        "callback_due"
+      ],
+      "to": "completed",
+      "role": "consulting clinician",
+      "required_fields": [
+        "result_id",
+        "followup_id",
+        "owner_id",
+        "communication_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Support zero or multiple orders. Absence of orders or a definitive diagnosis does not prevent accurate completion.",
+    "Record who owns each pending result. Closure needs verification of all open orders and plans, including those administered by other modules.",
+    "Patient departure is a clinical fact and cannot be inferred by a timeout. Receiving a result is distinct from a responsible clinician reviewing it.",
+    "A corrected result received after closure opens a linked follow-up case. Supersede the prior reviewed version, retain communication attempts and route overdue contact to a named fallback owner.",
+    "For each recorded order, track either review of its correlated result or a durable assigned follow-up obligation. Reject closure while any order has neither. Repeated submissions cannot count the same result or obligation against two different orders."
+  ],
+  "inherited_requirements": [
     "Unsigned notes not final",
     "amendments preserve original",
     "no autonomous diagnosis",
     "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "patient_leaves",
-    "resolution": "document_incomplete_encounter",
-    "reporter_role": "clinician",
-    "reviewer_role": "clinician",
-    "required_resolution_fields": [
-      "encounter_id",
-      "departure_time",
-      "unfinished_order_ids",
-      "followup_plan"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "verify_identity",
-      "review_history",
-      "document_assessment",
-      "record_diagnosis",
-      "place_orders",
-      "sign_plan",
-      "close_encounter"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

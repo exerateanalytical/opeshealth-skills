@@ -1,184 +1,168 @@
 {
+  "version": "2.0.0",
   "entity": "SyntheticScenario",
-  "actor": "test engineer",
+  "initial_state": "draft",
+  "outcomes": [
+    "removed",
+    "withheld"
+  ],
   "states": [
+    "available",
     "draft",
-    "define_cohort",
-    "generate_fictitious_identity",
-    "generate_coherent_events",
-    "validate_links",
-    "load_isolated_database",
-    "clean_up"
+    "generated",
+    "held",
+    "loaded",
+    "planned",
+    "removed",
+    "validated",
+    "withheld"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "define_cohort",
-      "action": "define cohort",
-      "actor": "test engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "synthetic-patient-data.define_cohort",
-      "permission": "synthetic-patient-data.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "define_cohort",
+      "from": [
+        "draft"
       ],
-      "policy_required": true
+      "to": "planned",
+      "role": "test data steward",
+      "required_fields": [
+        "cohort_id",
+        "seed",
+        "generator_version"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "define_cohort",
-      "to_state": "generate_fictitious_identity",
-      "action": "generate fictitious identity",
-      "actor": "test engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "synthetic-patient-data.generate_fictitious_identity",
-      "permission": "synthetic-patient-data.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "generate_records",
+      "from": [
+        "planned",
+        "held"
       ],
-      "policy_required": true
+      "to": "generated",
+      "role": "fixture generator",
+      "required_fields": [
+        "cohort_id",
+        "manifest_id",
+        "seed",
+        "generator_version"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "generate_fictitious_identity",
-      "to_state": "generate_coherent_events",
-      "action": "generate coherent events",
-      "actor": "test engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "synthetic-patient-data.generate_coherent_events",
-      "permission": "synthetic-patient-data.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "validate_cohort",
+      "from": [
+        "generated"
       ],
-      "policy_required": true
+      "to": "validated",
+      "role": "test data reviewer",
+      "required_fields": [
+        "manifest_id",
+        "validation_id",
+        "synthetic_only"
+      ],
+      "guards": [
+        [
+          "eq",
+          "synthetic_only",
+          true
+        ]
+      ]
     },
     {
-      "id": "T04",
-      "from_state": "generate_coherent_events",
-      "to_state": "validate_links",
-      "action": "validate links",
-      "actor": "test engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "synthetic-patient-data.validate_links",
-      "permission": "synthetic-patient-data.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "hold_cohort",
+      "from": [
+        "generated",
+        "validated"
       ],
-      "policy_required": true
+      "to": "held",
+      "role": "test data reviewer",
+      "required_fields": [
+        "validation_id",
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "validate_links",
-      "to_state": "load_isolated_database",
-      "action": "load isolated database",
-      "actor": "test engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "synthetic-patient-data.load_isolated_database",
-      "permission": "synthetic-patient-data.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "withhold_release",
+      "from": [
+        "held"
       ],
-      "policy_required": true
+      "to": "withheld",
+      "role": "test data steward",
+      "required_fields": [
+        "reason",
+        "validation_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "load_isolated_database",
-      "to_state": "clean_up",
-      "action": "clean up",
-      "actor": "test engineer",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "synthetic-patient-data.clean_up",
-      "permission": "synthetic-patient-data.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "load_fixture",
+      "from": [
+        "validated"
       ],
-      "policy_required": true
+      "to": "loaded",
+      "role": "fixture importer",
+      "required_fields": [
+        "target_id",
+        "target_isolated",
+        "load_id",
+        "manifest_id"
+      ],
+      "guards": [
+        [
+          "eq",
+          "target_isolated",
+          true
+        ]
+      ]
+    },
+    {
+      "action": "reconcile_import",
+      "from": [
+        "loaded"
+      ],
+      "to": "available",
+      "role": "test data reviewer",
+      "required_fields": [
+        "load_id",
+        "validation_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "remove_fixture",
+      "from": [
+        "loaded",
+        "available"
+      ],
+      "to": "removed",
+      "role": "fixture custodian",
+      "required_fields": [
+        "target_id",
+        "target_isolated",
+        "cohort_id",
+        "cleanup_id"
+      ],
+      "guards": [
+        [
+          "eq",
+          "target_isolated",
+          true
+        ]
+      ]
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Create entirely fictitious identity, contact and narrative data. Disable email, SMS, claims and external clinical delivery at the destination.",
+    "Pin seed, date, locale, configuration, software release and terminology version. Verify reproducibility by canonical output digest, excluding explicitly identified volatile run metadata.",
+    "Cover attended and unattended visits, partial workups, conflicting identities, corrected results and medication refusal using synthetic events. Validate chronology and referential integrity at import.",
+    "Load transactionally with a cohort-scoped idempotency key. Scope deletion to owned rows, verify dependent records, and preserve an audit receipt with counts."
+  ],
+  "inherited_requirements": [
     "Never use real patient identifiers",
     "fixed seed",
     "chronological consistency",
     "No real patient data; deterministic seed; preserve realistic referential and temporal constraints; isolate and remove only synthetic cohort."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "identity_or_chronology_failure",
-    "resolution": "regenerate_invalid_cohort",
-    "reporter_role": "test engineer",
-    "reviewer_role": "test data reviewer",
-    "required_resolution_fields": [
-      "seed",
-      "cohort_id",
-      "synthetic_patient_id",
-      "event_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "define_cohort",
-      "generate_fictitious_identity",
-      "generate_coherent_events",
-      "validate_links",
-      "load_isolated_database",
-      "clean_up"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "No real patient data; deterministic seed; preserve realistic referential and temporal constraints; isolate and remove only synthetic cohort."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

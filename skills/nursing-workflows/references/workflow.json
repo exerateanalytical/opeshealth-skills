@@ -1,184 +1,282 @@
 {
+  "version": "2.0.0",
   "entity": "NursingTask",
-  "actor": "nurse",
+  "initial_state": "available",
+  "outcomes": [
+    "performed",
+    "omitted",
+    "transferred",
+    "withdrawn"
+  ],
   "states": [
-    "draft",
-    "receive_assignment",
-    "verify_patient",
-    "review_care_plan",
-    "record_observations",
-    "complete_task",
-    "handover"
+    "assigned",
+    "attention",
+    "available",
+    "concern_handover_pending",
+    "handover_pending",
+    "omitted",
+    "performed",
+    "ready",
+    "reassessment_due",
+    "reassessment_handover_pending",
+    "transferred",
+    "withdrawn"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "receive_assignment",
-      "action": "receive assignment",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "nursing-workflows.receive_assignment",
-      "permission": "nursing-workflows.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "accept_task",
+      "from": [
+        "available"
       ],
-      "policy_required": true
+      "to": "assigned",
+      "role": "assigned nurse",
+      "required_fields": [
+        "task_id",
+        "assignment_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "receive_assignment",
-      "to_state": "verify_patient",
-      "action": "verify patient",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "nursing-workflows.verify_patient",
-      "permission": "nursing-workflows.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "verify_context",
+      "from": [
+        "assigned"
       ],
-      "policy_required": true
+      "to": "ready",
+      "role": "assigned nurse",
+      "required_fields": [
+        "patient_id",
+        "encounter_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T03",
-      "from_state": "verify_patient",
-      "to_state": "review_care_plan",
-      "action": "review care plan",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "nursing-workflows.review_care_plan",
-      "permission": "nursing-workflows.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "record_observation",
+      "from": [
+        "ready"
       ],
-      "policy_required": true
+      "to": "ready",
+      "role": "assigned nurse",
+      "required_fields": [
+        "observation_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "review_care_plan",
-      "to_state": "record_observations",
-      "action": "record observations",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "nursing-workflows.record_observations",
-      "permission": "nursing-workflows.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "report_concern",
+      "from": [
+        "assigned",
+        "ready"
       ],
-      "policy_required": true
+      "to": "attention",
+      "role": "assigned nurse",
+      "required_fields": [
+        "escalation_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T05",
-      "from_state": "record_observations",
-      "to_state": "complete_task",
-      "action": "complete task",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "nursing-workflows.complete_task",
-      "permission": "nursing-workflows.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "acknowledge_concern",
+      "from": [
+        "attention"
       ],
-      "policy_required": true
+      "to": "reassessment_due",
+      "role": "responsible clinician",
+      "required_fields": [
+        "receipt_id"
+      ],
+      "guards": []
     },
     {
-      "id": "T06",
-      "from_state": "complete_task",
-      "to_state": "handover",
-      "action": "handover",
-      "actor": "nurse",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "nursing-workflows.handover",
-      "permission": "nursing-workflows.t06",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "review_task",
+      "from": [
+        "reassessment_due"
       ],
-      "policy_required": true
+      "to": "ready",
+      "role": "assigned nurse",
+      "required_fields": [
+        "task_id",
+        "patient_id",
+        "encounter_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "complete_task",
+      "from": [
+        "ready"
+      ],
+      "to": "performed",
+      "role": "assigned nurse",
+      "required_fields": [
+        "care_record_id",
+        "occurred_at"
+      ],
+      "guards": []
+    },
+    {
+      "action": "document_omission",
+      "from": [
+        "assigned",
+        "ready",
+        "attention",
+        "reassessment_due"
+      ],
+      "to": "omitted",
+      "role": "assigned nurse",
+      "required_fields": [
+        "omission_code",
+        "reason",
+        "occurred_at",
+        "owner_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "offer_handover",
+      "from": [
+        "assigned",
+        "ready"
+      ],
+      "to": "handover_pending",
+      "role": "assigned nurse",
+      "required_fields": [
+        "handover_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "accept_handover",
+      "from": [
+        "handover_pending"
+      ],
+      "to": "transferred",
+      "role": "receiving nurse",
+      "required_fields": [
+        "receipt_id",
+        "assignment_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "decline_handover",
+      "from": [
+        "handover_pending"
+      ],
+      "to": "assigned",
+      "role": "receiving nurse",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "withdraw_ordered_task",
+      "from": [
+        "available",
+        "assigned",
+        "ready"
+      ],
+      "to": "withdrawn",
+      "role": "responsible clinician",
+      "required_fields": [
+        "task_id",
+        "reason"
+      ],
+      "guards": []
+    },
+    {
+      "action": "offer_concern_handover",
+      "from": [
+        "attention"
+      ],
+      "to": "concern_handover_pending",
+      "role": "assigned nurse",
+      "required_fields": [
+        "handover_id",
+        "escalation_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "accept_concern_handover",
+      "from": [
+        "concern_handover_pending"
+      ],
+      "to": "transferred",
+      "role": "receiving nurse",
+      "required_fields": [
+        "receipt_id",
+        "assignment_id",
+        "escalation_id",
+        "owner_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "decline_concern_handover",
+      "from": [
+        "concern_handover_pending"
+      ],
+      "to": "attention",
+      "role": "receiving nurse",
+      "required_fields": [
+        "reason",
+        "escalation_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "offer_reassessment_handover",
+      "from": [
+        "reassessment_due"
+      ],
+      "to": "reassessment_handover_pending",
+      "role": "assigned nurse",
+      "required_fields": [
+        "handover_id",
+        "escalation_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "accept_reassessment_handover",
+      "from": [
+        "reassessment_handover_pending"
+      ],
+      "to": "transferred",
+      "role": "receiving nurse",
+      "required_fields": [
+        "receipt_id",
+        "assignment_id",
+        "escalation_id",
+        "owner_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "decline_reassessment_handover",
+      "from": [
+        "reassessment_handover_pending"
+      ],
+      "to": "reassessment_due",
+      "role": "receiving nurse",
+      "required_fields": [
+        "reason",
+        "escalation_id"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Repeated bedside observations remain separately attributable. Scope of practice and assignment are enforced at write time.",
+    "An alert acknowledgement does not resolve an abnormal observation or prove an intervention. Carry open escalations and omissions through shift handover.",
+    "Prevent a missed or refused task being reported as performed; if a later attempt is authorized, create a linked occurrence."
+  ],
+  "inherited_requirements": [
     "Record omitted care with reason",
     "escalate abnormal observations",
     "scope of practice enforced",
     "Do not mark omitted work complete; record reason and handover unresolved tasks; escalate concerning observations under approved policy."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "task_omitted",
-    "resolution": "review_omission",
-    "reporter_role": "nurse",
-    "reviewer_role": "nurse supervisor",
-    "required_resolution_fields": [
-      "task_id",
-      "assignment_id",
-      "omission_reason",
-      "escalation_time"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_assignment",
-      "verify_patient",
-      "review_care_plan",
-      "record_observations",
-      "complete_task",
-      "handover"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Do not mark omitted work complete; record reason and handover unresolved tasks; escalate concerning observations under approved policy."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

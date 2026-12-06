@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "review_order"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "prescription_id": {
+              "$ref": "#/$defs/prescription_id"
+            },
+            "order_version": {
+              "$ref": "#/$defs/order_version"
+            },
+            "medication_code": {
+              "$ref": "#/$defs/medication_code"
+            },
+            "review_id": {
+              "$ref": "#/$defs/review_id"
+            },
+            "line_id": {
+              "$ref": "#/$defs/line_id"
+            },
+            "quantity_unit": {
+              "$ref": "#/$defs/quantity_unit"
+            }
+          },
+          "required": [
+            "prescription_id",
+            "order_version",
+            "medication_code",
+            "review_id",
+            "line_id",
+            "quantity_unit"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "hold_order"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "prescription_id": {
+              "$ref": "#/$defs/prescription_id"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "prescription_id",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "dispense_partial"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "prescription_id": {
+              "$ref": "#/$defs/prescription_id"
+            },
+            "order_version": {
+              "$ref": "#/$defs/order_version"
+            },
+            "medication_code": {
+              "$ref": "#/$defs/medication_code"
+            },
+            "lot_id": {
+              "$ref": "#/$defs/lot_id"
+            },
+            "quantity_unit": {
+              "$ref": "#/$defs/quantity_unit"
+            },
+            "available": {
+              "$ref": "#/$defs/available"
+            },
+            "outstanding": {
+              "$ref": "#/$defs/outstanding"
+            },
+            "fill": {
+              "$ref": "#/$defs/fill"
+            },
+            "lot_releasable": {
+              "$ref": "#/$defs/lot_releasable"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "same_unit": {
+              "$ref": "#/$defs/same_unit"
+            },
+            "line_id": {
+              "$ref": "#/$defs/line_id"
+            }
+          },
+          "required": [
+            "prescription_id",
+            "order_version",
+            "medication_code",
+            "lot_id",
+            "quantity_unit",
+            "available",
+            "outstanding",
+            "fill",
+            "lot_releasable",
+            "issue_id",
+            "same_unit",
+            "line_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "dispense_balance"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "prescription_id": {
+              "$ref": "#/$defs/prescription_id"
+            },
+            "order_version": {
+              "$ref": "#/$defs/order_version"
+            },
+            "medication_code": {
+              "$ref": "#/$defs/medication_code"
+            },
+            "lot_id": {
+              "$ref": "#/$defs/lot_id"
+            },
+            "quantity_unit": {
+              "$ref": "#/$defs/quantity_unit"
+            },
+            "available": {
+              "$ref": "#/$defs/available"
+            },
+            "outstanding": {
+              "$ref": "#/$defs/outstanding"
+            },
+            "fill": {
+              "$ref": "#/$defs/fill"
+            },
+            "lot_releasable": {
+              "$ref": "#/$defs/lot_releasable"
+            },
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "same_unit": {
+              "$ref": "#/$defs/same_unit"
+            },
+            "line_id": {
+              "$ref": "#/$defs/line_id"
+            }
+          },
+          "required": [
+            "prescription_id",
+            "order_version",
+            "medication_code",
+            "lot_id",
+            "quantity_unit",
+            "available",
+            "outstanding",
+            "fill",
+            "lot_releasable",
+            "issue_id",
+            "same_unit",
+            "line_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_pickup"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "issue_id": {
+              "$ref": "#/$defs/issue_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            }
+          },
+          "required": [
+            "issue_id",
+            "receipt_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "cancel_remainder"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "prescription_id": {
+              "$ref": "#/$defs/prescription_id"
+            },
+            "order_version": {
+              "$ref": "#/$defs/order_version"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            },
+            "line_id": {
+              "$ref": "#/$defs/line_id"
+            }
+          },
+          "required": [
+            "prescription_id",
+            "order_version",
+            "reason",
+            "line_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "prescription_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Signed prescription",
+      "description": "Resolve current signed, active order, facility and patient."
+    },
+    "order_version": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Order version",
+      "description": "Version that authorized the remaining amount and any substitution."
+    },
+    "medication_code": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Dispensed product",
+      "description": "Reference coded product, formulation and approved strength."
+    },
+    "lot_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Stock lot",
+      "description": "Resolve the actual issue lot, location and stock unit."
+    },
+    "quantity_unit": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 160,
+      "title": "Quantity unit",
+      "description": "Use one validated inventory unit for fill, remaining authorization and usable stock."
+    },
+    "available": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Usable stock",
+      "description": "Derive available quantity from the locked ledger net of reservations."
+    },
+    "outstanding": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Outstanding authorized quantity",
+      "description": "Derive from authorized total less committed dispenses and corrections."
+    },
+    "fill": {
+      "type": "string",
+      "pattern": "^(?:[1-9][0-9]*(?:\\.[0-9]+)?|0\\.[0-9]*[1-9][0-9]*)(?![\\s\\S])",
+      "maxLength": 48,
+      "title": "Quantity handed over",
+      "description": "Exact decimal amount physically supplied in the stated unit."
+    },
+    "lot_releasable": {
+      "type": "boolean",
+      "title": "Lot permitted for issue",
+      "description": "Server evaluates expiry, recalls, quarantine and local eligibility at issue."
+    },
+    "review_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Dispensing review",
+      "description": "Include reviewer observations, clarification and approved substitution basis as applicable."
+    },
+    "issue_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Dispense transaction",
+      "description": "Unique event for actual handover and matching inventory movement."
+    },
+    "reason": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Interruption or cancellation reason",
+      "description": "Record supply interruption, expired stock or prescriber action without reducing stock."
+    },
+    "receipt_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Reconciliation receipt",
+      "description": "Confirm stock movement, downstream authorization references and handover."
+    },
+    "same_unit": {
+      "type": "boolean",
+      "title": "Units comparable",
+      "description": "Compute from validated matching units or a recorded approved exact conversion, before comparing available, outstanding and fill amounts."
+    },
+    "line_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Prescription line",
+      "description": "Persistent line identity within the signed order. Maintain lineage across versioned amendments."
+    }
+  }
+}

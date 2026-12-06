@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "emergency-department committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "emergency-department"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.activate_response"
+        },
+        "from_state": {
+          "enum": [
+            "arrived",
+            "waiting",
+            "assessing",
+            "observed"
+          ]
+        },
+        "to_state": {
+          "const": "responding"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.accept_arrival"
+        },
+        "from_state": {
+          "enum": [
+            "arrived"
+          ]
+        },
+        "to_state": {
+          "const": "waiting"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.assess"
+        },
+        "from_state": {
+          "enum": [
+            "waiting",
+            "responding",
+            "observed"
+          ]
+        },
+        "to_state": {
+          "const": "assessing"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.record_urgent_care"
+        },
+        "from_state": {
+          "enum": [
+            "responding",
+            "assessing"
+          ]
+        },
+        "to_state": {
+          "const": "responding"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.observe"
+        },
+        "from_state": {
+          "enum": [
+            "assessing",
+            "responding"
+          ]
+        },
+        "to_state": {
+          "const": "observed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.request_admission"
+        },
+        "from_state": {
+          "enum": [
+            "assessing",
+            "responding",
+            "observed"
+          ]
+        },
+        "to_state": {
+          "const": "bed_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.accept_ward_handover"
+        },
+        "from_state": {
+          "enum": [
+            "bed_pending"
+          ]
+        },
+        "to_state": {
+          "const": "admitted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.revoke_admission_request"
+        },
+        "from_state": {
+          "enum": [
+            "bed_pending"
+          ]
+        },
+        "to_state": {
+          "const": "responding"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.transfer_out"
+        },
+        "from_state": {
+          "enum": [
+            "assessing",
+            "responding",
+            "observed"
+          ]
+        },
+        "to_state": {
+          "const": "transfer_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.confirm_external_handover"
+        },
+        "from_state": {
+          "enum": [
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "transferred"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.resume_care"
+        },
+        "from_state": {
+          "enum": [
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "responding"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.discharge"
+        },
+        "from_state": {
+          "enum": [
+            "assessing",
+            "observed"
+          ]
+        },
+        "to_state": {
+          "const": "discharged"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.record_departure"
+        },
+        "from_state": {
+          "enum": [
+            "waiting",
+            "responding",
+            "assessing",
+            "observed",
+            "bed_pending",
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "departed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.verify_death"
+        },
+        "from_state": {
+          "enum": [
+            "waiting",
+            "responding",
+            "assessing",
+            "observed",
+            "bed_pending",
+            "transfer_pending"
+          ]
+        },
+        "to_state": {
+          "const": "post_death_care"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "emergency-department.record_post_death_handover"
+        },
+        "from_state": {
+          "enum": [
+            "post_death_care"
+          ]
+        },
+        "to_state": {
+          "const": "death_recorded"
+        }
+      }
+    }
+  ]
+}

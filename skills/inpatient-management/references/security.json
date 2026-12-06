@@ -1,92 +1,109 @@
 {
-  "primary_role": "ward clinician",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "inpatient-management.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "inpatient-management.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "inpatient-management.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "inpatient-management.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "review admission order",
-      "permission": "inpatient-management.t01",
-      "role": "ward clinician"
-    },
-    {
-      "action": "allocate bed",
-      "permission": "inpatient-management.t02",
-      "role": "ward clinician"
-    },
-    {
-      "action": "admit",
-      "permission": "inpatient-management.t03",
-      "role": "ward clinician"
-    },
-    {
-      "action": "record daily rounds",
-      "permission": "inpatient-management.t04",
-      "role": "ward clinician"
-    },
-    {
-      "action": "review care plan",
-      "permission": "inpatient-management.t05",
-      "role": "ward clinician"
-    },
-    {
-      "action": "prepare discharge",
-      "permission": "inpatient-management.t06",
-      "role": "ward clinician"
-    },
-    {
-      "action": "bed_conflict",
-      "permission": "inpatient-management.report_exception",
-      "role": "ward clinician"
-    },
-    {
-      "action": "allocate_alternative",
-      "permission": "inpatient-management.resolve_exception",
-      "role": "bed manager"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "bed manager",
+    "custody handover officer",
+    "receiving ward clinician",
+    "ward clinician",
+    "ward nurse"
+  ],
+  "permissions": [
+    {
+      "action": "accept_admission",
+      "permission": "inpatient-management.accept_admission",
+      "role": "ward clinician"
+    },
+    {
+      "action": "record_capacity_delay",
+      "permission": "inpatient-management.record_capacity_delay",
+      "role": "bed manager"
+    },
+    {
+      "action": "confirm_placement",
+      "permission": "inpatient-management.confirm_placement",
+      "role": "bed manager"
+    },
+    {
+      "action": "receive_patient",
+      "permission": "inpatient-management.receive_patient",
+      "role": "ward nurse"
+    },
+    {
+      "action": "review_round",
+      "permission": "inpatient-management.review_round",
+      "role": "ward clinician"
+    },
+    {
+      "action": "propose_transfer",
+      "permission": "inpatient-management.propose_transfer",
+      "role": "ward clinician"
+    },
+    {
+      "action": "receive_transfer",
+      "permission": "inpatient-management.receive_transfer",
+      "role": "receiving ward clinician"
+    },
+    {
+      "action": "cancel_transfer",
+      "permission": "inpatient-management.cancel_transfer",
+      "role": "ward clinician"
+    },
+    {
+      "action": "start_discharge_plan",
+      "permission": "inpatient-management.start_discharge_plan",
+      "role": "ward clinician"
+    },
+    {
+      "action": "withdraw_readiness",
+      "permission": "inpatient-management.withdraw_readiness",
+      "role": "ward clinician"
+    },
+    {
+      "action": "confirm_departure",
+      "permission": "inpatient-management.confirm_departure",
+      "role": "ward nurse"
+    },
+    {
+      "action": "cancel_admission",
+      "permission": "inpatient-management.cancel_admission",
+      "role": "ward clinician"
+    },
+    {
+      "action": "verify_death",
+      "permission": "inpatient-management.verify_death",
+      "role": "ward clinician"
+    },
+    {
+      "action": "record_post_death_handover",
+      "permission": "inpatient-management.record_post_death_handover",
+      "role": "custody handover officer"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

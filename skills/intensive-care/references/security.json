@@ -1,92 +1,92 @@
 {
-  "primary_role": "ICU clinician",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "intensive-care.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "intensive-care.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "intensive-care.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "intensive-care.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "admit",
-      "permission": "intensive-care.t01",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "record monitoring plan",
-      "permission": "intensive-care.t02",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "capture observations",
-      "permission": "intensive-care.t03",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "review trends",
-      "permission": "intensive-care.t04",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "document interventions",
-      "permission": "intensive-care.t05",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "handover",
-      "permission": "intensive-care.t06",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "monitoring_interruption",
-      "permission": "intensive-care.report_exception",
-      "role": "ICU clinician"
-    },
-    {
-      "action": "restore_monitoring",
-      "permission": "intensive-care.resolve_exception",
-      "role": "icu clinician"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "ICU clinician",
+    "ICU nurse",
+    "receiving clinician"
+  ],
+  "permissions": [
+    {
+      "action": "accept_referral",
+      "permission": "intensive-care.accept_referral",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "decline_referral",
+      "permission": "intensive-care.decline_referral",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "activate_monitoring",
+      "permission": "intensive-care.activate_monitoring",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "record_observation",
+      "permission": "intensive-care.record_observation",
+      "role": "ICU nurse"
+    },
+    {
+      "action": "report_interruption",
+      "permission": "intensive-care.report_interruption",
+      "role": "ICU nurse"
+    },
+    {
+      "action": "record_fallback",
+      "permission": "intensive-care.record_fallback",
+      "role": "ICU nurse"
+    },
+    {
+      "action": "verify_restoration",
+      "permission": "intensive-care.verify_restoration",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "review_course",
+      "permission": "intensive-care.review_course",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "initiate_handover",
+      "permission": "intensive-care.initiate_handover",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "defer_transfer",
+      "permission": "intensive-care.defer_transfer",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "receive_handover",
+      "permission": "intensive-care.receive_handover",
+      "role": "receiving clinician"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

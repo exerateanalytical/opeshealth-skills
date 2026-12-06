@@ -1,92 +1,74 @@
 {
-  "primary_role": "frontend engineer",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-ui-ux.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-ui-ux.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-ui-ux.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "clinical-ui-ux.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "identify task and role",
-      "permission": "clinical-ui-ux.t01",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "design screen",
-      "permission": "clinical-ui-ux.t02",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "implement tokens",
-      "permission": "clinical-ui-ux.t03",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "test responsive layout",
-      "permission": "clinical-ui-ux.t04",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "test accessibility",
-      "permission": "clinical-ui-ux.t05",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "review clinical usability",
-      "permission": "clinical-ui-ux.t06",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "patient_context_or_accessibility_failure",
-      "permission": "clinical-ui-ux.report_exception",
-      "role": "frontend engineer"
-    },
-    {
-      "action": "verify_remediation",
-      "permission": "clinical-ui-ux.resolve_exception",
-      "role": "clinical usability reviewer"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "accessibility reviewer",
+    "clinical designer",
+    "clinical task owner",
+    "frontend engineer",
+    "usability reviewer"
+  ],
+  "permissions": [
+    {
+      "action": "scope_task",
+      "permission": "clinical-ui-ux.scope_task",
+      "role": "clinical designer"
+    },
+    {
+      "action": "prepare_candidate",
+      "permission": "clinical-ui-ux.prepare_candidate",
+      "role": "frontend engineer"
+    },
+    {
+      "action": "record_accessibility",
+      "permission": "clinical-ui-ux.record_accessibility",
+      "role": "accessibility reviewer"
+    },
+    {
+      "action": "open_finding",
+      "permission": "clinical-ui-ux.open_finding",
+      "role": "usability reviewer"
+    },
+    {
+      "action": "submit_revision",
+      "permission": "clinical-ui-ux.submit_revision",
+      "role": "frontend engineer"
+    },
+    {
+      "action": "accept_task",
+      "permission": "clinical-ui-ux.accept_task",
+      "role": "clinical task owner"
+    },
+    {
+      "action": "defer_candidate",
+      "permission": "clinical-ui-ux.defer_candidate",
+      "role": "clinical task owner"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

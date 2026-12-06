@@ -1,104 +1,30 @@
 {
-  "version": "1.2.0",
-  "entity": "SecurityControl",
-  "required_context_keys": [
-    "incident_id",
-    "asset_id",
-    "control_id",
-    "evidence_id"
+  "version": "2.0.0",
+  "defined_events": [
+    "healthcare-data-security.open_case",
+    "healthcare-data-security.dismiss_alert",
+    "healthcare-data-security.activate_continuity",
+    "healthcare-data-security.contain_incident",
+    "healthcare-data-security.assess_exposure",
+    "healthcare-data-security.start_restore",
+    "healthcare-data-security.record_restore_failure",
+    "healthcare-data-security.verify_recovery",
+    "healthcare-data-security.close_case"
   ],
-  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
-  "exception": {
-    "trigger": "security incident or failed restore",
-    "review_owner": "security officer",
-    "recovery_checkpoint": "model_threats",
-    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
-  },
-  "command_envelope": [
-    "command_id",
-    "actor_id",
-    "facility_id",
-    "record_id",
-    "expected_version",
-    "correlation_id",
-    "policy_version",
-    "tenant_id",
-    "action",
-    "payload",
-    "purpose"
+  "handoffs": [
+    {
+      "event_type": "healthcare-data-security.start_restore",
+      "consumer": "offline-hospital-deployment",
+      "responsibility": "Coordinate the approved restoration procedure, record receipt and tested asset version, and keep clinical continuity active if restoration fails."
+    },
+    {
+      "event_type": "healthcare-data-security.open_case",
+      "consumer": "clinical-audit-trails",
+      "responsibility": "Associate access-restricted evidence with its audit correlation. Escalate delayed audit delivery via the protected local spool."
+    }
   ],
-  "event_envelope": [
-    "event_id",
-    "event_type",
-    "record_id",
-    "record_version",
-    "facility_id",
-    "occurred_at",
-    "correlation_id",
-    "tenant_id",
-    "schema_version",
-    "causation_id"
-  ],
-  "integration_rules": [
-    "Transactional outbox for committed changes",
-    "Deduplicate by facility and command ID; reject conflicting payload reuse",
-    "No PHI in transport diagnostics",
-    "Reconcile failed delivery without repeating committed action"
-  ],
-  "release_evidence": [
-    "mapped fields and permissions",
-    "exception simulation",
-    "duplicate and stale command tests",
-    "review owner approval where applicable"
-  ],
-  "exception_lifecycle": {
-    "trigger": "security_incident",
-    "resolution": "verify_containment",
-    "reporter_role": "security engineer",
-    "reviewer_role": "security reviewer",
-    "required_resolution_fields": [
-      "incident_id",
-      "asset_id",
-      "control_id",
-      "evidence_id"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "classify_data",
-      "model_threats",
-      "implement_controls",
-      "test",
-      "monitor",
-      "respond"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": false,
-    "invariant": "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
-  },
-  "deduplication_scope": [
-    "tenant_id",
-    "facility_id",
-    "actor_id",
-    "record_id",
-    "command_id"
-  ],
-  "dependent_skills": [
-    "clinical-audit-trails",
-    "offline-hospital-deployment"
-  ],
-  "integration_contract": {
-    "event_type": "healthcare-data-security.exception_resolved",
-    "consumers": [
-      "clinical-audit-trails",
-      "offline-hospital-deployment"
-    ],
-    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
-    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
-    "failure": "retain pending delivery and escalate; do not reexecute committed command"
-  }
+  "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
+  "outage": "Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
+  "identity": "Namespace identifiers by issuer, tenant and facility. Apply patient or entity matching and purpose-of-use consent at the point of disclosure.",
+  "policy": "Load organization-specific facts from approved controlled sources. Revalidate authoritative evidence under the transaction or with an explicit precondition. Each handoff requires a real target adapter for production."
 }

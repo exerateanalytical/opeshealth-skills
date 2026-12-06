@@ -1,0 +1,339 @@
+{
+  "initial": "referred",
+  "terminal": [
+    "declined",
+    "handed_over"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "observation_id": [
+      "id",
+      "Observation",
+      "Time-stamped observation with source, units if quantitative, assessment context and status."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "episode_id": [
+      "id",
+      "ICU episode",
+      "Current critical care episode and local care team."
+    ],
+    "monitoring_plan_id": [
+      "id",
+      "Monitoring plan",
+      "Current clinician-approved plan with relevant devices, observations, fallback method and review ownership."
+    ],
+    "device_id": [
+      "id",
+      "Bound device",
+      "Verified device assigned to this patient and location for the observation interval."
+    ],
+    "gap_id": [
+      "id",
+      "Monitoring gap",
+      "Start and end or open-ended gap with device, timestamps and fallback status."
+    ],
+    "backup_entry_id": [
+      "id",
+      "Fallback observation record",
+      "Actual manually obtained observation or approved alternate-source entry with observed time."
+    ],
+    "verification_id": [
+      "id",
+      "Monitoring verification",
+      "Evidence that device attribution and signal continuity were checked by an authorized reviewer."
+    ],
+    "review_id": [
+      "id",
+      "Clinical review",
+      "Clinician assessment of trends, treatment context and observation completeness."
+    ]
+  },
+  "actions": [
+    [
+      "accept_referral",
+      [
+        "referred"
+      ],
+      "accepted",
+      "ICU clinician",
+      [
+        "episode_id"
+      ]
+    ],
+    [
+      "decline_referral",
+      [
+        "referred"
+      ],
+      "declined",
+      "ICU clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "activate_monitoring",
+      [
+        "accepted"
+      ],
+      "monitored",
+      "ICU clinician",
+      [
+        "monitoring_plan_id"
+      ]
+    ],
+    [
+      "record_observation",
+      [
+        "monitored"
+      ],
+      "monitored",
+      "ICU nurse",
+      [
+        "observation_id",
+        "device_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "report_interruption",
+      [
+        "monitored"
+      ],
+      "fallback",
+      "ICU nurse",
+      [
+        "gap_id",
+        "reason"
+      ]
+    ],
+    [
+      "record_fallback",
+      [
+        "fallback"
+      ],
+      "fallback",
+      "ICU nurse",
+      [
+        "backup_entry_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "verify_restoration",
+      [
+        "fallback"
+      ],
+      "monitored",
+      "ICU clinician",
+      [
+        "gap_id",
+        "verification_id"
+      ]
+    ],
+    [
+      "review_course",
+      [
+        "monitored"
+      ],
+      "monitored",
+      "ICU clinician",
+      [
+        "review_id"
+      ]
+    ],
+    [
+      "initiate_handover",
+      [
+        "monitored",
+        "fallback"
+      ],
+      "transferring",
+      "ICU clinician",
+      [
+        "handover_id"
+      ]
+    ],
+    [
+      "defer_transfer",
+      [
+        "transferring"
+      ],
+      "accepted",
+      "ICU clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "receive_handover",
+      [
+        "transferring"
+      ],
+      "handed_over",
+      "receiving clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Monitoring timeline",
+      "ICU nurse",
+      [
+        "patient_id",
+        "encounter_id",
+        "device_id",
+        "observation_id",
+        "occurred_at",
+        "gap_id",
+        "reason",
+        "backup_entry_id"
+      ],
+      [
+        "record_observation",
+        "report_interruption",
+        "record_fallback"
+      ],
+      "Separate actual observations from missing intervals. Display measurement and receipt time, device binding and fallback source. Mark stale data visibly without suppressing manual recording."
+    ],
+    [
+      "Critical care review",
+      "ICU clinician",
+      [
+        "episode_id",
+        "monitoring_plan_id",
+        "review_id",
+        "gap_id",
+        "verification_id",
+        "reason",
+        "handover_id"
+      ],
+      [
+        "accept_referral",
+        "decline_referral",
+        "activate_monitoring",
+        "verify_restoration",
+        "review_course",
+        "initiate_handover",
+        "defer_transfer"
+      ],
+      "Show unresolved monitoring gaps and care ownership during transfer. A plan change must retain its predecessor, time and author."
+    ],
+    [
+      "Receiving team",
+      "receiving clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ],
+      [
+        "receive_handover"
+      ],
+      "Show last verified observations, continuing needs, active gaps and responsible ward team."
+    ]
+  ],
+  "handoffs": [
+    [
+      "nursing-workflows",
+      "report_interruption",
+      "Create an accountable task for the approved fallback monitoring method. Prompt human contact if the electronic route is unavailable."
+    ],
+    [
+      "inpatient-management",
+      "receive_handover",
+      "Confirm transfer of clinical responsibility and reconcile location with ADT. Retain the ICU episode and observation provenance."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Monitoring outage and restoration",
+      [
+        "accept_referral",
+        "activate_monitoring",
+        "report_interruption",
+        "record_fallback",
+        "verify_restoration",
+        "review_course",
+        "initiate_handover",
+        "receive_handover"
+      ],
+      "handed_over"
+    ],
+    [
+      "Transfer deferred and resumed",
+      [
+        "accept_referral",
+        "activate_monitoring",
+        "initiate_handover",
+        "defer_transfer",
+        "activate_monitoring",
+        "initiate_handover",
+        "receive_handover"
+      ],
+      "handed_over"
+    ],
+    [
+      "Referral declined",
+      [
+        "decline_referral"
+      ],
+      "declined"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Observation",
+      "https://www.hl7.org/fhir/R4/observation.html",
+      "Maps recorded observations, subject, time, value, units and unavailable values."
+    ],
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ]
+  ],
+  "rules": [
+    "Never synthesize missing bedside values. Preserve device time, measurement time, ingestion time, patient binding and units; quarantine observations with uncertain attribution.",
+    "Alarm settings and response intervals belong to approved devices, clinical protocols and accountable staff. A feed or UI is not independently validated as a bedside alarm.",
+    "Where the state describes electronic monitoring availability, bedside care continues independently. Late/out-of-order readings may add history but must never replace the latest reading by receipt time alone."
+  ],
+  "entity": "ICUEpisode",
+  "title": "Intensive Care",
+  "inherited_requirements": [
+    "Alarm rules clinically approved",
+    "device timestamps preserved",
+    "no autonomous treatment",
+    "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway."
+  ]
+}

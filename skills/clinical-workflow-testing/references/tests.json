@@ -1,131 +1,60 @@
 {
-  "status": "acceptance specifications, not executed integration tests",
+  "version": "2.0.0",
+  "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
-      "id": "WF-01",
-      "given": "Authorized QA engineer, valid synthetic TestScenario, state draft",
-      "when": "map requirements",
-      "then": "Persist map_requirements; emit clinical-workflow-testing.map_requirements; return updated version"
+      "id": "clinical-workflow-testing-01",
+      "name": "Independent acceptance",
+      "initial": "draft",
+      "actions": [
+        "scope_run",
+        "start_run",
+        "collect_pass",
+        "accept_evidence"
+      ],
+      "expected_state": "accepted"
     },
     {
-      "id": "WF-02",
-      "given": "Authorized QA engineer, valid synthetic TestScenario, state map_requirements",
-      "when": "seed synthetic cases",
-      "then": "Persist seed_synthetic_cases; emit clinical-workflow-testing.seed_synthetic_cases; return updated version"
+      "id": "clinical-workflow-testing-02",
+      "name": "Failed candidate corrected and rerun",
+      "initial": "draft",
+      "actions": [
+        "scope_run",
+        "start_run",
+        "collect_failure",
+        "submit_fix",
+        "start_run",
+        "collect_pass",
+        "accept_evidence"
+      ],
+      "expected_state": "accepted"
     },
     {
-      "id": "WF-03",
-      "given": "Authorized QA engineer, valid synthetic TestScenario, state seed_synthetic_cases",
-      "when": "execute normal and exception paths",
-      "then": "Persist execute_normal_and_exception_paths; emit clinical-workflow-testing.execute_normal_and_exception_paths; return updated version"
+      "id": "clinical-workflow-testing-03",
+      "name": "Required environment unavailable",
+      "initial": "draft",
+      "actions": [
+        "scope_run",
+        "record_unrun"
+      ],
+      "expected_state": "blocked"
     },
     {
-      "id": "WF-04",
-      "given": "Authorized QA engineer, valid synthetic TestScenario, state execute_normal_and_exception_paths",
-      "when": "capture evidence",
-      "then": "Persist capture_evidence; emit clinical-workflow-testing.capture_evidence; return updated version"
-    },
-    {
-      "id": "WF-05",
-      "given": "Authorized QA engineer, valid synthetic TestScenario, state capture_evidence",
-      "when": "triage defects",
-      "then": "Persist triage_defects; emit clinical-workflow-testing.triage_defects; return updated version"
-    },
-    {
-      "id": "WF-06",
-      "given": "Authorized QA engineer, valid synthetic TestScenario, state triage_defects",
-      "when": "retest",
-      "then": "Persist retest; emit clinical-workflow-testing.retest; return updated version"
-    },
-    {
-      "id": "INV-01",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: No live patient testing without authorization",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-02",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: negative tests mandatory",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "INV-03",
-      "given": "Synthetic record and applicable approved policy",
-      "when": "Attempt to violate invariant: clinical approval separate",
-      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
-    },
-    {
-      "id": "NEG-1",
-      "given": "wrong facility or unauthorized role",
-      "when": "Attempt protected operation",
-      "then": "deny without disclosure"
-    },
-    {
-      "id": "NEG-2",
-      "given": "stale record version",
-      "when": "Attempt protected operation",
-      "then": "reject conflict and preserve newer state"
-    },
-    {
-      "id": "NEG-3",
-      "given": "duplicate request",
-      "when": "Attempt protected operation",
-      "then": "return original outcome without duplicate side effects"
-    },
-    {
-      "id": "NEG-4",
-      "given": "database or integration unavailable",
-      "when": "Attempt protected operation",
-      "then": "preserve consistency and show recoverable error"
-    },
-    {
-      "id": "NEG-5",
-      "given": "missing required approved clinical policy",
-      "when": "Attempt protected operation",
-      "then": "block policy-dependent action or route approved emergency fallback"
-    },
-    {
-      "id": "EX-01",
-      "given": "Authorized reporter and active record",
-      "when": "acceptance_failure",
-      "then": "Create separate open issue; preserve record state"
-    },
-    {
-      "id": "EX-02",
-      "given": "Open issue and authorized reviewer",
-      "when": "verify_defect_fix",
-      "then": "Require all resolution fields; retain issue history and emit resolution event"
-    },
-    {
-      "id": "EX-03",
-      "given": "Open issue and wrong role",
-      "when": "verify_defect_fix",
-      "then": "Deny without changing issue or record"
-    },
-    {
-      "id": "EX-04",
-      "given": "Open issue and missing resolution field",
-      "when": "verify_defect_fix",
-      "then": "Reject without changing state"
-    },
-    {
-      "id": "EX-05",
-      "given": "Open issue and routine action",
-      "when": "Execute routine action",
-      "then": "Reject if blocking; emergency path remains available"
-    },
-    {
-      "id": "EX-06",
-      "given": "Previously resolved issue",
-      "when": "Replay same command",
-      "then": "Return original outcome without new event"
-    },
-    {
-      "id": "EX-07",
-      "given": "Domain-specific scenario",
-      "when": "acceptance_failure",
-      "then": "Do not mark unexecuted or failed test passed; reproduce defect, record build and evidence, rerun regression and require independent gate approval."
+      "id": "clinical-workflow-testing-04",
+      "name": "Insufficient pass evidence",
+      "initial": "draft",
+      "actions": [
+        "scope_run",
+        "start_run",
+        "collect_pass",
+        "reject_evidence"
+      ],
+      "expected_state": "blocked"
     }
+  ],
+  "port_to_target": [
+    "Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
+    "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
+    "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."
   ]
 }

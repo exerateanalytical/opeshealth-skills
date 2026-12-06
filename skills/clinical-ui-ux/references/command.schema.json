@@ -1,0 +1,310 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OPES workflow command",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "scope_task"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "task_id": {
+              "$ref": "#/$defs/task_id"
+            },
+            "screen_id": {
+              "$ref": "#/$defs/screen_id"
+            },
+            "patient_context": {
+              "$ref": "#/$defs/patient_context"
+            }
+          },
+          "required": [
+            "task_id",
+            "screen_id",
+            "patient_context"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "prepare_candidate"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "screen_id": {
+              "$ref": "#/$defs/screen_id"
+            },
+            "viewport": {
+              "$ref": "#/$defs/viewport"
+            }
+          },
+          "required": [
+            "screen_id",
+            "viewport"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_accessibility"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "keyboard_evidence": {
+              "$ref": "#/$defs/keyboard_evidence"
+            },
+            "accessible": {
+              "$ref": "#/$defs/accessible"
+            }
+          },
+          "required": [
+            "keyboard_evidence",
+            "accessible"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "open_finding"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "finding_id": {
+              "$ref": "#/$defs/finding_id"
+            }
+          },
+          "required": [
+            "finding_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "submit_revision"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "fix_id": {
+              "$ref": "#/$defs/fix_id"
+            },
+            "screen_id": {
+              "$ref": "#/$defs/screen_id"
+            }
+          },
+          "required": [
+            "fix_id",
+            "screen_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "accept_task"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "usability_evidence": {
+              "$ref": "#/$defs/usability_evidence"
+            },
+            "task_passed": {
+              "$ref": "#/$defs/task_passed"
+            }
+          },
+          "required": [
+            "usability_evidence",
+            "task_passed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "defer_candidate"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "finding_id": {
+              "$ref": "#/$defs/finding_id"
+            }
+          },
+          "required": [
+            "finding_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "task_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Clinical task",
+      "description": "Task under review, including owning role and critical decision."
+    },
+    "screen_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Screen and revision",
+      "description": "Route, component revision and target build identifier."
+    },
+    "patient_context": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Patient context display",
+      "description": "Description of the approved identifiers and encounter context visible during the task using synthetic examples."
+    },
+    "viewport": {
+      "type": "string",
+      "pattern": "\\S",
+      "minLength": 1,
+      "maxLength": 2000,
+      "title": "Display configuration",
+      "description": "Browser viewport, zoom, input modality and orientation used during evaluation."
+    },
+    "keyboard_evidence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Keyboard evidence",
+      "description": "Trace through focus order, modal return, errors and task completion."
+    },
+    "usability_evidence": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Clinical task evidence",
+      "description": "Synthetic walkthrough with task owner, observations and patient context checks."
+    },
+    "finding_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Usability finding",
+      "description": "Specific issue including affected role, state and reproducible evidence."
+    },
+    "fix_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Remediation",
+      "description": "Change and build that address an identified finding."
+    },
+    "accessible": {
+      "type": "boolean",
+      "title": "Accessibility acceptance",
+      "description": "Reviewer verified relevant accessibility criteria with manual and automated evidence in the defined scope."
+    },
+    "task_passed": {
+      "type": "boolean",
+      "title": "Task acceptance",
+      "description": "Task owner confirmed the scoped safety-critical task and recovery flow."
+    }
+  }
+}

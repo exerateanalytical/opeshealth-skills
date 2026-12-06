@@ -1,0 +1,340 @@
+{
+  "initial": "proposed",
+  "terminal": [
+    "released",
+    "distinct",
+    "restored",
+    "withdrawn"
+  ],
+  "fields": {
+    "evidence_id": [
+      "id",
+      "Evidence record",
+      "Protected source record supporting the decision, scoped to the case."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "review_id": [
+      "id",
+      "Review record",
+      "Signed decision record citing the evidence reviewed, responsible professional and issue version."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "source_id": [
+      "id",
+      "Source identity",
+      "Record with disputed or retiring links. Preserve its assigning system, attributes and provenance."
+    ],
+    "target_id": [
+      "id",
+      "Surviving identity",
+      "Independently verified target distinct from the source."
+    ],
+    "decision_id": [
+      "id",
+      "Steward decision",
+      "Immutable adjudication containing who approved the link and the evidence version."
+    ],
+    "mapping_id": [
+      "id",
+      "Mapping revision",
+      "Immutable version of the relationship to be distributed to connected systems."
+    ],
+    "reversal_id": [
+      "id",
+      "Reversal proposal",
+      "Case-specific proposed undo with reviewed downstream impact and record attribution."
+    ]
+  },
+  "actions": [
+    [
+      "compare_evidence",
+      [
+        "proposed"
+      ],
+      "in_review",
+      "identity steward",
+      [
+        "source_id",
+        "target_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "request_more_evidence",
+      [
+        "in_review"
+      ],
+      "awaiting_evidence",
+      "identity steward",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "supply_evidence",
+      [
+        "awaiting_evidence"
+      ],
+      "in_review",
+      "registration supervisor",
+      [
+        "evidence_id"
+      ]
+    ],
+    [
+      "retain_distinct",
+      [
+        "in_review"
+      ],
+      "distinct",
+      "identity steward",
+      [
+        "decision_id"
+      ]
+    ],
+    [
+      "approve_link",
+      [
+        "in_review"
+      ],
+      "authorized",
+      "identity steward",
+      [
+        "source_id",
+        "target_id",
+        "decision_id"
+      ]
+    ],
+    [
+      "publish_mapping",
+      [
+        "authorized"
+      ],
+      "distributed",
+      "identity service",
+      [
+        "mapping_id"
+      ]
+    ],
+    [
+      "confirm_distribution",
+      [
+        "distributed"
+      ],
+      "released",
+      "identity service",
+      [
+        "mapping_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "challenge_mapping",
+      [
+        "authorized",
+        "distributed"
+      ],
+      "challenged",
+      "identity steward",
+      [
+        "reason",
+        "reversal_id"
+      ]
+    ],
+    [
+      "reverse_link",
+      [
+        "challenged"
+      ],
+      "restored",
+      "identity steward",
+      [
+        "review_id",
+        "reversal_id"
+      ]
+    ],
+    [
+      "withdraw_uncommitted_case",
+      [
+        "proposed",
+        "awaiting_evidence"
+      ],
+      "withdrawn",
+      "identity steward",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "review_released_link",
+      [
+        "proposed"
+      ],
+      "challenged",
+      "identity steward",
+      [
+        "mapping_id",
+        "reversal_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Identity reconciliation",
+      "identity steward",
+      [
+        "source_id",
+        "target_id",
+        "evidence_id",
+        "decision_id",
+        "reason",
+        "reversal_id",
+        "review_id",
+        "mapping_id"
+      ],
+      [
+        "compare_evidence",
+        "request_more_evidence",
+        "retain_distinct",
+        "approve_link",
+        "challenge_mapping",
+        "reverse_link",
+        "withdraw_uncommitted_case",
+        "review_released_link"
+      ],
+      "Show source/target domains, conflicting evidence and dependent records. Require an explicit survivor choice. Reserve independent approval for material merge or unmerge decisions under local authority."
+    ],
+    [
+      "Supplemental evidence",
+      "registration supervisor",
+      [
+        "evidence_id",
+        "reason"
+      ],
+      [
+        "supply_evidence"
+      ],
+      "Show only the outstanding questions on the assigned case."
+    ],
+    [
+      "Distribution monitor",
+      "identity service",
+      [
+        "mapping_id",
+        "receipt_id"
+      ],
+      [
+        "publish_mapping",
+        "confirm_distribution"
+      ],
+      "Track acknowledgement per authorized consumer and expose unprocessed revisions for retry."
+    ]
+  ],
+  "handoffs": [
+    [
+      "patient-registration",
+      "publish_mapping",
+      "Apply mapping using its version and return a per-consumer receipt. Retry stale consumers independently."
+    ],
+    [
+      "health-information-exchange",
+      "reverse_link",
+      "Distribute the signed reversal and its predecessor. Keep correction pending until each authorized consumer reconciles previously attributed documents."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Uncertain homonyms remain distinct",
+      [
+        "compare_evidence",
+        "request_more_evidence",
+        "supply_evidence",
+        "retain_distinct"
+      ],
+      "distinct"
+    ],
+    [
+      "Merge distributed",
+      [
+        "compare_evidence",
+        "approve_link",
+        "publish_mapping",
+        "confirm_distribution"
+      ],
+      "released"
+    ],
+    [
+      "Disputed mapping restored",
+      [
+        "compare_evidence",
+        "approve_link",
+        "publish_mapping",
+        "challenge_mapping",
+        "reverse_link"
+      ],
+      "restored"
+    ],
+    [
+      "Separate correction for an already released merge",
+      [
+        "review_released_link",
+        "reverse_link"
+      ],
+      "restored"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Patient",
+      "https://hl7.org/fhir/R4/patient.html",
+      "Maps patient identifiers, assigning systems and record links."
+    ],
+    [
+      "IHE Patient Identifier Cross-referencing for mobile (PIXm)",
+      "https://profiles.ihe.net/ITI/PIXm/index.html",
+      "Cross-domain identifier query and feed. Pin the partner profile for conformance testing."
+    ]
+  ],
+  "rules": [
+    "Check source and survivor identifier domains and current versions. Prevent self-links, cycles, and ambiguous cascading merges.",
+    "Keep both identities addressable historically. A challenge after distribution close starts a linked review case using the released mapping version.",
+    "An unmerge requires downstream attribution review for records added after the merge. Record unresolved items and send compensating revisions to every affected participant."
+  ],
+  "guards": {
+    "compare_evidence": [
+      [
+        "different",
+        "source_id",
+        "target_id"
+      ]
+    ],
+    "approve_link": [
+      [
+        "different",
+        "source_id",
+        "target_id"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "source_id",
+    "target_id"
+  ],
+  "entity": "IdentityLink",
+  "title": "Master Patient Index",
+  "inherited_requirements": [
+    "Human approval for ambiguous matches",
+    "reversible merge",
+    "retain identifiers",
+    "Preserve source identifiers and provenance; never auto-merge ambiguous records; notify affected systems of correction."
+  ]
+}

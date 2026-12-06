@@ -1,0 +1,400 @@
+{
+  "initial": "draft",
+  "terminal": [
+    "settled",
+    "credited",
+    "voided"
+  ],
+  "fields": {
+    "charge_id": [
+      "id",
+      "Charge reference",
+      "Unique service fulfilment identifier in the facility charge ledger."
+    ],
+    "tariff_version": [
+      "id",
+      "Approved tariff",
+      "Immutable tariff version applicable at the service date."
+    ],
+    "payer_id": [
+      "id",
+      "Responsible payer",
+      "Link to the patient or third party with the recorded payment obligation."
+    ],
+    "invoice_id": [
+      "id",
+      "Invoice",
+      "Issued bill carrying a unique number in the facility."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Unique tender or external payment reference, scoped to collecting facility."
+    ],
+    "amount": [
+      "positive-decimal",
+      "Amount applied",
+      "Exact decimal amount for this allocation in the invoice currency."
+    ],
+    "balance": [
+      "positive-decimal",
+      "Prior balance",
+      "Outstanding amount calculated from posted ledger entries under lock."
+    ],
+    "currency": [
+      "code",
+      "Currency",
+      "ISO 4217 code carried through invoice, receipt and credit."
+    ],
+    "adjustment_id": [
+      "id",
+      "Adjustment case",
+      "Links the original charge and the review decision."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Reversal, dispute or cancellation rationale."
+    ],
+    "credit_id": [
+      "id",
+      "Credit document",
+      "Unique credit document linked to the settled invoice."
+    ],
+    "remaining": [
+      "nonnegative-decimal",
+      "Current residual",
+      "Open amount from the authoritative invoice allocation ledger in the original currency."
+    ]
+  },
+  "actions": [
+    [
+      "price_charge",
+      [
+        "draft"
+      ],
+      "priced",
+      "billing clerk",
+      [
+        "charge_id",
+        "tariff_version",
+        "currency"
+      ]
+    ],
+    [
+      "allocate_payer",
+      [
+        "priced"
+      ],
+      "allocated",
+      "billing clerk",
+      [
+        "payer_id"
+      ]
+    ],
+    [
+      "issue_invoice",
+      [
+        "allocated"
+      ],
+      "issued",
+      "billing clerk",
+      [
+        "invoice_id"
+      ]
+    ],
+    [
+      "receive_partial",
+      [
+        "issued",
+        "partial"
+      ],
+      "partial",
+      "cashier",
+      [
+        "receipt_id",
+        "amount",
+        "balance",
+        "currency"
+      ]
+    ],
+    [
+      "settle_invoice",
+      [
+        "issued",
+        "partial"
+      ],
+      "settled",
+      "cashier",
+      [
+        "receipt_id",
+        "amount",
+        "balance",
+        "currency"
+      ]
+    ],
+    [
+      "raise_dispute",
+      [
+        "issued",
+        "partial",
+        "settled"
+      ],
+      "disputed",
+      "billing clerk",
+      [
+        "invoice_id",
+        "adjustment_id",
+        "reason"
+      ]
+    ],
+    [
+      "approve_credit",
+      [
+        "disputed"
+      ],
+      "credited",
+      "finance approver",
+      [
+        "adjustment_id",
+        "credit_id",
+        "reason"
+      ]
+    ],
+    [
+      "reinstate_receivable",
+      [
+        "disputed"
+      ],
+      "issued",
+      "finance approver",
+      [
+        "adjustment_id",
+        "reason",
+        "balance"
+      ]
+    ],
+    [
+      "void_draft",
+      [
+        "draft",
+        "priced",
+        "allocated"
+      ],
+      "voided",
+      "billing supervisor",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "uphold_settlement",
+      [
+        "disputed"
+      ],
+      "settled",
+      "finance approver",
+      [
+        "adjustment_id",
+        "reason",
+        "remaining"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Invoice worklist",
+      "billing clerk",
+      [
+        "charge_id",
+        "tariff_version",
+        "payer_id",
+        "invoice_id",
+        "reason"
+      ],
+      [
+        "price_charge",
+        "allocate_payer",
+        "issue_invoice",
+        "raise_dispute"
+      ],
+      "Group by encounter and payer. Show draft tariff date, issued invoice number, disputed amount and unsettled receipts separately."
+    ],
+    [
+      "Collection and allocation",
+      "cashier",
+      [
+        "invoice_id",
+        "receipt_id",
+        "balance",
+        "amount",
+        "currency"
+      ],
+      [
+        "receive_partial",
+        "settle_invoice"
+      ],
+      "Read prior balance from the ledger. Show applied amount and residual before posting. Disable duplicate submission and expose receipt lookup after a timeout."
+    ],
+    [
+      "Credit review",
+      "finance approver",
+      [
+        "invoice_id",
+        "adjustment_id",
+        "reason",
+        "credit_id",
+        "balance",
+        "remaining"
+      ],
+      [
+        "approve_credit",
+        "reinstate_receivable",
+        "uphold_settlement"
+      ],
+      "Display the original posting and prior allocations together. Require reviewer identity and reason before approval."
+    ],
+    [
+      "Draft cancellation",
+      "billing supervisor",
+      [
+        "reason"
+      ],
+      [
+        "void_draft"
+      ],
+      "Show charge and payer allocation. Require a cancellation reason before releasing the draft and leave a source audit entry."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hospital-accounting",
+      "settle_invoice",
+      "Publish a receipt allocation once. Accounting reconciles it by invoice and receipt identifiers and acknowledges the ledger posting; pending delivery remains visible."
+    ],
+    [
+      "hospital-accounting",
+      "approve_credit",
+      "Accounting posts a linked reversal and acknowledges the credit identifier. A delayed acknowledgment leaves the credit pending reconciliation."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Partial then paid",
+      [
+        "price_charge",
+        "allocate_payer",
+        "issue_invoice",
+        "receive_partial",
+        "settle_invoice"
+      ],
+      "settled"
+    ],
+    [
+      "Disputed settled invoice credited",
+      [
+        "price_charge",
+        "allocate_payer",
+        "issue_invoice",
+        "settle_invoice",
+        "raise_dispute",
+        "approve_credit"
+      ],
+      "credited"
+    ],
+    [
+      "Void before invoice",
+      [
+        "price_charge",
+        "void_draft"
+      ],
+      "voided"
+    ],
+    [
+      "Disputed settlement upheld",
+      [
+        "price_charge",
+        "allocate_payer",
+        "issue_invoice",
+        "settle_invoice",
+        "raise_dispute",
+        "uphold_settlement"
+      ],
+      "settled"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Invoice",
+      "https://hl7.org/fhir/R4/invoice.html",
+      "Candidate mapping for invoice status, recipient and line items. OPES treasury actions are local designs."
+    ]
+  ],
+  "rules": [
+    "Compute balances and currency precision from trusted ledger records. Accept a partial payment only below the previous balance and a settlement only for the exact previous balance.",
+    "Emergency routing remains available during disputes, offline collection and refunds. Reconcile offline receipts by facility, device and receipt sequence.",
+    "Restore a receivable only for a positive residual. Preserve a settled balance after a rejected dispute. Record any new debit in a separately identified adjustment.",
+    "A physical movement, payment receipt or credit identifier is unique within its effect family, tenant and facility. Check this identity across records, actors and command keys in the same transaction as the ledger and downstream notification."
+  ],
+  "guards": {
+    "receive_partial": [
+      [
+        "lt",
+        "amount",
+        "balance"
+      ]
+    ],
+    "settle_invoice": [
+      [
+        "same",
+        "amount",
+        "balance"
+      ]
+    ],
+    "uphold_settlement": [
+      [
+        "eq",
+        "remaining",
+        "0"
+      ]
+    ]
+  },
+  "stable_fields": [
+    "invoice_id",
+    "charge_id",
+    "currency"
+  ],
+  "independent_of": {
+    "approve_credit": [
+      "raise_dispute"
+    ],
+    "uphold_settlement": [
+      "raise_dispute"
+    ],
+    "reinstate_receivable": [
+      "raise_dispute"
+    ]
+  },
+  "entity": "Invoice",
+  "title": "Hospital Billing",
+  "inherited_requirements": [
+    "Idempotent charges",
+    "refund references original",
+    "emergency care not blocked",
+    "Append credit or reversal rather than deleting settled entries; reconcile partial and offline payments; payment never blocks emergency care."
+  ],
+  "effect_keys": {
+    "receive_partial": [
+      "cash_receipt",
+      "receipt_id"
+    ],
+    "settle_invoice": [
+      "cash_receipt",
+      "receipt_id"
+    ],
+    "approve_credit": [
+      "invoice_credit",
+      "credit_id"
+    ]
+  }
+}

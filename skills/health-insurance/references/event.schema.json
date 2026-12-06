@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "health-insurance committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "health-insurance"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.verify_coverage"
+        },
+        "from_state": {
+          "enum": [
+            "draft"
+          ]
+        },
+        "to_state": {
+          "const": "verified"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.record_authorization"
+        },
+        "from_state": {
+          "enum": [
+            "verified"
+          ]
+        },
+        "to_state": {
+          "const": "authorized"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.submit_claim"
+        },
+        "from_state": {
+          "enum": [
+            "verified",
+            "authorized",
+            "resubmission"
+          ]
+        },
+        "to_state": {
+          "const": "submitted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.record_denial"
+        },
+        "from_state": {
+          "enum": [
+            "submitted"
+          ]
+        },
+        "to_state": {
+          "const": "denied"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.open_appeal"
+        },
+        "from_state": {
+          "enum": [
+            "denied"
+          ]
+        },
+        "to_state": {
+          "const": "resubmission"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.record_award"
+        },
+        "from_state": {
+          "enum": [
+            "submitted"
+          ]
+        },
+        "to_state": {
+          "const": "adjudicated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.record_remittance"
+        },
+        "from_state": {
+          "enum": [
+            "adjudicated"
+          ]
+        },
+        "to_state": {
+          "const": "reconciled"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "health-insurance.withdraw_claim"
+        },
+        "from_state": {
+          "enum": [
+            "draft",
+            "verified",
+            "authorized",
+            "denied"
+          ]
+        },
+        "to_state": {
+          "const": "withdrawn"
+        }
+      }
+    }
+  ]
+}

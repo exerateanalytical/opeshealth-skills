@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "offline-hospital-deployment committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "offline-hospital-deployment"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.verify_media"
+        },
+        "from_state": {
+          "enum": [
+            "draft"
+          ]
+        },
+        "to_state": {
+          "const": "verified"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.reject_media"
+        },
+        "from_state": {
+          "enum": [
+            "draft"
+          ]
+        },
+        "to_state": {
+          "const": "halted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.prove_recovery"
+        },
+        "from_state": {
+          "enum": [
+            "verified"
+          ]
+        },
+        "to_state": {
+          "const": "ready"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.apply_migration"
+        },
+        "from_state": {
+          "enum": [
+            "ready"
+          ]
+        },
+        "to_state": {
+          "const": "migrated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.record_partial_migration"
+        },
+        "from_state": {
+          "enum": [
+            "ready",
+            "migrated"
+          ]
+        },
+        "to_state": {
+          "const": "recovery_required"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.pass_local_checks"
+        },
+        "from_state": {
+          "enum": [
+            "migrated"
+          ]
+        },
+        "to_state": {
+          "const": "validated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.accept_release"
+        },
+        "from_state": {
+          "enum": [
+            "validated"
+          ]
+        },
+        "to_state": {
+          "const": "accepted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.apply_forward_fix"
+        },
+        "from_state": {
+          "enum": [
+            "recovery_required"
+          ]
+        },
+        "to_state": {
+          "const": "migrated"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.restore_checkpoint"
+        },
+        "from_state": {
+          "enum": [
+            "recovery_required"
+          ]
+        },
+        "to_state": {
+          "const": "restoring"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.verify_restored_site"
+        },
+        "from_state": {
+          "enum": [
+            "restoring"
+          ]
+        },
+        "to_state": {
+          "const": "recovered"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "offline-hospital-deployment.halt_recovery"
+        },
+        "from_state": {
+          "enum": [
+            "restoring",
+            "recovery_required"
+          ]
+        },
+        "to_state": {
+          "const": "halted"
+        }
+      }
+    }
+  ]
+}

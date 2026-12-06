@@ -1,87 +1,89 @@
 {
-  "primary_role": "accountant",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-accounting.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-accounting.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-accounting.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "hospital-accounting.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "receive financial event",
-      "permission": "hospital-accounting.t01",
-      "role": "accountant"
-    },
-    {
-      "action": "validate accounts",
-      "permission": "hospital-accounting.t02",
-      "role": "accountant"
-    },
-    {
-      "action": "post balanced journal",
-      "permission": "hospital-accounting.t03",
-      "role": "accountant"
-    },
-    {
-      "action": "reconcile",
-      "permission": "hospital-accounting.t04",
-      "role": "accountant"
-    },
-    {
-      "action": "close period",
-      "permission": "hospital-accounting.t05",
-      "role": "accountant"
-    },
-    {
-      "action": "unbalanced_journal",
-      "permission": "hospital-accounting.report_exception",
-      "role": "accountant"
-    },
-    {
-      "action": "review_correcting_entry",
-      "permission": "hospital-accounting.resolve_exception",
-      "role": "finance approver"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": true,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "accountant",
+    "controller",
+    "finance approver",
+    "reconciliation officer"
+  ],
+  "permissions": [
+    {
+      "action": "prepare_journal",
+      "permission": "hospital-accounting.prepare_journal",
+      "role": "accountant"
+    },
+    {
+      "action": "submit_balanced",
+      "permission": "hospital-accounting.submit_balanced",
+      "role": "accountant"
+    },
+    {
+      "action": "return_for_correction",
+      "permission": "hospital-accounting.return_for_correction",
+      "role": "finance approver"
+    },
+    {
+      "action": "post_journal",
+      "permission": "hospital-accounting.post_journal",
+      "role": "finance approver"
+    },
+    {
+      "action": "reconcile_journal",
+      "permission": "hospital-accounting.reconcile_journal",
+      "role": "reconciliation officer"
+    },
+    {
+      "action": "close_period_entry",
+      "permission": "hospital-accounting.close_period_entry",
+      "role": "controller"
+    },
+    {
+      "action": "post_reversal",
+      "permission": "hospital-accounting.post_reversal",
+      "role": "controller"
+    },
+    {
+      "action": "reject_draft",
+      "permission": "hospital-accounting.reject_draft",
+      "role": "accountant"
+    }
+  ],
+  "independent_of": {
+    "post_journal": [
+      "submit_balanced"
+    ],
+    "post_reversal": [
+      "post_journal"
+    ]
+  },
+  "actor_fields": {},
+  "stable_fields": [
+    "journal_id",
+    "source_event",
+    "currency"
+  ],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

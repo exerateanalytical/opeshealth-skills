@@ -1,0 +1,431 @@
+{
+  "initial": "requested",
+  "terminal": [
+    "departed",
+    "cancelled",
+    "death_recorded"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "summary_id": [
+      "id",
+      "Summary version",
+      "Signed summary version associated with this episode. Preserve its predecessor."
+    ],
+    "admission_id": [
+      "id",
+      "Admission order",
+      "Versioned admission decision covering this patient, service and planned location."
+    ],
+    "assignment_id": [
+      "id",
+      "Accepted placement",
+      "Reservation or authorized temporary placement confirmed with the ADT owner."
+    ],
+    "care_plan_id": [
+      "id",
+      "Ward care plan",
+      "Current ward-clinician plan with identified team and a link to the previous version."
+    ],
+    "round_id": [
+      "id",
+      "Round entry",
+      "Attributed, timestamped ward review. A repeat entry must use a new round identifier."
+    ],
+    "transfer_id": [
+      "id",
+      "Transfer request",
+      "ADT movement request from current location to a specific intended service."
+    ],
+    "departure_id": [
+      "id",
+      "Physical-departure record",
+      "Confirmed time and destination recorded by the responsible ward or authorized ADT process."
+    ],
+    "verification_id": [
+      "id",
+      "Verification of death",
+      "Signed verification record from a professional authorized at this facility. Bind to the exact patient and episode and record time as observed or otherwise established under local policy."
+    ],
+    "mortuary_handover_id": [
+      "id",
+      "Post-death custody handover",
+      "Authorized recipient, positive identity check or explicit provisional identity, transfer time and local custody record."
+    ]
+  },
+  "actions": [
+    [
+      "accept_admission",
+      [
+        "requested"
+      ],
+      "placement_pending",
+      "ward clinician",
+      [
+        "admission_id"
+      ]
+    ],
+    [
+      "record_capacity_delay",
+      [
+        "placement_pending"
+      ],
+      "placement_pending",
+      "bed manager",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "confirm_placement",
+      [
+        "placement_pending"
+      ],
+      "placed",
+      "bed manager",
+      [
+        "assignment_id"
+      ]
+    ],
+    [
+      "receive_patient",
+      [
+        "placed"
+      ],
+      "on_ward",
+      "ward nurse",
+      [
+        "handover_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "review_round",
+      [
+        "on_ward"
+      ],
+      "on_ward",
+      "ward clinician",
+      [
+        "round_id",
+        "care_plan_id"
+      ]
+    ],
+    [
+      "propose_transfer",
+      [
+        "on_ward"
+      ],
+      "transfer_pending",
+      "ward clinician",
+      [
+        "transfer_id"
+      ]
+    ],
+    [
+      "receive_transfer",
+      [
+        "transfer_pending"
+      ],
+      "on_ward",
+      "receiving ward clinician",
+      [
+        "transfer_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "cancel_transfer",
+      [
+        "transfer_pending"
+      ],
+      "on_ward",
+      "ward clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "start_discharge_plan",
+      [
+        "on_ward"
+      ],
+      "discharge_pending",
+      "ward clinician",
+      [
+        "care_plan_id"
+      ]
+    ],
+    [
+      "withdraw_readiness",
+      [
+        "discharge_pending"
+      ],
+      "on_ward",
+      "ward clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "confirm_departure",
+      [
+        "discharge_pending"
+      ],
+      "departed",
+      "ward nurse",
+      [
+        "summary_id",
+        "departure_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "cancel_admission",
+      [
+        "requested",
+        "placement_pending",
+        "placed"
+      ],
+      "cancelled",
+      "ward clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "verify_death",
+      [
+        "on_ward",
+        "transfer_pending",
+        "discharge_pending"
+      ],
+      "post_death_care",
+      "ward clinician",
+      [
+        "verification_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_post_death_handover",
+      [
+        "post_death_care"
+      ],
+      "death_recorded",
+      "custody handover officer",
+      [
+        "mortuary_handover_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Ward census and rounds",
+      "ward clinician",
+      [
+        "admission_id",
+        "care_plan_id",
+        "round_id",
+        "transfer_id",
+        "reason",
+        "verification_id",
+        "occurred_at"
+      ],
+      [
+        "accept_admission",
+        "review_round",
+        "propose_transfer",
+        "cancel_transfer",
+        "start_discharge_plan",
+        "withdraw_readiness",
+        "cancel_admission",
+        "verify_death"
+      ],
+      "Group by actual location and clinician assignment. Show boarding and patient-in-transit separately; retain visible care ownership throughout."
+    ],
+    [
+      "Placement board",
+      "bed manager",
+      [
+        "assignment_id",
+        "reason"
+      ],
+      [
+        "record_capacity_delay",
+        "confirm_placement"
+      ],
+      "Check location status, reservation validity and conflicting occupancy atomically before confirming placement."
+    ],
+    [
+      "Nursing handover and departure",
+      "ward nurse",
+      [
+        "handover_id",
+        "receipt_id",
+        "summary_id",
+        "departure_id",
+        "occurred_at",
+        "encounter_id"
+      ],
+      [
+        "receive_patient",
+        "confirm_departure"
+      ],
+      "Confirm physical presence and transfer of responsibility. Keep the bed occupied until actual departure is recorded in ADT."
+    ],
+    [
+      "Receiving ward",
+      "receiving ward clinician",
+      [
+        "transfer_id",
+        "receipt_id"
+      ],
+      [
+        "receive_transfer"
+      ],
+      "Display pending transfer and origin acknowledgement to prevent two simultaneous responsible locations."
+    ],
+    [
+      "Post-death handover",
+      "custody handover officer",
+      [
+        "mortuary_handover_id",
+        "patient_id",
+        "occurred_at"
+      ],
+      [
+        "record_post_death_handover"
+      ],
+      "Show verified identity and authorized disposition only. Track physical custody separately from the recorded time of death, including downtime reconciliation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "admission-discharge-transfer",
+      "propose_transfer",
+      "Reserve the destination, confirm actual movement and reconcile the census using the same transfer identifier. A rejected transfer leaves the original location active."
+    ],
+    [
+      "patient-discharge",
+      "start_discharge_plan",
+      "Track readiness reviews, medicines reconciliation, summary and outstanding follow-up. Send withdrawal to the discharge coordinator if readiness changes."
+    ],
+    [
+      "nursing-workflows",
+      "receive_patient",
+      "Assign the ward tasks and obtain handover acknowledgment with current plan and unresolved items."
+    ],
+    [
+      "clinical-documentation",
+      "verify_death",
+      "File the signed verification with the correct encounter. Certification of cause and notifications follow local authority. Reconcile any rejected identity link before release to downstream parties."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Ward discharge",
+      [
+        "accept_admission",
+        "record_capacity_delay",
+        "confirm_placement",
+        "receive_patient",
+        "review_round",
+        "start_discharge_plan",
+        "confirm_departure"
+      ],
+      "departed"
+    ],
+    [
+      "Transfer and renewed plan",
+      [
+        "accept_admission",
+        "confirm_placement",
+        "receive_patient",
+        "propose_transfer",
+        "receive_transfer",
+        "start_discharge_plan",
+        "withdraw_readiness",
+        "review_round",
+        "start_discharge_plan",
+        "confirm_departure"
+      ],
+      "departed"
+    ],
+    [
+      "Cancel before occupancy",
+      [
+        "accept_admission",
+        "confirm_placement",
+        "cancel_admission"
+      ],
+      "cancelled"
+    ],
+    [
+      "Verified death and custody handover",
+      [
+        "accept_admission",
+        "confirm_placement",
+        "receive_patient",
+        "verify_death",
+        "record_post_death_handover"
+      ],
+      "death_recorded"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ],
+    [
+      "HL7 FHIR R4 Task",
+      "https://hl7.org/fhir/R4/task.html",
+      "Maps assignment, owner and fulfillment status."
+    ]
+  ],
+  "rules": [
+    "A reservation creates no physical occupancy. If admission is cancelled after reservation, issue a release to ADT; never silently free an occupied bed.",
+    "A ward location or level of care change retains clinical history. Care ownership transfers only after receiving handover and actual movement are reconciled.",
+    "Admit urgent cases to documented safe temporary locations under local policy when routine bed allocation is unavailable.",
+    "Use a locally authorized verifying professional. Recording a verified death, certification of cause, custody transfer, notifications and physical bed release are distinct responsibilities. Never infer death from inactivity or an absent patient."
+  ],
+  "entity": "Admission",
+  "title": "Inpatient Management",
+  "inherited_requirements": [
+    "No double bed occupancy",
+    "handover required",
+    "track observation frequency per approved policy",
+    "Reserve capacity atomically; no double occupancy; keep current placement until transfer is acknowledged."
+  ]
+}

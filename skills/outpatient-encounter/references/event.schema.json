@@ -1,0 +1,269 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "outpatient-encounter committed event",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "event_type": {
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "2.0.0"
+    },
+    "module": {
+      "const": "outpatient-encounter"
+    },
+    "tenant_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "facility_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "record_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "command_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "correlation_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 2048,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
+    },
+    "from_state": {
+      "type": "string"
+    },
+    "to_state": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "schema_version",
+    "module",
+    "tenant_id",
+    "facility_id",
+    "record_id",
+    "record_version",
+    "command_id",
+    "correlation_id",
+    "occurred_at",
+    "from_state",
+    "to_state"
+  ],
+  "additionalProperties": false,
+  "oneOf": [
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.begin_visit"
+        },
+        "from_state": {
+          "enum": [
+            "queued"
+          ]
+        },
+        "to_state": {
+          "const": "active"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.document_assessment"
+        },
+        "from_state": {
+          "enum": [
+            "active",
+            "assessed"
+          ]
+        },
+        "to_state": {
+          "const": "assessed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.record_order"
+        },
+        "from_state": {
+          "enum": [
+            "assessed",
+            "awaiting_results"
+          ]
+        },
+        "to_state": {
+          "const": "awaiting_results"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.review_result"
+        },
+        "from_state": {
+          "enum": [
+            "awaiting_results"
+          ]
+        },
+        "to_state": {
+          "const": "awaiting_results"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.assign_pending_results"
+        },
+        "from_state": {
+          "enum": [
+            "awaiting_results"
+          ]
+        },
+        "to_state": {
+          "const": "awaiting_results"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.sign_and_close"
+        },
+        "from_state": {
+          "enum": [
+            "assessed",
+            "awaiting_results"
+          ]
+        },
+        "to_state": {
+          "const": "completed"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.record_departure"
+        },
+        "from_state": {
+          "enum": [
+            "queued",
+            "active",
+            "assessed",
+            "awaiting_results"
+          ]
+        },
+        "to_state": {
+          "const": "interrupted"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.request_emergency_handover"
+        },
+        "from_state": {
+          "enum": [
+            "queued",
+            "active",
+            "assessed",
+            "awaiting_results"
+          ]
+        },
+        "to_state": {
+          "const": "handover_pending"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.acknowledge_transfer"
+        },
+        "from_state": {
+          "enum": [
+            "handover_pending"
+          ]
+        },
+        "to_state": {
+          "const": "transferred"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.open_late_result_review"
+        },
+        "from_state": {
+          "enum": [
+            "queued"
+          ]
+        },
+        "to_state": {
+          "const": "callback_due"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.attempt_contact"
+        },
+        "from_state": {
+          "enum": [
+            "callback_due"
+          ]
+        },
+        "to_state": {
+          "const": "callback_due"
+        }
+      }
+    },
+    {
+      "properties": {
+        "event_type": {
+          "const": "outpatient-encounter.confirm_followup_disposition"
+        },
+        "from_state": {
+          "enum": [
+            "callback_due"
+          ]
+        },
+        "to_state": {
+          "const": "completed"
+        }
+      }
+    }
+  ]
+}

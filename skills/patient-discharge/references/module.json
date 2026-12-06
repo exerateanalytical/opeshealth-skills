@@ -1,0 +1,494 @@
+{
+  "initial": "in_care",
+  "terminal": [
+    "departed",
+    "unplanned_departure",
+    "transferred",
+    "death_recorded"
+  ],
+  "fields": {
+    "patient_id": [
+      "id",
+      "Patient",
+      "Verified or clearly marked provisional patient record in the current facility."
+    ],
+    "encounter_id": [
+      "id",
+      "Encounter",
+      "Clinical encounter for this patient and facility. Verify both links on the server."
+    ],
+    "summary_id": [
+      "id",
+      "Summary version",
+      "Signed summary version associated with this episode. Preserve its predecessor."
+    ],
+    "owner_id": [
+      "id",
+      "Follow-up owner",
+      "Identifiable person or accepted team responsible for the outstanding follow-up."
+    ],
+    "reason": [
+      "text",
+      "Reason",
+      "Specific attribution or reason entered by the responsible professional."
+    ],
+    "occurred_at": [
+      "datetime",
+      "Time of event",
+      "Offset-aware time the event was observed. Retain entry time separately for delayed records."
+    ],
+    "handover_id": [
+      "id",
+      "Handover",
+      "Versioned handover with patient context, outstanding items, origin and destination."
+    ],
+    "receipt_id": [
+      "id",
+      "Receipt",
+      "Receiving party acknowledgement correlated to the exact sending record and version."
+    ],
+    "readiness_id": [
+      "id",
+      "Clinical readiness review",
+      "Authorized clinician's review of current status, intended disposition and applicable barriers."
+    ],
+    "med_review_id": [
+      "id",
+      "Medication reconciliation",
+      "Signed reconciliation with explicit disposition for active, stopped or changed medicines and an unresolved discrepancy plan where applicable."
+    ],
+    "followup_id": [
+      "id",
+      "Follow-up and pending results plan",
+      "Plan with named owner for each open result, outstanding task and applicable appointment."
+    ],
+    "instructions_id": [
+      "id",
+      "Instructions record",
+      "Accessible communication record with preferred language and documented delivery, refusal or inability to receive instructions."
+    ],
+    "departure_id": [
+      "id",
+      "Actual departure event",
+      "Observed physical departure associated with the correct encounter and location."
+    ],
+    "transfer_order_id": [
+      "id",
+      "Transfer authorization",
+      "Authorized change in destination and responsible receiving team."
+    ],
+    "verification_id": [
+      "id",
+      "Verification of death",
+      "Signed verification record from a professional authorized at this facility. Bind to the exact patient and episode and record time as observed or otherwise established under local policy."
+    ],
+    "mortuary_handover_id": [
+      "id",
+      "Post-death custody handover",
+      "Authorized recipient, positive identity check or explicit provisional identity, transfer time and local custody record."
+    ],
+    "withdrawal_id": [
+      "id",
+      "Signed discharge withdrawal",
+      "Immutable revision that retracts the identified discharge summary, records the withdrawing clinician and reason, and starts delivery reconciliation."
+    ]
+  },
+  "actions": [
+    [
+      "propose_discharge",
+      [
+        "in_care"
+      ],
+      "preparing",
+      "responsible clinician",
+      [
+        "readiness_id"
+      ]
+    ],
+    [
+      "reconcile_medication_list",
+      [
+        "preparing"
+      ],
+      "medicines_reviewed",
+      "reconciling clinician",
+      [
+        "med_review_id"
+      ]
+    ],
+    [
+      "coordinate_followup",
+      [
+        "medicines_reviewed"
+      ],
+      "plan_ready",
+      "discharge coordinator",
+      [
+        "followup_id",
+        "owner_id"
+      ]
+    ],
+    [
+      "withdraw_readiness",
+      [
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready"
+      ],
+      "in_care",
+      "responsible clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "authorize_discharge",
+      [
+        "plan_ready"
+      ],
+      "authorized",
+      "responsible clinician",
+      [
+        "summary_id",
+        "readiness_id"
+      ]
+    ],
+    [
+      "document_instructions",
+      [
+        "authorized"
+      ],
+      "briefed",
+      "ward nurse",
+      [
+        "instructions_id"
+      ]
+    ],
+    [
+      "confirm_departure",
+      [
+        "briefed"
+      ],
+      "departed",
+      "ward nurse",
+      [
+        "departure_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "document_unplanned_departure",
+      [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed"
+      ],
+      "unplanned_departure",
+      "ward nurse",
+      [
+        "departure_id",
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ]
+    ],
+    [
+      "switch_to_transfer",
+      [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed"
+      ],
+      "transfer_pending",
+      "responsible clinician",
+      [
+        "transfer_order_id",
+        "handover_id"
+      ]
+    ],
+    [
+      "resume_inpatient_care",
+      [
+        "transfer_pending"
+      ],
+      "in_care",
+      "responsible clinician",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "accept_transfer",
+      [
+        "transfer_pending"
+      ],
+      "transferred",
+      "receiving clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ]
+    ],
+    [
+      "verify_death",
+      [
+        "in_care",
+        "preparing",
+        "medicines_reviewed",
+        "plan_ready",
+        "authorized",
+        "briefed",
+        "transfer_pending"
+      ],
+      "post_death_care",
+      "responsible clinician",
+      [
+        "verification_id",
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_post_death_handover",
+      [
+        "post_death_care"
+      ],
+      "death_recorded",
+      "custody handover officer",
+      [
+        "mortuary_handover_id"
+      ]
+    ],
+    [
+      "withdraw_signed_discharge",
+      [
+        "authorized",
+        "briefed"
+      ],
+      "in_care",
+      "responsible clinician",
+      [
+        "summary_id",
+        "withdrawal_id",
+        "reason"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Clinical discharge review",
+      "responsible clinician",
+      [
+        "patient_id",
+        "encounter_id",
+        "readiness_id",
+        "summary_id",
+        "reason",
+        "transfer_order_id",
+        "handover_id",
+        "verification_id",
+        "occurred_at",
+        "withdrawal_id"
+      ],
+      [
+        "propose_discharge",
+        "withdraw_readiness",
+        "authorize_discharge",
+        "switch_to_transfer",
+        "resume_inpatient_care",
+        "verify_death",
+        "withdraw_signed_discharge"
+      ],
+      "Simultaneously display clinical readiness, outstanding results and actual bed occupancy. Enable withdrawal after signature via a linked version, retaining the old summary."
+    ],
+    [
+      "Medicines review",
+      "reconciling clinician",
+      [
+        "med_review_id"
+      ],
+      [
+        "reconcile_medication_list"
+      ],
+      "Show pre-admission list, current orders and discharge medicines. Track discrepancies and patient-reported details before recording the review."
+    ],
+    [
+      "Continuity of care",
+      "discharge coordinator",
+      [
+        "followup_id",
+        "owner_id"
+      ],
+      [
+        "coordinate_followup"
+      ],
+      "Name an owner per outstanding item and show due date and fallback contact. Coordinate with the receiving practice or clinic as applicable."
+    ],
+    [
+      "Departure desk",
+      "ward nurse",
+      [
+        "instructions_id",
+        "departure_id",
+        "occurred_at",
+        "reason",
+        "owner_id"
+      ],
+      [
+        "document_instructions",
+        "confirm_departure",
+        "document_unplanned_departure"
+      ],
+      "Record communication method, delivery or documented exception, and departure separately. A missing settlement never changes recorded physical facts."
+    ],
+    [
+      "Transfer handover",
+      "receiving clinician",
+      [
+        "handover_id",
+        "receipt_id"
+      ],
+      [
+        "accept_transfer"
+      ],
+      "Confirm actual acceptance of responsibility. A transfer message receipt does not complete the receiving assessment."
+    ],
+    [
+      "Post-death handover",
+      "custody handover officer",
+      [
+        "mortuary_handover_id",
+        "patient_id",
+        "occurred_at"
+      ],
+      [
+        "record_post_death_handover"
+      ],
+      "Show verified identity and authorized disposition only. Track physical custody separately from the recorded time of death, including downtime reconciliation."
+    ]
+  ],
+  "handoffs": [
+    [
+      "admission-discharge-transfer",
+      "confirm_departure",
+      "Record actual physical departure and release only this encounter's occupied location. Reconcile duplicate, lost and late updates with the census."
+    ],
+    [
+      "admission-discharge-transfer",
+      "document_unplanned_departure",
+      "Reconcile actual location from the documented departure. Preserve ongoing results and outreach responsibilities separately."
+    ],
+    [
+      "clinical-documentation",
+      "authorize_discharge",
+      "Publish the signed summary version to authorized recipients. Withdrawal triggers an amendment and downstream correction task."
+    ],
+    [
+      "clinical-documentation",
+      "verify_death",
+      "File the signed verification with the correct encounter. Certification of cause and notifications follow local authority. Reconcile any rejected identity link before release to downstream parties."
+    ],
+    [
+      "clinical-documentation",
+      "withdraw_signed_discharge",
+      "Append and distribute the withdrawal against the exact signed summary revision. Track each previously authorized recipient and retain failed delivery for reconciliation."
+    ],
+    [
+      "admission-discharge-transfer",
+      "withdraw_signed_discharge",
+      "Cancel any planned departure attributed to this summary. Keep the occupied bed and require separate verified physical movement to change the census."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Planned discharge",
+      [
+        "propose_discharge",
+        "reconcile_medication_list",
+        "coordinate_followup",
+        "authorize_discharge",
+        "document_instructions",
+        "confirm_departure"
+      ],
+      "departed"
+    ],
+    [
+      "Readiness withdrawn after signature",
+      [
+        "propose_discharge",
+        "reconcile_medication_list",
+        "coordinate_followup",
+        "authorize_discharge",
+        "withdraw_signed_discharge",
+        "propose_discharge",
+        "reconcile_medication_list",
+        "coordinate_followup",
+        "authorize_discharge",
+        "document_instructions",
+        "confirm_departure"
+      ],
+      "departed"
+    ],
+    [
+      "Unplanned departure",
+      [
+        "document_unplanned_departure"
+      ],
+      "unplanned_departure"
+    ],
+    [
+      "Transfer replaces discharge",
+      [
+        "propose_discharge",
+        "switch_to_transfer",
+        "accept_transfer"
+      ],
+      "transferred"
+    ],
+    [
+      "Verified death and custody handover",
+      [
+        "verify_death",
+        "record_post_death_handover"
+      ],
+      "death_recorded"
+    ]
+  ],
+  "sources": [
+    [
+      "HL7 FHIR R4 Encounter",
+      "https://hl7.org/fhir/R4/encounter.html",
+      "Maps visit identity, participants, location history, period and disposition."
+    ],
+    [
+      "HL7 FHIR R4 Composition",
+      "https://hl7.org/fhir/R4/composition.html",
+      "Maps structured clinical document identity, author, attestation and relationships."
+    ],
+    [
+      "HL7 FHIR R4 Task",
+      "https://hl7.org/fhir/R4/task.html",
+      "Maps assignment, owner and fulfillment status."
+    ]
+  ],
+  "rules": [
+    "A signed summary, physical departure, financial settlement and bed turnover represent independent facts with separate owners. Settlement cannot fabricate or delay a clinical disposition.",
+    "Reconcile actual medicine instructions and follow-up owner using locally approved content. Keep pending results tasks active after the visit closes.",
+    "Handle unplanned departure, refusal or inability to receive instructions and transfer distinctly.",
+    "Use a locally authorized verifying professional. Recording a verified death, certification of cause, custody transfer, notifications and physical bed release are distinct responsibilities. Never infer death from inactivity or an absent patient.",
+    "After authorization, a readiness change emits a signed withdrawal for clinical documentation and ADT. A drafted readiness change is local. Confirm the withdrawal references the current signed version before distributing it."
+  ],
+  "entity": "DischargeSummary",
+  "title": "Patient Discharge",
+  "inherited_requirements": [
+    "Clinical authorization required",
+    "financial dispute separate",
+    "patient instructions recorded",
+    "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature."
+  ]
+}

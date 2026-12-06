@@ -1,50 +1,44 @@
 ---
 name: healthcare-rbac
-description: Implement, audit and test healthcare rbac workflows for healthcare software; use when designing PermissionGrant lifecycle, permissions, screens or integration.
+description: "Design, implement or audit healthcare rbac in hospital software. Use for PermissionGrant records, grant and privilege review, or tasks such as request grant, approve grant, deny grant."
 ---
-# Healthcare Rbac
 
-Primary actor: security administrator. Domain entity: PermissionGrant.
+# Healthcare RBAC
 
-## Workflow
-1. define role.
-2. map permission.
-3. review scope.
-4. approve grant.
-5. enforce.
-6. review access.
+Inspect the existing PermissionGrant model, its users and downstream systems. Map the active record, role, event history and facility scope before editing a workflow.
 
-## Non-negotiable invariants
-- Server-side deny by default
-- break glass audited
-- tenant and patient scope
+## Decisions to preserve
 
-## Execution
-Read the shared engineering contract (embedded below) and the JSON references. Map logical states and roles to existing domain models; do not treat these illustrative states as a mandatory database enum. Resolve local policy and clinical review gates before activation. Implement and test normal, cancellation, correction, denial, outage and concurrency paths.
+- Bind requester, principal and approver identifiers to server-side records. Require an independent approving identity distinct from the beneficiary and request author.
+- Recheck scope, credential, purpose and grant expiry at every protected endpoint. Apply equivalent authorization to search, export, bulk actions and backgrounds jobs.
+- Emergency access is available only through an approved mechanism with limited scope, explicit expiry and auditable reason. Expiry and revocation must take effect even when review is pending.
+- Enforce immediately at authoritative decision points. Revoke tokens or use short-lived credentials and versioned policy checks as appropriate, and reconcile stale downstream grants.
 
-# Shared engineering contract
-- Inspect existing architecture, migrations, APIs, screens and tests before changing code. Reuse canonical domain entities; do not create parallel modules.
-- Use server-enforced authorization, facility/tenant scope and object-level access checks. Default deny. Separate emergency clinical access from administrative privileges; audit break-glass access with reason and review.
-- Persist state transitions transactionally with optimistic concurrency, idempotency keys and outbox events where integrations exist. Never silently discard failed messages. Use retry with bounded backoff and dead-letter review.
-- Store timestamps with timezone, stable identifiers, versioned clinical content, provenance and actor identity. Keep signed clinical records immutable with linked amendments.
-- Use synthetic data only in development. Minimize PHI in logs and exports. Verify backup restoration, offline behavior and failure recovery.
-- UI: semantic design tokens, Lucide icons, no glow or decorative gradients, readable typography, keyboard navigation, visible focus, responsive tables and explicit empty/loading/error states. Patient-specific screens show verified identity and encounter context. WCAG 2.2 AA target.
-- Never invent clinical thresholds, drug doses, consent rules, billing tariffs or legal requirements. Use versioned locally approved configuration. Emergency care must not depend on payment clearance. Do not treat guidance as medical advice or clinical validation.
-- Default stack when compatible: Java Spring Boot, PostgreSQL, React/Next.js; preserve existing stack when different. No production deployment, data access or destructive migrations without authorization.
-- Deliver implementation diff, migrations, API contract, tests, screenshots where relevant, and evidence report. Report untested gates as NOT_RUN, not PASS.
+## Use on a project
+
+1. Read the workflow and security references. Trace the current state, command owner and trusted checks for the screen or API under review.
+2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
+3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
+4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Example work
+
+- **Approved scoped grant expires.** request grant → approve grant → activate grant → expire access. Expected outcome: `expired`.
+- **Denied grant.** request grant → deny grant. Expected outcome: `denied`.
+
+## Handoffs
+
+- On `approve_grant`, coordinate with `hospital-workforce`. Bind privilege verification to the staff credential revision. Invalidate or restrict grants when tenure or privilege changes and reconcile missed notifications.
+- On `activate_emergency_access`, coordinate with `clinical-audit-trails`. Write an urgent review task and access audit with reason and expiry. Preserve the independent review obligation past grant expiry and retry missed notifications.
 
 ## References
-- Candidate standards: NIST RBAC;OWASP ASVS. Verify applicable edition, license and local adoption before implementation.
-- `references/workflow.json`: logical workflow and exceptions.
-- `references/security.json`: proposed permissions.
-- `references/ui.json`: task-specific interface contract.
-- `references/tests.json`: acceptance scenarios.
 
-## Operational hardening (v1.1.0)
-Read `references/operational-contract.json` before implementation. Map context keys and implement the named exception as a separate resolution lifecycle; never rewind a committed record. Require evidence for the specific exception and integration envelope.
-
-## Domain exception contract (v1.2.0)
-- Deny by default; no self-approval or implicit admin clinical privileges; revoke sessions/caches when authorization changes.
-- Report `scope_violation_or_expired_grant`; resolve via `review_access_grant` by security approver. Read the action-level permission map and required resolution fields before implementation.
-- Coordinate with: hospital-workforce, clinical-audit-trails. Keep emergency routing independent of administrative and routine documentation gates.
-- Read `references/operational-contract.json` and `references/ui.json` for the exception payload, dependency and screen contract. The executable model is an illustrative engineering test, not a clinical algorithm.
+- [workflow.json](references/workflow.json) — Reachable states, permitted transitions and decision rules.
+- [security.json](references/security.json) — Action ownership and server-side identity and scope checks.
+- [ui.json](references/ui.json) — Role-specific screens, fields, commands, layout and error states.
+- [tests.json](references/tests.json) — Named synthetic paths and expected workflow outcomes.
+- [operational-contract.json](references/operational-contract.json) — Handoff owners, acknowledgment and failure handling.
+- [command.schema.json](references/command.schema.json) — Typed action payloads, including required inputs.
+- [event.schema.json](references/event.schema.json) — The committed event returned to an authorized caller.
+- [standards.md](references/standards.md) — Official sources and the limits of each mapping.
+- [module.json](references/module.json) — The authoritative authoring record and implementation constraints.

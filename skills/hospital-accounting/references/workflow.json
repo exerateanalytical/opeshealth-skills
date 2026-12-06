@@ -1,164 +1,164 @@
 {
+  "version": "2.0.0",
   "entity": "Journal",
-  "actor": "accountant",
+  "initial_state": "draft",
+  "outcomes": [
+    "closed",
+    "reversed",
+    "rejected"
+  ],
   "states": [
+    "closed",
     "draft",
-    "receive_financial_event",
-    "validate_accounts",
-    "post_balanced_journal",
-    "reconcile",
-    "close_period"
+    "in_review",
+    "posted",
+    "prepared",
+    "reconciled",
+    "rejected",
+    "returned",
+    "reversed"
   ],
   "transitions": [
     {
-      "id": "T01",
-      "from_state": "draft",
-      "to_state": "receive_financial_event",
-      "action": "receive financial event",
-      "actor": "accountant",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-accounting.receive_financial_event",
-      "permission": "hospital-accounting.t01",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "prepare_journal",
+      "from": [
+        "draft",
+        "returned"
       ],
-      "policy_required": true
+      "to": "prepared",
+      "role": "accountant",
+      "required_fields": [
+        "journal_id",
+        "source_event",
+        "period_id",
+        "currency"
+      ],
+      "guards": []
     },
     {
-      "id": "T02",
-      "from_state": "receive_financial_event",
-      "to_state": "validate_accounts",
-      "action": "validate accounts",
-      "actor": "accountant",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-accounting.validate_accounts",
-      "permission": "hospital-accounting.t02",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "submit_balanced",
+      "from": [
+        "prepared"
       ],
-      "policy_required": true
+      "to": "in_review",
+      "role": "accountant",
+      "required_fields": [
+        "debit",
+        "credit"
+      ],
+      "guards": [
+        [
+          "same",
+          "debit",
+          "credit"
+        ]
+      ]
     },
     {
-      "id": "T03",
-      "from_state": "validate_accounts",
-      "to_state": "post_balanced_journal",
-      "action": "post balanced journal",
-      "actor": "accountant",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-accounting.post_balanced_journal",
-      "permission": "hospital-accounting.t03",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "return_for_correction",
+      "from": [
+        "in_review"
       ],
-      "policy_required": true
+      "to": "returned",
+      "role": "finance approver",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     },
     {
-      "id": "T04",
-      "from_state": "post_balanced_journal",
-      "to_state": "reconcile",
-      "action": "reconcile",
-      "actor": "accountant",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-accounting.reconcile",
-      "permission": "hospital-accounting.t04",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "post_journal",
+      "from": [
+        "in_review"
       ],
-      "policy_required": true
+      "to": "posted",
+      "role": "finance approver",
+      "required_fields": [
+        "journal_id",
+        "period_id",
+        "debit",
+        "credit"
+      ],
+      "guards": [
+        [
+          "same",
+          "debit",
+          "credit"
+        ]
+      ]
     },
     {
-      "id": "T05",
-      "from_state": "reconcile",
-      "to_state": "close_period",
-      "action": "close period",
-      "actor": "accountant",
-      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
-      "audit_event": "hospital-accounting.close_period",
-      "permission": "hospital-accounting.t05",
-      "guard_keys": [
-        "authorized",
-        "scope",
-        "current_version",
-        "valid_input",
-        "approved_policy_if_required",
-        "no_blocking_issue"
+      "action": "reconcile_journal",
+      "from": [
+        "posted"
       ],
-      "policy_required": true
+      "to": "reconciled",
+      "role": "reconciliation officer",
+      "required_fields": [
+        "evidence_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "close_period_entry",
+      "from": [
+        "reconciled"
+      ],
+      "to": "closed",
+      "role": "controller",
+      "required_fields": [
+        "period_id",
+        "evidence_id"
+      ],
+      "guards": []
+    },
+    {
+      "action": "post_reversal",
+      "from": [
+        "posted",
+        "reconciled",
+        "closed"
+      ],
+      "to": "reversed",
+      "role": "controller",
+      "required_fields": [
+        "reversal_id",
+        "period_id",
+        "reason",
+        "debit",
+        "credit"
+      ],
+      "guards": [
+        [
+          "same",
+          "debit",
+          "credit"
+        ]
+      ]
+    },
+    {
+      "action": "reject_draft",
+      "from": [
+        "prepared",
+        "returned"
+      ],
+      "to": "rejected",
+      "role": "accountant",
+      "required_fields": [
+        "reason"
+      ],
+      "guards": []
     }
   ],
-  "invariants": [
+  "implementation_rules": [
+    "Balance each posting in its accounting currency from ledger lines. Validate chart, period and source identity against authoritative records before posting.",
+    "Reject self-approval. Preserve posted entries, acknowledge source events and issue new numbered reversing entries in an open period."
+  ],
+  "inherited_requirements": [
     "Debit equals credit",
     "no deletion of posted entries",
     "segregation of duties",
     "Exact decimal balanced entries; closed periods protected; reverse rather than mutate posted journals; segregate posting and approval."
   ],
-  "exceptions": [
-    {
-      "event": "cancel",
-      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
-    },
-    {
-      "event": "correction",
-      "behavior": "new version linked to original; signed records never overwritten"
-    },
-    {
-      "event": "dependency_failure",
-      "behavior": "retain pending work, retry safely, show status and escalate"
-    },
-    {
-      "event": "emergency",
-      "behavior": "use locally approved emergency pathway; no payment gate"
-    }
-  ],
-  "status": "proposed logical model; requires mapping and review",
-  "exception_lifecycle": {
-    "trigger": "unbalanced_journal",
-    "resolution": "review_correcting_entry",
-    "reporter_role": "accountant",
-    "reviewer_role": "finance approver",
-    "required_resolution_fields": [
-      "journal_id",
-      "period_id",
-      "debit",
-      "credit",
-      "currency"
-    ],
-    "allowed_from_states": [
-      "draft",
-      "receive_financial_event",
-      "validate_accounts",
-      "post_balanced_journal",
-      "reconcile",
-      "close_period"
-    ],
-    "blocking": true,
-    "emergency_bypass": false,
-    "states": [
-      "open",
-      "resolved"
-    ],
-    "separation_of_duties": true,
-    "invariant": "Exact decimal balanced entries; closed periods protected; reverse rather than mutate posted journals; segregate posting and approval."
-  },
-  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+  "interpretation": "Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."
 }

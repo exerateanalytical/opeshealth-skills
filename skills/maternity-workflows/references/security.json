@@ -1,92 +1,93 @@
 {
-  "primary_role": "midwife",
-  "permissions": [
-    {
-      "action": "read",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "maternity-workflows.read"
-    },
-    {
-      "action": "create",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "maternity-workflows.create"
-    },
-    {
-      "action": "transition",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "maternity-workflows.transition"
-    },
-    {
-      "action": "request_correction",
-      "scope": "authorized facility, assigned record and purpose",
-      "permission": "maternity-workflows.request_correction"
-    }
-  ],
-  "privileged_actions": {
-    "approve": "separately authorized reviewer where required",
-    "export": "explicit permission and purpose",
-    "delete": "deny for committed clinical/audit records"
-  },
-  "audit": [
-    "actor",
-    "role",
-    "facility",
-    "record_id",
-    "action",
-    "outcome",
-    "timestamp",
-    "correlation_id",
-    "reason_if_required"
-  ],
-  "action_permissions": [
-    {
-      "action": "register pregnancy",
-      "permission": "maternity-workflows.t01",
-      "role": "midwife"
-    },
-    {
-      "action": "record antenatal assessment",
-      "permission": "maternity-workflows.t02",
-      "role": "midwife"
-    },
-    {
-      "action": "document birth plan",
-      "permission": "maternity-workflows.t03",
-      "role": "midwife"
-    },
-    {
-      "action": "record delivery",
-      "permission": "maternity-workflows.t04",
-      "role": "midwife"
-    },
-    {
-      "action": "link newborn",
-      "permission": "maternity-workflows.t05",
-      "role": "midwife"
-    },
-    {
-      "action": "postnatal follow-up",
-      "permission": "maternity-workflows.t06",
-      "role": "midwife"
-    },
-    {
-      "action": "newborn_identity_mismatch",
-      "permission": "maternity-workflows.report_exception",
-      "role": "midwife"
-    },
-    {
-      "action": "verify_maternal_link",
-      "permission": "maternity-workflows.resolve_exception",
-      "role": "midwife supervisor"
-    }
-  ],
-  "default_deny": true,
-  "exception_separation_of_duties": false,
-  "scope_checks": [
+  "version": "2.0.0",
+  "default": "deny",
+  "scope": [
     "tenant",
     "facility",
     "record",
+    "purpose"
+  ],
+  "principal_source": "Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
+  "roles": [
+    "emergency clinician",
+    "identity steward",
+    "maternity clinician",
+    "midwife"
+  ],
+  "permissions": [
+    {
+      "action": "register_episode",
+      "permission": "maternity-workflows.register_episode",
+      "role": "maternity clinician"
+    },
+    {
+      "action": "record_antenatal_visit",
+      "permission": "maternity-workflows.record_antenatal_visit",
+      "role": "midwife"
+    },
+    {
+      "action": "enter_delivery",
+      "permission": "maternity-workflows.enter_delivery",
+      "role": "maternity clinician"
+    },
+    {
+      "action": "record_delivery",
+      "permission": "maternity-workflows.record_delivery",
+      "role": "maternity clinician"
+    },
+    {
+      "action": "link_newborn",
+      "permission": "maternity-workflows.link_newborn",
+      "role": "midwife"
+    },
+    {
+      "action": "flag_identity_discrepancy",
+      "permission": "maternity-workflows.flag_identity_discrepancy",
+      "role": "midwife"
+    },
+    {
+      "action": "resolve_birth_link",
+      "permission": "maternity-workflows.resolve_birth_link",
+      "role": "identity steward"
+    },
+    {
+      "action": "record_outcome",
+      "permission": "maternity-workflows.record_outcome",
+      "role": "maternity clinician"
+    },
+    {
+      "action": "complete_followup_plan",
+      "permission": "maternity-workflows.complete_followup_plan",
+      "role": "midwife"
+    },
+    {
+      "action": "call_urgent_team",
+      "permission": "maternity-workflows.call_urgent_team",
+      "role": "midwife"
+    },
+    {
+      "action": "accept_urgent_handover",
+      "permission": "maternity-workflows.accept_urgent_handover",
+      "role": "emergency clinician"
+    }
+  ],
+  "independent_of": {},
+  "actor_fields": {},
+  "stable_fields": [],
+  "audit": [
+    "authenticated actor",
+    "delegation or service identity",
+    "record",
     "purpose",
-    "active credential where applicable"
+    "decision",
+    "event/command ID",
+    "time"
+  ],
+  "business_effect_keys": {},
+  "rules": [
+    "Evaluate grants afresh before returning a cached response or issuing an event.",
+    "Enforce tenant, facility, subject and resource ownership for each referenced identifier. Facility roles are locally provisioned privileges.",
+    "Protect clinical evidence and signed records separately from transport logs. A workflow response carries opaque identifiers and state only.",
+    "Emergency clinical routing and emergency access permissions are separately governed decisions. Retain reasons for exceptional access and review."
   ]
 }

@@ -1,0 +1,285 @@
+{
+  "initial": "unreported",
+  "terminal": [
+    "closed"
+  ],
+  "fields": {
+    "incident_id": [
+      "id",
+      "Incident reference",
+      "Access-controlled occurrence record or pseudonymous reference."
+    ],
+    "severity": [
+      "code",
+      "Review priority",
+      "Code selected under the locally approved reporting taxonomy."
+    ],
+    "review_id": [
+      "id",
+      "Investigation",
+      "Assigned case review with ownership and confidentiality classification."
+    ],
+    "action_id": [
+      "id",
+      "Corrective action",
+      "Agreed improvement, owner, due date and verification method."
+    ],
+    "evidence_id": [
+      "id",
+      "Evidence",
+      "Reference to a restricted investigation or effectiveness record."
+    ],
+    "reason": [
+      "text",
+      "Review rationale",
+      "Decision about reopening or recovery without exposed patient identifiers."
+    ]
+  },
+  "actions": [
+    [
+      "report_incident",
+      [
+        "unreported"
+      ],
+      "reported",
+      "reporting officer",
+      [
+        "incident_id"
+      ]
+    ],
+    [
+      "classify",
+      [
+        "reported"
+      ],
+      "triaged",
+      "quality officer",
+      [
+        "severity",
+        "review_id"
+      ]
+    ],
+    [
+      "start_investigation",
+      [
+        "triaged",
+        "reopened"
+      ],
+      "investigating",
+      "investigator",
+      [
+        "review_id"
+      ]
+    ],
+    [
+      "propose_action",
+      [
+        "investigating"
+      ],
+      "proposed",
+      "investigator",
+      [
+        "action_id",
+        "evidence_id"
+      ]
+    ],
+    [
+      "authorize_action",
+      [
+        "proposed"
+      ],
+      "in_progress",
+      "quality approver",
+      [
+        "action_id"
+      ]
+    ],
+    [
+      "submit_evidence",
+      [
+        "in_progress"
+      ],
+      "verification",
+      "action owner",
+      [
+        "evidence_id"
+      ]
+    ],
+    [
+      "reopen_case",
+      [
+        "verification",
+        "closed"
+      ],
+      "reopened",
+      "quality reviewer",
+      [
+        "reason"
+      ]
+    ],
+    [
+      "confirm_effective",
+      [
+        "verification"
+      ],
+      "closed",
+      "quality reviewer",
+      [
+        "action_id",
+        "evidence_id"
+      ]
+    ]
+  ],
+  "screens": [
+    [
+      "Incident intake",
+      "quality officer",
+      [
+        "incident_id",
+        "severity",
+        "review_id"
+      ],
+      [
+        "classify"
+      ],
+      "Display minimum necessary incident details. Separate reporter identity from the wider worklist and show outstanding urgent referrals."
+    ],
+    [
+      "Corrective action verification",
+      "quality reviewer",
+      [
+        "action_id",
+        "evidence_id",
+        "reason"
+      ],
+      [
+        "confirm_effective",
+        "reopen_case"
+      ],
+      "Show the original finding, implementation owner, outcome measure and verification interval alongside the approve and reopen actions."
+    ],
+    [
+      "Restricted intake",
+      "reporting officer",
+      [
+        "incident_id"
+      ],
+      [
+        "report_incident"
+      ],
+      "Provide a private intake form. Display the reference and named receiving service without showing reporter identity in a general queue."
+    ],
+    [
+      "Investigation record",
+      "investigator",
+      [
+        "review_id",
+        "action_id",
+        "evidence_id"
+      ],
+      [
+        "start_investigation",
+        "propose_action"
+      ],
+      "Separate reported facts, evidence and proposed corrective work. Link each proposed action to its supporting finding."
+    ],
+    [
+      "Corrective action approval",
+      "quality approver",
+      [
+        "action_id"
+      ],
+      [
+        "authorize_action"
+      ],
+      "Review owner, due date and evidence before authorization. Show approved action and verification date."
+    ],
+    [
+      "Implementation evidence",
+      "action owner",
+      [
+        "evidence_id"
+      ],
+      [
+        "submit_evidence"
+      ],
+      "Tie evidence to the authorized action. Completion moves the case to independent verification."
+    ]
+  ],
+  "handoffs": [
+    [
+      "hospital-asset-management",
+      "classify",
+      "When equipment is implicated route its identifier to engineering for immediate assessment, then track receipt without exposing the confidential narrative."
+    ],
+    [
+      "clinical-audit-trails",
+      "confirm_effective",
+      "Append the closure decision and reviewer reference. Reconcile a missing audit receipt without recreating the incident."
+    ]
+  ],
+  "scenarios": [
+    [
+      "Independent verification",
+      [
+        "report_incident",
+        "classify",
+        "start_investigation",
+        "propose_action",
+        "authorize_action",
+        "submit_evidence",
+        "confirm_effective"
+      ],
+      "closed"
+    ],
+    [
+      "Rework an ineffective change",
+      [
+        "report_incident",
+        "classify",
+        "start_investigation",
+        "propose_action",
+        "authorize_action",
+        "submit_evidence",
+        "reopen_case",
+        "start_investigation",
+        "propose_action",
+        "authorize_action",
+        "submit_evidence",
+        "confirm_effective"
+      ],
+      "closed"
+    ]
+  ],
+  "sources": [
+    [
+      "WHO incident reporting and learning systems",
+      "https://www.who.int/publications/i/item/9789240010338",
+      "Reference on reporting, analysis and organizational learning; facility governance owns classification and escalation."
+    ]
+  ],
+  "rules": [
+    "Immediate patient care and urgent notifications proceed independently of incident classification. Restrict narratives and reporter identities by purpose.",
+    "Separate implementation from effectiveness verification. Reopen with a traceable rationale, retain the original closure and assign a new review owner."
+  ],
+  "stable_fields": [
+    "incident_id"
+  ],
+  "independent_of": {
+    "confirm_effective": [
+      "submit_evidence",
+      "propose_action"
+    ],
+    "authorize_action": [
+      "propose_action"
+    ]
+  },
+  "entity": "Incident",
+  "title": "Hospital Quality Management",
+  "inherited_requirements": [
+    "Protect reporter access",
+    "preserve evidence",
+    "no concealment",
+    "Protect incident confidentiality; verify effectiveness independently; reopen rather than falsely close unresolved issue."
+  ]
+}
