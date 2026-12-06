@@ -8,7 +8,19 @@ On 6 December 2026, eight upstream MEDICURIA tests passed against two actual app
 | Laboratory information system | One test with four assertions exercised the actual laboratory settings proposal builder. Incomplete test definitions, critical limits with no bounds, and rejection reasons without a source were rejected. A complete synthetic test definition retained its own fields and parsed two analytes. [Implementation](https://github.com/opeshealth/medicuria/blob/9975556907b711d4ba8d7dbd9fa80934666da9ad/apps/web/lib/lab/settings.ts) · [Upstream test](https://github.com/opeshealth/medicuria/blob/9975556907b711d4ba8d7dbd9fa80934666da9ad/tests/m11_lab_settings.test.mjs) | A valid form proposal still needs laboratory authorization before activation. This run did not submit an order, receive a specimen, release a result or acknowledge a critical result. |
 | Pharmacy management, electronic prescribing, hospital inventory | Source review traced a row lock on the order, aggregate quantity and unit checks, selection of the first eligible stock lot, separate release authorization, a documented handover, and a confirmation retry after the local stock movement. Upstream database tests explicitly cover concurrent reservations and handovers. [Reservation](https://github.com/opeshealth/medicuria/blob/9975556907b711d4ba8d7dbd9fa80934666da9ad/services/pharmacy-core/src/main/java/org/medicuria/pharmacy/DispenseService.java#L119) · [Handover](https://github.com/opeshealth/medicuria/blob/9975556907b711d4ba8d7dbd9fa80934666da9ad/services/pharmacy-core/src/main/java/org/medicuria/pharmacy/DispenseService.java#L314) · [Database tests](https://github.com/opeshealth/medicuria/blob/9975556907b711d4ba8d7dbd9fa80934666da9ad/services/pharmacy-core/src/test/java/org/medicuria/pharmacy/PharmacyPgIntegrationTest.java#L457) | MEDICURIA reserves a specific quantity, then requires the handover to match it. Map an authorized partial fill to its own reservation. A later supply requires a new reservation against the remaining authorization. The Java and PostgreSQL suite was inspected only. |
 
-## Reproducing the executed checks
+## Installing the plugin in MEDICURIA
+
+On 6 December 2026, Claude Code 2.1.332 installed OPES Health 2.0.0 in a clean, shallow MEDICURIA checkout with an empty client profile. The test used the project-scoped GitHub marketplace and install commands in [INSTALL.md](INSTALL.md). The application checkout contained its existing Claude launch configuration. [MEDICURIA revision tested](https://github.com/opeshealth/medicuria/tree/52c034ac6bfcf519b8747e7b62c38dbf2358151f) · [OPES Health revision installed](https://github.com/exerateanalytical/opeshealth-skills/tree/953d95b74a64cb94f3e25cad40e63db51405d4d5)
+
+| Check | Observed result |
+|---|---|
+| Installation record | The plugin was enabled at project scope. Its registry entry recorded the MEDICURIA checkout path, version `2.0.0` and commit `953d95b74a64cb94f3e25cad40e63db51405d4d5`. |
+| Skill discovery and contents | Claude Code listed all 40 expected skills. All 400 files under the installed skill directories matched the pinned source byte for byte. |
+| Application working tree | Git reported one new file, `.claude/settings.json`. The tracked `.claude/launch.json` matched its original Git contents. |
+
+This check exercised installation and skill discovery. The client ran without model credentials and submitted no prompts.
+
+## Reproducing the application tests
 
 From the pinned MEDICURIA checkout with Node.js v24.22.3, run:
 

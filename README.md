@@ -4,10 +4,10 @@ Version **2.0.0** contains 40 Claude Code skills for building and reviewing hosp
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code.
+Run these commands in the application repository where you use Claude Code. The marketplace command pins the audited 2.0.0 release and requires Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add exerateanalytical/opeshealth-skills --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#953d95b74a64cb94f3e25cad40e63db51405d4d5' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```

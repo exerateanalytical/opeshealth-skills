@@ -4,15 +4,17 @@ The repository provides one plugin called `opes-health`. Its marketplace is `ope
 
 ## Install in an application project
 
-Open a terminal at the application repository root and run these commands. They work in Bash and PowerShell.
+Open a terminal at the application repository root. These Bash and PowerShell commands install the audited 2.0.0 release using its full Git commit. Use Claude Code 2.1.324 or later for this marketplace pin.
 
 ```sh
-claude plugin marketplace add exerateanalytical/opeshealth-skills --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#953d95b74a64cb94f3e25cad40e63db51405d4d5' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
 
-The component inventory should show **Skills (40)**. Project scope writes settings under the target project's `.claude/` directory. Each collaborator installs the plugin in their clone. To use an already approved local checkout instead of fetching from GitHub, give `claude plugin marketplace add` its absolute directory path in the first command.
+The component inventory should show **Skills (40)**. Run `claude plugin list` to check that `opes-health@opes-health-skills` is enabled at project scope, and `claude plugin marketplace list --json` to inspect the source and pinned revision.
+
+The commands record the marketplace and enabled plugin in the application's `.claude/settings.json`. Teams can commit that file to share the declaration. In a fresh clone with an empty Claude Code cache, run the marketplace registration and plugin installation commands in order on that machine. In an interactive session, Claude Code applies the project's marketplace settings after the user trusts the folder.
 
 Start a Claude Code session in the application project. In an existing session, run `/reload-plugins`. For example, enter:
 
@@ -39,6 +41,10 @@ Use `python3` where that is the installed executable. The inventory command load
 
 ## Update or remove the project installation
 
+The release pin keeps refreshes on the recorded commit. To adopt another reviewed release, use its published commit and check that its plugin manifest declares a new version. Claude Code can reuse the installed payload when the manifest version stays the same. For an exact check, find this plugin's entry for your project path in `plugins/installed_plugins.json` under the Claude Code configuration directory (normally `~/.claude`). Its `gitCommitSha` records the installed revision.
+
+For a project that wants to follow the default branch, omit the `#<commit>` suffix when first adding the marketplace. Refresh a branch-tracking installation with these commands.
+
 ```sh
 claude plugin marketplace update opes-health-skills
 claude plugin update opes-health@opes-health-skills --scope project
@@ -49,4 +55,4 @@ To remove it from this project, run `claude plugin uninstall opes-health@opes-he
 
 ## References
 
-[Claude Code plugin commands](https://code.claude.com/docs/en/plugins/cli-reference) · [Installing and managing plugins](https://code.claude.com/docs/en/plugins/install) · [Claude Code 2.1.332 release](https://github.com/anthropics/claude-code/releases/tag/v2.1.332)
+[Claude Code plugin commands](https://code.claude.com/docs/en/plugins/cli-reference) · [Marketplace source and revision](https://code.claude.com/docs/en/plugins/marketplace-reference) · [Project settings and local installation](https://code.claude.com/docs/en/plugins/loading#enabled-in-project-settings-but-not-installed) · [Claude Code 2.1.332 release](https://github.com/anthropics/claude-code/releases/tag/v2.1.332)
