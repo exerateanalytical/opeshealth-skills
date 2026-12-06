@@ -42,6 +42,8 @@ class ClinicalPathwaysTest(unittest.TestCase):
                     self.assertTrue(any(e.get("replayed_case") == case["id"]
                                         and e.get("oracle_observed") == oracle["then"]
                                         and e["kind"] in {"executed_test", "executed_probe"} for e in evidence))
+        self.assertEqual(set(register["proposed_clinical_reviewers"]), {case["pathway"] for case in cases})
+        self.assertTrue(all(role.strip() for role in register["proposed_clinical_reviewers"].values()))
         self.assertEqual(register["summary"]["cases"], len(expected))
         self.assertEqual(register["summary"]["pathways"], len({case["pathway"] for case in cases}))
         self.assertEqual(register["summary"]["dispositions"], dict(Counter(case["disposition"] for case in cases)))
