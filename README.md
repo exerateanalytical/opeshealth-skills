@@ -1,6 +1,22 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.0.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.1.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+
+## Audit MEDICURIA or another hospital product
+
+Open the target checkout and give Claude the following prompt.
+
+```text
+/opes-health:clinical-workflow-testing Audit this checkout at its current commit. Start with registration, triage and consultation, then follow a lab order and an interfacility referral through receiver acknowledgment and clinical follow-up. Inspect both sides of each handoff. List confirmed defects, evidence gaps and applicable passing checks. For every defect give the corrected workflow, accountable roles, exception paths, migration implications and an acceptance test. Return the coverage register and a JSON audit report.
+```
+
+For a narrower review, start with the matching domain skill. Every skill includes the audit procedure and JSON report schema. The command below validates the structure and consistency of a report using the skills repository and its QA dependencies.
+
+```sh
+python -m quality.audit_guide path/to/report.json
+```
+
+[Cross-module audit procedure](skills/clinical-workflow-testing/references/cross-module-audit.md) · [Example finding reproduced against the MEDICURIA referral client](examples/medicuria-referral-retry/report.json)
 
 ## OPES product workflows
 
@@ -8,15 +24,16 @@ Version **3.0.0** contains 40 Claude Code skills for building and reviewing hosp
 |---|---|---|
 | OPES Triage | [Clinical Triage](skills/clinical-triage/SKILL.md) | Department intake, first safety look, routine settlement, nurse queue and vitals, emergency bypass, missed calls and confirmed clinician contact. |
 | MEDICABRIA / Mobile Clinic | [Outpatient Encounter](skills/outpatient-encounter/SKILL.md) | Patient and staff journeys across facility worklists, diagnostics, pharmacy, billing, mobile offline writes and handovers. The skill includes an index of the reviewed workflows. |
+| OHN / OPES Health Network | [Health Information Exchange](skills/health-information-exchange/SKILL.md) | Identity, consent, patient access, referrals, transfer, corrected results, critical-result readback and recovery across facilities. The profile identifies observed behavior and proposed corrections. |
 
 For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES tickets when the later patient pays first. Ask `/opes-health:outpatient-encounter` to trace a MEDICABRIA nurse's offline write through reauthentication and a server refusal. Use the source labels and acceptance checks in each profile to decide what the target application still needs to demonstrate.
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. The command pins the audited 3.0.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
+Run these commands in the application repository where you use Claude Code. The commands install the marketplace. Claude Code 2.1.324 or later can pin an audited revision by appending its full commit to the marketplace source with `#<commit>`.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#5cf5b0200102ecea28b9c264ff1987f069bae99e' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -101,6 +118,7 @@ python validate.py
 python quality/check_openapi.py
 python model_tests.py
 python -m quality.test_product_workflows
+python -m unittest quality.test_audit_guide
 python -m quality.test_wire
 claude plugin validate . --strict
 ```

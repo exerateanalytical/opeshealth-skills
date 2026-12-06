@@ -220,7 +220,8 @@
   "implementation_rules": [
     "Reevaluate purpose, participant authority, legal basis and minimum necessary records at each disclosure. A prior consent version alone is insufficient.",
     "On cancellation after transmission, notify every affected recipient and track acknowledgement. Supersede stale deliveries and retain any visit that has actually taken place.",
-    "Set local follow-up deadlines with accountable queues. An outcome that reports no treatment still requires review; absence of a report must never be inferred as treatment."
+    "Set local follow-up deadlines with accountable queues. An outcome that reports no treatment still requires review; absence of a report must never be inferred as treatment.",
+    "Resolve no-show against the actual booked appointment and close the loop only against the outcome the receiving team sent. Receipt, clinical acceptance, attendance and reviewed feedback are distinct evidence."
   ],
   "inherited_requirements": [
     "Track nonattendance and rejection",

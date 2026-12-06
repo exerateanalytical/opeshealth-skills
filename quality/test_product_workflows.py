@@ -22,6 +22,42 @@ def reachable(model, start=None, without=()):
 
 
 class ProductPolicyTests(unittest.TestCase):
+    def test_ohn_referral_receipt_alone_cannot_complete_the_proposed_clinical_loop(self):
+        journey = workflow("health-information-exchange", "ohn.json", "closed-loop-referral-target")
+        administrative = reachable(journey, without={"capture-attendance", "confirm-nonattendance", "decline-with-feedback"})
+        self.assertIn("appointment-due", administrative)
+        self.assertNotIn("closed-loop", administrative)
+        self.assertNotIn("closed-loop", reachable(journey, without={"acknowledge-feedback"}))
+
+    def test_receiving_care_can_progress_while_sender_receipt_notification_is_offline(self):
+        care = workflow("health-information-exchange", "ohn.json", "closed-loop-referral-target")
+        notice = workflow("health-information-exchange", "ohn.json", "referral-receipt-notification-target")
+        self.assertEqual(care["initial"], notice["initial"])
+        self.assertIn("attended", reachable(care, without={"notify-referrer-of-receipt"}))
+        self.assertIn("retry-due", reachable(notice, without={"notify-referrer-of-receipt"}))
+
+    def test_ohn_result_correction_requires_receiver_reconciliation(self):
+        journey = workflow("health-information-exchange", "ohn.json", "versioned-result-correction")
+        queued = reachable(journey, without={"reconcile-replacement-at-receiver"})
+        self.assertIn("notice-enqueued", queued)
+        self.assertNotIn("reconciled", queued)
+
+    def test_device_only_procurement_receipt_cannot_reconcile_an_invoice(self):
+        journey = workflow("outpatient-encounter", "medicabria-mobile-clinic.json", "purchase-to-usable-stock")
+        local = reachable(journey, start="local-only", without={"reconcile-device-receipt"})
+        self.assertNotIn("matched", local)
+        self.assertNotIn("stock-posted", local)
+
+    def test_referral_arrival_and_product_issue_each_require_a_separate_handover(self):
+        trip = workflow("outpatient-encounter", "medicabria-mobile-clinic.json", "physical-interfacility-transfer")
+        at_destination = reachable(trip, start="arrived", without={"accept-patient"})
+        self.assertIn("handover-pending", at_destination)
+        self.assertNotIn("transfer-reconciled", at_destination)
+        unit = workflow("outpatient-encounter", "medicabria-mobile-clinic.json", "transfusion-unit-fate")
+        issued = reachable(unit, start="issued", without={"check-at-bedside"})
+        self.assertIn("returned", issued)
+        self.assertNotIn("fate-verified", issued)
+
     def test_triage_routine_vitals_require_settlement_and_emergency_care_remains_reachable(self):
         journey = workflow("clinical-triage", "opes-triage.json", "arrival-to-receiver")
         unpaid = reachable(journey, without={"verify-full-settlement"})

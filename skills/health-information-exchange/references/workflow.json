@@ -157,7 +157,8 @@
     "Establish reciprocal participant trust and verify identity in both the requesting and receiving context. Minimize the package to the authorized data classes.",
     "Reevaluate authorization on every new disclosure, including retry after confirmed absence. For queued transmissions fence the actual send against revocation according to the approved exchange agreement.",
     "Record effective revocation and stop subsequent disclosures. Historical disclosures remain auditable. Handle recipient notification under the agreement.",
-    "Model sent, received, accepted, treated and closed separately in the relevant downstream clinical workflow. A transport receipt records receipt only."
+    "Model sent, received, accepted, treated and closed separately in the relevant downstream clinical workflow. A transport receipt records receipt only.",
+    "Bind a committed disclosure to its recorded authorization basis. Match receipts, missing-receipt decisions and absent-delivery reconciliation to the current delivery ID. A new authorized delivery after confirmed absence has a new ID."
   ],
   "inherited_requirements": [
     "Revocation honored prospectively",

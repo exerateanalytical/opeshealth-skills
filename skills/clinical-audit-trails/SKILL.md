@@ -21,6 +21,10 @@ Inspect the existing AuditRecord model, its users and downstream systems. Map th
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
 
+## Audit and improve a workflow
+
+Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
 ## Example work
 
 - **Reviewed and retained.** capture event → append event → verify chain → review event → archive event. Expected outcome: `archived`.

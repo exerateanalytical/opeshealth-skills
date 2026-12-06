@@ -4,6 +4,8 @@ Reviewed on 6 December 2026. This release qualifies the published engineering li
 
 ## Results
 
+In 3.1.0 the library includes a target-product audit procedure, a report checker and a worked finding from a pinned application. Each recommendation records who owns the change, a sequence of guarded steps, exception recovery and what evidence would verify closure. Regression checks cover unrelated evidence, mismatched revisions, delivery and referral record identity, and current product behavior versus a proposed correction. [Target evidence](INTEGRATION-EVIDENCE.md) · [Audit report checks](quality/test_audit_guide.py) · [Reference adapter regressions](quality/test_workflow_evidence.py)
+
 The 3.0.0 product comparison identified missing branded workflows and three defects in the synthetic reference adapter. A queue call had counted as clinical contact, two outstanding orders could share one follow-up obligation, and a late-result callback could close against an unrelated result. Targeted regression tests now cover the corrected behavior, rejected writes and historical records. The product profiles also have separate policy checks for routine settlement, emergency access and offline recovery. [Migration and behavior changes](CHANGELOG.md) · [Reference adapter regressions](model_tests.py) · [Product policy regressions](quality/test_product_workflows.py)
 
 | Question | Evidence and conclusion |

@@ -1,5 +1,13 @@
 # Changes
 
+## 3.1.0
+
+All 40 skills include a workflow audit procedure and a structured report format. Clinical Workflow Testing adds a cross-module audit procedure. Auditors can record the current behavior, its source, a corrected end-to-end flow, recovery, ownership, acceptance tests and the evidence still needed. The report checker tests the consistency of the submitted evidence references. [Audit guide](skills/clinical-workflow-testing/references/audit-workflow.md) · [Worked MEDICURIA finding](examples/medicuria-referral-retry/report.json)
+
+Health Information Exchange now includes an OHN product profile. The MEDICABRIA profile adds childbirth, transfusion, procurement and physical interfacility transport with separate observed and proposed steps. The target flows preserve the difference between receiver notification, clinical action and sender review. [OHN profile](skills/health-information-exchange/references/ohn.json) · [MEDICABRIA profile](skills/outpatient-encounter/references/medicabria-mobile-clinic.json)
+
+The reference adapter now binds exchange receipts to the active delivery, referral no-shows and closure to the relevant appointment or outcome, and QA acceptance to the recorded build, fixture, defect, run and evidence. Integrations should reconcile ambiguous open records and supply the actual recorded identifiers when resuming work. Existing signed events and exact committed retries retain their original receipts.
+
 ## 3.0.0
 
 The Clinical Triage skill now includes the OPES Triage patient, nurse, cashier and receiving-clinician workflows. The Outpatient Encounter skill includes the MEDICABRIA Mobile Clinic workflows. Both names appear in Claude's skill discovery metadata. The product profiles distinguish source implementation, upstream test evidence, design and owner requirements. The validator replays each named scenario and checks each declared transition. [OPES Triage profile](skills/clinical-triage/references/opes-triage.json) · [MEDICABRIA profile](skills/outpatient-encounter/references/medicabria-mobile-clinic.json)

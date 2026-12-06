@@ -1,6 +1,6 @@
 ---
 name: clinical-workflow-testing
-description: "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass."
+description: "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass. Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, diagnose defects, design corrections and verify repairs."
 ---
 
 # Clinical Workflow Testing
@@ -13,6 +13,7 @@ Inspect the existing TestScenario model, its users and downstream systems. Map t
 - Use role-scoped test sessions and synthetic fixtures. Check actual resulting records and messages alongside UI appearance, including corrections and downstream acknowledgment.
 - Keep cleared, failed, blocked, skipped and unexecuted evidence separate. Compute aggregate test results from the actual required cases and prevent self-approval.
 - Require independent clinical sign-off for clinical content or safety-critical workflows and record the review boundary. Automated execution alone cannot supply that approval.
+- Start the scoped build and fixture; for a retest require the submitted repair build and a fresh run identity. Accept only the collected pass evidence for that build. An unresolved or unidentified target must stay open.
 
 ## Use on a project
 
@@ -20,6 +21,12 @@ Inspect the existing TestScenario model, its users and downstream systems. Map t
 2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Audit and improve a workflow
+
+Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
+For a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.
 
 ## Example work
 

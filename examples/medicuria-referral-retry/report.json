@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "target": {
+    "product": "MEDICURIA",
+    "revision": "af1a20e98297ee26e1845816981d74cf9da829b8",
+    "environment": "Node.js 24.22.3, source checkout, in-memory transport, synthetic values",
+    "scope": "Referral creation from the web client after loss of a server reply."
+  },
+  "checks": [
+    {
+      "id": "REFERRAL-RETRY-001",
+      "workflow": "Recover one intended referral submission after loss of its reply.",
+      "status": "confirmed-defect",
+      "severity": "high",
+      "impact": "A second key falls outside the server's command replay lookup. A repeat submission could create duplicate referral work and confuse follow-up ownership. Database effects were not exercised.",
+      "confidence": {
+        "level": "high",
+        "reason": "Two invocations of the actual client sent the same body with different keys. The server replay predicate and the workbench submission boundary were inspected."
+      },
+      "expected": "An exact retry of one uncertain submission retains its command identity so the same server receipt can be recovered.",
+      "observed": "The isolated client made two submissions of the same body using two distinct keys. The first reply was deliberately lost. The second invocation generated a fresh key.",
+      "basis": [
+        {
+          "kind": "contract",
+          "name": "MEDICURIA referral command replay",
+          "version": "af1a20e98297ee26e1845816981d74cf9da829b8",
+          "locator": "https://github.com/opeshealth/medicuria/blob/af1a20e98297ee26e1845816981d74cf9da829b8/services/referrals-core/src/main/java/org/medicuria/referrals/ReferralStore.java#L63",
+          "applicability": "The server scopes its stored response to actor, facility, cell and command ID and compares a digest of the command."
+        },
+        {
+          "kind": "standard",
+          "name": "HTTP Semantics, section 9.2.2",
+          "version": "RFC 9110, 2022",
+          "locator": "https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2",
+          "applicability": "A lost response makes retry semantics important. The application-level key and intent lifecycle are local design decisions. The section specifically addresses automatic retries."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "executed-test",
+          "product": "MEDICURIA",
+          "revision": "af1a20e98297ee26e1845816981d74cf9da829b8",
+          "locator": "examples/medicuria-referral-retry/check.mjs",
+          "observation": "Node ran the pinned TypeScript client with a transport double. Two attempts, two distinct keys. The same-intent key assertion failed as expected.",
+          "id": "referral-client-original",
+          "execution": {
+            "test_id": "same-intent-lost-reply",
+            "case_ref": "synthetic-referral-v1",
+            "result": "fail"
+          }
+        },
+        {
+          "kind": "source-inspection",
+          "product": "MEDICURIA",
+          "revision": "af1a20e98297ee26e1845816981d74cf9da829b8",
+          "locator": "https://github.com/opeshealth/medicuria/blob/af1a20e98297ee26e1845816981d74cf9da829b8/apps/web/lib/referrals/client.ts#L19",
+          "observation": "The POST helper creates a new key on every call. A transport error is returned as an unavailable response."
+        },
+        {
+          "kind": "source-inspection",
+          "product": "MEDICURIA",
+          "revision": "af1a20e98297ee26e1845816981d74cf9da829b8",
+          "locator": "https://github.com/opeshealth/medicuria/blob/af1a20e98297ee26e1845816981d74cf9da829b8/apps/web/components/referrals/ReferralWorkbench.tsx#L165",
+          "observation": "The workbench builds the request and calls the client helper again on a second submission."
+        },
+        {
+          "kind": "source-inspection",
+          "product": "MEDICURIA",
+          "revision": "af1a20e98297ee26e1845816981d74cf9da829b8",
+          "locator": "https://github.com/opeshealth/medicuria/blob/af1a20e98297ee26e1845816981d74cf9da829b8/services/referrals-core/src/main/java/org/medicuria/referrals/ReferralStore.java#L63",
+          "observation": "The store can replay a response under its original key. The create path generates the referral identity after a command is admitted."
+        }
+      ],
+      "repair": {
+        "owner": "Referral web-client and referrals-service maintainers",
+        "policy_change": "none",
+        "steps": [
+          {
+            "from": "draft",
+            "actor": "Referring staff member",
+            "action": "Confirm one intended referral",
+            "guard": "Validated current patient, destination and permission",
+            "to": "submission-pending",
+            "effect": "Allocate an opaque command ID to this intent and keep it across attempts."
+          },
+          {
+            "from": "submission-pending",
+            "actor": "Referrals service",
+            "action": "Record the mutation and receipt",
+            "guard": "Reauthorize the same actor and scope and validate the request hash",
+            "to": "recorded",
+            "effect": "Persist one referral and the original receipt atomically."
+          },
+          {
+            "from": "submission-pending",
+            "actor": "Web workbench",
+            "action": "Handle lost reply",
+            "guard": "No definitive receipt or explicit refusal",
+            "to": "confirmation-pending",
+            "effect": "Display unknown outcome and retain the original key and fingerprint."
+          },
+          {
+            "from": "confirmation-pending",
+            "actor": "Referring staff member",
+            "action": "Recover or repeat the original request",
+            "guard": "Same actor, facility and unchanged intent",
+            "to": "confirmed",
+            "effect": "Recover the original receipt and show one referral reference."
+          }
+        ],
+        "exceptions": [
+          {
+            "condition": "Draft materially edited, actor changed or facility changed",
+            "owner": "Referring staff member",
+            "outcome": "Isolate the earlier pending intent. Reconcile its receipt before issuing an explicitly new submission. Recheck permission and prohibit key reuse with different content."
+          },
+          {
+            "condition": "Page reload or session expiry during uncertain delivery",
+            "owner": "Referral worklist owner",
+            "outcome": "Resume a scoped pending intent or reconcile via an authorized lookup. Keep sensitive referral text out of shared browser storage."
+          }
+        ],
+        "acceptance": [
+          {
+            "given": "One valid referral draft and a lost reply after the server commits",
+            "when": "The same user retries the unchanged submission",
+            "then": "One business record and one downstream assignment exist, and both attempts map to one command and receipt.",
+            "evidence_to_collect": "Capture both client command IDs, server receipt, referral count and receiving worklist."
+          },
+          {
+            "given": "A signed-in user intentionally creates a second independent referral after confirmation",
+            "when": "They submit the same clinical details as the first",
+            "then": "The new intent has a distinct key and clinical record.",
+            "evidence_to_collect": "Capture intent and record IDs for both."
+          },
+          {
+            "given": "Recovery is pending and the user changes facility or alters the recipient",
+            "when": "They attempt to resume the earlier submission",
+            "then": "The original operation stays scoped and is reconciled separately. A changed body cannot overwrite the first command.",
+            "evidence_to_collect": "Observe the refusal or reconciliation outcome and verify prior and new worklist counts."
+          }
+        ],
+        "rollout": "Retain the server replay contract. Add a scoped pending-intent lifecycle in the workbench. Exercise timeouts, reload, independent new intents and server replay before release; reconcile existing possible duplicates through a reviewed workflow."
+      }
+    }
+  ],
+  "coverage_limits": [
+    "The failing test called the TypeScript client in isolation. The pinned server path was inspected. No live facility, PostgreSQL transaction, browser screen or cross-facility receiver was exercised.",
+    "This report contains a verified client defect and a proposed repair. Product deployment and repair verification require a separately identified MEDICURIA build."
+  ]
+}

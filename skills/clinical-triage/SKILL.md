@@ -21,9 +21,13 @@ Inspect the existing TriageAssessment model, its users and downstream systems. M
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
 
+## Audit and improve a workflow
+
+Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
 ## OPES Triage
 
-Use the [product workflow profile](references/opes-triage.json) for department questionnaires, payment before routine vitals, emergency bypass and the doctor queue. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Trace its source IDs to distinguish implementation, upstream tests, design and owner requirements. Replay the scenarios with synthetic records on the target build and capture both ends of each handoff.
+Use the [product workflow profile](references/opes-triage.json) for department questionnaires, payment before routine vitals, emergency bypass and the doctor queue. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.
 
 - `arrival-to-receiver` — Follow a visit from first contact through clinician handover, consultation and disposition
 - `ticket-visibility-and-recovery` — Show the right information on each ticket or display

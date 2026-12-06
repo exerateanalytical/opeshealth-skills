@@ -12,6 +12,7 @@ Inspect the existing Referral model, its users and downstream systems. Map the a
 - Reevaluate purpose, participant authority, legal basis and minimum necessary records at each disclosure. A prior consent version alone is insufficient.
 - On cancellation after transmission, notify every affected recipient and track acknowledgement. Supersede stale deliveries and retain any visit that has actually taken place.
 - Set local follow-up deadlines with accountable queues. An outcome that reports no treatment still requires review; absence of a report must never be inferred as treatment.
+- Resolve no-show against the actual booked appointment and close the loop only against the outcome the receiving team sent. Receipt, clinical acceptance, attendance and reviewed feedback are distinct evidence.
 
 ## Use on a project
 
@@ -19,6 +20,10 @@ Inspect the existing Referral model, its users and downstream systems. Map the a
 2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## Audit and improve a workflow
+
+Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
 ## Example work
 

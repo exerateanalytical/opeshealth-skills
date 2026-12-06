@@ -308,7 +308,8 @@
     "Establish reciprocal participant trust and verify identity in both the requesting and receiving context. Minimize the package to the authorized data classes.",
     "Reevaluate authorization on every new disclosure, including retry after confirmed absence. For queued transmissions fence the actual send against revocation according to the approved exchange agreement.",
     "Record effective revocation and stop subsequent disclosures. Historical disclosures remain auditable. Handle recipient notification under the agreement.",
-    "Model sent, received, accepted, treated and closed separately in the relevant downstream clinical workflow. A transport receipt records receipt only."
+    "Model sent, received, accepted, treated and closed separately in the relevant downstream clinical workflow. A transport receipt records receipt only.",
+    "Bind a committed disclosure to its recorded authorization basis. Match receipts, missing-receipt decisions and absent-delivery reconciliation to the current delivery ID. A new authorized delivery after confirmed absence has a new ID."
   ],
   "guards": {
     "authorize_scope": [
@@ -339,5 +340,10 @@
     "purpose limited",
     "no cross-tenant leakage",
     "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields."
-  ]
+  ],
+  "product_profile": {
+    "file": "ohn.json",
+    "name": "OHN (OPES Health Network)",
+    "topics": "patient identity, consent, referrals, clinical results and accountable exchange across facilities"
+  }
 }

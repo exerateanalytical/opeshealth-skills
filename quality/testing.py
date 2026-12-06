@@ -173,6 +173,8 @@ class Record:
         self.last_command = None
         self.actors = {}
         self.test_orders = {}
+        self.fix_build = None
+        self.last_delivery_id = None
         self.last_call_event_id = None
         if name == "pharmacy-management":
             self.seed_pharmacy_balances()
@@ -212,6 +214,13 @@ class Record:
                        payload=fixture(self.name, action, actor))
         if self.name == "clinical-triage" and "call_event_id" in command["payload"] and self.last_call_event_id:
             command["payload"]["call_event_id"] = self.last_call_event_id
+        if self.name == "clinical-workflow-testing" and action == "start_run":
+            command["payload"]["run_id"] = f"test-run-{self.version + 1}"
+            if self.fix_build is not None:
+                command["payload"]["build_id"] = self.fix_build
+        if self.name == "health-information-exchange" and "delivery_id" in command["payload"]:
+            command["payload"]["delivery_id"] = (f"delivery-{self.version + 1}" if action == "commit_disclosure"
+                                                 else self.last_delivery_id)
         if self.name == "outpatient-encounter":
             if action == "record_order":
                 command["payload"]["order_id"] = f"order-{self.version + 1}"
@@ -241,6 +250,10 @@ class Record:
     def advance(self, action):
         grant, command = self.build(action)
         event = self.call(grant, command)
+        if self.name == "clinical-workflow-testing" and action == "submit_fix":
+            self.fix_build = command["payload"]["fix_build_id"]
+        if self.name == "health-information-exchange" and action == "commit_disclosure":
+            self.last_delivery_id = command["payload"]["delivery_id"]
         if self.name == "clinical-triage" and action == "call_for_consultation":
             self.last_call_event_id = event["event_id"]
         if self.name == "outpatient-encounter" and action in ("record_order", "review_result", "assign_pending_results"):

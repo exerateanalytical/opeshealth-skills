@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from . import business
 from .clinical_evidence import validate_clinical_history
+from .workflow_evidence import validate_workflow_evidence
 from .contracts import DEFAULT_EVENT_VERSION, guard_passes, transitions, value_valid
 
 class Rejected(Exception):
@@ -107,6 +108,8 @@ def execute(db, catalog, grant, *, module, record, tenant, facility, command_id,
                 raise Rejected(422, "The response must identify the current call for this ticket")
         if module in {"outpatient-encounter","patient-discharge"}:
             validate_clinical_history(db,scope,action,payload)
+        if module in {"clinical-workflow-testing", "health-information-exchange", "clinical-referrals"}:
+            validate_workflow_evidence(db, scope, state, action, payload)
         stable = set(contract.get("stable_fields",[])) & payload.keys()
         if stable:
             for (encoded,) in db.execute(f"SELECT signature FROM events WHERE {SCOPE}",scope):

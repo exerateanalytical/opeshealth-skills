@@ -150,7 +150,8 @@
     "Bind a rerun to the submitted fix build and a new run ID. Preserve failed attempts, even when a retry succeeds. Reproduce and disposition flaky tests.",
     "Use role-scoped test sessions and synthetic fixtures. Check actual resulting records and messages alongside UI appearance, including corrections and downstream acknowledgment.",
     "Keep cleared, failed, blocked, skipped and unexecuted evidence separate. Compute aggregate test results from the actual required cases and prevent self-approval.",
-    "Require independent clinical sign-off for clinical content or safety-critical workflows and record the review boundary. Automated execution alone cannot supply that approval."
+    "Require independent clinical sign-off for clinical content or safety-critical workflows and record the review boundary. Automated execution alone cannot supply that approval.",
+    "Start the scoped build and fixture; for a retest require the submitted repair build and a fresh run identity. Accept only the collected pass evidence for that build. An unresolved or unidentified target must stay open."
   ],
   "inherited_requirements": [
     "No live patient testing without authorization",

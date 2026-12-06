@@ -30,6 +30,8 @@ jobs:
           python validate.py
           python model_tests.py
           python -m quality.test_product_workflows
+          python -m unittest quality.test_audit_guide
+          python -m quality.audit_guide examples/medicuria-referral-retry/report.json
           python -m quality.test_wire
           python quality/check_openapi.py
       - name: Install the published Claude Code CLI in the runner

@@ -1,0 +1,912 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "product": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {
+        "pattern": "^\\s*(?:[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[bB][uU][iI][lL][dD]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[rR][eE][vV][iI][sS][iI][oO][nN]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[pP][rR][oO][dD][uU][cC][tT]|[nN][oO][tT][\\s_-]+[kK][nN][oO][wW][nN]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[sS][hH][aA]|[uU][nN][iI][dD][eE][nN][tT][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][aA][vV][aA][iI][lL][aA][bB][lL][eE]|[uU][nN][vV][eE][rR][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[aA][vV][aA][iI][lL][aA][bB][lL][eE]|[nN][oO][tT][\\s_-]+[sS][uU][pP][pP][lL][iI][eE][dD]|[nN][oO][tT][\\s_-]+[pP][rR][oO][vV][iI][dD][eE][dD]|[nN][oO][tT][\\s_-]+[rR][eE][cC][oO][rR][dD][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[vV][eE][rR][iI][fF][iI][eE][dD]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR]|[tT][bB][dD]|[tT][bB][cC]|[nN]/[aA]|[nN][aA]|[nN][oO][nN][eE]|[nN][uU][lL][lL]|<[^>]*>|[?.-]+)\\s*$"
+      }
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "\\S",
+      "not": {
+        "pattern": "^\\s*(?:[uU][nN][kK][nN][oO][wW][nN]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[bB][uU][iI][lL][dD]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[rR][eE][vV][iI][sS][iI][oO][nN]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[pP][rR][oO][dD][uU][cC][tT]|[nN][oO][tT][\\s_-]+[kK][nN][oO][wW][nN]|[uU][nN][kK][nN][oO][wW][nN][\\s_-]+[sS][hH][aA]|[uU][nN][iI][dD][eE][nN][tT][iI][fF][iI][eE][dD]|[uU][nN][sS][pP][eE][cC][iI][fF][iI][eE][dD]|[uU][nN][aA][vV][aA][iI][lL][aA][bB][lL][eE]|[uU][nN][vV][eE][rR][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[aA][vV][aA][iI][lL][aA][bB][lL][eE]|[nN][oO][tT][\\s_-]+[sS][uU][pP][pP][lL][iI][eE][dD]|[nN][oO][tT][\\s_-]+[pP][rR][oO][vV][iI][dD][eE][dD]|[nN][oO][tT][\\s_-]+[rR][eE][cC][oO][rR][dD][eE][dD]|[nN][oO][tT][\\s_-]+[sS][pP][eE][cC][iI][fF][iI][eE][dD]|[nN][oO][tT][\\s_-]+[vV][eE][rR][iI][fF][iI][eE][dD]|[pP][lL][aA][cC][eE][hH][oO][lL][dD][eE][rR]|[tT][bB][dD]|[tT][bB][cC]|[nN]/[aA]|[nN][aA]|[nN][oO][nN][eE]|[nN][uU][lL][lL]|[lL][aA][tT][eE][sS][tT]|[cC][uU][rR][rR][eE][nN][tT]|[hH][eE][aA][dD]|[mM][aA][iI][nN]|[mM][aA][sS][tT][eE][rR]|[pP][eE][nN][dD][iI][nN][gG]|[bB][rR][aA][nN][cC][hH]|<[^>]*>|[?.-]+)\\s*$"
+      }
+    }
+  },
+  "title": "OPES target workflow audit report",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "product": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/product"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/revision"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "scope": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "product",
+        "revision",
+        "environment",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "workflow": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "expected": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "observed": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed-defect",
+              "proposed-improvement",
+              "evidence-gap",
+              "pass",
+              "not-applicable",
+              "verified-fix"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "critical",
+              "high",
+              "moderate",
+              "low",
+              "unassessed"
+            ]
+          },
+          "impact": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "confidence": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "high",
+                  "moderate",
+                  "low"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "level",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          "basis": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "policy",
+                    "contract",
+                    "design"
+                  ]
+                },
+                "name": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "version": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "locator": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "applicability": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "kind",
+                "name",
+                "version",
+                "locator",
+                "applicability"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "executed-test",
+                    "archived-test",
+                    "observed-operation",
+                    "source-inspection",
+                    "design",
+                    "missing"
+                  ]
+                },
+                "product": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/product"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "revision": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/revision"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "locator": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "observation": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "execution": {
+                  "type": "object",
+                  "properties": {
+                    "test_id": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "case_ref": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "result": {
+                      "type": "string",
+                      "enum": [
+                        "fail",
+                        "pass",
+                        "inconclusive"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "test_id",
+                    "case_ref",
+                    "result"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "kind",
+                "product",
+                "revision",
+                "locator",
+                "observation"
+              ],
+              "additionalProperties": false,
+              "dependentSchemas": {
+                "execution": {
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "executed-test",
+                        "archived-test",
+                        "observed-operation"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "repair": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "policy_change": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "clinical",
+                  "financial",
+                  "privacy",
+                  "other"
+                ]
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "actor": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "action": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "guard": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "effect": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "from",
+                    "actor",
+                    "action",
+                    "guard",
+                    "to",
+                    "effect"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "exceptions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "condition": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "owner": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "outcome": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "condition",
+                    "owner",
+                    "outcome"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "acceptance": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "given": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "when": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "then": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    },
+                    "evidence_to_collect": {
+                      "type": "string",
+                      "pattern": "\\S"
+                    }
+                  },
+                  "required": [
+                    "given",
+                    "when",
+                    "then",
+                    "evidence_to_collect"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "rollout": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "owner",
+              "policy_change",
+              "steps",
+              "exceptions",
+              "acceptance",
+              "rollout"
+            ],
+            "additionalProperties": false
+          },
+          "next_evidence": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "before": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "after": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "residual_risk": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "approval": {
+                "type": "object",
+                "properties": {
+                  "authority": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "version": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "locator": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "product": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "policy_change": {
+                    "type": "string",
+                    "enum": [
+                      "clinical",
+                      "financial",
+                      "privacy",
+                      "other"
+                    ]
+                  },
+                  "decision": {
+                    "const": "approved"
+                  }
+                },
+                "required": [
+                  "authority",
+                  "version",
+                  "locator",
+                  "product",
+                  "scope",
+                  "policy_change",
+                  "decision"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "before",
+              "after",
+              "residual_risk"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "workflow",
+          "expected",
+          "observed",
+          "status",
+          "basis",
+          "evidence"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed-defect",
+                    "proposed-improvement",
+                    "verified-fix"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "severity",
+                "impact",
+                "repair"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "evidence-gap"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "next_evidence"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "verified-fix"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "required": [
+                "verification"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "confirmed-defect",
+                    "verified-fix"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "basis": {
+                  "contains": {
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "standard",
+                          "policy",
+                          "contract"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "verification"
+              ]
+            },
+            "then": {
+              "properties": {
+                "status": {
+                  "const": "verified-fix"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "verified-fix"
+                },
+                "repair": {
+                  "properties": {
+                    "policy_change": {
+                      "not": {
+                        "const": "none"
+                      }
+                    }
+                  }
+                }
+              },
+              "required": [
+                "status",
+                "repair"
+              ]
+            },
+            "then": {
+              "properties": {
+                "verification": {
+                  "required": [
+                    "approval"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "pass"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "contains": {
+                    "properties": {
+                      "product": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "executed-test",
+                          "archived-test",
+                          "observed-operation"
+                        ]
+                      },
+                      "execution": {
+                        "properties": {
+                          "result": {
+                            "const": "pass"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "execution"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "confirmed-defect"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "contains": {
+                    "anyOf": [
+                      {
+                        "properties": {
+                          "product": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "const": "source-inspection"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      },
+                      {
+                        "properties": {
+                          "product": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "executed-test",
+                              "archived-test",
+                              "observed-operation"
+                            ]
+                          },
+                          "execution": {
+                            "properties": {
+                              "result": {
+                                "const": "fail"
+                              }
+                            }
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "execution"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "verified-fix"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "contains": {
+                    "properties": {
+                      "product": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "executed-test",
+                          "archived-test",
+                          "observed-operation"
+                        ]
+                      },
+                      "execution": {
+                        "properties": {
+                          "result": {
+                            "const": "pass"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "execution"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "verified-fix"
+                }
+              },
+              "required": [
+                "status"
+              ]
+            },
+            "then": {
+              "properties": {
+                "evidence": {
+                  "contains": {
+                    "properties": {
+                      "product": {
+                        "type": "string"
+                      },
+                      "revision": {
+                        "type": "string"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "executed-test",
+                          "archived-test",
+                          "observed-operation"
+                        ]
+                      },
+                      "execution": {
+                        "properties": {
+                          "result": {
+                            "const": "fail"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "execution"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "coverage_limits": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "target",
+    "checks",
+    "coverage_limits"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "properties": {
+                  "product": {
+                    "type": "null"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "revision": {
+                    "type": "null"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "evidence-gap",
+                    "proposed-improvement"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

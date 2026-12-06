@@ -1,6 +1,7 @@
 """Regenerate reference material from the 40 authored module specifications."""
 import argparse
 import json
+from .audit_guide import audit_files
 from .contracts import ROOT, VERSION, DEFAULT_EVENT_VERSION, actions_schema, event_schema, field_schema, load_json, modules, openapi_path
 
 def as_json(value):
@@ -30,11 +31,13 @@ def skill_files(name, m):
     sample = ", ".join(a[0].replace("_"," ") for a in actions[:3])
     description = f"Design, implement or audit {m['title'].lower()} in hospital software. Use for {m['entity']} records, {landing.lower()}, or tasks such as {sample}."
     profile = m.get("product_profile")
+    if name == "clinical-workflow-testing":
+        description += " Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, diagnose defects, design corrections and verify repairs."
     if profile:
         description += f" Use for {profile['name']} workflows covering {profile['topics']}."
     cmd = actions_schema(m)
     evt = event_schema(name,m)
-    files = {}
+    files = audit_files()
     files["references/command.schema.json"] = as_json(cmd)
     files["references/event.schema.json"] = as_json(evt)
     files["references/workflow.json"] = as_json({
@@ -103,9 +106,12 @@ def skill_files(name, m):
     body+="2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.\n"
     body+="3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.\n"
     body+="4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.\n"
+    body+="\n## Audit and improve a workflow\n\nUse the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.\n"
+    if name == "clinical-workflow-testing":
+        body+="\nFor a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.\n"
     if profile:
         body+=f"\n## {profile['name']}\n\nUse the [product workflow profile](references/{profile['file']}) for {profile['topics']}. "
-        body+="Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Trace its source IDs to distinguish implementation, upstream tests, design and owner requirements. Replay the scenarios with synthetic records on the target build and capture both ends of each handoff.\n\n"
+        body+="Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.\n\n"
         product = load_json(ROOT / "skills" / name / "references" / profile["file"])
         if product["name"] != profile["name"]:
             raise ValueError(f"{name}: product profile name mismatch")

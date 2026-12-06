@@ -22,9 +22,13 @@ Inspect the existing Encounter model, its users and downstream systems. Map the 
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
 
+## Audit and improve a workflow
+
+Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
 ## MEDICABRIA / Mobile Clinic
 
-Use the [product workflow profile](references/medicabria-mobile-clinic.json) for mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Trace its source IDs to distinguish implementation, upstream tests, design and owner requirements. Replay the scenarios with synthetic records on the target build and capture both ends of each handoff.
+Use the [product workflow profile](references/medicabria-mobile-clinic.json) for mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.
 
 - `tenant-onboarding` — Provision and activate a clinic
 - `clinic-visit-worklists` — Route a registered patient through triage and consultation
@@ -52,6 +56,10 @@ Use the [product workflow profile](references/medicabria-mobile-clinic.json) for
 - `insurance-claim-response` — Submit a claim and record a payer response
 - `theatre-to-recovery` — Trace a theatre case from booking to disposition
 - `specialty-records` — Record a maternity form or a blood-bank unit and cross-match slip
+- `birth-episode-accountability` — Audit childbirth, linked newborn identity and independent dispositions
+- `transfusion-unit-fate` — Trace a prescribed blood component through issue, bedside checks and final disposition
+- `purchase-to-usable-stock` — Audit requisition, purchase order, local receipt and usable stock
+- `physical-interfacility-transfer` — Audit the physical transfer from the sending team to the receiving clinician
 
 ## Example work
 

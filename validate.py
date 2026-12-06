@@ -145,7 +145,9 @@ def validate():
     plugin=load_json(ROOT/".claude-plugin/plugin.json")
     marketplace=load_json(ROOT/".claude-plugin/marketplace.json")
     require(plugin["version"]==VERSION and plugin["name"]==marketplace["plugins"][0]["name"],"plugin metadata")
-    require(totals["product_profiles"] == 2, "expected OPES Triage and MEDICABRIA profiles")
+    require({name for name, module in catalog.items() if "product_profile" in module}
+            == {"clinical-triage", "outpatient-encounter", "health-information-exchange"},
+            "expected OPES Triage, MEDICABRIA and OHN profiles")
     return {"release":VERSION,"skills":len(names),**dict(totals),"command_schemas":len(names),"event_schemas":len(names),"api_paths":len(doc["paths"])}
 
 if __name__=="__main__":

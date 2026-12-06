@@ -476,8 +476,9 @@ class PrimitiveTests(unittest.TestCase):
 
 def load_tests(loader, standard_tests, pattern):
     """Include the domain transaction regressions in the default release run."""
-    from quality import test_business
+    from quality import test_business, test_workflow_evidence
     standard_tests.addTests(loader.loadTestsFromModule(test_business))
+    standard_tests.addTests(loader.loadTestsFromModule(test_workflow_evidence))
     return standard_tests
 
 

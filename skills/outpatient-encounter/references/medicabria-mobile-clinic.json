@@ -146,6 +146,75 @@
       "basis": "test",
       "revision": "cb0641ee54771ca025578b1ea855781bb4425f34",
       "description": "Maternity form and blood-bank register tests for scoped creation, versioned correction, recorded cross-match results and unit identity."
+    },
+    "maternityNeonatal": {
+      "basis": "implementation",
+      "description": "Pregnancy, maternity and newborn registers offer labour, delivery, postnatal, newborn notification, discharge and perinatal notification forms. The neonatal form may link a mother's patient identity. Form payloads record entered data.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "maternalRecordTests": {
+      "basis": "test",
+      "description": "Inspected upstream maternal and neonatal register tests exercise scoped reads, expected-version edits, idempotence and newborn identity. They include an optional maternal link and refusal when infant and mother identity are equal. These tests were inspected separately from the four executed mobile suites.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "bloodUnitControls": {
+      "basis": "implementation",
+      "description": "The gated blood-bank module has scoped unit registration with a tenant-unique unit reference, recorded cross-match and issue vouchers, reaction-investigation and discard forms. A separate compatibility service has its own access and feature gate. The existence of a compatibility result does not establish issue, administration or disposition.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "procureRegister": {
+      "basis": "implementation",
+      "description": "The procurement catalogue and web screen progress a requisition through approval, quotation, ordering and a goods-received status. The form can select a supplier and capture an ordered reference, receipt quantity and date. The web client restricts approval, quote and ordering actions to an administrator. The typed pharmacy stock service has a separate receipt operation.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "procureDevice": {
+      "basis": "implementation",
+      "description": "The operations-record client selects a local store when the runtime, tenant feature or role cannot use the server register. On the reviewed screen the pharmacist uses that local route. Those records stay on the device. In server mode a status change carrying extra details can write the details and then the status in two requests. A server refusal is surfaced in that mode.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "procureTests": {
+      "basis": "test",
+      "description": "Inspected upstream web tests drive a local requisition, check pharmacist and administrator menu actions, and assert the API-mode expected-version approval update using a mocked transport.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "fleetRegister": {
+      "basis": "implementation",
+      "description": "The ambulance fleet register defines dispatch, tracking, arrival on scene, transport and handover states. Internal porter transport has its own separate register. The referral service separately records facility coordination and counter-referral.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "fleetOrderTests": {
+      "basis": "test",
+      "description": "Inspected upstream register test checks ordered progress, refusal of a skipped fleet state, status history and an administrative transition to handover on a synthetic record. It does not establish receiving-clinician acceptance of a particular interfacility patient.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "whoBirthTarget": {
+      "basis": "recommended",
+      "description": "Proposed electronic birth-episode audit using WHO Safe Childbirth Checklist checkpoints for maternal and newborn care. Separate person identity, idempotent linkage, historical corrections and conditional release are engineering controls for the target build. Local clinical governance owns all protocol and discharge decisions.",
+      "revision": null,
+      "url": "https://www.who.int/publications/i/item/9789241549455"
+    },
+    "whoBloodTarget": {
+      "basis": "recommended",
+      "description": "Proposed electronic traceability audit based on the WHO clinical transfusion process: verified patient and sample, compatibility review, controlled issue, bedside administration, monitoring and adverse-event follow-up. Locking, receipt correlation and retry checks are proposed engineering controls.",
+      "revision": null,
+      "url": "https://www.who.int/publications/i/item/WHO-EHT-10.05"
+    },
+    "whoProcureTarget": {
+      "basis": "recommended",
+      "description": "Proposed quality and accountability checks adapted from WHO's model quality assurance system for procurement agencies, including authorized suppliers, a traceable receipt, storage and quality disposition. Stock and invoice matching, atomicity and device reconciliation are target software controls.",
+      "revision": null,
+      "url": "https://www.who.int/publications/m/item/trs-986-annex-3"
+    },
+    "whoTransportTarget": {
+      "basis": "recommended",
+      "description": "Proposed custody and clinical handover audit based on WHO's Interfacility Acute Transfer Checklist. It covers sending and receiving providers, destination agreement, departure, en-route events, arrival, handover and feedback. Shared identifiers and durable acknowledgments are proposed software controls.",
+      "revision": null,
+      "url": "https://cdn.who.int/media/docs/default-source/integrated-health-services-%28ihs%29/csy/prehospital/interfacility-transfer-checklist.pdf"
+    },
+    "procureFaultCheck": {
+      "basis": "test",
+      "description": "In this review an isolated test ran the pinned source's real local register helpers with synthetic browser storage. After persisting an ordered requisition, a simulated storage-write failure left the durable row as ordered while the helper returned a goods-received row. Source blob identity was verified. The scope is the helper under this fault, without a deployed browser or server.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
     }
   },
   "workflows": [
@@ -2985,14 +3054,960 @@
           "outcome": "crossmatch-recorded"
         }
       ]
+    },
+    {
+      "id": "birth-episode-accountability",
+      "title": "Audit childbirth, linked newborn identity and independent dispositions",
+      "initial": "admitted",
+      "outcomes": [
+        "labour-recorded",
+        "episode-closed",
+        "link-under-review",
+        "loss-reviewed"
+      ],
+      "steps": [
+        {
+          "from": [
+            "admitted"
+          ],
+          "action": "capture-labour-record",
+          "to": "labour-recorded",
+          "role": "Authorized maternity clinician",
+          "checks": "Record the labour/delivery form in the correct facility and maternal chart. Preserve the bedside time and the author. A saved generic form alone cannot establish the complete birth episode.",
+          "sources": [
+            "maternityNeonatal",
+            "maternalRecordTests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "labour-recorded"
+          ],
+          "action": "verify-episode-and-attendance",
+          "to": "episode-verified",
+          "role": "Maternity clinician",
+          "checks": "Proposed checkpoint. Bind the right mother, encounter and pregnancy episode. Record attending staff and actual event times. A documentation interruption must leave authorized emergency care available and queue reconciliation.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "episode-verified"
+          ],
+          "action": "record-live-birth",
+          "to": "live-birth-recorded",
+          "role": "Birth attendant",
+          "checks": "Proposed checkpoint. Record the actual birth outcome and stable child identifier for each live birth. Preserve birth order for multiple births and use a unique birth event so replay cannot create a second infant.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "live-birth-recorded"
+          ],
+          "action": "record-newborn-assessment",
+          "to": "newborn-form-saved",
+          "role": "Authorized neonatal clinician",
+          "checks": "The neonatal register can capture an assessment for a scoped infant and link the mother. Verify that the mother and infant are distinct. This step records the assessment form and does not establish that the complete family relationship has been verified.",
+          "sources": [
+            "maternityNeonatal",
+            "maternalRecordTests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "newborn-form-saved"
+          ],
+          "action": "reconcile-all-child-identities",
+          "to": "family-reconciled",
+          "role": "Maternity and newborn teams",
+          "checks": "Proposed checkpoint. Match each recorded live birth to its own newborn identity and intended delivery episode. Retain any provisional identifier and refuse cross-mother or duplicate attachment. Resolve twins independently.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "newborn-form-saved"
+          ],
+          "action": "hold-unresolved-link",
+          "to": "link-under-review",
+          "role": "Receiving neonatal clinician",
+          "checks": "Proposed exception. Keep the infant's care and chart accessible during a disputed linkage. Route an unresolved relationship to an accountable reviewer, and hold automated family disclosure and episode closure.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "link-under-review"
+          ],
+          "action": "amend-verified-link",
+          "to": "family-reconciled",
+          "role": "Authorized identity reviewer",
+          "checks": "Proposed recovery. Reconcile using independent birth evidence, preserve both identifiers, versions and amendment reason. Re-run downstream identity checks before releasing any linked data.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "episode-verified"
+          ],
+          "action": "record-loss-path",
+          "to": "loss-disposition-due",
+          "role": "Responsible maternity clinician",
+          "checks": "Proposed exception. Record the facility-confirmed outcome and applicable notification process. Avoid creating a live-birth attestation from a perinatal-loss record. Preserve sensitive access, family support and review ownership.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "loss-disposition-due"
+          ],
+          "action": "reconcile-loss-notification",
+          "to": "loss-reviewed",
+          "role": "Maternity lead",
+          "checks": "Proposed checkpoint. Trace the documented outcome, accountable review, maternal care handover and required locally governed notification or exception. Keep the original record when information is corrected.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "family-reconciled"
+          ],
+          "action": "verify-maternal-and-infant-dispositions",
+          "to": "episode-closed",
+          "role": "Responsible maternity and neonatal teams",
+          "checks": "Proposed closure. Record each person’s actual disposition and follow-up owner independently. If the mother is discharged while a newborn remains admitted or transfers to another unit, keep that infant's episode and worklist open.",
+          "sources": [
+            "whoBirthTarget"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Recorded maternity form awaiting episode verification",
+          "actions": [
+            "capture-labour-record"
+          ],
+          "outcome": "labour-recorded"
+        },
+        {
+          "title": "Live birth with linked newborn and separate discharges",
+          "actions": [
+            "capture-labour-record",
+            "verify-episode-and-attendance",
+            "record-live-birth",
+            "record-newborn-assessment",
+            "reconcile-all-child-identities",
+            "verify-maternal-and-infant-dispositions"
+          ],
+          "outcome": "episode-closed"
+        },
+        {
+          "title": "Conflicting newborn linkage awaits review",
+          "actions": [
+            "capture-labour-record",
+            "verify-episode-and-attendance",
+            "record-live-birth",
+            "record-newborn-assessment",
+            "hold-unresolved-link"
+          ],
+          "outcome": "link-under-review"
+        },
+        {
+          "title": "Corrected twin linkage allows separate dispositions",
+          "actions": [
+            "capture-labour-record",
+            "verify-episode-and-attendance",
+            "record-live-birth",
+            "record-newborn-assessment",
+            "hold-unresolved-link",
+            "amend-verified-link",
+            "verify-maternal-and-infant-dispositions"
+          ],
+          "outcome": "episode-closed"
+        },
+        {
+          "title": "Locally verified loss receives its own disposition",
+          "actions": [
+            "capture-labour-record",
+            "verify-episode-and-attendance",
+            "record-loss-path",
+            "reconcile-loss-notification"
+          ],
+          "outcome": "loss-reviewed"
+        }
+      ]
+    },
+    {
+      "id": "transfusion-unit-fate",
+      "title": "Trace a prescribed blood component through issue, bedside checks and final disposition",
+      "initial": "requested",
+      "outcomes": [
+        "unit-held",
+        "crossmatch-recorded",
+        "returned",
+        "fate-verified",
+        "investigation-open",
+        "reaction-reviewed"
+      ],
+      "steps": [
+        {
+          "from": [
+            "requested"
+          ],
+          "action": "verify-request-and-sample",
+          "to": "sample-verified",
+          "role": "Ordering clinician and specimen collector",
+          "checks": "Proposed checkpoint. Confirm a scoped order, patient identity and labelled specimen under the facility's approved positive-identification procedure. Register a discrepancy for resolution; no compatibility inference is available from a matching name.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "sample-verified"
+          ],
+          "action": "record-unit-and-result",
+          "to": "crossmatch-recorded",
+          "role": "Authorized transfusion laboratory staff",
+          "checks": "Record the identified unit and the independently determined patient cross-match in the applicable registers. Preserve original results and identifiers. Treat this as recording of evidence.",
+          "sources": [
+            "bloodUnitControls"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "crossmatch-recorded"
+          ],
+          "action": "hold-discrepant-unit",
+          "to": "unit-held",
+          "role": "Transfusion laboratory staff",
+          "checks": "Proposed exception. A discrepant patient, unit, specimen, release decision or unresolved special requirement holds the unit. Record the discrepancy and a named reviewer. Emergency release requires its separately authorized local pathway.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "crossmatch-recorded"
+          ],
+          "action": "authorize-and-issue-unit",
+          "to": "issued",
+          "role": "Authorized transfusion laboratory professional",
+          "checks": "Proposed checkpoint. Bind approval to current recipient, unique component, order, eligibility and issue time. Record lab-to-ward custody. A repeated request or concurrent issue must preserve one active allocation of that unit.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "issued"
+          ],
+          "action": "check-at-bedside",
+          "to": "bedside-verified",
+          "role": "Authorized bedside clinician",
+          "checks": "Proposed checkpoint. Confirm the patient and unit at the bedside against the order, local identifiers and release record. A completed lab voucher alone cannot confirm patient attendance or administration.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "issued"
+          ],
+          "action": "return-or-quarantine",
+          "to": "returned",
+          "role": "Ward and blood bank staff",
+          "checks": "Proposed exception. Record the non-administration reason, hand-back time, physical unit and receiver. The blood bank decides restock, quarantine or disposal under approved conditions.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "issued"
+          ],
+          "action": "hold-bedside-mismatch",
+          "to": "unit-held",
+          "role": "Authorized bedside clinician",
+          "checks": "Proposed exception. Route a failed bedside match back to the blood bank, retain custody and the reason. Leave the administration event absent.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "bedside-verified"
+          ],
+          "action": "record-actual-start",
+          "to": "under-observation",
+          "role": "Administering clinician",
+          "checks": "Proposed checkpoint. Record the actual start, component, recipient, actor and monitoring record. Replaying the same bedside event must preserve one administration.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "under-observation"
+          ],
+          "action": "record-completion",
+          "to": "fate-verified",
+          "role": "Administering clinician and blood bank",
+          "checks": "Proposed checkpoint. Reconcile actual completion and documented disposition to the issued unit. Verify that a query can follow the unit to the recipient and the recipient back to the unit.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "under-observation"
+          ],
+          "action": "record-suspected-reaction",
+          "to": "investigation-open",
+          "role": "Treating clinician and transfusion service",
+          "checks": "Proposed exception. Follow the local clinical response pathway immediately. Record onset, observations, responsible staff, unit and notification receipt. Keep reaction investigation open independently of clinical episode closure.",
+          "sources": [
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "investigation-open"
+          ],
+          "action": "reconcile-investigation",
+          "to": "reaction-reviewed",
+          "role": "Transfusion service reviewer",
+          "checks": "Proposed checkpoint. Link the investigation form, accountable review and required haemovigilance notification to the unit and event. Preserve corrections and any remaining follow-up.",
+          "sources": [
+            "bloodUnitControls",
+            "whoBloodTarget"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Unresolved discrepancy holds the unit",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result",
+            "hold-discrepant-unit"
+          ],
+          "outcome": "unit-held"
+        },
+        {
+          "title": "Cross-match recorded before issue",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result"
+          ],
+          "outcome": "crossmatch-recorded"
+        },
+        {
+          "title": "Bedside mismatch leaves no administration",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result",
+            "authorize-and-issue-unit",
+            "hold-bedside-mismatch"
+          ],
+          "outcome": "unit-held"
+        },
+        {
+          "title": "Issued unit returned unused",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result",
+            "authorize-and-issue-unit",
+            "return-or-quarantine"
+          ],
+          "outcome": "returned"
+        },
+        {
+          "title": "Component administration traced to completion",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result",
+            "authorize-and-issue-unit",
+            "check-at-bedside",
+            "record-actual-start",
+            "record-completion"
+          ],
+          "outcome": "fate-verified"
+        },
+        {
+          "title": "Suspected reaction assigned for investigation",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result",
+            "authorize-and-issue-unit",
+            "check-at-bedside",
+            "record-actual-start",
+            "record-suspected-reaction"
+          ],
+          "outcome": "investigation-open"
+        },
+        {
+          "title": "Reaction disposition reviewed",
+          "actions": [
+            "verify-request-and-sample",
+            "record-unit-and-result",
+            "authorize-and-issue-unit",
+            "check-at-bedside",
+            "record-actual-start",
+            "record-suspected-reaction",
+            "reconcile-investigation"
+          ],
+          "outcome": "reaction-reviewed"
+        }
+      ]
+    },
+    {
+      "id": "purchase-to-usable-stock",
+      "title": "Audit requisition, purchase order, local receipt and usable stock",
+      "initial": "need-identified",
+      "outcomes": [
+        "local-only",
+        "register-received",
+        "matched",
+        "quality-hold",
+        "receipt-unverified"
+      ],
+      "steps": [
+        {
+          "from": [
+            "need-identified"
+          ],
+          "action": "raise-requisition",
+          "to": "requested",
+          "role": "Authorized requester",
+          "checks": "Record the item and requested quantity. Inspect active tenant, facility, role and persistence mode. A recommendation based on low stock does not place a purchase order.",
+          "sources": [
+            "procureRegister",
+            "procureTests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "requested"
+          ],
+          "action": "approve-request",
+          "to": "approved",
+          "role": "Authorized procurement administrator",
+          "checks": "The web screen restricts approval to an administrator. In server mode the current version is supplied. Verify the effective server grant independently of the button.",
+          "sources": [
+            "procureRegister",
+            "procureTests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "approved"
+          ],
+          "action": "record-quotation",
+          "to": "quoted",
+          "role": "Authorized procurement administrator",
+          "checks": "Record the quotation in the requisition flow. Check the governing supplier-qualification and approval evidence separately on the target deployment.",
+          "sources": [
+            "procureRegister"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "quoted"
+          ],
+          "action": "record-order",
+          "to": "ordered",
+          "role": "Authorized procurement administrator",
+          "checks": "The ordering form records a purchase-order reference and supplier. Trace the facility, item and ordered quantity before interpreting a posted receipt.",
+          "sources": [
+            "procureRegister"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "save-device-receipt",
+          "to": "local-only",
+          "role": "Pharmacist using the local-mode screen",
+          "checks": "On this screen the pharmacist operates on this device's own ordered requisitions in local mode. If storage succeeds, the received quantity and date stay in that facility-specific store. These rows never upload. An ordered row that exists only on an administrator's server register is a separate record.",
+          "sources": [
+            "procureDevice",
+            "procureRegister"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "save-server-receipt",
+          "to": "register-received",
+          "role": "Authorized administrator using the server register",
+          "checks": "In server mode capture receipt details and advance the requisition. Details and status can use separate versioned requests. Inspect both persisted outcomes before treating the register transition as accepted.",
+          "sources": [
+            "procureRegister",
+            "procureDevice"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "local-only"
+          ],
+          "action": "reconcile-device-receipt",
+          "to": "register-received",
+          "role": "Authorized central receiving officer",
+          "checks": "Proposed recovery. Match source reference, facility, order, supplier delivery and quantities against central receipts. Post or link exactly once under authorized central control, retain the original local evidence and surface any disagreement.",
+          "sources": [
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "register-received"
+          ],
+          "action": "inspect-and-match-delivery",
+          "to": "inspection-complete",
+          "role": "Receiving and quality staff",
+          "checks": "Proposed checkpoint. Compare received lines with the approved order and delivery evidence. Record actual quantities, units, lot, expiry, required conditions and the inspector's decision for each line.",
+          "sources": [
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "inspection-complete"
+          ],
+          "action": "hold-discrepancy",
+          "to": "quality-hold",
+          "role": "Receiving or quality officer",
+          "checks": "Proposed exception. Segregate discrepant or damaged lines, record quantities and reasons, and retain partial/backordered balances. Keep held quantities unavailable for dispensing.",
+          "sources": [
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "quality-hold"
+          ],
+          "action": "resolve-and-reinspect",
+          "to": "inspection-complete",
+          "role": "Authorized quality reviewer",
+          "checks": "Proposed recovery. Record replacement, approved adjustment or other disposition, with independently verified supporting evidence. Reinspect affected lines before releasing them.",
+          "sources": [
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "inspection-complete"
+          ],
+          "action": "post-accepted-lot",
+          "to": "stock-posted",
+          "role": "Authorized storekeeper",
+          "checks": "Proposed integration. Commit only accepted quantities to identified lots and facility stock. Correlate each physical receipt line with exactly one stock movement. The product's separate stock-receipt operation provides a verification point.",
+          "sources": [
+            "stock",
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "stock-posted"
+          ],
+          "action": "reconcile-invoice",
+          "to": "matched",
+          "role": "Accounts payable and independent approver",
+          "checks": "Proposed completion. Match approved order, accepted receipt and invoice at line level. Retain discrepancy ownership and partial balances; a stock entry is not a payment.",
+          "sources": [
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "detect-local-persistence-failure",
+          "to": "receipt-unverified",
+          "role": "Application auditor",
+          "checks": "In a synthetic local register, force the storage write to refuse the receipt. Compare the helper's reported goods-received status with the row after reopening the register. The pinned helper returned success while the saved requisition remained ordered.",
+          "sources": [
+            "procureFaultCheck"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "receipt-unverified"
+          ],
+          "action": "recover-failed-local-save",
+          "to": "local-only",
+          "role": "Authorized receiving officer",
+          "checks": "Proposed correction. Surface an explicit save failure and retain the pending entry. After storage is available, verify the current order, replay once with its receipt identity and confirm a durable local read-back. A local-only receipt still requires central reconciliation.",
+          "sources": [
+            "whoProcureTarget"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Pharmacist saves only a device-local receipt",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "save-device-receipt"
+          ],
+          "outcome": "local-only"
+        },
+        {
+          "title": "Administrator records central receipt",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "save-server-receipt"
+          ],
+          "outcome": "register-received"
+        },
+        {
+          "title": "Separate accepted receipt, stock and invoice reconciliation",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "save-server-receipt",
+            "inspect-and-match-delivery",
+            "post-accepted-lot",
+            "reconcile-invoice"
+          ],
+          "outcome": "matched"
+        },
+        {
+          "title": "Damaged goods stay off available stock",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "save-server-receipt",
+            "inspect-and-match-delivery",
+            "hold-discrepancy"
+          ],
+          "outcome": "quality-hold"
+        },
+        {
+          "title": "Device receipt reconciled once then discrepancy resolved",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "save-device-receipt",
+            "reconcile-device-receipt",
+            "inspect-and-match-delivery",
+            "hold-discrepancy",
+            "resolve-and-reinspect",
+            "post-accepted-lot",
+            "reconcile-invoice"
+          ],
+          "outcome": "matched"
+        },
+        {
+          "title": "Storage failure makes reported receipt unverifiable",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "detect-local-persistence-failure"
+          ],
+          "outcome": "receipt-unverified"
+        },
+        {
+          "title": "Failed save becomes a verified local receipt after recovery",
+          "actions": [
+            "raise-requisition",
+            "approve-request",
+            "record-quotation",
+            "record-order",
+            "detect-local-persistence-failure",
+            "recover-failed-local-save"
+          ],
+          "outcome": "local-only"
+        }
+      ]
+    },
+    {
+      "id": "physical-interfacility-transfer",
+      "title": "Audit the physical transfer from the sending team to the receiving clinician",
+      "initial": "transfer-needed",
+      "outcomes": [
+        "referral-sent",
+        "awaiting-destination",
+        "transfer-reconciled",
+        "handover-pending"
+      ],
+      "steps": [
+        {
+          "from": [
+            "transfer-needed"
+          ],
+          "action": "coordinate-referral",
+          "to": "referral-sent",
+          "role": "Referring facility clinician",
+          "checks": "The referral service can record the request and facility coordination. This is an electronic referral; transport and acceptance need their own evidence.",
+          "sources": [
+            "referrals"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "referral-sent"
+          ],
+          "action": "confirm-receiving-team",
+          "to": "receiver-agreed",
+          "role": "Sending and receiving clinicians",
+          "checks": "Proposed checkpoint. Identify the intended patient, reason, accepting clinician, destination, unit, contact and agreement. Record locally governed escalation if the usual destination is unavailable.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "referral-sent"
+          ],
+          "action": "record-destination-unavailable",
+          "to": "awaiting-destination",
+          "role": "Transfer coordinator",
+          "checks": "Proposed exception. Record the reason, keep the sending team accountable and locate an alternative. An attempted call is not acceptance.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "awaiting-destination"
+          ],
+          "action": "confirm-alternative",
+          "to": "receiver-agreed",
+          "role": "Transfer coordinator and accepting clinician",
+          "checks": "Proposed recovery. Verify the new destination and actual agreement, update dispatch and preserve the previous attempt.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "receiver-agreed"
+          ],
+          "action": "record-fleet-dispatch",
+          "to": "crew-dispatched",
+          "role": "Authorized fleet dispatcher",
+          "checks": "The fleet register orders call receipt, dispatch, tracking and on-scene milestones. Correlate the fleet case to the referral when testing the actual build. Internal porter transport uses a different register.",
+          "sources": [
+            "fleetRegister",
+            "fleetOrderTests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "crew-dispatched"
+          ],
+          "action": "handover-to-crew",
+          "to": "transport-ready",
+          "role": "Sending clinician and transport team",
+          "checks": "Proposed checkpoint. Identify the responsible crew, appropriate transport, accompanying documentation, equipment checks and departure readiness under the local protocol. Capture custody acknowledgment and a contact plan.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "transport-ready"
+          ],
+          "action": "record-actual-departure",
+          "to": "in-transit",
+          "role": "Transport clinician and dispatcher",
+          "checks": "Proposed checkpoint. Record actual departure, patient, crew, destination and journey ID. Record significant en-route events, delays and destination updates with original times.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "in-transit"
+          ],
+          "action": "record-arrival",
+          "to": "arrived",
+          "role": "Transport team",
+          "checks": "Proposed checkpoint. Record arrival time at the actual receiving facility. Keep the transport team accountable for handover until the receiver accepts.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "arrived"
+          ],
+          "action": "record-missing-receipt",
+          "to": "handover-pending",
+          "role": "Transport team and duty coordinator",
+          "checks": "Proposed exception. A fleet status entered as handed over, a GPS arrival, or an electronic referral receipt cannot substitute for confirmed clinical acceptance. Escalate when the receiving team is unavailable.",
+          "sources": [
+            "whoTransportTarget",
+            "fleetOrderTests"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "arrived",
+            "handover-pending"
+          ],
+          "action": "accept-patient",
+          "to": "custody-accepted",
+          "role": "Identified receiving clinician",
+          "checks": "Proposed checkpoint. Record the actual receiver, time, intended patient and clinical handover against the same journey. For downtime use an approved witnessed record and reconcile it once connectivity returns.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "from": [
+            "custody-accepted"
+          ],
+          "action": "notify-sender",
+          "to": "transfer-reconciled",
+          "role": "Transfer coordinator",
+          "checks": "Proposed closure. Notify the sending team and dispatch of completed transport and verified handover. Track subsequent treatment or counter-referral under its own workflow.",
+          "sources": [
+            "whoTransportTarget"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Electronic referral before transport",
+          "actions": [
+            "coordinate-referral"
+          ],
+          "outcome": "referral-sent"
+        },
+        {
+          "title": "No receiving facility yet",
+          "actions": [
+            "coordinate-referral",
+            "record-destination-unavailable"
+          ],
+          "outcome": "awaiting-destination"
+        },
+        {
+          "title": "Confirmed transfer with receipt",
+          "actions": [
+            "coordinate-referral",
+            "confirm-receiving-team",
+            "record-fleet-dispatch",
+            "handover-to-crew",
+            "record-actual-departure",
+            "record-arrival",
+            "accept-patient",
+            "notify-sender"
+          ],
+          "outcome": "transfer-reconciled"
+        },
+        {
+          "title": "Arrival waits for physical handover",
+          "actions": [
+            "coordinate-referral",
+            "confirm-receiving-team",
+            "record-fleet-dispatch",
+            "handover-to-crew",
+            "record-actual-departure",
+            "record-arrival",
+            "record-missing-receipt"
+          ],
+          "outcome": "handover-pending"
+        },
+        {
+          "title": "Alternative destination and delayed receipt reconciled",
+          "actions": [
+            "coordinate-referral",
+            "record-destination-unavailable",
+            "confirm-alternative",
+            "record-fleet-dispatch",
+            "handover-to-crew",
+            "record-actual-departure",
+            "record-arrival",
+            "record-missing-receipt",
+            "accept-patient",
+            "notify-sender"
+          ],
+          "outcome": "transfer-reconciled"
+        }
+      ]
     }
   ],
   "limitations": [
-    "The pinned revision was reviewed through implementation and test-source inspection. Four upstream mobile suites were also executed. All 53 tests passed across clinical routing (27), offline clinical integrity (10), the per-user queue (6), and device handoff (10). The remaining cited test cases are source-inspection evidence. The scenario checker exercises this profile's transitions independently of the application.",
+    "The pinned revision was reviewed through implementation and test-source inspection. Four upstream mobile suites were also executed. All 53 tests passed across clinical routing (27), offline clinical integrity (10), the per-user queue (6), and device handoff (10). A separate isolated test reproduced a refused device-storage write in the actual procurement client helper. Other cited test cases were inspected as source unless an execution record is explicitly identified. The scenario checker exercises this profile's transitions independently of the application.",
     "Feature flags, tenant entitlements, facility access, approved clinical rules and tariffs determine the available actions. Clinical screening instruments and provisional service roles require local review. Inspect actual server authorization before assigning staff permissions.",
     "Coverage spans the practitioner and patient apps plus selected web and server services. Patient result reads, clinician critical-result acknowledgment, medicine supply, administration, claim adjudication and cash settlement each require different evidence. The reviewed claim simulations use a test payer connector. A successful live payer or mobile-money transaction needs separate verification.",
     "Offline write support applies only to eligible actions. Confirm local queue ownership, persistence and server reconciliation for each additional offline action. An outreach report can use local or server-backed inputs. A printable activity total by itself does not verify a mobile-clinic field deployment.",
-    "Specialty coverage in this profile extends to recorded maternity forms, blood-unit registration, recorded cross-match and theatre flow. The wider skill library also models maternity, transfusion, inventory and admission/discharge/transfer. A complete Mobile Clinic birth, transfusion, procurement or interfacility physical transport journey remains separately unverified.",
+    "Four audit journeys cover childbirth, transfusion, procurement and physical interfacility transport. Source-labelled steps describe the reviewed registers, services and client persistence modes. Steps marked recommended define a proposed target, including evidence linking systems and accountable receivers. No end-to-end application run across those four journeys was verified. An executed profile scenario validates the stated graph only.",
     "The repository also contains home health and palliative care, specialty and public health registers, clinical research, medical finance, logistics and integration services beyond the traced workflows. Reachability via a menu or presence of a backend class alone does not establish an end-to-end workflow. Live deployments, device hardware, teleconsultation connectivity and clinical sign-off are outside these checks."
   ]
 }

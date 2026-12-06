@@ -1,5 +1,5 @@
 {
-  "release": "3.0.0",
+  "release": "3.1.0",
   "skills": 40,
   "states": 365,
   "actions": 425,
@@ -9,10 +9,10 @@
   "scenarios": 153,
   "handoffs": 97,
   "source_mappings": 65,
-  "product_profiles": 2,
-  "product_workflows": 29,
-  "product_transitions": 183,
-  "product_scenarios": 126,
+  "product_profiles": 3,
+  "product_workflows": 48,
+  "product_transitions": 320,
+  "product_scenarios": 201,
   "command_schemas": 40,
   "event_schemas": 40,
   "api_paths": 40

@@ -1,0 +1,2062 @@
+{
+  "name": "OHN (OPES Health Network)",
+  "scope": "Audit cross-facility health information exchange and its boundary with a facility EMR. Select an operational workflow and a synthetic case. Compare actual source, state, owner, authority and receiver evidence. Where a step is proposed, apply the target to the software only after confirming the real contract, local policy and capability.",
+  "sources": {
+    "identity": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "Patient index merger and reversal services. Merge uses contested identity, consent and independent approval checks. Reversal records a reconstruction and waits for downstream reconciliation."
+    },
+    "consent": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The consent service evaluates patient, recipient, purpose, resource category, time and decision epoch. It handles full, scheduled and partial revocation."
+    },
+    "access": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The patient-controlled access and chart services implement masked lookup, purpose and duration selection, patient or representative decision, bounded access contexts, revocation and patient-visible history."
+    },
+    "emergency": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "Emergency access issues a limited grant under approved policy and active practitioner standing, records disclosures, expires the grant, and records independent retrospective review."
+    },
+    "locator": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The record locator indexes source pointers, checks accreditation and consent at discovery, marks stale pointers, and suppresses expired entries."
+    },
+    "referral": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The interfacility referral service keeps source and destination roles, scoped patient status, receipt, acceptance, decline, completion, cancellation and configured overdue escalation. Its receipt handler records a local receipt. Its decision-event branch handles acceptance, decline and completion."
+    },
+    "outreach": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The separate outreach partnership service records a destination's receipt, seen status and outcome. It also sweeps overdue referrals into lost-to-follow-up. Its scope is an active outreach partnership."
+    },
+    "transfer": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The care transfer service confirms the destination, sends a handover summary and independently acknowledges receipt. The inspected delivery branch invokes the delivery adapter before its locked version and sending-side checks."
+    },
+    "documents": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The document registry verifies and versions content, handles quarantine and revocation, and issues requester-bound expiring retrieval references. The inspected byte-delivery operation checks the reference and document state."
+    },
+    "diagnostics": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "Diagnostic publication, amendment and critical-result services preserve the original report, control review and release, and distinguish critical notification, read-back, overdue escalation and closure."
+    },
+    "events": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The network delivery service handles subscription attempts, leases, receiver acknowledgment, dead letters, replay scope and replay reconciliation."
+    },
+    "resources": {
+      "basis": "implementation",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "The versioned resource service and its test coverage address source ownership, validation, immutable resource history, quarantine, correction, appeal and atomic transactions."
+    },
+    "api-tests": {
+      "basis": "test",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc",
+      "description": "Archived API reports on this revision include identity (7), diagnostics (4), documents (11), consent (8), emergency access (14), event delivery (12), referrals (13), clinical chart access (17), patient-controlled access (7), record location (41), and versioned resources (17). These 151 passing checks do not exercise every proposed safeguard."
+    },
+    "care-objective": {
+      "basis": "owner-requirement",
+      "revision": null,
+      "description": "OPES requires the patient and authorized care teams to distinguish referral receipt, actual attendance, treatment or non-treatment, and follow-up. The sender needs actionable feedback."
+    },
+    "task-design": {
+      "basis": "design",
+      "revision": null,
+      "description": "Proposed OPES workflow design. FHIR R4 Task supports a task owner, lifecycle status, business status, reason and outputs. Select supported codes and partner contracts locally; this source does not mandate an OPES outcome taxonomy.",
+      "url": "https://hl7.org/fhir/R4/task.html"
+    },
+    "consent-design": {
+      "basis": "design",
+      "revision": null,
+      "description": "Proposed OPES delivery-time controls use the current effective consent and care authority. FHIR R4 Consent models a policy directive, parties, time and provisions. A server must implement its enforcement.",
+      "url": "https://hl7.org/fhir/R4/consent.html"
+    },
+    "document-design": {
+      "basis": "design",
+      "revision": null,
+      "description": "IHE MHD Retrieve Document describes the document consumer and responder exchange. OPES adds local authorization and evidence tests at release of bytes; claim IHE conformance only for an independently tested profile.",
+      "url": "https://profiles.ihe.net/ITI/MHD/ITI-68.html"
+    },
+    "result-design": {
+      "basis": "design",
+      "revision": null,
+      "description": "FHIR R4 DiagnosticReport describes release and amendment status. OPES proposes tracking each required recipient against the exact published version and the responsible clinician's disposition.",
+      "url": "https://hl7.org/fhir/R4/diagnosticreport.html"
+    },
+    "provenance-design": {
+      "basis": "design",
+      "revision": null,
+      "description": "FHIR R4 Provenance relates targets to activities, actors and source entities. The audit uses this linkage to distinguish a replacement, original record and downstream reconciliation.",
+      "url": "https://hl7.org/fhir/R4/provenance.html"
+    }
+  },
+  "workflows": [
+    {
+      "id": "patient-index-reconciliation",
+      "title": "Resolve duplicate patient identities and verify reversal",
+      "initial": "suspected",
+      "outcomes": [
+        "held",
+        "linked",
+        "awaiting-receipts",
+        "verified"
+      ],
+      "steps": [
+        {
+          "action": "preview-impact",
+          "from": [
+            "suspected"
+          ],
+          "to": "assessed",
+          "role": "Identity steward",
+          "checks": "Compare the proposed survivor and retiring records, issuer mappings, active links, protected provenance and consent conflict. Keep work tied to the jurisdiction.",
+          "sources": [
+            "identity"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "hold-disputed-identity",
+          "from": [
+            "assessed"
+          ],
+          "to": "held",
+          "role": "Identity governance team",
+          "checks": "Hold on an unresolved ownership dispute, consent conflict or blocked identity. The original records remain separately addressable.",
+          "sources": [
+            "identity",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "approve-and-merge",
+          "from": [
+            "assessed"
+          ],
+          "to": "linked",
+          "role": "Independent identity reviewers and authorized operator",
+          "checks": "Require independent evidence review, distinct authorized approvals and a final in-transaction blocker check. Emit the merge for downstream systems and retain the original mapping history.",
+          "sources": [
+            "identity",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "reconstruct-wrong-link",
+          "from": [
+            "linked"
+          ],
+          "to": "reconstructed",
+          "role": "Identity steward",
+          "checks": "Open a reversal case, reconstruct assignments and review evidence. Preserve original identities, authorship and the audit chain.",
+          "sources": [
+            "identity"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "approve-restoration",
+          "from": [
+            "reconstructed"
+          ],
+          "to": "awaiting-receipts",
+          "role": "Independent reversal reviewer",
+          "checks": "Separate opening/reconstruction from approval. Restore mapped identities under version checks and emit a correction to each configured recipient.",
+          "sources": [
+            "identity"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "confirm-all-reconciled",
+          "from": [
+            "awaiting-receipts"
+          ],
+          "to": "verified",
+          "role": "Identity reconciliation officer",
+          "checks": "Require all expected downstream receipts. An outstanding or refused correction keeps the case open.",
+          "sources": [
+            "identity"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Disputed pair stays separate",
+          "actions": [
+            "preview-impact",
+            "hold-disputed-identity"
+          ],
+          "outcome": "held"
+        },
+        {
+          "title": "Approved merge awaits downstream handling",
+          "actions": [
+            "preview-impact",
+            "approve-and-merge"
+          ],
+          "outcome": "linked"
+        },
+        {
+          "title": "Reversal still has outstanding acknowledgments",
+          "actions": [
+            "preview-impact",
+            "approve-and-merge",
+            "reconstruct-wrong-link",
+            "approve-restoration"
+          ],
+          "outcome": "awaiting-receipts"
+        },
+        {
+          "title": "All consumers reconcile reversal",
+          "actions": [
+            "preview-impact",
+            "approve-and-merge",
+            "reconstruct-wrong-link",
+            "approve-restoration",
+            "confirm-all-reconciled"
+          ],
+          "outcome": "verified"
+        }
+      ]
+    },
+    {
+      "id": "consent-and-revocation",
+      "title": "Determine and withdraw cross-facility permission",
+      "initial": "undecided",
+      "outcomes": [
+        "permitted",
+        "denied"
+      ],
+      "steps": [
+        {
+          "action": "record-scoped-directive",
+          "from": [
+            "undecided"
+          ],
+          "to": "directive",
+          "role": "Patient or authorized representative and consent service",
+          "checks": "Verify the authority to act, identity, recipient organization, resource categories, purpose, term and active policy. Preserve the ledger.",
+          "sources": [
+            "consent"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "evaluate-permission",
+          "from": [
+            "directive"
+          ],
+          "to": "permitted",
+          "role": "Policy decision service",
+          "checks": "Evaluate current directives for the subject, recipient, resource and purpose. Recompute stale cached decisions and bound the lifetime of a permit.",
+          "sources": [
+            "consent",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "deny-no-effective-scope",
+          "from": [
+            "directive"
+          ],
+          "to": "denied",
+          "role": "Policy decision service",
+          "checks": "Refuse when patient, recipient, categories, purpose or effective period fails. Record the decision without disclosing clinical content.",
+          "sources": [
+            "consent"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "remove-selected-categories",
+          "from": [
+            "permitted"
+          ],
+          "to": "restricted",
+          "role": "Patient or authorized representative",
+          "checks": "Commit an immediate partial revocation for categories covered by the directive. Recompute for the next action with the new decision epoch.",
+          "sources": [
+            "consent",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "deny-removed-category",
+          "from": [
+            "restricted"
+          ],
+          "to": "denied",
+          "role": "Policy decision service",
+          "checks": "Deny the removed category. An unrelated remaining category still requires its own fresh decision.",
+          "sources": [
+            "consent",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "expire-or-revoke",
+          "from": [
+            "permitted"
+          ],
+          "to": "denied",
+          "role": "Consent service",
+          "checks": "Apply immediate, scheduled or time-based loss of authority at the effective instant; an overdue sweep cannot extend access.",
+          "sources": [
+            "consent",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "An effective scoped grant",
+          "actions": [
+            "record-scoped-directive",
+            "evaluate-permission"
+          ],
+          "outcome": "permitted"
+        },
+        {
+          "title": "Out-of-scope request",
+          "actions": [
+            "record-scoped-directive",
+            "deny-no-effective-scope"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Remove one category",
+          "actions": [
+            "record-scoped-directive",
+            "evaluate-permission",
+            "remove-selected-categories",
+            "deny-removed-category"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Permission lapses before a sweep",
+          "actions": [
+            "record-scoped-directive",
+            "evaluate-permission",
+            "expire-or-revoke"
+          ],
+          "outcome": "denied"
+        }
+      ]
+    },
+    {
+      "id": "patient-mediated-record-access",
+      "title": "Request, use and revoke temporary chart access",
+      "initial": "lookup",
+      "outcomes": [
+        "grant",
+        "closed"
+      ],
+      "steps": [
+        {
+          "action": "identify-and-request",
+          "from": [
+            "lookup"
+          ],
+          "to": "patient-decision",
+          "role": "Requesting clinician",
+          "checks": "Use a scoped, masked lookup. Supply permitted purpose and duration. Record the requester and which chart sections the request would unlock.",
+          "sources": [
+            "access",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "authorize-request",
+          "from": [
+            "patient-decision"
+          ],
+          "to": "grant",
+          "role": "Patient or verified representative",
+          "checks": "Bind the decision to the patient, particular requester, facility, purpose, approved sections and validity period. Retain patient-visible history.",
+          "sources": [
+            "access",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "end-without-grant",
+          "from": [
+            "patient-decision"
+          ],
+          "to": "closed",
+          "role": "Patient, requester or expiry service",
+          "checks": "Record refusal by patient, cancellation by requester or expiry as distinct outcomes. An unanswered notification grants no access.",
+          "sources": [
+            "access",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "open-scoped-chart",
+          "from": [
+            "grant"
+          ],
+          "to": "in-use",
+          "role": "Granted clinician",
+          "checks": "Resolve an active care context and current permission for this session, subject, facility and purpose. Preserve source provenance and freshness.",
+          "sources": [
+            "access",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "end-chart-authority",
+          "from": [
+            "in-use"
+          ],
+          "to": "closed",
+          "role": "Patient or clinical access service",
+          "checks": "On revocation, changed relationship or expiry, deny further use of the old context and make its disposition visible in the authorized history.",
+          "sources": [
+            "access",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Time-bounded patient permission",
+          "actions": [
+            "identify-and-request",
+            "authorize-request"
+          ],
+          "outcome": "grant"
+        },
+        {
+          "title": "Patient declines or does not respond",
+          "actions": [
+            "identify-and-request",
+            "end-without-grant"
+          ],
+          "outcome": "closed"
+        },
+        {
+          "title": "Grant withdrawn after chart opened",
+          "actions": [
+            "identify-and-request",
+            "authorize-request",
+            "open-scoped-chart",
+            "end-chart-authority"
+          ],
+          "outcome": "closed"
+        }
+      ]
+    },
+    {
+      "id": "emergency-access-review",
+      "title": "Grant bounded emergency access and independently review use",
+      "initial": "requested",
+      "outcomes": [
+        "denied",
+        "closed"
+      ],
+      "steps": [
+        {
+          "action": "evaluate-emergency-request",
+          "from": [
+            "requested"
+          ],
+          "to": "active",
+          "role": "Emergency access service",
+          "checks": "Require a justified request, scoped patient and facility, valid clinician standing, locally approved sections and duration. Record the case and decision.",
+          "sources": [
+            "emergency",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "deny-unavailable-authority",
+          "from": [
+            "requested"
+          ],
+          "to": "denied",
+          "role": "Emergency access service",
+          "checks": "Record denial for a failed authoritative check. The operational path to immediate bedside care remains a separate decision.",
+          "sources": [
+            "emergency",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-scoped-disclosure",
+          "from": [
+            "active"
+          ],
+          "to": "disclosed",
+          "role": "Authorized emergency clinician",
+          "checks": "Record each disclosure with the grant, scope and patient. Do not expand a grant to unrestricted chart access.",
+          "sources": [
+            "emergency"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "terminate-session",
+          "from": [
+            "disclosed"
+          ],
+          "to": "review-due",
+          "role": "Grant service",
+          "checks": "End the grant at expiry or termination, invalidate subsequent read authority and identify which downstream sessions must reconcile.",
+          "sources": [
+            "emergency",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "review-appropriate-use",
+          "from": [
+            "review-due"
+          ],
+          "to": "closed",
+          "role": "Independent emergency reviewer",
+          "checks": "Verify evidence and justification against the approved policy, record decision and reviewer. Prohibit self-review.",
+          "sources": [
+            "emergency"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-violation",
+          "from": [
+            "review-due"
+          ],
+          "to": "remediation",
+          "role": "Independent emergency reviewer",
+          "checks": "Create traceable remediation for misuse or inadequate justification, with a responsible officer.",
+          "sources": [
+            "emergency"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "close-remediation",
+          "from": [
+            "remediation"
+          ],
+          "to": "closed",
+          "role": "Responsible oversight officer",
+          "checks": "Retain the completed remediation and original independent decision.",
+          "sources": [
+            "emergency"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "No eligible emergency grant",
+          "actions": [
+            "deny-unavailable-authority"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Time-limited read reviewed",
+          "actions": [
+            "evaluate-emergency-request",
+            "record-scoped-disclosure",
+            "terminate-session",
+            "review-appropriate-use"
+          ],
+          "outcome": "closed"
+        },
+        {
+          "title": "Misuse requires remediation",
+          "actions": [
+            "evaluate-emergency-request",
+            "record-scoped-disclosure",
+            "terminate-session",
+            "record-violation",
+            "close-remediation"
+          ],
+          "outcome": "closed"
+        }
+      ]
+    },
+    {
+      "id": "record-location",
+      "title": "Find authorized source records and recover stale pointers",
+      "initial": "query",
+      "outcomes": [
+        "located",
+        "no-disclosure",
+        "resolved"
+      ],
+      "steps": [
+        {
+          "action": "authorize-discovery",
+          "from": [
+            "query"
+          ],
+          "to": "eligible",
+          "role": "Network directory",
+          "checks": "Check caller membership, organization and access decision before disclosing the existence of a patient record.",
+          "sources": [
+            "locator",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "return-permitted-pointers",
+          "from": [
+            "eligible"
+          ],
+          "to": "located",
+          "role": "Record locator",
+          "checks": "Restrict by subject, jurisdiction, source trust, consent and sensitivity. Return source, provenance and freshness for eligible records. A pointer only locates a record.",
+          "sources": [
+            "locator",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "suppress-ineligible-records",
+          "from": [
+            "eligible"
+          ],
+          "to": "no-disclosure",
+          "role": "Record locator",
+          "checks": "Unknown identity, absent permission, sensitive-only matches and empty results must not reveal hidden records. Suppress expired pointers.",
+          "sources": [
+            "locator",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "report-stale-pointer",
+          "from": [
+            "located"
+          ],
+          "to": "flagged",
+          "role": "Authorized reporter",
+          "checks": "Identify the exact pointer and expected version. Flag freshness and route a case to its steward.",
+          "sources": [
+            "locator"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "resolve-source-location",
+          "from": [
+            "flagged"
+          ],
+          "to": "resolved",
+          "role": "Directory steward",
+          "checks": "Confirm, refresh or retire the pointer against the source and retain the disposition. A resolved index entry alone establishes no partner treatment.",
+          "sources": [
+            "locator",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Permitted pointer returned",
+          "actions": [
+            "authorize-discovery",
+            "return-permitted-pointers"
+          ],
+          "outcome": "located"
+        },
+        {
+          "title": "No visible match",
+          "actions": [
+            "authorize-discovery",
+            "suppress-ineligible-records"
+          ],
+          "outcome": "no-disclosure"
+        },
+        {
+          "title": "Stale link reconciled",
+          "actions": [
+            "authorize-discovery",
+            "return-permitted-pointers",
+            "report-stale-pointer",
+            "resolve-source-location"
+          ],
+          "outcome": "resolved"
+        }
+      ]
+    },
+    {
+      "id": "network-referral",
+      "title": "Submit a referral and distinguish receipt from clinical completion",
+      "initial": "new",
+      "outcomes": [
+        "accepted",
+        "declined",
+        "administratively-completed",
+        "cancelled",
+        "patient-informed"
+      ],
+      "steps": [
+        {
+          "action": "prepare-referral",
+          "from": [
+            "new"
+          ],
+          "to": "draft",
+          "role": "Referring professional",
+          "checks": "Use the sending facility, active participating destination, patient-bound summary, permitted purpose and configured service/priority. Keep a draft visible only on its sending side.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "submit-to-destination",
+          "from": [
+            "draft"
+          ],
+          "to": "submitted",
+          "role": "Sending facility",
+          "checks": "Commit once with the expected version. Start the configured response window and retain sender ownership until the receiving team responds.",
+          "sources": [
+            "referral",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "escalate-overdue",
+          "from": [
+            "submitted"
+          ],
+          "to": "submitted",
+          "role": "Referral coordinator",
+          "checks": "Use the configured deadline and an append-only escalation history. An overdue referral still lacks a receiving decision.",
+          "sources": [
+            "referral",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-receiver-receipt",
+          "from": [
+            "submitted"
+          ],
+          "to": "received",
+          "role": "Receiving facility",
+          "checks": "Bind the receiving action to the authenticated destination. The current handler records receipt and time. Check the sender worklist separately for notification.",
+          "sources": [
+            "referral",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "accept-referral",
+          "from": [
+            "received"
+          ],
+          "to": "accepted",
+          "role": "Receiving professional",
+          "checks": "Record the destination decision, active receiving clinician where supplied, expected date and response. Notify the referrer according to the configured route.",
+          "sources": [
+            "referral",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "decline-referral",
+          "from": [
+            "received"
+          ],
+          "to": "declined",
+          "role": "Receiving professional",
+          "checks": "Record the destination refusal and response notes; make the decision available for the referring team to resolve.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-generic-completion",
+          "from": [
+            "accepted"
+          ],
+          "to": "administratively-completed",
+          "role": "Receiving professional",
+          "checks": "The inspected generic action records completion and time. An auditor seeking treatment, nonattendance or a counter-referral needs independent evidence.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "request-cancellation",
+          "from": [
+            "submitted"
+          ],
+          "to": "cancellation-pending",
+          "role": "Sending facility",
+          "checks": "Keep an active referral live until the cancellation handshake finishes. Require the expected version and reason.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "acknowledge-cancellation",
+          "from": [
+            "cancellation-pending"
+          ],
+          "to": "recipient-informed",
+          "role": "Receiving facility",
+          "checks": "Record the destination cancellation notice against the same referral.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "finalize-cancellation",
+          "from": [
+            "recipient-informed"
+          ],
+          "to": "cancelled",
+          "role": "Sending facility",
+          "checks": "Commit final cancellation after the receiver step and preserve both histories.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "inspect-own-referral",
+          "from": [
+            "received"
+          ],
+          "to": "patient-informed",
+          "role": "Patient",
+          "checks": "Use patient-owned context and policy to read allowed referral status. Patient viewing does not mark the referral accepted or attended.",
+          "sources": [
+            "referral"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Known receiver, care still pending",
+          "actions": [
+            "prepare-referral",
+            "submit-to-destination",
+            "record-receiver-receipt",
+            "accept-referral"
+          ],
+          "outcome": "accepted"
+        },
+        {
+          "title": "Delayed decision declined",
+          "actions": [
+            "prepare-referral",
+            "submit-to-destination",
+            "escalate-overdue",
+            "record-receiver-receipt",
+            "decline-referral"
+          ],
+          "outcome": "declined"
+        },
+        {
+          "title": "Generic completion needs care evidence",
+          "actions": [
+            "prepare-referral",
+            "submit-to-destination",
+            "record-receiver-receipt",
+            "accept-referral",
+            "record-generic-completion"
+          ],
+          "outcome": "administratively-completed"
+        },
+        {
+          "title": "Cancel after notifying destination",
+          "actions": [
+            "prepare-referral",
+            "submit-to-destination",
+            "request-cancellation",
+            "acknowledge-cancellation",
+            "finalize-cancellation"
+          ],
+          "outcome": "cancelled"
+        },
+        {
+          "title": "Patient sees own referral",
+          "actions": [
+            "prepare-referral",
+            "submit-to-destination",
+            "record-receiver-receipt",
+            "inspect-own-referral"
+          ],
+          "outcome": "patient-informed"
+        }
+      ]
+    },
+    {
+      "id": "referral-receipt-notification-target",
+      "title": "Notify the sender of a receipt independently of receiving care",
+      "initial": "received",
+      "outcomes": [
+        "sender-informed",
+        "retry-due"
+      ],
+      "coordination": "At destination receipt commit, atomically persist the receipt and an outbound notification obligation. The destination care workflow and this notification workflow both start from that committed fact. Use the same referral ID, destination receipt event ID and original received timestamp on both tracks. Record decision time separately.",
+      "steps": [
+        {
+          "action": "notify-referrer-of-receipt",
+          "from": [
+            "received"
+          ],
+          "to": "sender-informed",
+          "role": "Exchange worker and sender inbox",
+          "checks": "Proposed: upsert a single receipt notification in the authorized source worklist. Confirm durable inbox handling before resolving delivery. This action neither accepts the referral nor acknowledges patient attendance.",
+          "sources": [
+            "referral",
+            "events",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "retain-receipt-on-outage",
+          "from": [
+            "received"
+          ],
+          "to": "retry-due",
+          "role": "Exchange worker",
+          "checks": "Proposed: if the sender or transport is unavailable or the response is lost, retain the durable obligation and its original identifiers. Receiving care continues independently.",
+          "sources": [
+            "referral",
+            "events",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "retry-receipt-notice",
+          "from": [
+            "retry-due"
+          ],
+          "to": "received",
+          "role": "Exchange worker or reconciliation operator",
+          "checks": "Proposed: retry or query with the same receipt event identity and original timestamp. Preserve attempts and alert the operator under local policy. The destination does not create or resubmit a referral on this path.",
+          "sources": [
+            "referral",
+            "events",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "deduplicate-replayed-receipt",
+          "from": [
+            "sender-informed"
+          ],
+          "to": "sender-informed",
+          "role": "Sender inbox",
+          "checks": "Proposed: match the existing scoped receipt event and return its prior acknowledgment. Retain any independently advanced clinical decision. A repeated delivery cannot create a referral, a new work item or an earlier clinical state.",
+          "sources": [
+            "referral",
+            "events",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Immediate notice on the original receipt",
+          "actions": [
+            "notify-referrer-of-receipt"
+          ],
+          "outcome": "sender-informed"
+        },
+        {
+          "title": "Sender remains unavailable while receiving care continues",
+          "actions": [
+            "retain-receipt-on-outage"
+          ],
+          "outcome": "retry-due"
+        },
+        {
+          "title": "Late retry receives one effective acknowledgment",
+          "actions": [
+            "retain-receipt-on-outage",
+            "retry-receipt-notice",
+            "notify-referrer-of-receipt",
+            "deduplicate-replayed-receipt"
+          ],
+          "outcome": "sender-informed"
+        }
+      ]
+    },
+    {
+      "id": "closed-loop-referral-target",
+      "title": "Audit receiving decisions, attendance and counter-referral independently of notice delivery",
+      "initial": "received",
+      "outcomes": [
+        "closed-loop",
+        "feedback-due"
+      ],
+      "steps": [
+        {
+          "action": "schedule-accepted-referral",
+          "from": [
+            "received"
+          ],
+          "to": "appointment-due",
+          "role": "Receiving coordinator",
+          "checks": "Proposed: when the destination accepts, record the receiving clinician, decision time and scheduled encounter or accountable service plan. The receipt time remains available separately. Keep routine scheduling separate from emergency treatment and patient-facing information separate from professional notes.",
+          "sources": [
+            "referral",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "decline-with-feedback",
+          "from": [
+            "received"
+          ],
+          "to": "feedback-due",
+          "role": "Receiving clinician or authorized coordinator",
+          "checks": "Proposed: record the distinct decline decision, time, reason and an appropriate alternative or next owner. Return the disposition to the referring team even when delivery of the initial receipt notification is still pending.",
+          "sources": [
+            "referral",
+            "events",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "capture-attendance",
+          "from": [
+            "appointment-due"
+          ],
+          "to": "attended",
+          "role": "Receiving clinical team",
+          "checks": "Proposed for the generic interfacility service: link an actual encounter or authorized attendance evidence at the destination. The outreach module supplies a separate precedent for a seen state.",
+          "sources": [
+            "outreach",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "confirm-nonattendance",
+          "from": [
+            "appointment-due"
+          ],
+          "to": "follow-up-needed",
+          "role": "Receiving coordinator",
+          "checks": "Proposed: after the locally configured appointment window, verify with the destination, record who checked and assign outreach. A delivery timeout alone cannot establish a no-show.",
+          "sources": [
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "report-treatment-disposition",
+          "from": [
+            "attended"
+          ],
+          "to": "feedback-due",
+          "role": "Receiving clinician",
+          "checks": "Proposed: issue a signed outcome identifying the encounter, relevant care, pending tests and continuing owner. Distinguish assessed with no treatment from treated. Disclose the permitted minimum.",
+          "sources": [
+            "outreach",
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "report-missed-care-and-plan",
+          "from": [
+            "follow-up-needed"
+          ],
+          "to": "feedback-due",
+          "role": "Receiving coordinator",
+          "checks": "Proposed: give the source an explicit nonattendance disposition and accountable retry, rebooking or closure plan. Preserve the appointment and outreach history.",
+          "sources": [
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "acknowledge-feedback",
+          "from": [
+            "feedback-due"
+          ],
+          "to": "closed-loop",
+          "role": "Referring clinician or delegated team",
+          "checks": "Proposed: acknowledge the exact feedback version, own each pending item or assign it to a named accepting team. Until the source accepts, hold the referral on a reconciliation list.",
+          "sources": [
+            "care-objective",
+            "task-design"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Patient attended and referrer owns follow-up",
+          "actions": [
+            "schedule-accepted-referral",
+            "capture-attendance",
+            "report-treatment-disposition",
+            "acknowledge-feedback"
+          ],
+          "outcome": "closed-loop"
+        },
+        {
+          "title": "No-show produces an owned plan",
+          "actions": [
+            "schedule-accepted-referral",
+            "confirm-nonattendance",
+            "report-missed-care-and-plan",
+            "acknowledge-feedback"
+          ],
+          "outcome": "closed-loop"
+        },
+        {
+          "title": "Feedback sent but not yet acknowledged",
+          "actions": [
+            "schedule-accepted-referral",
+            "capture-attendance",
+            "report-treatment-disposition"
+          ],
+          "outcome": "feedback-due"
+        },
+        {
+          "title": "Destination declines while receipt notification is delayed",
+          "actions": [
+            "decline-with-feedback",
+            "acknowledge-feedback"
+          ],
+          "outcome": "closed-loop"
+        }
+      ],
+      "coordination": "Begin at the destination's committed receipt under the same referral and receipt IDs as the parallel sender-notification track. Pending delivery or a delayed notification acknowledgment never blocks clinical acceptance, treatment or necessary urgent care. Use the same referral ID, destination receipt event ID and original received timestamp on both tracks. Record decision time separately."
+    },
+    {
+      "id": "outreach-referral",
+      "title": "Follow an outreach referral under an active facility partnership",
+      "initial": "referred",
+      "outcomes": [
+        "reported",
+        "lost-to-follow-up"
+      ],
+      "steps": [
+        {
+          "action": "receive-outreach-referral",
+          "from": [
+            "referred"
+          ],
+          "to": "received",
+          "role": "Partner facility",
+          "checks": "Verify the active partnership, receiving facility scope, jurisdiction and record version. Record the receiver and time.",
+          "sources": [
+            "outreach"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "mark-patient-seen",
+          "from": [
+            "received"
+          ],
+          "to": "seen",
+          "role": "Partner facility team",
+          "checks": "Record actual follow-up as a distinct receiving action in the outreach referral history.",
+          "sources": [
+            "outreach"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "return-outreach-outcome",
+          "from": [
+            "seen"
+          ],
+          "to": "reported",
+          "role": "Partner facility team",
+          "checks": "Record the clinical outcome, link it to the same referral and emit the scoped partner event.",
+          "sources": [
+            "outreach"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "mark-follow-up-overdue",
+          "from": [
+            "referred",
+            "received"
+          ],
+          "to": "lost-to-follow-up",
+          "role": "Outreach follow-up service",
+          "checks": "Use the configured due date and record version. The recorded status reflects overdue follow-up; it does not establish that no care happened elsewhere.",
+          "sources": [
+            "outreach"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Seen with an outcome",
+          "actions": [
+            "receive-outreach-referral",
+            "mark-patient-seen",
+            "return-outreach-outcome"
+          ],
+          "outcome": "reported"
+        },
+        {
+          "title": "No receipt by deadline",
+          "actions": [
+            "mark-follow-up-overdue"
+          ],
+          "outcome": "lost-to-follow-up"
+        },
+        {
+          "title": "Receipt but no recorded attendance",
+          "actions": [
+            "receive-outreach-referral",
+            "mark-follow-up-overdue"
+          ],
+          "outcome": "lost-to-follow-up"
+        }
+      ]
+    },
+    {
+      "id": "care-transfer-delivery",
+      "title": "Confirm a receiving organization and deliver a handover once",
+      "initial": "initiated",
+      "outcomes": [
+        "refused",
+        "acknowledged",
+        "awaiting-send"
+      ],
+      "steps": [
+        {
+          "action": "confirm-destination",
+          "from": [
+            "initiated"
+          ],
+          "to": "recipient-confirmed",
+          "role": "Receiving facility",
+          "checks": "Confirm the intended recipient for the specific source encounter, patient and handover summary. Keep confirmation and later delivery evidence distinct.",
+          "sources": [
+            "transfer"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "reject-wrong-origin-or-version",
+          "from": [
+            "recipient-confirmed"
+          ],
+          "to": "refused",
+          "role": "Transfer authorizer",
+          "checks": "Proposed correction: validate the sending facility, action, scoped authorization and current version before any external delivery. Assert zero outbound delivery calls on refusal.",
+          "sources": [
+            "transfer",
+            "document-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "commit-delivery-intent",
+          "from": [
+            "recipient-confirmed"
+          ],
+          "to": "awaiting-send",
+          "role": "Sending facility",
+          "checks": "Proposed correction: atomically commit local state, audit and one delivery intent; bind a stable delivery key to transfer and summary version.",
+          "sources": [
+            "transfer",
+            "document-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "retry-ambiguous-delivery",
+          "from": [
+            "awaiting-send"
+          ],
+          "to": "awaiting-send",
+          "role": "Integration operator and worker",
+          "checks": "Proposed: retain the key on timeout. Query or retry against the receiver inbox and preserve exactly one effective summary delivery across a crash.",
+          "sources": [
+            "transfer",
+            "events",
+            "document-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "attach-confirmed-receipt",
+          "from": [
+            "awaiting-send"
+          ],
+          "to": "delivered",
+          "role": "Integration worker",
+          "checks": "Proposed: associate a durable destination receipt for the intended summary version before the state is marked delivered.",
+          "sources": [
+            "transfer",
+            "document-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "acknowledge-handover-document",
+          "from": [
+            "delivered"
+          ],
+          "to": "acknowledged",
+          "role": "Authorized destination receiver",
+          "checks": "Record the receiver and timestamp independently of the transfer creator. Document receipt still needs separate evidence for physical arrival, bedside transfer and assumption of care.",
+          "sources": [
+            "transfer",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Stale or wrong-side command has no external effect",
+          "actions": [
+            "confirm-destination",
+            "reject-wrong-origin-or-version"
+          ],
+          "outcome": "refused"
+        },
+        {
+          "title": "Receiver confirms after a transport interruption",
+          "actions": [
+            "confirm-destination",
+            "commit-delivery-intent",
+            "retry-ambiguous-delivery",
+            "attach-confirmed-receipt",
+            "acknowledge-handover-document"
+          ],
+          "outcome": "acknowledged"
+        },
+        {
+          "title": "Intent remains outstanding during downtime",
+          "actions": [
+            "confirm-destination",
+            "commit-delivery-intent"
+          ],
+          "outcome": "awaiting-send"
+        }
+      ]
+    },
+    {
+      "id": "clinical-document-delivery",
+      "title": "Register an exchange document and authorize access at delivery",
+      "initial": "submitted",
+      "outcomes": [
+        "rejected",
+        "denied",
+        "delivered"
+      ],
+      "steps": [
+        {
+          "action": "quarantine-failed-input",
+          "from": [
+            "submitted"
+          ],
+          "to": "quarantined",
+          "role": "Document registry",
+          "checks": "Retain an evidence record when scan, integrity or required verification fails. Quarantined records are unavailable to routine retrieval.",
+          "sources": [
+            "documents"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "reject-quarantined-document",
+          "from": [
+            "quarantined"
+          ],
+          "to": "rejected",
+          "role": "Independent document reviewer",
+          "checks": "Review the quarantined object and record an attributable rejection. Retain prior history.",
+          "sources": [
+            "documents"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "index-verified-version",
+          "from": [
+            "submitted"
+          ],
+          "to": "indexed",
+          "role": "Document registry",
+          "checks": "Validate metadata, expected digest and scan outcomes. Index a version tied to its source, patient and security label.",
+          "sources": [
+            "documents"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "issue-limited-delivery",
+          "from": [
+            "indexed"
+          ],
+          "to": "issued",
+          "role": "Requester and document responder",
+          "checks": "Check clinical purpose, care relationship, patient policy and segmentation before issuance. Bind the short-lived one-use delivery to the requester, version and scope.",
+          "sources": [
+            "documents",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "reject-invalid-or-used-reference",
+          "from": [
+            "issued"
+          ],
+          "to": "denied",
+          "role": "Document responder",
+          "checks": "Deny expired, previously used or revoked delivery references and unavailable documents. Record the decision without exposing content.",
+          "sources": [
+            "documents",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "deny-changed-authority",
+          "from": [
+            "issued"
+          ],
+          "to": "denied",
+          "role": "Document responder",
+          "checks": "Proposed correction: revalidate consent, relationship, role, facility, purpose and segmentation before releasing clinician-requested bytes. If authority changed or the decision service is unavailable, retain audit evidence and disclose no document. Patient self-access needs its own policy branch.",
+          "sources": [
+            "documents",
+            "consent",
+            "consent-design",
+            "document-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "deliver-with-current-authority",
+          "from": [
+            "issued"
+          ],
+          "to": "delivered",
+          "role": "Document responder",
+          "checks": "Proposed gate: verify applicable current authority for the requester and the version, then atomically redeem a single-use reference and release in scope. Prove that concurrent redemption cannot produce two successful deliveries.",
+          "sources": [
+            "documents",
+            "consent-design",
+            "document-design"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Unsigned or suspect input rejected",
+          "actions": [
+            "quarantine-failed-input",
+            "reject-quarantined-document"
+          ],
+          "outcome": "rejected"
+        },
+        {
+          "title": "Reference expires",
+          "actions": [
+            "index-verified-version",
+            "issue-limited-delivery",
+            "reject-invalid-or-used-reference"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Consent withdrawn after issuance",
+          "actions": [
+            "index-verified-version",
+            "issue-limited-delivery",
+            "deny-changed-authority"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Authorized clinician receives only the requested version",
+          "actions": [
+            "index-verified-version",
+            "issue-limited-delivery",
+            "deliver-with-current-authority"
+          ],
+          "outcome": "delivered"
+        }
+      ]
+    },
+    {
+      "id": "versioned-result-correction",
+      "title": "Publish and reconcile an amended diagnostic report",
+      "initial": "original-published",
+      "outcomes": [
+        "notice-enqueued",
+        "reconciled",
+        "pending-review"
+      ],
+      "steps": [
+        {
+          "action": "submit-linked-replacement",
+          "from": [
+            "original-published"
+          ],
+          "to": "amendment-pending",
+          "role": "Source laboratory or diagnostic service",
+          "checks": "Require a distinct replacement for the current published original, matching patient and source facility. Record reason and assign an independent reviewer.",
+          "sources": [
+            "diagnostics"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "mark-prior-superseded",
+          "from": [
+            "amendment-pending"
+          ],
+          "to": "replacement-current",
+          "role": "Assigned independent reviewer",
+          "checks": "Confirm original still current, maintain both records and mark the prior version superseded. Keep historical readers tied to their observed version.",
+          "sources": [
+            "diagnostics"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "publish-and-emit-amendment",
+          "from": [
+            "replacement-current"
+          ],
+          "to": "notice-enqueued",
+          "role": "Diagnostic publishing service",
+          "checks": "Confirm replacement availability before recording notification and emitting the amendment with old and new references. Local enqueue provides no per-recipient clinical acknowledgment.",
+          "sources": [
+            "diagnostics"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "track-affected-recipients",
+          "from": [
+            "notice-enqueued"
+          ],
+          "to": "pending-review",
+          "role": "Source integration team",
+          "checks": "Proposed: enumerate applicable prior recipients from access and delivery records, apply current disclosure policy, and create version-specific correction obligations with an owner.",
+          "sources": [
+            "diagnostics",
+            "result-design",
+            "provenance-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "escalate-unacknowledged-correction",
+          "from": [
+            "pending-review"
+          ],
+          "to": "pending-review",
+          "role": "Clinical safety coordinator",
+          "checks": "Proposed: retry or escalate against facility-approved timing. Keep unreachable or policy-blocked recipients under an accountable exception without disclosing prohibited data.",
+          "sources": [
+            "result-design"
+          ],
+          "evidence_status": "proposed"
+        },
+        {
+          "action": "reconcile-replacement-at-receiver",
+          "from": [
+            "pending-review"
+          ],
+          "to": "reconciled",
+          "role": "Each responsible receiving team",
+          "checks": "Proposed: capture receipt and accountable disposition for each required recipient against the replacement version. A receipt for the older report cannot close this obligation.",
+          "sources": [
+            "result-design",
+            "provenance-design"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Upstream issued correction",
+          "actions": [
+            "submit-linked-replacement",
+            "mark-prior-superseded",
+            "publish-and-emit-amendment"
+          ],
+          "outcome": "notice-enqueued"
+        },
+        {
+          "title": "Responsible reviewers reconcile",
+          "actions": [
+            "submit-linked-replacement",
+            "mark-prior-superseded",
+            "publish-and-emit-amendment",
+            "track-affected-recipients",
+            "reconcile-replacement-at-receiver"
+          ],
+          "outcome": "reconciled"
+        },
+        {
+          "title": "An unreachable recipient stays visible",
+          "actions": [
+            "submit-linked-replacement",
+            "mark-prior-superseded",
+            "publish-and-emit-amendment",
+            "track-affected-recipients",
+            "escalate-unacknowledged-correction"
+          ],
+          "outcome": "pending-review"
+        }
+      ]
+    },
+    {
+      "id": "critical-result-readback",
+      "title": "Notify a responsible clinician and record critical-result read-back",
+      "initial": "source-declared",
+      "outcomes": [
+        "awaiting-delivery",
+        "acknowledged"
+      ],
+      "steps": [
+        {
+          "action": "verify-notification-authority",
+          "from": [
+            "source-declared"
+          ],
+          "to": "ready",
+          "role": "Diagnostic service",
+          "checks": "Use the source-declared critical flag, resolved patient and configured local escalation window. Confirm the named recipient and authority to notify.",
+          "sources": [
+            "diagnostics"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "retain-unsent-alert",
+          "from": [
+            "ready"
+          ],
+          "to": "awaiting-delivery",
+          "role": "Diagnostic coordinator",
+          "checks": "When the delivery service fails, record the refusal or open work. The case cannot count as notified. Follow local clinical downtime procedures.",
+          "sources": [
+            "diagnostics",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-delivery",
+          "from": [
+            "ready"
+          ],
+          "to": "notified",
+          "role": "Notification service",
+          "checks": "Retain the delivery reference, responsible clinician, time and deadline. Transport receipt alone does not acknowledge clinical responsibility.",
+          "sources": [
+            "diagnostics",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "escalate-overdue-alert",
+          "from": [
+            "notified"
+          ],
+          "to": "escalated",
+          "role": "Authorized coordinator",
+          "checks": "Use configured due time and escalation level. Escalate to a distinct eligible clinician while preserving prior actions.",
+          "sources": [
+            "diagnostics"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-independent-readback",
+          "from": [
+            "notified",
+            "escalated"
+          ],
+          "to": "acknowledged",
+          "role": "Receiving clinician",
+          "checks": "Bind acknowledgment and read-back to the signed-in clinician and result, check the allowed event time, and enforce separation from upstream ingest, release and notification roles.",
+          "sources": [
+            "diagnostics"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "No transport delivery",
+          "actions": [
+            "verify-notification-authority",
+            "retain-unsent-alert"
+          ],
+          "outcome": "awaiting-delivery"
+        },
+        {
+          "title": "Timely clinician acknowledgment",
+          "actions": [
+            "verify-notification-authority",
+            "record-delivery",
+            "record-independent-readback"
+          ],
+          "outcome": "acknowledged"
+        },
+        {
+          "title": "Escalation then acknowledgment",
+          "actions": [
+            "verify-notification-authority",
+            "record-delivery",
+            "escalate-overdue-alert",
+            "record-independent-readback"
+          ],
+          "outcome": "acknowledged"
+        }
+      ]
+    },
+    {
+      "id": "network-event-recovery",
+      "title": "Deliver a network event and reconcile failed subscriptions",
+      "initial": "committed",
+      "outcomes": [
+        "acknowledged",
+        "held"
+      ],
+      "steps": [
+        {
+          "action": "create-delivery-attempt",
+          "from": [
+            "committed"
+          ],
+          "to": "attempted",
+          "role": "Event relay",
+          "checks": "Correlate the scoped event and subscription with a bounded delivery attempt or receiver lease. Keep clinical payload out of transport diagnostics.",
+          "sources": [
+            "events",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "record-delivery-ack",
+          "from": [
+            "attempted"
+          ],
+          "to": "acknowledged",
+          "role": "Authorized subscriber or delivery worker",
+          "checks": "Bind receipt to the intended subscription and lease. Repeated acknowledgment is idempotent; downstream clinical work has its own disposition.",
+          "sources": [
+            "events",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "retain-dead-letter",
+          "from": [
+            "attempted"
+          ],
+          "to": "operator-review",
+          "role": "Delivery service",
+          "checks": "After the configured retry budget, retain failed delivery for review. Preserve attempts and original event identity.",
+          "sources": [
+            "events",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "refuse-replay",
+          "from": [
+            "operator-review"
+          ],
+          "to": "held",
+          "role": "Integration operator",
+          "checks": "Retain refusal when a subscription was revoked or the scope, replay limit, time range or approval is invalid.",
+          "sources": [
+            "events",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "request-scoped-replay",
+          "from": [
+            "operator-review"
+          ],
+          "to": "attempted",
+          "role": "Replay requester and distinct approver",
+          "checks": "Limit replay to an eligible subscription and matching event range. Preserve the key and distinguish an already acknowledged event from a new delivery obligation.",
+          "sources": [
+            "events"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Scoped receiver acknowledgment",
+          "actions": [
+            "create-delivery-attempt",
+            "record-delivery-ack"
+          ],
+          "outcome": "acknowledged"
+        },
+        {
+          "title": "Revoked subscription stays blocked",
+          "actions": [
+            "create-delivery-attempt",
+            "retain-dead-letter",
+            "refuse-replay"
+          ],
+          "outcome": "held"
+        },
+        {
+          "title": "Authorized replay is received",
+          "actions": [
+            "create-delivery-attempt",
+            "retain-dead-letter",
+            "request-scoped-replay",
+            "record-delivery-ack"
+          ],
+          "outcome": "acknowledged"
+        }
+      ]
+    },
+    {
+      "id": "interoperability-resource-quality",
+      "title": "Quarantine and release a source-owned resource version",
+      "initial": "received",
+      "outcomes": [
+        "published",
+        "quarantined"
+      ],
+      "steps": [
+        {
+          "action": "accept-conformant-version",
+          "from": [
+            "received"
+          ],
+          "to": "published",
+          "role": "Interoperability service",
+          "checks": "Resolve source organization, jurisdiction, resource identity and applicable profile. Preserve immutable history and the active version.",
+          "sources": [
+            "resources",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "quarantine-invalid-version",
+          "from": [
+            "received"
+          ],
+          "to": "quarantined",
+          "role": "Validation service",
+          "checks": "Record the failed checks, source, profile and version without exposing an unaccepted resource in clinical reads.",
+          "sources": [
+            "resources",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "request-source-correction",
+          "from": [
+            "quarantined"
+          ],
+          "to": "review",
+          "role": "Source or authorized data steward",
+          "checks": "Use the source-owned correction or appeal process. Keep the original input and request evidence for the new candidate.",
+          "sources": [
+            "resources",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "action": "revalidate-corrected-version",
+          "from": [
+            "review"
+          ],
+          "to": "published",
+          "role": "Validation service",
+          "checks": "Validate and record the new version, provenance and decision before making it visible. A different source organization cannot overwrite the original.",
+          "sources": [
+            "resources",
+            "api-tests"
+          ],
+          "evidence_status": "observed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Valid submission published",
+          "actions": [
+            "accept-conformant-version"
+          ],
+          "outcome": "published"
+        },
+        {
+          "title": "Rejected resource requires source work",
+          "actions": [
+            "quarantine-invalid-version"
+          ],
+          "outcome": "quarantined"
+        },
+        {
+          "title": "Corrected resource passes revalidation",
+          "actions": [
+            "quarantine-invalid-version",
+            "request-source-correction",
+            "revalidate-corrected-version"
+          ],
+          "outcome": "published"
+        }
+      ]
+    }
+  ],
+  "audit_findings": [
+    {
+      "id": "referral-receipt-and-clinical-feedback",
+      "status": "source-gap",
+      "observed": "The generic exchange records a receiving timestamp. Its notification branch covers the later accepted, declined and completed decisions. Generic completion records a state and timestamp. The outreach module separately captures seen status and a partner outcome.",
+      "consequence": "A referring team can lack a distinct receipt notification or evidence of attendance, treatment, non-treatment and ongoing ownership.",
+      "recommended_workflow": "closed-loop-referral-target",
+      "verification": "Use two authorized facilities and a synthetic patient. Confirm receipt before any acceptance. Simulate no-show, assessed without treatment and treated outcomes. Require the source's authorized acknowledgment of the versioned feedback. Replay the same events and verify one work item for each obligation. Hold the initial receipt notification in the outbox. Advance receiving care under the same referral, then deliver and replay the delayed receipt. Verify one referral, one notification work item, distinct receipt/decision times and no reversal of the clinical state.",
+      "migration": "Preserve previous generic completed statuses as administrative history. Backfill attendance or treatment only from corroborated encounter or disposition evidence.",
+      "sources": [
+        "referral",
+        "outreach",
+        "care-objective",
+        "task-design"
+      ],
+      "companion_workflow": "referral-receipt-notification-target"
+    },
+    {
+      "id": "transfer-side-effect-order",
+      "status": "source-gap",
+      "observed": "The inspected transfer delivery branch can call the delivery adapter before checking the locked record version and the sending-versus-receiving facility authorized for the requested action. This is an ordering finding at the service boundary. Actual gateway effects depend on the configured adapter.",
+      "consequence": "A rejected or competing command could have already delivered a handover. A retry after an ambiguous delivery can duplicate a transfer at the receiver.",
+      "recommended_workflow": "care-transfer-delivery",
+      "verification": "Use a synthetic counting or fake delivery adapter. Rejected, stale and wrong-side requests must leave the local record and dispatch count unchanged. Concurrent valid requests commit one intent. Drop the response after a successful receiver commit and confirm replay resolves to one external effect.",
+      "migration": "Reconcile pre-upgrade delivery references against destination receipts before replaying unresolved transfers. Preserve the original summary version and receiving decisions.",
+      "sources": [
+        "transfer",
+        "events",
+        "document-design"
+      ]
+    },
+    {
+      "id": "document-redemption-authority",
+      "status": "source-gap",
+      "observed": "Document issuance invokes access and segmentation decisions. The inspected content-delivery handler checks requester, jurisdiction, stored delivery state, expiry and document availability. The handler does not explicitly re-evaluate the clinician's current care relationship, consent or sensitivity decision at redemption.",
+      "consequence": "If access changes between authorization and delivery, confidentiality depends on another enforcement or invalidation mechanism. Document revocation and consent revocation are separate conditions.",
+      "recommended_workflow": "clinical-document-delivery",
+      "verification": "Issue with valid authority, withdraw it before consumption, and expect zero bytes, a reasoned audit decision and no successful receipt. Cover facility switch, service unavailability and concurrent redemption. Exercise patient self-access separately. Verify any claimed gateway-level control on the same deployed path.",
+      "migration": "Expire or reauthorize pending references when changing enforcement. Preserve redeemed receipts and apply separate handling to patient self-access.",
+      "sources": [
+        "documents",
+        "consent",
+        "consent-design",
+        "document-design"
+      ]
+    },
+    {
+      "id": "amended-result-reconciliation",
+      "status": "cross-system-evidence-gap",
+      "observed": "Amendment publication preserves report versions and enqueues a scoped event. The producing operation alone does not show every prior recipient acknowledged or acted on the replacement.",
+      "consequence": "Downstream services may continue displaying or acting on the superseded report even after the producer marks notification.",
+      "recommended_workflow": "versioned-result-correction",
+      "verification": "Seed two consenting recipients of version A, publish B and temporarily disconnect one consumer. Verify A's receipt cannot clear B, the connected receiver displays the supersession and the disconnected receiver remains under assigned follow-up until reconciled.",
+      "migration": "Join earlier distribution receipts to their report version where possible. Assign unresolved historical recipients to a reviewed exception queue and re-evaluate the legal authority for each disclosure.",
+      "sources": [
+        "diagnostics",
+        "events",
+        "result-design",
+        "provenance-design"
+      ]
+    }
+  ],
+  "limitations": [
+    "The OHN Java source revision and eleven archived API test reports are pinned in the evidence entries. An observed step describes an inspected implementation path or verified assertion, not a witnessed hospital encounter. Target steps are individually marked proposed. HIE downtime and emergency access rules require review of the actual facility deployment.",
+    "The generic exchange, the clinician and patient applications, and the outreach partnership referral module have different responsibilities. A sender's chart draft, receiver receipt, clinical attendance, outcome report and counter-referral acknowledgment are distinct.",
+    "Standards URLs support resource or transaction semantics. They do not mandate OPES state names, deadlines, country-specific legal bases, staffing or clinical protocols. Record the actual profile, partner contract, policy and implementation version when claiming conformance.",
+    "The source review sampled current Java modules for identity, consent, record location, chart disclosure, referrals, transfers, diagnostics, documents and delivery. It does not establish exhaustive coverage of every OHN module, a connected facility, live messages or patient outcomes. Audit the active configuration and both ends of each exchange.",
+    "Older generic completion, notification and delivery records may lack evidence required by a new workflow. Preserve history, identify unresolved records and reconcile with accountable source and receiver staff before migration.",
+    "The sender receipt-notification and destination care tracks share a durable receipt and referral identity. Their state machines progress independently. Test out-of-order arrival, deduplication and clinical contact against deployed adapters."
+  ]
+}
