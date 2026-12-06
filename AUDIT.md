@@ -2,6 +2,10 @@
 
 Reviewed on 6 December 2026. The version-specific evidence below covers the engineering library, its reference adapter and selected target application workflows. Tests used synthetic records.
 
+## Clinical worklists and externally reported observations in 3.3.4
+
+The extended desk checker compares observed counters with the independent population the label promises. The worked replay exercises a correct FIFO first page with three incorrect counts. The OpesCare receiver review traces the distinction between authorization to submit, permission to view and an accountable clinical review. [Application evidence](INTEGRATION-EVIDENCE.md#verification-of-release-334) · [Repeat the queue comparison](examples/medicabria-doctor-desk/)
+
 ## Cross-service clinical handoffs in 3.3.3
 
 The connected MEDICURIA intake, partial pharmacy confirmation and OHN referral examples each compare an independently persisted sender and receiver on synthetic records. Each records the actor, amount or case identity, response-loss boundary, retry outcome and an applicable control. The worked examples distinguish staff acceptance from attendance, and recorded pharmacy handover from physical collection. [Clinical application evidence](INTEGRATION-EVIDENCE.md#verification-of-release-333)

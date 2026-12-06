@@ -1,0 +1,57 @@
+{
+  "ids": [
+    "SYN-001",
+    "SYN-002",
+    "SYN-003",
+    "SYN-004",
+    "SYN-005",
+    "SYN-006",
+    "SYN-007",
+    "SYN-008",
+    "SYN-009",
+    "SYN-010",
+    "SYN-011",
+    "SYN-012",
+    "SYN-013",
+    "SYN-014",
+    "SYN-015",
+    "SYN-016",
+    "SYN-017",
+    "SYN-018",
+    "SYN-019",
+    "SYN-020"
+  ],
+  "stats": {
+    "Waiting": "200",
+    "Immediate": "0",
+    "Urgent": "0"
+  },
+  "last_ids": [
+    "SYN-181",
+    "SYN-182",
+    "SYN-183",
+    "SYN-184",
+    "SYN-185",
+    "SYN-186",
+    "SYN-187",
+    "SYN-188",
+    "SYN-189",
+    "SYN-190",
+    "SYN-191",
+    "SYN-192",
+    "SYN-193",
+    "SYN-194",
+    "SYN-195",
+    "SYN-196",
+    "SYN-197",
+    "SYN-198",
+    "SYN-199",
+    "SYN-200"
+  ],
+  "last_page": 10,
+  "search_opened": null,
+  "queue_http_statuses": [
+    200
+  ],
+  "browser": "149.0.7827.0"
+}

@@ -1,4 +1,4 @@
-"""Compare the first consultation page with an independently captured synthetic queue."""
+"""Compare a consultation desk's first page and reported counts with an independent synthetic census."""
 import argparse
 import json
 import sys
@@ -31,6 +31,33 @@ def count(record, field):
     return value
 
 
+def categories(value, field):
+    require(isinstance(value, list) and all(isinstance(item, str) and item.strip() for item in value),
+            f"missing or invalid {field}")
+    require(len(set(value)) == len(value), f"duplicate {field}")
+    return set(value)
+
+
+def compare_summary(definition, observed, eligible_rows, displayed):
+    require(isinstance(definition, dict) and isinstance(observed, dict),
+            "need both the independent summary definition and captured desk counts")
+    scope = definition.get("scope")
+    require(scope in ("eligible_queue", "displayed_page"), "undefined summary scope")
+    declared = categories(definition.get("categories"), "summary categories")
+    require("total" not in declared, "total is reserved for the overall count")
+    require(set(observed) == declared | {"total"}, "summary fields differ from the independent definition")
+    selected = eligible_rows if scope == "eligible_queue" else [item for item in displayed if item in eligible_rows]
+    expected = {key: 0 for key in sorted(declared)}
+    expected["total"] = len(selected)
+    for item in selected:
+        membership = categories(eligible_rows[item].get("summary_categories"), "entry summary categories")
+        require(membership <= declared, "entry has an undefined summary category")
+        for key in membership:
+            expected[key] += 1
+    return [f"summary {key}: expected {value}, observed {observed[key]}"
+            for key, value in expected.items() if count(observed, key) != value]
+
+
 def review(snapshot):
     require(isinstance(snapshot, dict) and snapshot.get("synthetic") is True, "requires a synthetic fixture")
     census, view = snapshot.get("census"), snapshot.get("view")
@@ -51,7 +78,7 @@ def review(snapshot):
     truncated = flag(view, "truncated") if "truncated" in view else None
     displayed_hidden = count(view, "hidden") if "hidden" in view else None
 
-    seen, eligible = set(), {}
+    seen, eligible, eligible_rows = set(), {}, {}
     hidden = 0
     for row in rows:
         require(isinstance(row, dict), "invalid source entry")
@@ -68,6 +95,7 @@ def review(snapshot):
         # The auditor derives these keys from the facility's own policy and arrival record.
         # Equal keys are genuine ties. Any tied entry may occupy the last position.
         eligible[item] = (count(row, "priority_group"), count(row, "arrival_sequence"))
+        eligible_rows[item] = row
 
     expected_keys = sorted(eligible.values())[:limit]
     reasons = []
@@ -83,10 +111,24 @@ def review(snapshot):
         reasons.append("incorrect truncation indicator")
     if displayed_hidden is not None and displayed_hidden != hidden:
         reasons.append("incorrect hidden count")
-    return {"verdict": "fail" if reasons else "pass", "eligible": len(eligible),
+    checked_summary = "summary_definition" in census or "summary" in view
+    summary_error = None
+    if checked_summary:
+        try:
+            reasons.extend(compare_summary(census.get("summary_definition"), view.get("summary"),
+                                           eligible_rows, displayed))
+        except EvidenceError as exc:
+            if not reasons:
+                raise
+            checked_summary = False
+            summary_error = str(exc)
+    report = {"verdict": "fail" if reasons else "pass", "eligible": len(eligible),
             "expected_page_size": len(expected_keys), "observed_page_size": len(displayed),
             "checked_truncation": truncated is not None, "checked_hidden": displayed_hidden is not None,
-            "findings": reasons}
+            "checked_summary": checked_summary, "findings": reasons}
+    if summary_error:
+        report["inconclusive_summary"] = summary_error
+    return report
 
 
 def example():

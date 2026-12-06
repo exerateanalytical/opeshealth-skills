@@ -1,5 +1,5 @@
 {
-  "release": "3.3.3",
+  "release": "3.3.4",
   "skills": 40,
   "reference_pathways": 31,
   "reference_pathway_edges": 447,
@@ -14,9 +14,9 @@
   "handoffs": 97,
   "source_mappings": 65,
   "product_profiles": 3,
-  "product_workflows": 48,
-  "product_transitions": 320,
-  "product_scenarios": 201,
+  "product_workflows": 50,
+  "product_transitions": 333,
+  "product_scenarios": 214,
   "command_schemas": 40,
   "event_schemas": 40,
   "api_paths": 40

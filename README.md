@@ -1,6 +1,6 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.3.3** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.3.4** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
 
 ## Find a skill for an ordinary clinic visit
 
@@ -15,6 +15,8 @@ Version **3.3.3** contains 40 Claude Code skills for building and reviewing hosp
 To audit the whole visit, start with `/opes-health:clinical-workflow-testing`. The [outpatient visit audit](skills/clinical-workflow-testing/references/ambulatory-visit.md) ties these commands together with six target cases. The sixth checks the first visible patient on a crowded list, an unanswered call and the first actual contact. It is also included inside each of the five individual skills. The [MEDICURIA pharmacy case](INTEGRATION-EVIDENCE.md#partial-dispensing-after-a-lost-acknowledgment) shows exactly what survived when an acknowledgment was lost after a four-unit handover.
 
 The guide includes two worked handoffs from real application services. One follows an interrupted emergency registration to the receiving clinician's pending list. The other checks dispensing on both the prescribing and inventory sides after a partial fill loses its acknowledgment. For interfacility workflows, the installed triage, referral and exchange skills also trace the distinction between a facility recording receipt, a clinician accepting the referral, and the referrer reading the outcome. [Intake repair](https://github.com/opeshealth/medicuria/pull/542) · [Pharmacy probe](examples/medicuria-target-audit/AuditRealPartialRelease.java) · [OHN receiver evidence](examples/ohn-handoffs/)
+
+The doctor’s desk example shows how correct row ordering can coexist with clinically misleading totals. It checks the MEDICABRIA desk’s Waiting, Urgent and Immediate counters against the entire authorized census. The OPES Triage profile also follows an externally reported reading into an OpesCare chart, with separate checks for consent to send, permission to read and clinical review. [Doctor’s desk replay](examples/medicabria-doctor-desk/) · [Triage receiving guide](skills/clinical-triage/references/ohn-triage-handoffs.md#a-reading-from-opes-triage-in-the-opescare-chart)
 
 ## Clinical coverage
 
@@ -47,7 +49,7 @@ python -m quality.audit_guide path/to/report.json
 
 | Product | Claude skill | What to trace |
 |---|---|---|
-| OPES Triage | [Clinical Triage](skills/clinical-triage/SKILL.md) | Department intake, first safety look, routine settlement, nurse queue and vitals, emergency bypass, missed calls and confirmed clinician contact. |
+| OPES Triage | [Clinical Triage](skills/clinical-triage/SKILL.md) | Department intake, first safety look, routine settlement, nurse queue and vitals, emergency bypass, missed calls, confirmed clinician contact and attributed external readings received by OpesCare. |
 | MEDICABRIA / Mobile Clinic | [Outpatient Encounter](skills/outpatient-encounter/SKILL.md) | Patient and staff journeys across facility worklists, diagnostics, pharmacy, billing, mobile offline writes and handovers. The skill includes an index of the reviewed workflows. |
 | OHN / OPES Health Network | [Health Information Exchange](skills/health-information-exchange/SKILL.md) | Identity, consent, patient access, referrals, transfer, corrected results, critical-result readback and recovery across facilities. The profile identifies observed behavior and proposed corrections. |
 

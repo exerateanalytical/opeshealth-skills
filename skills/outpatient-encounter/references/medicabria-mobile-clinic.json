@@ -215,6 +215,16 @@
       "basis": "test",
       "description": "In this review an isolated test ran the pinned source's real local register helpers with synthetic browser storage. After persisting an ordered requisition, a simulated storage-write failure left the durable row as ordered while the helper returned a goods-received row. Source blob identity was verified. The scope is the helper under this fault, without a deployed browser or server.",
       "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "doctor-desk-baseline": {
+      "basis": "test",
+      "description": "Synthetic doctor-desk reproduction with 209 independently read database entries, 205 eligible open items, an HTTP worklist and the real desk in Chromium 149. FIFO order and item-ID ties followed the desk's documented policy.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "doctor-desk-candidate": {
+      "basis": "test",
+      "description": "Separately tested doctor-desk repair. The open draft contains the scoped high-census counts and continuation checks. See the worked reproduction and its test boundaries.",
+      "revision": "fa002156c246fd0b4e42592a0136b473440c0fa3"
     }
   },
   "workflows": [
@@ -3998,6 +4008,114 @@
             "notify-sender"
           ],
           "outcome": "transfer-reconciled"
+        }
+      ]
+    },
+    {
+      "id": "doctor-desk-census-and-continuation",
+      "title": "Doctor's desk from scoped waiting totals through the last eligible case",
+      "initial": "eligible-work-exists",
+      "outcomes": [
+        "first-page-visible",
+        "counts-reconciled",
+        "later-cases-visible",
+        "continued-after-retry"
+      ],
+      "steps": [
+        {
+          "from": [
+            "eligible-work-exists"
+          ],
+          "action": "open-doctor-desk",
+          "to": "first-page-visible",
+          "role": "Authorized clinician",
+          "checks": "Use the actual tenant, facility, open status and doctor queue. Verify the first twenty visible items against the source order, oldest first, with ties resolved by item ID. Priority is recorded separately.",
+          "sources": [
+            "doctor-desk-baseline"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "first-page-visible"
+          ],
+          "action": "reconcile-full-queue-indicators",
+          "to": "counts-reconciled",
+          "role": "Clinician and auditor",
+          "checks": "Check Waiting, Immediate and Urgent against every eligible item, including work beyond the first 200. The expected test counts are 205, 1 and 1. Preserve separate handling for a locally required emergency escalation.",
+          "sources": [
+            "doctor-desk-candidate"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "counts-reconciled",
+            "first-page-visible"
+          ],
+          "action": "show-later-patients",
+          "to": "later-cases-visible",
+          "role": "Clinician",
+          "checks": "Use the desk's continuation control. Verify clinical priority labels, patient identifiers and ordering up to the last eligible item. Reconcile the complete ID sequence, including equal arrival times. Exclude closed items, the pharmacy queue, other facilities and other tenants.",
+          "sources": [
+            "doctor-desk-candidate"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "first-page-visible"
+          ],
+          "action": "recover-failed-continuation",
+          "to": "continued-after-retry",
+          "role": "Clinician",
+          "checks": "Simulate failure while retrieving later work. Preserve the visible rows during retry, prevent duplicate rows and validate the resulting list against a fresh scoped census.",
+          "sources": [
+            "doctor-desk-candidate"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "The first visible items match the FIFO contract",
+          "actions": [
+            "open-doctor-desk"
+          ],
+          "outcome": "first-page-visible"
+        },
+        {
+          "title": "The urgent and immediate counters include the tail",
+          "actions": [
+            "open-doctor-desk",
+            "reconcile-full-queue-indicators"
+          ],
+          "outcome": "counts-reconciled"
+        },
+        {
+          "title": "The clinician can reach the last eligible item",
+          "actions": [
+            "open-doctor-desk",
+            "reconcile-full-queue-indicators",
+            "show-later-patients"
+          ],
+          "outcome": "later-cases-visible"
+        },
+        {
+          "title": "Continue after an interrupted page fetch",
+          "actions": [
+            "open-doctor-desk",
+            "recover-failed-continuation"
+          ],
+          "outcome": "continued-after-retry"
+        },
+        {
+          "title": "Later work remains reachable when staff have not audited the totals",
+          "actions": [
+            "open-doctor-desk",
+            "show-later-patients"
+          ],
+          "outcome": "later-cases-visible"
         }
       ]
     }

@@ -1,6 +1,6 @@
 ---
 name: clinical-triage
-description: "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for triage intake, queue reassessment and handoff to consultation. Use for OPES Triage workflows covering department questionnaires, payment before routine vitals, emergency bypass and the doctor queue."
+description: "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for triage intake, queue reassessment and handoff to consultation. Use for OPES Triage workflows covering department questionnaires, routine settlement, emergency bypass, the doctor queue and partner readings received by OpesCare."
 ---
 
 # Clinical Triage
@@ -39,11 +39,12 @@ Use these source-mapped designs to test a patient journey across its responsible
 
 ## OPES Triage
 
-Use the [product workflow profile](references/opes-triage.json) for department questionnaires, payment before routine vitals, emergency bypass and the doctor queue. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.
+Use the [product workflow profile](references/opes-triage.json) for department questionnaires, routine settlement, emergency bypass, the doctor queue and partner readings received by OpesCare. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.
 
 - `arrival-to-receiver` — Follow a visit from first contact through clinician handover, consultation and disposition
 - `ticket-visibility-and-recovery` — Show the right information on each ticket or display
 - `department-questionnaire-governance` — Select and activate a usable specialty questionnaire
+- `standalone-reading-to-opescare-chart` — OPES Triage partner reading received by OpesCare
 
 ## Example work
 

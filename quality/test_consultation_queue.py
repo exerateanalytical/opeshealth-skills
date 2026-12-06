@@ -55,6 +55,56 @@ class ConsultationQueueTests(unittest.TestCase):
         self.assertEqual(report["verdict"], "pass")
         self.assertFalse(report["checked_hidden"] or report["checked_truncation"])
 
+    def test_first_page_passes_while_three_full_queue_counters_are_wrong(self):
+        self.entries[:] = [dict(self.entries[0], id=str(i), arrival_sequence=i,
+                                summary_categories=(["immediate"] if i == 205 else ["urgent"] if i == 204 else []))
+                           for i in range(1, 206)]
+        self.view.update(entry_ids=[str(i) for i in range(1, 21)], limit=20, hidden=0)
+        self.assertEqual(review(self.data)["verdict"], "pass")
+        self.data["census"]["summary_definition"] = {"scope": "eligible_queue", "categories": ["immediate", "urgent"]}
+        self.view["summary"] = {"total": 200, "immediate": 0, "urgent": 0}
+        self.assertEqual(set(review(self.data)["findings"]), {"summary immediate: expected 1, observed 0",
+                         "summary urgent: expected 1, observed 0", "summary total: expected 205, observed 200"})
+        self.view["summary"] = {"total": 205, "immediate": 1, "urgent": 1}
+        self.assertEqual(review(self.data)["verdict"], "pass")
+
+    def test_declared_page_counts_scoped_queue_counts_and_empty_census(self):
+        self.view["entry_ids"] = ["later-priority"]
+        self.entries[0]["summary_categories"] = ["urgent", "awaiting-review"]
+        self.entries[1]["summary_categories"] = []
+        self.entries[2]["summary_categories"] = ["urgent"]
+        definition = {"scope": "displayed_page", "categories": ["urgent", "awaiting-review"]}
+        self.data["census"]["summary_definition"] = definition
+        self.view["summary"] = {"total": 1, "urgent": 0, "awaiting-review": 0}
+        self.assertEqual(review(self.data)["verdict"], "pass")
+        definition["scope"] = "eligible_queue"
+        self.view["summary"].update(total=2, urgent=1, **{"awaiting-review": 1})
+        self.assertEqual(review(self.data)["verdict"], "pass")
+        self.entries.clear()
+        self.view.update(entry_ids=[], truncated=False, hidden=0, summary={"total": 0, "urgent": 0, "awaiting-review": 0})
+        self.assertEqual(review(self.data)["verdict"], "pass")
+
+    def test_incomplete_summary_evidence_stays_inconclusive(self):
+        self.view["entry_ids"] = ["later-priority"]
+        self.data["census"]["summary_definition"] = {"scope": "eligible_queue", "categories": ["urgent"]}
+        with self.assertRaises(EvidenceError):
+            review(self.data)
+        self.view["summary"] = {"total": 2, "urgent": 0}
+        with self.assertRaises(EvidenceError):
+            review(self.data)
+        self.entries[0]["summary_categories"] = self.entries[1]["summary_categories"] = []
+        for observed in ({"total": 2}, {"total": 2, "urgent": False}, {"total": 2, "urgent": -1}):
+            with self.subTest(observed=observed), self.assertRaises(EvidenceError):
+                review({**self.data, "view": {**self.view, "summary": observed}})
+
+    def test_missing_counters_cannot_erase_a_confirmed_page_failure(self):
+        self.data["census"]["summary_definition"] = {"scope": "eligible_queue", "categories": ["urgent"]}
+        report = review(self.data)
+        self.assertEqual(report["verdict"], "fail")
+        self.assertIn("first page omits or misorders eligible priority or arrival", report["findings"])
+        self.assertFalse(report["checked_summary"])
+        self.assertIn("inconclusive_summary", report)
+
     def test_invalid_and_mismatched_evidence_is_inconclusive(self):
         for field, value in (("snapshot", "later"), ("reader", "another"), ("facility", "B"),
                              ("complete", False), ("first_page", False), ("limit", True),
@@ -71,3 +121,16 @@ class ConsultationQueueTests(unittest.TestCase):
         for raw, code, verdict in ((sample, 1, "fail"), (b"{}", 2, "inconclusive")):
             completed = subprocess.run([sys.executable, str(script), "--input", "-"], input=raw, capture_output=True)
             self.assertEqual((completed.returncode, json.loads(completed.stdout)["verdict"]), (code, verdict))
+
+    def test_captured_medicabria_counters_and_last_page(self):
+        capture = Path(__file__).resolve().parents[1] / "examples/medicabria-doctor-desk"
+        for label, expected_code, findings in (("baseline", 1, 3), ("candidate", 0, 0)):
+            result = subprocess.run([sys.executable, str(capture / "replay.py"), label], capture_output=True)
+            self.assertEqual(result.returncode, expected_code, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual((report["eligible"], report["observed_page_size"], len(report["findings"])), (205, 20, findings))
+            self.assertTrue(report["checked_summary"])
+            self.assertTrue(all(finding.startswith("summary ") for finding in report["findings"]))
+        desk = json.loads((capture / "candidate-desk.json").read_text())
+        self.assertEqual(desk["last_ids"], [f"SYN-{number}" for number in range(201, 206)])
+        self.assertEqual(desk["search_opened"], desk["last_ids"][-1])

@@ -402,7 +402,7 @@
   "product_profile": {
     "file": "opes-triage.json",
     "name": "OPES Triage",
-    "topics": "department questionnaires, payment before routine vitals, emergency bypass and the doctor queue"
+    "topics": "department questionnaires, routine settlement, emergency bypass, the doctor queue and partner readings received by OpesCare"
   },
   "contract_version": "3.0.0",
   "historical_event_schema": "event-2.0.0.schema.json"

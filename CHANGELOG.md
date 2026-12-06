@@ -1,5 +1,9 @@
 # Changes
 
+## 3.3.4
+
+Added full-queue or displayed-page counter checks to the six ambulatory skills. A worked MEDICABRIA replay catches three misleading totals even when every first-page patient is in the correct order. The separate OPES Triage-to-OpesCare workflow covers receipt, consent, replay, conflicting content, chart provenance and the receiving clinician's responsibilities. [Release evidence](INTEGRATION-EVIDENCE.md#verification-of-release-334)
+
 ## 3.3.3
 
 The six ambulatory skills now include target procedures for checking emergency intake from the browser through the receiving worklist and a partial-fill retry across independent prescribing and pharmacy databases. The triage, referral, exchange and testing skills include a reproducible OHN referral decision through its event hub and notification inbox. [Application evidence](INTEGRATION-EVIDENCE.md#verification-of-release-333)

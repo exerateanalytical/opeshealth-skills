@@ -59,6 +59,22 @@
       "basis": "test",
       "description": "Related OHN-61 public-access test source checks opaque ticket views, revocable access cards, scoped payment references and generic failure responses. The corresponding tests passed in the archived Java build for this revision.",
       "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    },
+    "opescare-observation-receiver": {
+      "basis": "implementation",
+      "description": "OpesCare's FHIR R4 partner Observation receiver, partner storage and chart-reading service. The independent receiving application recognizes OPES Triage as a partner source.",
+      "revision": "e37b6c74f135a8fd20025fc60b624f4af2a06b34"
+    },
+    "opescare-consent-and-chart-tests": {
+      "basis": "test",
+      "description": "The two pinned OpesCare feature suites passed 33 tests with 152 assertions on PostgreSQL. They cover partner write consent, exact retry, changed content under the same operation identity, provenance, scoped staff access and the patient's own read.",
+      "revision": "e37b6c74f135a8fd20025fc60b624f4af2a06b34"
+    },
+    "hl7-observation": {
+      "basis": "recommended",
+      "description": "FHIR R4 Observation defines how to identify the subject, the observation, its clinical time, performer and results. Recipient review and emergency action require a local workflow.",
+      "revision": null,
+      "url": "https://hl7.org/fhir/R4/observation.html"
     }
   },
   "workflows": [
@@ -886,6 +902,191 @@
           "outcome": "held-for-review"
         }
       ]
+    },
+    {
+      "id": "standalone-reading-to-opescare-chart",
+      "title": "OPES Triage partner reading received by OpesCare",
+      "initial": "submitted-to-receiver",
+      "outcomes": [
+        "write-refused",
+        "partner-reading-stored",
+        "conflict-held",
+        "chart-withheld",
+        "visible-with-source",
+        "patient-own-reading",
+        "clinical-review-recorded"
+      ],
+      "steps": [
+        {
+          "from": [
+            "submitted-to-receiver"
+          ],
+          "action": "receive-consented-reading",
+          "to": "partner-reading-stored",
+          "role": "OpesCare integration receiver",
+          "checks": "Match the existing patient and authorized partner facility. Apply consent and write scope, validate the observation and record the sender, units and clinical time. Preserve external origin in a distinct partner record.",
+          "sources": [
+            "opescare-observation-receiver"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "submitted-to-receiver"
+          ],
+          "action": "refuse-unmatched-or-unconsented-write",
+          "to": "write-refused",
+          "role": "OpesCare integration receiver",
+          "checks": "Compare an unknown patient and a missing, mismatched or expired grant. Check refusal, the protected audit reason and zero new clinical rows.",
+          "sources": [
+            "opescare-consent-and-chart-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "partner-reading-stored"
+          ],
+          "action": "replay-original-observation",
+          "to": "partner-reading-stored",
+          "role": "Partner and OpesCare receiver",
+          "checks": "Retry the exact authorized submission. Expect the original receipt identity, one partner observation and no new facility-measured vital.",
+          "sources": [
+            "opescare-consent-and-chart-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "partner-reading-stored"
+          ],
+          "action": "hold-conflicting-reuse",
+          "to": "conflict-held",
+          "role": "OpesCare integration receiver",
+          "checks": "Reuse the operation identity with a different reading. Observe the conflict response, retain the original clinical value and reconcile any intended correction separately.",
+          "sources": [
+            "opescare-consent-and-chart-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "partner-reading-stored"
+          ],
+          "action": "read-as-authorized-clinician",
+          "to": "visible-with-source",
+          "role": "Clinician with a valid care relationship",
+          "checks": "Check current reader authorization and the patient's disclosure settings. Find the attributed OPES Triage value in the partner section, verify its source and inspect the audit entry. Confirm the local nursing vitals list stays separate.",
+          "sources": [
+            "opescare-consent-and-chart-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "partner-reading-stored"
+          ],
+          "action": "withhold-chart-reading",
+          "to": "chart-withheld",
+          "role": "Receiving chart",
+          "checks": "Test absent care relationship and restricted full-record access separately. Inspect the chart and summary, the read audit and the patient identity without assuming the partner's write consent grants staff access.",
+          "sources": [
+            "opescare-consent-and-chart-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "partner-reading-stored"
+          ],
+          "action": "read-own-partner-observation",
+          "to": "patient-own-reading",
+          "role": "Authenticated patient",
+          "checks": "Verify the patient sees only their own partner readings, with the reporting system and sending facility where recorded. Use a second synthetic patient as a control.",
+          "sources": [
+            "opescare-consent-and-chart-tests"
+          ],
+          "evidence_status": "observed"
+        },
+        {
+          "from": [
+            "visible-with-source"
+          ],
+          "action": "document-independent-clinical-review",
+          "to": "clinical-review-recorded",
+          "role": "Accountable receiving clinician",
+          "checks": "For a workflow that requires review, check the named reviewer, time, observation identity and next action. A locally repeated measurement gets its own identity, origin and time. If urgent escalation is indicated under site policy, verify acceptance by the responsible team and reconciliation after downtime.",
+          "sources": [
+            "hl7-observation"
+          ],
+          "evidence_status": "proposed"
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "One consented input yields one partner observation",
+          "actions": [
+            "receive-consented-reading"
+          ],
+          "outcome": "partner-reading-stored"
+        },
+        {
+          "title": "Unknown patient or absent partner grant",
+          "actions": [
+            "refuse-unmatched-or-unconsented-write"
+          ],
+          "outcome": "write-refused"
+        },
+        {
+          "title": "Lost receipt and exact replay",
+          "actions": [
+            "receive-consented-reading",
+            "replay-original-observation"
+          ],
+          "outcome": "partner-reading-stored"
+        },
+        {
+          "title": "Different value on an existing operation",
+          "actions": [
+            "receive-consented-reading",
+            "hold-conflicting-reuse"
+          ],
+          "outcome": "conflict-held"
+        },
+        {
+          "title": "Staff can view an attributable partner reading",
+          "actions": [
+            "receive-consented-reading",
+            "read-as-authorized-clinician"
+          ],
+          "outcome": "visible-with-source"
+        },
+        {
+          "title": "A stored reading is withheld from this chart reader",
+          "actions": [
+            "receive-consented-reading",
+            "withhold-chart-reading"
+          ],
+          "outcome": "chart-withheld"
+        },
+        {
+          "title": "Patient obtains their own partner reading",
+          "actions": [
+            "receive-consented-reading",
+            "read-own-partner-observation"
+          ],
+          "outcome": "patient-own-reading"
+        },
+        {
+          "title": "Facility-governed clinical review and next action",
+          "actions": [
+            "receive-consented-reading",
+            "read-as-authorized-clinician",
+            "document-independent-clinical-review"
+          ],
+          "outcome": "clinical-review-recorded"
+        }
+      ]
     }
   ],
   "limitations": [
@@ -893,6 +1094,7 @@
     "Payment before routine nursing is the owner-directed policy modeled here. Related systems may expose configurable policy modes. Check the effective deployment policy and finance authority. Emergency assessment and necessary first-look observations remain available regardless of payment.",
     "Clinical governance owns the department banks, scoring protocol, thresholds and target intervals. Public materials use different protocol names; identify the locally approved version before activating any rules. The profile intentionally supplies workflow controls and no medical decision thresholds.",
     "Record arrival, first clinical assessment, actual clinician contact and departure as separate events. Compute time to triage, time to clinician and total visit time from those events, with no-show and still-waiting visits identified separately. Handover acceptance alone cannot establish clinician contact.",
-    "The standalone online demo describes cached private ticket viewing and connected clinical writes. Deployment-specific offline clinical synchronization, live finance and notification integrations need independent end-to-end verification."
+    "The standalone online demo describes cached private ticket viewing and connected clinical writes. Deployment-specific offline clinical synchronization, live finance and notification integrations need independent end-to-end verification.",
+    "The new partner-reading journey starts at the OpesCare receiver. Its consent, persistence and reader contract are sourced from the pinned receiver and tests. Capturing a measurement on a standalone OPES Triage device, staff queue assignment and named clinical action require separate evidence. The OpesCare facility triage module is a different workflow."
   ]
 }

@@ -2,7 +2,7 @@
   {
     "name": "admission-discharge-transfer",
     "description": "Design, implement or audit admission discharge transfer in hospital software. Use for ADTEvent records, bed and movement board, or tasks such as reserve admission, reserve transfer, record no capacity.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ADTEvent",
     "actions": 11,
     "fields": 12,
@@ -13,7 +13,7 @@
   {
     "name": "blood-bank-management",
     "description": "Design, implement or audit blood bank management in hospital software. Use for BloodUnit records, specimen and component custody, or tasks such as verify request, hold unit, reserve compatible.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "BloodUnit",
     "actions": 19,
     "fields": 15,
@@ -24,7 +24,7 @@
   {
     "name": "clinical-audit-trails",
     "description": "Design, implement or audit clinical audit trails in hospital software. Use for AuditRecord records, delivery and integrity, or tasks such as capture event, append event, spool event.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "AuditRecord",
     "actions": 9,
     "fields": 11,
@@ -35,7 +35,7 @@
   {
     "name": "clinical-decision-support",
     "description": "Design, implement or audit clinical decision support in hospital software. Use for ClinicalRule records, knowledge authoring, or tasks such as author, record failure, verify.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ClinicalRule",
     "actions": 10,
     "fields": 12,
@@ -46,7 +46,7 @@
   {
     "name": "clinical-documentation",
     "description": "Design, implement or audit clinical documentation in hospital software. Use for ClinicalNote records, clinical note editor, or tasks such as start draft, open signed amendment, save draft.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ClinicalNote",
     "actions": 11,
     "fields": 11,
@@ -57,7 +57,7 @@
   {
     "name": "clinical-referrals",
     "description": "Design, implement or audit clinical referrals in hospital software. Use for Referral records, author and track referrals, or tasks such as authorize request, dispatch, retry transport.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Referral",
     "actions": 14,
     "fields": 14,
@@ -68,7 +68,7 @@
   {
     "name": "clinical-terminology",
     "description": "Design, implement or audit clinical terminology in hospital software. Use for CodeSystemVersion records, source and licensing registry, or tasks such as authorize import, stage snapshot, append page.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "CodeSystemVersion",
     "actions": 9,
     "fields": 12,
@@ -78,8 +78,8 @@
   },
   {
     "name": "clinical-triage",
-    "description": "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for triage intake, queue reassessment and handoff to consultation. Use for OPES Triage workflows covering department questionnaires, payment before routine vitals, emergency bypass and the doctor queue.",
-    "version": "3.3.3",
+    "description": "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for triage intake, queue reassessment and handoff to consultation. Use for OPES Triage workflows covering department questionnaires, routine settlement, emergency bypass, the doctor queue and partner readings received by OpesCare.",
+    "version": "3.3.4",
     "entity": "TriageAssessment",
     "actions": 12,
     "fields": 13,
@@ -90,7 +90,7 @@
   {
     "name": "clinical-ui-ux",
     "description": "Design, implement or audit clinical ui ux in hospital software. Use for ClinicalScreen records, task walkthrough, or tasks such as scope task, prepare candidate, record accessibility.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ClinicalScreen",
     "actions": 7,
     "fields": 10,
@@ -101,7 +101,7 @@
   {
     "name": "clinical-workflow-testing",
     "description": "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass. Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention, diagnostic follow-up, maternity and neonatal care, anaesthesia and recovery, oncology, dialysis, HIV/TB, outbreak management, nutrition, wounds, dental care, transport, transplantation and forensic care.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "TestScenario",
     "actions": 8,
     "fields": 11,
@@ -112,7 +112,7 @@
   {
     "name": "dicom-pacs-integration",
     "description": "Design, implement or audit dicom pacs integration in hospital software. Use for ImagingStudy records, ingest and commitment monitor, or tasks such as match order, hold unmatched, stage instance.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ImagingStudy",
     "actions": 10,
     "fields": 11,
@@ -123,7 +123,7 @@
   {
     "name": "electronic-prescribing",
     "description": "Design, implement or audit electronic prescribing in hospital software. Use for Prescription records, prescription editor, or tasks such as draft regimen, flag review, clear review. Use for prescribing during a consultation and routing the signed order to pharmacy.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Prescription",
     "actions": 11,
     "fields": 11,
@@ -134,7 +134,7 @@
   {
     "name": "emergency-department",
     "description": "Design, implement or audit emergency department in hospital software. Use for EmergencyVisit records, emergency arrivals, or tasks such as activate response, accept arrival, assess.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "EmergencyVisit",
     "actions": 15,
     "fields": 14,
@@ -145,7 +145,7 @@
   {
     "name": "fhir-interoperability",
     "description": "Design, implement or audit fhir interoperability in hospital software. Use for FHIRExchange records, partner and payload, or tasks such as bind partner, validate payload, reject payload.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "FHIRExchange",
     "actions": 9,
     "fields": 11,
@@ -156,7 +156,7 @@
   {
     "name": "health-information-exchange",
     "description": "Design, implement or audit health information exchange in hospital software. Use for ExchangeRequest records, identity hold queue, or tasks such as request exchange, hold identity, match subject. Use for OHN (OPES Health Network) workflows covering patient identity, consent, referrals, clinical results and accountable exchange across facilities.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ExchangeRequest",
     "actions": 9,
     "fields": 10,
@@ -167,7 +167,7 @@
   {
     "name": "health-insurance",
     "description": "Design, implement or audit health insurance in hospital software. Use for Claim records, coverage and submission, or tasks such as verify coverage, record authorization, submit claim.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Claim",
     "actions": 8,
     "fields": 9,
@@ -178,7 +178,7 @@
   {
     "name": "healthcare-data-security",
     "description": "Design, implement or audit healthcare data security in hospital software. Use for SecurityControl records, incident coordination, or tasks such as open case, dismiss alert, activate continuity.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "SecurityControl",
     "actions": 9,
     "fields": 10,
@@ -189,7 +189,7 @@
   {
     "name": "healthcare-rbac",
     "description": "Design, implement or audit healthcare rbac in hospital software. Use for PermissionGrant records, grant and privilege review, or tasks such as request grant, approve grant, deny grant.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "PermissionGrant",
     "actions": 9,
     "fields": 11,
@@ -200,7 +200,7 @@
   {
     "name": "hl7-v2-integration",
     "description": "Design, implement or audit hl7 v2 integration in hospital software. Use for HL7Message records, quarantine desk, or tasks such as receive message, accept to inbox, quarantine message.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "HL7Message",
     "actions": 11,
     "fields": 10,
@@ -211,7 +211,7 @@
   {
     "name": "hospital-accounting",
     "description": "Design, implement or audit hospital accounting in hospital software. Use for Journal records, journal preparation, or tasks such as prepare journal, submit balanced, return for correction.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Journal",
     "actions": 8,
     "fields": 9,
@@ -222,7 +222,7 @@
   {
     "name": "hospital-asset-management",
     "description": "Design, implement or audit hospital asset management in hospital software. Use for Asset records, asset register, or tasks such as register asset, commission, relocate.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Asset",
     "actions": 8,
     "fields": 6,
@@ -233,7 +233,7 @@
   {
     "name": "hospital-billing",
     "description": "Design, implement or audit hospital billing in hospital software. Use for Invoice records, invoice worklist, or tasks such as price charge, allocate payer, issue invoice.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Invoice",
     "actions": 10,
     "fields": 12,
@@ -244,7 +244,7 @@
   {
     "name": "hospital-inventory",
     "description": "Design, implement or audit hospital inventory in hospital software. Use for StockMovement records, receiving and issues, or tasks such as receive lot, release lot, issue partial.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "StockMovement",
     "actions": 7,
     "fields": 9,
@@ -255,7 +255,7 @@
   {
     "name": "hospital-quality-management",
     "description": "Design, implement or audit hospital quality management in hospital software. Use for Incident records, incident intake, or tasks such as report incident, classify, start investigation.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Incident",
     "actions": 8,
     "fields": 6,
@@ -266,7 +266,7 @@
   {
     "name": "hospital-workforce",
     "description": "Design, implement or audit hospital workforce in hospital software. Use for StaffAssignment records, credential review, or tasks such as onboard, verify credential, authorize role.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "StaffAssignment",
     "actions": 8,
     "fields": 7,
@@ -277,7 +277,7 @@
   {
     "name": "inpatient-management",
     "description": "Design, implement or audit inpatient management in hospital software. Use for Admission records, ward census and rounds, or tasks such as accept admission, record capacity delay, confirm placement.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Admission",
     "actions": 14,
     "fields": 15,
@@ -288,7 +288,7 @@
   {
     "name": "intensive-care",
     "description": "Design, implement or audit intensive care in hospital software. Use for ICUEpisode records, monitoring timeline, or tasks such as accept referral, decline referral, activate monitoring.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ICUEpisode",
     "actions": 11,
     "fields": 14,
@@ -299,7 +299,7 @@
   {
     "name": "laboratory-information-system",
     "description": "Design, implement or audit laboratory information system in hospital software. Use for LabOrder records, specimen collection, or tasks such as collect, reject, recollect.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "LabOrder",
     "actions": 12,
     "fields": 13,
@@ -310,7 +310,7 @@
   {
     "name": "master-patient-index",
     "description": "Design, implement or audit master patient index in hospital software. Use for IdentityLink records, identity reconciliation, or tasks such as compare evidence, request more evidence, supply evidence.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "IdentityLink",
     "actions": 11,
     "fields": 9,
@@ -321,7 +321,7 @@
   {
     "name": "maternity-workflows",
     "description": "Design, implement or audit maternity workflows in hospital software. Use for MaternityEpisode records, maternity episode, or tasks such as register episode, record antenatal visit, enter delivery.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "MaternityEpisode",
     "actions": 11,
     "fields": 15,
@@ -332,7 +332,7 @@
   {
     "name": "medication-administration",
     "description": "Design, implement or audit medication administration in hospital software. Use for Administration records, medication administration record, or tasks such as verify, hold, administer.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Administration",
     "actions": 15,
     "fields": 17,
@@ -343,7 +343,7 @@
   {
     "name": "nursing-workflows",
     "description": "Design, implement or audit nursing workflows in hospital software. Use for NursingTask records, my ward tasks, or tasks such as accept task, verify context, record observation.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "NursingTask",
     "actions": 18,
     "fields": 13,
@@ -354,7 +354,7 @@
   {
     "name": "offline-hospital-deployment",
     "description": "Design, implement or audit offline hospital deployment in hospital software. Use for Deployment records, offline release console, or tasks such as verify media, reject media, prove recovery.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Deployment",
     "actions": 11,
     "fields": 11,
@@ -364,8 +364,8 @@
   },
   {
     "name": "outpatient-encounter",
-    "description": "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for outpatient consultation, clinician assessment, treatment planning and follow-up. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff.",
-    "version": "3.3.3",
+    "description": "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for outpatient consultation, clinician assessment, treatment planning and follow-up. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff, including full-census doctor desk counts.",
+    "version": "3.3.4",
     "entity": "Encounter",
     "actions": 12,
     "fields": 15,
@@ -376,7 +376,7 @@
   {
     "name": "patient-discharge",
     "description": "Design, implement or audit patient discharge in hospital software. Use for DischargeSummary records, clinical discharge review, or tasks such as propose discharge, reconcile medication list, coordinate followup.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "DischargeSummary",
     "actions": 14,
     "fields": 17,
@@ -387,7 +387,7 @@
   {
     "name": "patient-registration",
     "description": "Design, implement or audit patient registration in hospital software. Use for Patient records, registration and identity search, or tasks such as search directory, open provisional, select verified existing. Use for front-desk intake, patient registration and check-in.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Patient",
     "actions": 8,
     "fields": 9,
@@ -398,7 +398,7 @@
   {
     "name": "pharmacy-management",
     "description": "Design, implement or audit pharmacy management in hospital software. Use for Dispense records, dispense verification and lot selection, or tasks such as review order, hold order, dispense partial. Use for dispensing, partial fills, pharmacy pickup and uncollected medicines.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "Dispense",
     "actions": 7,
     "fields": 17,
@@ -409,7 +409,7 @@
   {
     "name": "radiology-information-system",
     "description": "Design, implement or audit radiology information system in hospital software. Use for ImagingOrder records, imaging schedule, or tasks such as schedule exam, hold exam, clear screening.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ImagingOrder",
     "actions": 12,
     "fields": 11,
@@ -420,7 +420,7 @@
   {
     "name": "surgical-theatre",
     "description": "Design, implement or audit surgical theatre in hospital software. Use for ProcedureCase records, theatre list, or tasks such as schedule case, start urgent case, receive case.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "ProcedureCase",
     "actions": 12,
     "fields": 14,
@@ -431,7 +431,7 @@
   {
     "name": "synthetic-patient-data",
     "description": "Design, implement or audit synthetic patient data in hospital software. Use for SyntheticScenario records, cohort verification, or tasks such as define cohort, generate records, validate cohort.",
-    "version": "3.3.3",
+    "version": "3.3.4",
     "entity": "SyntheticScenario",
     "actions": 8,
     "fields": 11,

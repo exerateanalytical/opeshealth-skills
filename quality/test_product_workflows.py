@@ -22,6 +22,21 @@ def reachable(model, start=None, without=()):
 
 
 class ProductPolicyTests(unittest.TestCase):
+    def test_partner_receipt_or_patient_read_alone_cannot_record_a_clinician_review(self):
+        model = workflow("clinical-triage", "opes-triage.json", "standalone-reading-to-opescare-chart")
+        received = reachable(model, without={"read-as-authorized-clinician"})
+        self.assertTrue({"write-refused", "partner-reading-stored", "patient-own-reading", "chart-withheld"} <= received)
+        self.assertNotIn("clinical-review-recorded", received)
+        self.assertNotIn("clinical-review-recorded", reachable(model, start="chart-withheld"))
+        self.assertIn("clinical-review-recorded", reachable(model))
+
+    def test_doctor_desk_has_separate_first_page_total_and_later_case_evidence(self):
+        model = workflow("outpatient-encounter", "medicabria-mobile-clinic.json", "doctor-desk-census-and-continuation")
+        first = reachable(model, without={"reconcile-full-queue-indicators", "show-later-patients"})
+        self.assertIn("first-page-visible", first)
+        self.assertTrue({"counts-reconciled", "later-cases-visible"}.isdisjoint(first))
+        self.assertIn("later-cases-visible", reachable(model, without={"reconcile-full-queue-indicators"}))
+
     def test_ohn_referral_receipt_alone_cannot_complete_the_proposed_clinical_loop(self):
         journey = workflow("health-information-exchange", "ohn.json", "closed-loop-referral-target")
         administrative = reachable(journey, without={"capture-attendance", "confirm-nonattendance", "decline-with-feedback"})

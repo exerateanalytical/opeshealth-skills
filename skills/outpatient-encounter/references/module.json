@@ -406,6 +406,6 @@
   "product_profile": {
     "file": "medicabria-mobile-clinic.json",
     "name": "MEDICABRIA / Mobile Clinic",
-    "topics": "mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff"
+    "topics": "mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff, including full-census doctor desk counts"
   }
 }

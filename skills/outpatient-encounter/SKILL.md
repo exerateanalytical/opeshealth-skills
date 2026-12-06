@@ -1,6 +1,6 @@
 ---
 name: outpatient-encounter
-description: "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for outpatient consultation, clinician assessment, treatment planning and follow-up. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff."
+description: "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for outpatient consultation, clinician assessment, treatment planning and follow-up. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff, including full-census doctor desk counts."
 ---
 
 # Outpatient Encounter
@@ -51,7 +51,7 @@ Use these source-mapped designs to test a patient journey across its responsible
 
 ## MEDICABRIA / Mobile Clinic
 
-Use the [product workflow profile](references/medicabria-mobile-clinic.json) for mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.
+Use the [product workflow profile](references/medicabria-mobile-clinic.json) for mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff, including full-census doctor desk counts. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.
 
 - `tenant-onboarding` — Provision and activate a clinic
 - `clinic-visit-worklists` — Route a registered patient through triage and consultation
@@ -83,6 +83,7 @@ Use the [product workflow profile](references/medicabria-mobile-clinic.json) for
 - `transfusion-unit-fate` — Trace a prescribed blood component through issue, bedside checks and final disposition
 - `purchase-to-usable-stock` — Audit requisition, purchase order, local receipt and usable stock
 - `physical-interfacility-transfer` — Audit the physical transfer from the sending team to the receiving clinician
+- `doctor-desk-census-and-continuation` — Doctor's desk from scoped waiting totals through the last eligible case
 
 ## Example work
 
