@@ -1,6 +1,6 @@
-# Next evidence for 44 MEDICURIA cases awaiting replay
+# Next evidence for 37 MEDICURIA cases awaiting replay
 
-Each row points to the original case and identifies the next record, receiver or observation to obtain. All 44 retain their existing status in the [case register](coverage.md). The five groups describe the next test to run. A proposed endpoint or facility witness does not establish that an entire service is present or absent. Source links refer to application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`.
+Each row points to the original case and identifies the next record, receiver or observation to obtain. All 37 retain their existing status in the [case register](coverage.md). The five groups describe the next test to run. A proposed endpoint or facility witness does not establish that an entire service is present or absent. Source links refer to application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`.
 
 ## Protected contact and queued communications · 8
 
@@ -17,6 +17,8 @@ Use one synthetic patient, an initially authorized proxy, a second authorized re
 
 Three unchanged native methods passed individually on disposable PostgreSQL 18.6. Scheduling refused the unconfigured reminder channel and proxy consent. Its success branch used recording test adapters. The portal refused access after revocation of a real, previously active proxy grant, with a fixture consent port. Privacy moved an authorized disclosure to `REVIEW_REQUIRED` after revocation, verified by SQL. These were separate service runs. An already-queued send crossing all three services and a facility's actual channel still requires replay. [Scheduling test](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/scheduling-core/src/test/java/org/medicuria/scheduling/SchedulingProductionExtensionsIntegrationTest.java#L288) · [Portal test](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/portal-core/src/test/java/org/medicuria/portal/PatientScreensPgTest.java#L204) · [Privacy test](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/privacy-core/src/test/java/org/medicuria/privacy/PrivacyPgIntegrationTest.java#L150)
 
+A separate test followed a confirmed appointment through the real reminder URL. An authorized caller received a channel-unavailable response, no reminder was queued, and the independently exercised communications dispatcher withheld a patient SMS without an authorized contact mapping. Re-evaluation of a queued reminder still requires that connection. [Actual reminder routes and proposed recovery](protected-contact.md)
+
 ## Urgent handoff, review and accountable receipt · 9
 
 The emergency intake route takes a provisional presentation. The nursing handover records a designated receiver and supports rejection or acknowledgment. The referrals service records acceptance, attendance and ownership separately. Exercise the recipient's own worklist with an earlier or unrelated event as the control. [Emergency intake](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/triage/EmergencyIntakeHttpHandler.java) · [Nursing handover](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/nursing/NursingHandoverJdbc.java) · [Referral history and ownership](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/referrals-core/src/main/java/org/medicuria/referrals/ReferralStore.java)
@@ -31,17 +33,13 @@ The emergency intake route takes a provisional presentation. The nursing handove
 | [Anaesthetic recovery](coverage.md#anaesthesia-and-post-anaesthetic-recovery) | 1 | Present a new concern after signed clearance and check the version accepted at ward transfer. |
 | [Outbreak response](coverage.md#public-health-outbreak-investigation) | 3 | Stand down one incident and read both post-incident surveillance and outstanding individual follow-up. |
 
-## Specialty episodes with installed legacy definitions · 9
+## Specialty episodes with installed legacy definitions · 2
 
 M17 lists eight installed legacy definitions. Its newer typed package register is marked for review without clinical approval. The compatibility service records clinician-authored assessments and episode transitions. First demonstrate the patient, episode and specific clinical unit in its own record, then check the downstream action or outcome. [Specialty registry](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/registers/m17-specialty-registry-v1.json) · [Typed package readiness](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/registers/m17-typed-readiness-v1.json) · [Specialty episode service](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/specialty-core/src/main/java/org/medicuria/specialty/SpecialtyStore.java)
 
 | Pathway | Cases | Additional evidence |
 |---|---|---|
-| [Chronic care](coverage.md#chronic-care-recall) | 1, 2 | P06. Compare an unmet goal with an unmeasured one, then check overdue ownership after an administrative event and restart. |
-| [Child development](coverage.md#child-growth-development) | 2 | P02. Carry an independent caregiver concern through a reassuring screen to the clinician's recorded disposition. |
-| [Rehabilitation](coverage.md#rehabilitation-functional-review) | 2 | P08. Reload the missed session, agreed accommodation, assigned provider and review date. |
-| [Systemic therapy](coverage.md#systemic-antineoplastic-treatment-cycle) | 2, 4 | P07. Read delivered, withheld and remaining quantities per component, then trace actual exposure to the after-hours receiver. |
-| [Wound care](coverage.md#wound-and-pressure-injury-care) | 1, 2 | P05. Preserve separate lesion IDs after closure of one site. Verify a referral after photography is declined. |
+| [Systemic therapy](coverage.md#systemic-antineoplastic-treatment-cycle) | 2 | P07. Read delivered, withheld and remaining quantities per component, then compare the amounts with the independent administration or infusion record. |
 | [Dental care](coverage.md#oral-and-dental-care) | 1 | P04. Retain both notation systems and read the site hold before any procedure entry. |
 
 ## Coverage, follow-up and actual treatment · 9

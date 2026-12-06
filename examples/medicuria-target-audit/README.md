@@ -6,7 +6,7 @@ The clinical implementation reviewed was [opeshealth/medicuria at 7318e87](https
 
 Open the [readable audit by pathway](coverage.md) to see all 103 cases, including which checks remain outstanding. Each entry gives the expected result and the observed boundary. Regenerate it from the register with `python3 examples/medicuria-target-audit/render_coverage.py`.
 
-The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, two cases met their full synthetic service-level oracles, 56 have an exercised component, 44 specific clinical scenarios were not replayed, and one produced an observed failing subcheck after a ward transfer. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
+The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, two cases met their full synthetic service-level expectations, 61 have an exercised component, 37 await replay, and three contain a failed subcheck. The three include a laboratory handoff after transfer and two specialty follow-ups affected by the same calendar-date defect. The [next-evidence index](remaining-evidence.md) names the missing record, receiving team or external observation for each awaiting case. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
 
 Additional native runs passed 76 nutrition tests, 69 programmes tests and 75 further clinical-core tests covering allergies, medication reconciliation, observations and nursing. The default specialty suite passed 23 cases and skipped three opt-in tests. In four additional PostgreSQL runs, all three then passed, with typed records exercised under two database owners. The register separates these repeats. It also identifies which specialty packages appear as design-only definitions.
 
@@ -68,6 +68,20 @@ To reproduce, configure the disposable PostgreSQL environment in the pinned repo
 cp "$PROBES/AuditRehabilitationReview.java" services/specialty-core/src/test/java/org/medicuria/specialty/
 cd services/specialty-core
 MEDICURIA_M17_PG_TEST=1 mvn -B -ntp '-Dtest=AuditRehabilitationReview#completedFollowupsLeaveUnmeasuredFunctionUnchanged' test
+```
+
+## Nine specialty cases and the follow-up date shown to staff
+
+Six authenticated HTTP tests exercised nine chronic care, rehabilitation, wound, child-development, oncology and dental cases using the seven upstream M17 migrations, a two-patient directory fixture and PostgreSQL. The code checks a second patient's unchanged episode and reopens records with a separate reader. It also stops and restarts the specialty web context over the same database. Five cases gained partial evidence and two revealed the same clinical-calendar discrepancy. In two other cases, narrated chemotherapy quantities and a tooth identifier in unspecified notation could be retrieved. Actual drug delivery and the dental procedure gate still require their own traces. [Test](AuditSpecialtyEpisodeCases.java) · [Case outcomes](coverage.md)
+
+In UTC+1, one overdue chronic review remained assigned to its original clinician. A direct database query returned the intended date, 5 December. The captured HTTP response and the actual Chromium worklist and detail screen showed a timestamp beginning 4 December. A separate rehabilitation follow-up persisted 11 December but its response began 10 December. The six-case probe verifies retention of the underlying date and clinical records. Use a separate strict display comparison to verify the required date string at each receiver.
+
+Use a new empty PostgreSQL database and the upstream M17 integration test settings linked above. From a disposable MEDICURIA checkout at the audited commit, copy the original test to the package indicated below. Set `PROBES` to this example directory. The upstream test harness recreates its clinical schema.
+
+```sh
+cp "$PROBES/AuditSpecialtyEpisodeCases.java" services/specialty-core/src/test/java/org/medicuria/specialty/
+cd services/specialty-core
+MEDICURIA_M17_PG_TEST=1 mvn -B -ntp '-Dtest=AuditSpecialtyEpisodeCases#chronicGoalsAndOverdueReview+missedTherapyAndAccessibleReplacement+twoWoundsAndPhotoDeclined+caregiverConcernAndProfessionalDisposition+interruptedCycleAndLateConcern+ambiguousToothNotation' test
 ```
 
 ## A delayed partial-fill acknowledgment across two real services

@@ -1,5 +1,9 @@
 # Changes
 
+## 3.3.5
+
+All 40 audit procedures now exercise calendar dates across time zones, isolation between two populated clinics and outbound delivery after an authorization change. The six ambulatory guides link a real consultation, prescription, single pharmacy issue after retry and follow-up contact. The MEDICURIA audit gained evidence for nine specialty scenarios, including a defect involving the day shown to staff. [Results and reproduction](examples/medicuria-target-audit/README.md#nine-specialty-cases-and-the-follow-up-date-shown-to-staff)
+
 ## 3.3.4
 
 Added full-queue or displayed-page counter checks to the six ambulatory skills. A worked MEDICABRIA replay catches three misleading totals even when every first-page patient is in the correct order. The separate OPES Triage-to-OpesCare workflow covers receipt, consent, replay, conflicting content, chart provenance and the receiving clinician's responsibilities. [Release evidence](INTEGRATION-EVIDENCE.md#verification-of-release-334)

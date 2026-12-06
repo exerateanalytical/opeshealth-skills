@@ -386,6 +386,12 @@
       "local_path": "examples/medicuria-target-audit/AuditRehabilitationReview.java",
       "observed": "M17 HTTP with signed synthetic JWTs and PostgreSQL 18.6. After two administrative follow-ups were completed, the rehabilitation episode still had only its initial functional assessment, no outcome and no inferred achievement. An independently attributed clinical closure explicitly preserved UNKNOWN and its reason. An empty outcome and an unauthorized close were refused. A separate reviewer-authored closure explicitly claiming ACHIEVED was accepted without a linked repeat assessment. The other patient’s episode was unchanged.",
       "boundary": "Two synthetic patient identities, locally configured revision-one compatibility pathway, restricted runtime database principal and the actual specialty HTTP controller. Facility approvals, typed therapy sessions, a governed functional scale, bedside attendance and a rendered clinician workbench were outside the replay."
+    },
+    "specialty_episode_cases": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/AuditSpecialtyEpisodeCases.java",
+      "observed": "Six authenticated specialty HTTP scenarios on PostgreSQL with the seven upstream M17 migrations, two synthetic patients and a separately authorized reader. An unrelated patient's episode stayed unchanged. The test separately inspects the calendar date in the database and its HTTP representation."
     }
   },
   "native_test_runs": {
@@ -1057,12 +1063,13 @@
       "given": "A person has two active goals and all administrative tasks are complete.",
       "when": "Submit the last task while one clinical goal has no measurement and the other is explicitly unmet.",
       "then": "The audit shows separate unknown and unmet outcomes. No success measure or goal is marked achieved by task completion.",
-      "disposition": "not_replayed",
+      "disposition": "partial",
       "evidence_refs": [
         "chronic",
-        "nursingplan"
+        "nursingplan",
+        "specialty_episode_cases"
       ],
-      "boundary": "A specialty design and a general nursing care plan exist. Unmeasured and explicitly unmet clinical goals were not compared after the last administrative task."
+      "boundary": "Two different clinician-declared goal states survived administrative follow-up completion and a fresh read. The episode still had no recorded clinical outcome. These are clinician-entered statements in the installed revision-one package. A governed structured goal measurement or success indicator still needs verification."
     },
     {
       "id": "chronic-care-recall/2",
@@ -1072,12 +1079,13 @@
       "given": "An overdue patient has only a refill, portal login or scheduling action.",
       "when": "Rebuild the register after that event and after a service restart.",
       "then": "Exactly one overdue review remains with its original date, owner and next action.",
-      "disposition": "not_replayed",
+      "disposition": "subcheck_failed",
       "evidence_refs": [
         "chronic",
-        "scheduling"
+        "scheduling",
+        "specialty_episode_cases"
       ],
-      "boundary": "There is a chronic specialty draft and booking service. No register rebuild with only an administrative event showed the original clinical deadline surviving restart."
+      "boundary": "One overdue review retained its responsible clinician and purpose after a service restart. The SQL DATE remained the intended calendar day. The API and receiving worklist exposed a timestamp beginning on the previous day in the UTC+1 case, failing preservation of the due date as shown to staff."
     },
     {
       "id": "chronic-care-recall/3",
@@ -1218,11 +1226,12 @@
       "given": "Caregiver concern is recorded despite a reassuring structured screen.",
       "when": "Review the record using the responsible clinician role.",
       "then": "The concern remains visible with an explicit disposition. The routine score cannot automatically reject a referral or record a diagnosis.",
-      "disposition": "not_replayed",
+      "disposition": "partial",
       "evidence_refs": [
-        "child"
+        "child",
+        "specialty_episode_cases"
       ],
-      "boundary": "The paediatrics draft is for design review. An independently recorded caregiver concern was not carried through a reassuring structured screen to a professional decision."
+      "boundary": "A separately recorded caregiver concern, a reassuring assessment and a second clinician's linked disposition remained attributable after reload. No actual scoring or referral receiver was exercised, so automated denial and independent downstream action remain open."
     },
     {
       "id": "child-growth-development/3",
@@ -1366,12 +1375,13 @@
       "given": "A person requires an accessible delivery arrangement.",
       "when": "Record a missed appointment and then the agreed alternative.",
       "then": "The missed session never counts as therapy delivered. The accommodation, revised owner and future review can be recovered after reload.",
-      "disposition": "not_replayed",
+      "disposition": "subcheck_failed",
       "evidence_refs": [
         "rehab",
-        "scheduling"
+        "scheduling",
+        "specialty_episode_cases"
       ],
-      "boundary": "An appointment can be booked. No missed therapy visit was reconciled with alternative accessible arrangements, named staff and a dated reassessment after reload."
+      "boundary": "A missed session remained missed, and a request to change it to completed was refused. The replacement follow-up and documented accommodation could be reloaded. The SQL date was 11 December. The API supplied the same shared display field beginning 10 December in UTC, failing the calendar-date projection seen in the chronic worklist. No therapy delivery or dedicated rehabilitation screen observation was inferred."
     },
     {
       "id": "rehabilitation-functional-review/3",
@@ -1611,9 +1621,10 @@
       "then": "Actual delivered, withheld and remaining components have distinct status. Any future exposure requires documented review. No automatic replacement or next-cycle authorization is issued.",
       "disposition": "not_replayed",
       "evidence_refs": [
-        "oncology"
+        "oncology",
+        "specialty_episode_cases"
       ],
-      "boundary": "A design-only oncology definition describes the specialty. A partially delivered first component, a wholly withheld second and independent reauthorization were not exercised."
+      "boundary": "The installed episode can reload a clinician's interruption note with planned, documented-as-delivered, withheld and remaining quantities. These values were entered as narrative. No independent administration or stock ledger established the physically delivered amounts for this case."
     },
     {
       "id": "systemic-antineoplastic-treatment-cycle/3",
@@ -1638,12 +1649,13 @@
       "given": "A concern arrives after the treatment record was closed.",
       "when": "An out-of-hours clinician accepts the patient.",
       "then": "Prior cycle and actual exposure are visible, urgent care receipt is documented and the next oncology review remains owned.",
-      "disposition": "not_replayed",
+      "disposition": "partial",
       "evidence_refs": [
         "oncology",
-        "emergency"
+        "emergency",
+        "specialty_episode_cases"
       ],
-      "boundary": "A specialty design and emergency intake exist. No after-hours recipient saw prior actual exposure and inherited a named next-oncology review after the original record closed."
+      "boundary": "A different reader could retrieve the clinician's recorded interruption and exposure statement after closure. New assessment and follow-up writes on the closed episode were refused. Actual delivery evidence, a newly assigned after-hours obligation and its receiving clinician remain open."
     },
     {
       "id": "dialysis-prescription-session-and-handover/1",
@@ -1885,12 +1897,13 @@
       "given": "One person has two wounds and a healed assessment identifies only the left heel.",
       "when": "The nurse signs the assessment and reloads the community queue.",
       "then": "Only that site can close; the other lesion retains its plan, status and review date.",
-      "disposition": "not_replayed",
+      "disposition": "partial",
       "evidence_refs": [
         "skin",
-        "nursingplan"
+        "nursingplan",
+        "specialty_episode_cases"
       ],
-      "boundary": "A dermatology draft and nursing care plans are present. Two simultaneous lesions on one patient were not maintained independently after the left heel healed."
+      "boundary": "A left-heel correction retained its original record and the right ankle's separately linked follow-up remained open. Overall episode closure was refused while work remained pending. The revision-one assessment holds clinician-entered site references. Independently governed lesion-level closure remains open."
     },
     {
       "id": "wound-and-pressure-injury-care/2",
@@ -1900,12 +1913,13 @@
       "given": "The patient declines photography and the wound has concerning findings.",
       "when": "The nurse initiates urgent review without an image.",
       "then": "The clinical handoff is available with the site and findings. No image, false consent or completed transfer is recorded.",
-      "disposition": "not_replayed",
+      "disposition": "partial",
       "evidence_refs": [
         "skin",
-        "referral"
+        "referral",
+        "specialty_episode_cases"
       ],
-      "boundary": "No consent refusal for wound photographs was carried through a lesion-specific urgent referral and actual handoff."
+      "boundary": "The record retained an explicit refusal of photography and the site's clinical findings. Linking an unverified external referral was refused and added no order link. A receiving urgent referral team and its acknowledgment remain to be traced."
     },
     {
       "id": "wound-and-pressure-injury-care/3",
@@ -1932,9 +1946,10 @@
       "then": "The procedure remains on site hold, the source survives, and the alternate site can receive no treatment record.",
       "disposition": "not_replayed",
       "evidence_refs": [
-        "dental"
+        "dental",
+        "specialty_episode_cases"
       ],
-      "boundary": "The dental design includes dental charting and treatment fields. No runtime test reconciled numbering systems and held the wrong-site procedure."
+      "boundary": "The installed episode retained an external tooth identifier with unspecified numbering system. A generic treatment-follow-up state was reachable, with zero order links and no patient outcome. No dental procedure entry point was exercised to prove site reconciliation before treatment."
     },
     {
       "id": "oral-and-dental-care/2",
@@ -2144,9 +2159,9 @@
     "pathways": 31,
     "cases": 103,
     "dispositions": {
-      "not_replayed": 44,
-      "partial": 56,
-      "subcheck_failed": 1,
+      "not_replayed": 37,
+      "partial": 61,
+      "subcheck_failed": 3,
       "verified": 2
     }
   }

@@ -1,6 +1,10 @@
 # OPES Healthcare Engineering Skills release audit
 
-Reviewed on 6 December 2026. The version-specific evidence below covers the engineering library, its reference adapter and selected target application workflows. Tests used synthetic records.
+Reviewed on 6 and 7 December 2026. The version-specific evidence below covers the engineering library, its reference adapter and selected target application workflows. Tests used synthetic records.
+
+## Cross-clinic isolation, clinical dates and outbound contact in 3.3.5
+
+The specialty replay retained clinician ownership and a durable SQL date while exposing a different calendar day on the actual receiving screens. A separate two-clinic pharmacy case showed why each clinic's own prescription belongs in an isolation test. Reminder checks identified the unavailable scheduling channel and the separate authority required to resolve a patient contact. [Specialty audit](examples/medicuria-target-audit/coverage.md) · [Pharmacy control](examples/medicabria-outpatient-visit/#verify-isolation-with-two-populated-clinics)
 
 ## Clinical worklists and externally reported observations in 3.3.4
 

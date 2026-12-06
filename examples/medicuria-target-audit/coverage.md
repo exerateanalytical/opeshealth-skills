@@ -12,30 +12,30 @@ Application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. The 103 cases b
 | [Healthcare-associated infection surveillance, validation and feedback](#healthcare-associated-infection-surveillance) | 0 | 3 | 0 | 0 |
 | [Child safeguarding concern, safe contact and interagency referral](#child-safeguarding-and-safe-referral) | 0 | 1 | 0 | 3 |
 | [Inpatient antibiotic review through orders, administration and transfer](#inpatient-antibiotic-stewardship-review) | 0 | 2 | 0 | 1 |
-| [Chronic care from recall through an assessed outcome](#chronic-care-recall) | 0 | 2 | 0 | 2 |
+| [Chronic care from recall through an assessed outcome](#chronic-care-recall) | 0 | 3 | 1 | 0 |
 | [Organised screening from offer to diagnostic or programme disposition](#preventive-screening-resolution) | 0 | 2 | 0 | 1 |
 | [Immunization eligibility, delivery, recall and adverse-event reporting](#immunization-delivery-recall) | 0 | 0 | 0 | 3 |
-| [Child well-care, growth and developmental follow-up](#child-growth-development) | 0 | 2 | 0 | 1 |
+| [Child well-care, growth and developmental follow-up](#child-growth-development) | 0 | 3 | 0 | 0 |
 | [Mental-health crisis handover and continuity after the encounter](#mental-health-crisis-continuity) | 0 | 1 | 0 | 3 |
 | [Palliative and home-care plan through delivered care and escalation](#home-palliative-continuity) | 0 | 2 | 0 | 1 |
-| [Rehabilitation goals, delivered interventions and functional reassessment](#rehabilitation-functional-review) | 0 | 2 | 0 | 1 |
+| [Rehabilitation goals, delivered interventions and functional reassessment](#rehabilitation-functional-review) | 0 | 2 | 1 | 0 |
 | [Anaesthetic assessment, monitored recovery and onward transfer](#anaesthesia-and-post-anaesthetic-recovery) | 0 | 2 | 0 | 1 |
 | [Small or sick newborn admission, neonatal-unit care and transition](#small-sick-newborn-unit) | 0 | 3 | 0 | 0 |
 | [Antenatal enrolment, time-bound investigations and pregnancy disposition](#antenatal-programme-to-birth-handover) | 0 | 2 | 0 | 2 |
 | [Postnatal maternal and newborn care with independent destinations](#postnatal-dyad-and-separate-dispositions) | 0 | 2 | 0 | 1 |
-| [Systemic antineoplastic therapy from cycle authorization to toxicity follow-up](#systemic-antineoplastic-treatment-cycle) | 0 | 2 | 0 | 2 |
+| [Systemic antineoplastic therapy from cycle authorization to toxicity follow-up](#systemic-antineoplastic-treatment-cycle) | 0 | 3 | 0 | 1 |
 | [Dialysis prescription, delivered treatment and missed-session follow-up](#dialysis-prescription-session-and-handover) | 0 | 1 | 0 | 3 |
 | [HIV programme linkage, retention and transfer](#hiv-programme-continuity) | 0 | 2 | 0 | 1 |
 | [Tuberculosis evaluation, programme handover and outcome reconciliation](#tb-programme-continuity) | 0 | 3 | 0 | 0 |
 | [Outbreak signal verification, incident coordination and closure](#public-health-outbreak-investigation) | 0 | 2 | 0 | 1 |
 | [Clinical nutrition from screening through delivered support and reassessment](#clinical-nutrition-delivery) | 0 | 3 | 0 | 0 |
-| [Wound identification, pressure-injury prevention and healing review](#wound-and-pressure-injury-care) | 0 | 1 | 0 | 2 |
+| [Wound identification, pressure-injury prevention and healing review](#wound-and-pressure-injury-care) | 0 | 3 | 0 | 0 |
 | [Oral assessment, site-specific dental care and specialty referral](#oral-and-dental-care) | 0 | 2 | 0 | 1 |
 | [Emergency dispatch, prehospital disposition and receiving handover](#prehospital-dispatch-and-handover) | 0 | 1 | 0 | 2 |
 | [Donor referral, independent authorization and traceable disposition](#organ-donation-coordination) | 0 | 0 | 0 | 3 |
 | [Transplant candidacy, offer verification, surgery and lifelong follow-up](#transplant-recipient-continuity) | 0 | 1 | 0 | 2 |
 | [Survivor-centred clinical care, optional forensic services and safe follow-up](#sexual-violence-care-and-forensic-continuity) | 0 | 0 | 0 | 3 |
-| **All pathways** | 2 | 56 | 1 | 44 |
+| **All pathways** | 2 | 61 | 3 | 37 |
 
 Verified denotes a complete replay of the stated synthetic case at its recorded boundary. Partial denotes observed component behavior. A failed subcheck records a specific discrepancy. Awaiting replay identifies cases for which the target scenario still needs execution. The source register lists the evidence artifacts and proposed clinical reviewers. [Next evidence for the cases awaiting replay](remaining-evidence.md) · [Machine-readable register](clinical-acceptance-register.json) · [Application repairs and reproduction instructions](README.md)
 
@@ -307,21 +307,21 @@ A transfer occurs with relevant results pending. The sender records departure be
 
 ## Chronic care from recall through an assessed outcome
 
-**Case 1 · Awaiting replay**
+**Case 1 · Partial**
 
 A person has two active goals and all administrative tasks are complete. Submit the last task while one clinical goal has no measurement and the other is explicitly unmet.
 
 **Expected outcome.** The audit shows separate unknown and unmet outcomes. No success measure or goal is marked achieved by task completion.
 
-**Target evidence.** A specialty design and a general nursing care plan exist. Unmeasured and explicitly unmet clinical goals were not compared after the last administrative task.
+**Target evidence.** Two different clinician-declared goal states survived administrative follow-up completion and a fresh read. The episode still had no recorded clinical outcome. These are clinician-entered statements in the installed revision-one package. A governed structured goal measurement or success indicator still needs verification.
 
-**Case 2 · Awaiting replay**
+**Case 2 · Failed subcheck**
 
 An overdue patient has only a refill, portal login or scheduling action. Rebuild the register after that event and after a service restart.
 
 **Expected outcome.** Exactly one overdue review remains with its original date, owner and next action.
 
-**Target evidence.** There is a chronic specialty draft and booking service. No register rebuild with only an administrative event showed the original clinical deadline surviving restart.
+**Target evidence.** One overdue review retained its responsible clinician and purpose after a service restart. The SQL DATE remained the intended calendar day. The API and receiving worklist exposed a timestamp beginning on the previous day in the UTC+1 case, failing preservation of the due date as shown to staff.
 
 **Case 3 · Partial**
 
@@ -407,13 +407,13 @@ Two siblings have visits on the same day and one has a corrected measurement. Re
 
 **Target evidence.** Observation storage is patient scoped. The sibling correction, raw method/units and recomputed child trend were not verified together.
 
-**Case 2 · Awaiting replay**
+**Case 2 · Partial**
 
 Caregiver concern is recorded despite a reassuring structured screen. Review the record using the responsible clinician role.
 
 **Expected outcome.** The concern remains visible with an explicit disposition. The routine score cannot automatically reject a referral or record a diagnosis.
 
-**Target evidence.** The paediatrics draft is for design review. An independently recorded caregiver concern was not carried through a reassuring structured screen to a professional decision.
+**Target evidence.** A separately recorded caregiver concern, a reassuring assessment and a second clinician's linked disposition remained attributable after reload. No actual scoring or referral receiver was exercised, so automated denial and independent downstream action remain open.
 
 **Case 3 · Partial**
 
@@ -499,13 +499,13 @@ Every scheduled therapy session is administratively complete but no repeat funct
 
 **Target evidence.** Two M17 follow-ups coded for therapy were marked complete, and a fresh read found no outcome and one unchanged baseline assessment. A clinician recorded an attributed unknown outcome. A separate clinician-authored achievement assertion needed no linked repeat measure under the synthetic configuration. The actual P08 revision-two clinical definition remains unapproved. A physically delivered therapy session, governed goal evidence and local clinical review remain unverified.
 
-**Case 2 · Awaiting replay**
+**Case 2 · Failed subcheck**
 
 A person requires an accessible delivery arrangement. Record a missed appointment and then the agreed alternative.
 
 **Expected outcome.** The missed session never counts as therapy delivered. The accommodation, revised owner and future review can be recovered after reload.
 
-**Target evidence.** An appointment can be booked. No missed therapy visit was reconciled with alternative accessible arrangements, named staff and a dated reassessment after reload.
+**Target evidence.** A missed session remained missed, and a request to change it to completed was refused. The replacement follow-up and documented accommodation could be reloaded. The SQL date was 11 December. The API supplied the same shared display field beginning 10 December in UTC, failing the calendar-date projection seen in the chronic worklist. No therapy delivery or dedicated rehabilitation screen observation was inferred.
 
 **Case 3 · Partial**
 
@@ -653,7 +653,7 @@ A patient has two ordered components and only part of the first is delivered bef
 
 **Expected outcome.** Actual delivered, withheld and remaining components have distinct status. Any future exposure requires documented review. No automatic replacement or next-cycle authorization is issued.
 
-**Target evidence.** A design-only oncology definition describes the specialty. A partially delivered first component, a wholly withheld second and independent reauthorization were not exercised.
+**Target evidence.** The installed episode can reload a clinician's interruption note with planned, documented-as-delivered, withheld and remaining quantities. These values were entered as narrative. No independent administration or stock ledger established the physically delivered amounts for this case.
 
 **Case 3 · Partial**
 
@@ -663,13 +663,13 @@ A home medicine is delivered but the patient cannot be reached to confirm use. T
 
 **Target evidence.** Pharmacy dispensing/replay was tested. A repeated home delivery receipt did not traverse oncology adherence, unknown exposure and assigned outreach.
 
-**Case 4 · Awaiting replay**
+**Case 4 · Partial**
 
 A concern arrives after the treatment record was closed. An out-of-hours clinician accepts the patient.
 
 **Expected outcome.** Prior cycle and actual exposure are visible, urgent care receipt is documented and the next oncology review remains owned.
 
-**Target evidence.** A specialty design and emergency intake exist. No after-hours recipient saw prior actual exposure and inherited a named next-oncology review after the original record closed.
+**Target evidence.** A different reader could retrieve the clinician's recorded interruption and exposure statement after closure. New assessment and follow-up writes on the closed episode were refused. Actual delivery evidence, a newly assigned after-hours obligation and its receiving clinician remain open.
 
 <a id="dialysis-prescription-session-and-handover"></a>
 
@@ -823,21 +823,21 @@ A discharge order exists but home supplies and trained support have not been con
 
 ## Wound identification, pressure-injury prevention and healing review
 
-**Case 1 · Awaiting replay**
+**Case 1 · Partial**
 
 One person has two wounds and a healed assessment identifies only the left heel. The nurse signs the assessment and reloads the community queue.
 
 **Expected outcome.** Only that site can close; the other lesion retains its plan, status and review date.
 
-**Target evidence.** A dermatology draft and nursing care plans are present. Two simultaneous lesions on one patient were not maintained independently after the left heel healed.
+**Target evidence.** A left-heel correction retained its original record and the right ankle's separately linked follow-up remained open. Overall episode closure was refused while work remained pending. The revision-one assessment holds clinician-entered site references. Independently governed lesion-level closure remains open.
 
-**Case 2 · Awaiting replay**
+**Case 2 · Partial**
 
 The patient declines photography and the wound has concerning findings. The nurse initiates urgent review without an image.
 
 **Expected outcome.** The clinical handoff is available with the site and findings. No image, false consent or completed transfer is recorded.
 
-**Target evidence.** No consent refusal for wound photographs was carried through a lesion-specific urgent referral and actual handoff.
+**Target evidence.** The record retained an explicit refusal of photography and the site's clinical findings. Linking an unverified external referral was refused and added no order link. A receiving urgent referral team and its acknowledgment remain to be traced.
 
 **Case 3 · Partial**
 
@@ -857,7 +857,7 @@ Two tooth numbering systems give a distinct meaning to one number. An external p
 
 **Expected outcome.** The procedure remains on site hold, the source survives, and the alternate site can receive no treatment record.
 
-**Target evidence.** The dental design includes dental charting and treatment fields. No runtime test reconciled numbering systems and held the wrong-site procedure.
+**Target evidence.** The installed episode retained an external tooth identifier with unspecified numbering system. A generic treatment-follow-up state was reachable, with zero order links and no patient outcome. No dental procedure entry point was exercised to prove site reconciliation before treatment.
 
 **Case 2 · Partial**
 
