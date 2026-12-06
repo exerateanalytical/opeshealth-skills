@@ -1,6 +1,6 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.3.1** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.3.2** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
 
 ## Find a skill for an ordinary clinic visit
 
@@ -12,7 +12,7 @@ Version **3.3.1** contains 40 Claude Code skills for building and reviewing hosp
 | Sending a prescription | `/opes-health:electronic-prescribing` | Review, signature, pharmacy receipt, amendments, withdrawals and reconciliation. |
 | Dispensing medicines | `/opes-health:pharmacy-management` | Order verification, lot and quantity, partial fills, collection, outstanding balance and stock reconciliation. |
 
-To audit the whole visit, start with `/opes-health:clinical-workflow-testing`. The [outpatient visit audit](skills/clinical-workflow-testing/references/ambulatory-visit.md) ties these commands together with five target cases. It is also included inside each of the five individual skills. The [MEDICURIA pharmacy case](INTEGRATION-EVIDENCE.md#partial-dispensing-after-a-lost-acknowledgment) shows exactly what survived when an acknowledgment was lost after a four-unit handover.
+To audit the whole visit, start with `/opes-health:clinical-workflow-testing`. The [outpatient visit audit](skills/clinical-workflow-testing/references/ambulatory-visit.md) ties these commands together with six target cases. The sixth checks the first visible patient on a crowded list, an unanswered call and the first actual contact. It is also included inside each of the five individual skills. The [MEDICURIA pharmacy case](INTEGRATION-EVIDENCE.md#partial-dispensing-after-a-lost-acknowledgment) shows exactly what survived when an acknowledgment was lost after a four-unit handover.
 
 ## Clinical coverage
 
@@ -140,7 +140,7 @@ python validate.py
 python quality/check_openapi.py
 python model_tests.py
 python -m quality.test_product_workflows
-python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results
+python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results quality.test_consultation_queue
 python -m quality.test_wire
 claude plugin validate . --strict
 ```

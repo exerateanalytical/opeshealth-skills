@@ -124,8 +124,9 @@ def skill_files(name, m, clinical_paths=()):
     if name == "clinical-workflow-testing":
         body+="\nStart at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select a [hospital safety](references/hospital-safety-pathways.json), [continuity](references/continuity-pathways.json), [acute specialty](references/acute-specialty-pathways.json) or [programme and specialty](references/programme-specialty-pathways.json) pathway. For a missing diagnostic report, run the [expected-result check](references/expected-results-check.md). For cross-facility referral and triage, consult [OHN and standalone triage handoff evidence](references/ohn-triage-handoffs.md). For offline bedside administration and outpatient synchronization, use the [Mobile Clinic handoff checks](references/mobile-clinic-handoffs.md).\n"
     if name in VISIT_TASKS or name == "clinical-workflow-testing":
+        files["scripts/check_consultation_queue.py"] = (ROOT / "quality/consultation_queue.py").read_text(encoding="utf-8")
         files["references/ambulatory-visit.md"] = (ROOT / "quality/ambulatory-visit.md").read_text(encoding="utf-8")
-        body+="\nFor intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.\n"
+        body+="\nFor intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including high-census ranking and visibility, missed calls, partial supply, late results and interrupted writes.\n"
     local_paths = [p for p in clinical_paths if name in entry_points(p)]
     if local_paths:
         body+="\n## Additional clinical pathways to audit\n\nUse these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.\n\n"

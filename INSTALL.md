@@ -32,7 +32,7 @@ The package checks use Python 3.11 or later, jsonschema 4.25.1, PyYAML 6.0.3 and
 python validate.py
 python model_tests.py
 python -m quality.test_product_workflows
-python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results
+python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results quality.test_consultation_queue
 python -m quality.test_wire
 python quality/check_openapi.py
 claude plugin validate . --strict

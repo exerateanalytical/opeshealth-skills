@@ -1,5 +1,12 @@
 # Changes
 
+## 3.3.2
+
+- Added a sixth portable outpatient case to the testing skill and the five skills used for ordinary clinic visits. The auditor checks the first eligible patient at high census, consent and permissions before pagination, and actual clinician contact after an unanswered call.
+- Shipped a standalone first-page comparison in all six skills. It detected two faulty MEDICURIA views and accepted their repaired responses against independent synthetic database extracts.
+- Added two reproducible MEDICURIA allergy probes and updated the 103-case audit register. The same-surname case met its complete synthetic service-level expectations. The stale-review case gained separate prescribing and bedside evidence. [Target evidence](examples/medicuria-target-audit/README.md#an-allergy-update-in-two-patients-with-the-same-surname)
+- Recorded the MEDICURIA baseline queue failure and the separately tested candidates for high-census ranking and first-contact handling. [Queue ranking](https://github.com/opeshealth/medicuria/pull/541) · [Missed calls](https://github.com/opeshealth/medicuria/pull/540)
+
 ## 3.3.1
 
 Added an independently attributable pickup receipt for a partial pharmacy issue. A synthetic MEDICURIA test reproduced a lost reply, a four-unit issue from a ten-unit prescription, a subsequent six-unit fill and an uncollected control order. The pharmacy skill now asks for the same evidence after a partial fill or a later cancellation. [Reproduction and scope](INTEGRATION-EVIDENCE.md#partial-dispensing-after-a-lost-acknowledgment)

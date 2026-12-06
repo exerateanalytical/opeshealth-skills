@@ -1,5 +1,6 @@
 """Defend the distinction between a recommended workflow and a verified target outcome."""
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -61,6 +62,26 @@ def verified_report():
 
 
 class AuditContractTests(unittest.TestCase):
+    def test_all_six_staff_entry_points_ship_the_same_six_ambulatory_cases(self):
+        root = Path(__file__).resolve().parents[1]
+        guide = (root / "quality/ambulatory-visit.md").read_text(encoding="utf-8")
+        cases = guide.split("## Cases to replay on the target", 1)[1].split("\n## ", 1)[0]
+        headings = re.findall(r"^(\d+)\. \*\*(.+?)\.\*\*", cases, re.MULTILINE)
+        self.assertEqual([int(number) for number, _ in headings], list(range(1, 7)))
+        self.assertIn("High-census queue, visibility and first contact", dict(headings).values())
+        expected = {"patient-registration", "clinical-triage", "outpatient-encounter",
+                    "electronic-prescribing", "pharmacy-management", "clinical-workflow-testing"}
+        guides = list((root / "skills").glob("*/references/ambulatory-visit.md"))
+        self.assertEqual({path.parents[1].name for path in guides}, expected)
+        for path in guides:
+            with self.subTest(skill=path.parents[1].name):
+                self.assertEqual(path.read_text(encoding="utf-8"), guide)
+                for relative_link in re.findall(r"\]\(([^)#]+)(?:#[^)]*)?\)", guide):
+                    if "://" not in relative_link:
+                        self.assertTrue((path.parent / relative_link).is_file(), relative_link)
+                self.assertIn("(references/ambulatory-visit.md)",
+                              (path.parents[1] / "SKILL.md").read_text(encoding="utf-8"))
+
     def test_generated_reference_is_portable_and_the_schema_is_valid(self):
         files = audit_files()
         schema = json.loads(files["references/audit-report.schema.json"])

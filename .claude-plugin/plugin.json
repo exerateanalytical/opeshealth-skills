@@ -1,6 +1,6 @@
 {
   "name": "opes-health",
-  "version": "3.3.1",
+  "version": "3.3.2",
   "description": "Engineering workflow contracts and test scenarios for hospital and interoperability software.",
   "author": {
     "name": "OPES Health Systems"

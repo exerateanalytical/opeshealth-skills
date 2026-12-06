@@ -30,7 +30,7 @@ For a whole-product review, use the [cross-module audit procedure](references/cr
 
 Start at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select a [hospital safety](references/hospital-safety-pathways.json), [continuity](references/continuity-pathways.json), [acute specialty](references/acute-specialty-pathways.json) or [programme and specialty](references/programme-specialty-pathways.json) pathway. For a missing diagnostic report, run the [expected-result check](references/expected-results-check.md). For cross-facility referral and triage, consult [OHN and standalone triage handoff evidence](references/ohn-triage-handoffs.md). For offline bedside administration and outpatient synchronization, use the [Mobile Clinic handoff checks](references/mobile-clinic-handoffs.md).
 
-For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.
+For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including high-census ranking and visibility, missed calls, partial supply, late results and interrupted writes.
 
 ## Example work
 

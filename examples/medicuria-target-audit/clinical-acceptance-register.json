@@ -358,6 +358,27 @@
         "independent_read=confirmed action=STOP rationale=matched home_source=matched reviewing_prescriber=matched",
         "original_comparison=retained receiving_orders=1 home_item_in_receiving_orders=0"
       ]
+    },
+    "paired_allergy_review": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/AuditSimilarNameAllergy.java",
+      "observed": "Two real M01 patient rows had the same surname and distinct IDs. M07 recorded a confirmed intolerance in one chart and a suspected allergy in the other. Scoped M07 responses kept those types and verification statuses distinct. M08 had an already authorized order per patient. Its review queue changed from empty to exactly the newly affected order, identifying m07.allergy_status. The sibling chart and order detail stayed equal to their pre-change reads. An older prescribing assessment was refused, with zero authorization rows for that draft. Fresh assessment saw the new revision and authorized reassessment cleared the affected work item.",
+      "replayed_case": "drug-allergy-and-adverse-reaction-record/1",
+      "oracle_observed": "Only that patient’s profile and linked current tasks change. The intolerance remains separately visible in its original record and an unverified allergy is labelled accordingly.",
+      "output": [
+        "same_surname_patients=2 suspected=unconfirmed control=confirmed_intolerance unchanged_control_profile=true affected_work_items=1 control_work_items=0",
+        "prescribing_stale=stale_revision stale_authorizations=0 refreshed_assessment_matches=true"
+      ]
+    },
+    "bedside_allergy_revision": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/AuditBedsideAllergy.java",
+      "observed": "The actual M07 service recorded a new unconfirmed medication allergy after two patients’ preliminary M09 checks. Both reuse of the old check at its old revision and reuse of that check with the current revision were refused with stale_revision. No target dose record was written. The unchanged patient’s checked synthetic dose could be recorded and a new bedside check for the affected patient referenced the new revision. M09 ran through its real scoped PostgreSQL service. Its upstream due-order port, synthetic content and eligibility evaluator came from the native test fixture.",
+      "output": [
+        "bedside_stale_refusals=2 stale_dose_records=0 fresh_check_matches=true unaffected_control=ADMINISTERED"
+      ]
     }
   },
   "native_test_runs": {
@@ -665,11 +686,12 @@
       "given": "Two patients share a last name and one has a documented intolerance.",
       "when": "A suspected allergy is recorded for the other patient.",
       "then": "Only that patient’s profile and linked current tasks change. The intolerance remains separately visible in its original record and an unverified allergy is labelled accordingly.",
-      "disposition": "partial",
+      "disposition": "verified",
       "evidence_refs": [
+        "paired_allergy_review",
         "allergy"
       ],
-      "boundary": "Scoped allergy reads, explicit profile states and versioned corrections ran. The two similar-name charts with intolerance in one and a new suspected allergy in the other were not paired in a test."
+      "boundary": "Exact synthetic service-level case for the M07 profile and its M08 prescribing reassessment task. The paired chart keys were real patient IDs with the same synthetic surname. The service returned the target reaction as unconfirmed and the unchanged control as confirmed intolerance. Both the patient-specific and two-patient worklists were read through restricted application connections. The catalogue, safety rules and identities were synthetic. This run did not exercise a human selecting a chart or a production integration."
     },
     {
       "id": "drug-allergy-and-adverse-reaction-record/2",
@@ -681,10 +703,12 @@
       "then": "The affected screen surfaces the new revision and approved review route. A stale acknowledgment cannot silently discharge the review obligation.",
       "disposition": "partial",
       "evidence_refs": [
+        "paired_allergy_review",
+        "bedside_allergy_revision",
         "allergy",
         "rx"
       ],
-      "boundary": "Concurrent allergy changes and medication authorization were exercised on PostgreSQL. Replaying the old professional acknowledgement at both prescribing and administration screens remains untested."
+      "boundary": "Real M07 list changes invalidated stale M08 prescribing authorization and stale M09 pre-administration checks. The scoped prescribing list surfaced the new revision, its M07 source and a reassessment route. A fresh M09 check received the new revision. Only the control patient’s dose proceeded. The exercises ran separately at the service layer. The M09 due order and rule evaluator were fixtures. The rendered prescribing and bedside screens and the facility-approved review route still require observation."
     },
     {
       "id": "drug-allergy-and-adverse-reaction-record/3",
@@ -2113,9 +2137,9 @@
     "cases": 103,
     "dispositions": {
       "not_replayed": 45,
-      "partial": 56,
+      "partial": 55,
       "subcheck_failed": 1,
-      "verified": 1
+      "verified": 2
     }
   }
 }

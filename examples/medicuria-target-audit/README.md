@@ -4,7 +4,7 @@ The clinical implementation reviewed was [opeshealth/medicuria at 7318e87](https
 
 ## Coverage of the 103 clinical acceptance cases
 
-The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, one case met its full synthetic service-level oracle, 56 have an exercised component, 45 specific clinical scenarios were not replayed, and one produced an observed failing subcheck after a ward transfer. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
+The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, two cases met their full synthetic service-level oracles, 55 have an exercised component, 45 specific clinical scenarios were not replayed, and one produced an observed failing subcheck after a ward transfer. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
 
 Additional native runs passed 76 nutrition tests, 69 programmes tests and 75 further clinical-core tests covering allergies, medication reconciliation, observations and nursing. The default specialty suite passed 23 cases and skipped three opt-in tests. In four additional PostgreSQL runs, all three then passed, with typed records exercised under two database owners. The register separates these repeats. It also identifies which specialty packages appear as design-only definitions.
 
@@ -46,19 +46,27 @@ The prescriber attempted confirmation with no resolved disposition and received 
 
 The probe used the actual medication HTTP handler, scoped PostgreSQL transactions and normal application decision logic. The synthetic fixture supplied identities, a formulary resolver and a rule evaluator. This is an API-level result. The rendered EHR screen and the usability of its controls require separate observation.
 
+## An allergy update in two patients with the same surname
+
+Two synthetic patients shared a surname and each had an active medication order. One had a confirmed intolerance. A clinician recorded an unconfirmed allergy for the other patient. M07 returned the two distinct types and verification statuses. The first patient’s change placed exactly one active order on the M08 reassessment list and identified the changed allergy input. The control profile and order details matched the pre-change reads. A session scoped only to the control patient saw zero reassessment items. This met all predicates of the first allergy case at the application service layer. [Paired-chart probe](AuditSimilarNameAllergy.java)
+
+For the second case, a prescribing assessment predated the reaction. The subsequent authorization returned `stale_revision` and produced zero authorization rows for that draft. A fresh assessment observed the new revision. In a separate M09 exercise, an actual M07 update followed a bedside check. M09 refused the old check both with the old revision and with a substituted current revision. Zero target dose records were written. A new check referenced the new revision, and the unaffected control’s check could still proceed. M09 used its native fixture for ordered doses, eligibility and medication content. The rendered prescribing and bedside screens and the local review route still need observation. [Bedside probe](AuditBedsideAllergy.java)
+
 ## Reproduce the probes
 
 Use a disposable MEDICURIA checkout pinned to the revision above. Follow the repository’s [laboratory integration workflow](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/.github/workflows/m11-laboratory-gated-ci.yml) to initialize a synthetic clinical database. Use its restricted role, the normal runtime overlays and the MEDICURIA_CC test environment values. The Java probe writes synthetic records through those services. The supplied test fixture also uses an admin connection to seed the synthetic organization and role authority. Keep all connections pointed at the disposable instance.
 
-Run from the MEDICURIA clinical-core module with Java 25 and Maven available. Set PROBES to the absolute path of this example directory. The transferred-order probe uses the synthetic laboratory fixture; the reconciliation probe uses the synthetic medication fixture. Both connect only to the disposable clinical database.
+Run from the MEDICURIA clinical-core module with Java 25 and Maven available. Set PROBES to the absolute path of this example directory. The transferred-order probe uses the synthetic laboratory fixture; the reconciliation probe uses the synthetic medication fixture. The paired allergy probe uses the medication fixture and the bedside probe uses the dose administration fixture. All connect only to the disposable clinical database.
 
 ```sh
 mvn -B -ntp test-compile dependency:build-classpath -Dmdep.outputFile=target/it.cp -Dmdep.includeScope=test
 CLASSPATH_TEST="target/test-classes:target/classes:$(cat target/it.cp)"
 PROBE_CLASSES="$(mktemp -d)"
-javac -cp "$CLASSPATH_TEST" -d "$PROBE_CLASSES" "$PROBES/AuditTransferredOrder.java" "$PROBES/AuditMedicationReconciliation.java"
+javac -cp "$CLASSPATH_TEST" -d "$PROBE_CLASSES" "$PROBES/AuditTransferredOrder.java" "$PROBES/AuditMedicationReconciliation.java" "$PROBES/AuditSimilarNameAllergy.java" "$PROBES/AuditBedsideAllergy.java"
 java -cp "$PROBE_CLASSES:$CLASSPATH_TEST" org.medicuria.laboratory.AuditTransferredOrder
 java -cp "$PROBE_CLASSES:$CLASSPATH_TEST" org.medicuria.medication.AuditMedicationReconciliation
+java -cp "$PROBE_CLASSES:$CLASSPATH_TEST" org.medicuria.medication.AuditSimilarNameAllergy
+java -cp "$PROBE_CLASSES:$CLASSPATH_TEST" org.medicuria.doseadministration.AuditBedsideAllergy
 ```
 
 The [M16 Java/PostgreSQL CI](https://github.com/opeshealth/medicuria/actions/runs/47696481424), [M16 web CI](https://github.com/opeshealth/medicuria/actions/runs/47696481351) and [module acceptance integrity](https://github.com/opeshealth/medicuria/actions/runs/47696481419) passed on the reviewed PR 537 revision. Repository-wide checks on that revision also reported failures in unrelated coverage, dependency auditing, dashboard/navigation assertions, document rendering and Java jobs missing the existing HikariCP dependency from the compiler classpath. Follow the current PR checks for their status. PR 538 also updates both M03 workflow runners to compile against the application’s declared dependencies. Their earlier invocations had stopped during compilation before reaching the repaired clinical fixture. On the new revision, the local discovery runner passed 272 invocations across 16 entry points (263 parameterized cases). Both it and the focused behavior runner reached the repaired triage case. The same revision passed [hosted M03 discovery](https://github.com/opeshealth/medicuria/actions/runs/47697300724), [hosted M03 behavior and privacy regressions](https://github.com/opeshealth/medicuria/actions/runs/47697300757) and [module acceptance integrity](https://github.com/opeshealth/medicuria/actions/runs/47697300708).

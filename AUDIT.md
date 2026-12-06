@@ -1,6 +1,14 @@
 # OPES Healthcare Engineering Skills release audit
 
-Reviewed on 6 December 2026. This release qualifies the published engineering library within the scope below. The evidence includes independent specification validation, a clean native Claude Code installation, database and wire-level execution, and selected upstream MEDICURIA tests with synthetic records.
+Reviewed on 6 December 2026. The version-specific evidence below covers the engineering library, its reference adapter and selected target application workflows. Tests used synthetic records.
+
+## High-census consultation queues and paired allergy records in 3.3.2
+
+The sixth ambulatory case exercises two common errors in a long queue. An early row limit can hide an eligible patient, and a missed call can incorrectly remove that patient or mark them seen. The procedure compares every page with an independently ranked, permission-filtered census, then traces an unanswered call and a later confirmed first contact across two sessions. This is a portable target test. A current facility policy, synthetic census and observations from the application under review supply its expected ordering and actual result. [Outpatient visit guide](skills/clinical-workflow-testing/references/ambulatory-visit.md)
+
+The MEDICURIA baseline hid an eligible high-priority patient at depth 203 and undercounted hidden rows in a restricted view. The ranking candidate passed both new native regressions, including one with the assigned room at position 61. The missed-call repair has separate HTTP/database and browser evidence. The baseline non-demo emergency-intake entry point returned HTTP 503. [Target evidence and limits](INTEGRATION-EVIDENCE.md#verification-of-release-332)
+
+Two MEDICURIA patients with the same synthetic surname kept distinct allergy profiles and prescribing review tasks. The register now includes a complete replay of that scenario and a service-level replay of stale prescribing and bedside decisions. The affected screens and local review route remain open in the second case. [Patient-journey evidence](examples/medicuria-target-audit/README.md#an-allergy-update-in-two-patients-with-the-same-surname)
 
 ## Pharmacy handover in 3.3.1
 
