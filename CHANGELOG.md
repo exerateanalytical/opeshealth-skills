@@ -1,5 +1,17 @@
 # Changes
 
+## 3.0.0
+
+The Clinical Triage skill now includes the OPES Triage patient, nurse, cashier and receiving-clinician workflows. The Outpatient Encounter skill includes the MEDICABRIA Mobile Clinic workflows. Both names appear in Claude's skill discovery metadata. The product profiles distinguish source implementation, upstream test evidence, design and owner requirements. The validator replays each named scenario and checks each declared transition. [OPES Triage profile](skills/clinical-triage/references/opes-triage.json) · [MEDICABRIA profile](skills/outpatient-encounter/references/medicabria-mobile-clinic.json)
+
+### Migrating the consultation handoff from 2.0.0
+
+1. Update the queue client. Send `call_for_consultation` with `occurred_at` and save the call event ID. The ticket enters `called` and stays visible. The outgoing outpatient handoff is deferred.
+2. If the patient answers and care actually starts, the receiving clinician submits `confirm_consultation_started` with `call_event_id`, `receipt_id` and `occurred_at`. Subscribe the outpatient adapter to this event to open or resume the encounter. If the call goes unanswered, submit `record_no_answer` with `call_event_id`, `occurred_at` and `reason` and retain the original queue priority and arrival time. A later call has a new event ID.
+3. Preserve completed v2 receipts and existing handoffs. The reference adapter recognizes an exact authorized retry of a committed v2 call and returns its original receipt. For a v2 `seen` record without evidence of clinical contact, reconcile it with the receiving service before recording a new contact or changing the queue. The triage event schema accepts both historical v2 receipts and current v3 events. Other modules retain their v2 event formats.
+
+Outpatient closure now checks that each order has its own result review or follow-up evidence. An open legacy encounter with ambiguous evidence requires reconciliation before closure. Late-result follow-up can close only against the result version that opened it. The original events remain available for audit. [Regression tests](model_tests.py)
+
 ## 2.0.0
 
 All 40 skill names remain available. Install by plugin or by individual directory. Branching statecharts, typed inputs, per-action evidence requirements, local command/event schemas and scenario paths replace the older workflow format. The release adds an OpenAPI contract, a synthetic transactional adapter, concurrent replay tests and a clean Claude Code installation check.

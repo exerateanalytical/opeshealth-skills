@@ -65,6 +65,11 @@
       "id",
       "Reassessment entry",
       "New time-stamped reassessment with identified assessor and reason; retain previous category history."
+    ],
+    "call_event_id": [
+      "id",
+      "Queue call event",
+      "The durable event ID of this ticket's current consultation call. The receiving clinician uses it to distinguish repeat calls and correlate the actual start of care."
     ]
   },
   "actions": [
@@ -116,7 +121,8 @@
     [
       "reassess",
       [
-        "waiting"
+        "waiting",
+        "called"
       ],
       "assessing",
       "triage nurse",
@@ -129,10 +135,36 @@
       [
         "waiting"
       ],
+      "called",
+      "receiving clinician",
+      [
+        "occurred_at"
+      ]
+    ],
+    [
+      "record_no_answer",
+      [
+        "called"
+      ],
+      "waiting",
+      "receiving clinician",
+      [
+        "call_event_id",
+        "occurred_at",
+        "reason"
+      ]
+    ],
+    [
+      "confirm_consultation_started",
+      [
+        "called"
+      ],
       "seen",
       "receiving clinician",
       [
-        "receipt_id"
+        "call_event_id",
+        "receipt_id",
+        "occurred_at"
       ]
     ],
     [
@@ -141,7 +173,8 @@
         "arrived",
         "assessing",
         "classified",
-        "waiting"
+        "waiting",
+        "called"
       ],
       "emergency_called",
       "triage nurse",
@@ -164,7 +197,8 @@
         "arrived",
         "assessing",
         "classified",
-        "waiting"
+        "waiting",
+        "called"
       ],
       "left",
       "triage nurse",
@@ -231,13 +265,18 @@
       "Consultation intake",
       "receiving clinician",
       [
-        "receipt_id",
-        "queue_id"
+        "queue_id",
+        "call_event_id",
+        "occurred_at",
+        "reason",
+        "receipt_id"
       ],
       [
-        "call_for_consultation"
+        "call_for_consultation",
+        "record_no_answer",
+        "confirm_consultation_started"
       ],
-      "Show the current priority and last reassessment; an unanswered call remains on the queue."
+      "Keep the called ticket visible until the receiving clinician records the actual start of care. On no answer, restore waiting with the original arrival and priority. Reassessment or emergency escalation can supersede an unanswered call."
     ]
   ],
   "handoffs": [
@@ -248,8 +287,8 @@
     ],
     [
       "outpatient-encounter",
-      "call_for_consultation",
-      "Open or resume a single scoped encounter. A duplicate call or notification must preserve the original consultation start."
+      "confirm_consultation_started",
+      "Open or resume the scoped encounter only when the clinician confirms the current call and records the start of care. A page or an unanswered call leaves the encounter unopened."
     ]
   ],
   "scenarios": [
@@ -280,7 +319,8 @@
         "record_observation",
         "assign_priority",
         "enqueue",
-        "call_for_consultation"
+        "call_for_consultation",
+        "confirm_consultation_started"
       ],
       "seen"
     ],
@@ -302,9 +342,35 @@
         "enqueue",
         "record_waiting_observation",
         "record_waiting_observation",
-        "call_for_consultation"
+        "call_for_consultation",
+        "confirm_consultation_started"
       ],
       "seen"
+    ],
+    [
+      "No answer followed by a successful recall",
+      [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "call_for_consultation",
+        "record_no_answer",
+        "call_for_consultation",
+        "confirm_consultation_started"
+      ],
+      "seen"
+    ],
+    [
+      "Deterioration after a call",
+      [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "call_for_consultation",
+        "escalate_now",
+        "accept_emergency"
+      ],
+      "diverted"
     ]
   ],
   "sources": [
@@ -322,7 +388,8 @@
   "rules": [
     "Permit direct emergency response without identity completion, payment, vitals, an acuity score or access to the routine triage policy.",
     "Require approved policy and a human decision to assign a routine priority. Preserve observation units, timestamps and missing-value reasons.",
-    "Retain original queue arrival time across reassessment. Never infer that a patient has been seen from a page, SMS, elapsed time or payment."
+    "Retain original queue arrival time across reassessment. Never infer that a patient has been seen from a page, SMS, elapsed time or payment.",
+    "Correlate no-answer and actual consultation start with the current ticket call event. Restore waiting on no answer. Send the outpatient handoff only when the receiving clinician confirms that care began."
   ],
   "entity": "TriageAssessment",
   "title": "Clinical Triage",
@@ -331,5 +398,12 @@
     "no invented thresholds",
     "escalate deterioration",
     "Immediate emergency handover from any state without payment, permanent ID or routine vitals prerequisite; repeat assessment while waiting."
-  ]
+  ],
+  "product_profile": {
+    "file": "opes-triage.json",
+    "name": "OPES Triage",
+    "topics": "department questionnaires, payment before routine vitals, emergency bypass and the doctor queue"
+  },
+  "contract_version": "3.0.0",
+  "historical_event_schema": "event-2.0.0.schema.json"
 }

@@ -169,12 +169,88 @@
         "payload": {
           "type": "object",
           "properties": {
-            "receipt_id": {
-              "$ref": "#/$defs/receipt_id"
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
             }
           },
           "required": [
-            "receipt_id"
+            "occurred_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "record_no_answer"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "call_event_id": {
+              "$ref": "#/$defs/call_event_id"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            },
+            "reason": {
+              "$ref": "#/$defs/reason"
+            }
+          },
+          "required": [
+            "call_event_id",
+            "occurred_at",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "action",
+        "expected_version",
+        "payload"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "action": {
+          "const": "confirm_consultation_started"
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "payload": {
+          "type": "object",
+          "properties": {
+            "call_event_id": {
+              "$ref": "#/$defs/call_event_id"
+            },
+            "receipt_id": {
+              "$ref": "#/$defs/receipt_id"
+            },
+            "occurred_at": {
+              "$ref": "#/$defs/occurred_at"
+            }
+          },
+          "required": [
+            "call_event_id",
+            "receipt_id",
+            "occurred_at"
           ],
           "additionalProperties": false
         }
@@ -392,6 +468,13 @@
       "maxLength": 160,
       "title": "Reassessment entry",
       "description": "New time-stamped reassessment with identified assessor and reason; retain previous category history."
+    },
+    "call_event_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+      "maxLength": 160,
+      "title": "Queue call event",
+      "description": "The durable event ID of this ticket's current consultation call. The receiving clinician uses it to distinguish repeat calls and correlate the actual start of care."
     }
   }
 }

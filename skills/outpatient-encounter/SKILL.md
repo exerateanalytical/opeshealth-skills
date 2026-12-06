@@ -1,6 +1,6 @@
 ---
 name: outpatient-encounter
-description: "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order."
+description: "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff."
 ---
 
 # Outpatient Encounter
@@ -21,6 +21,37 @@ Inspect the existing Encounter model, its users and downstream systems. Map the 
 2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## MEDICABRIA / Mobile Clinic
+
+Use the [product workflow profile](references/medicabria-mobile-clinic.json) for mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Trace its source IDs to distinguish implementation, upstream tests, design and owner requirements. Replay the scenarios with synthetic records on the target build and capture both ends of each handoff.
+
+- `tenant-onboarding` — Provision and activate a clinic
+- `clinic-visit-worklists` — Route a registered patient through triage and consultation
+- `mobile-ticket-routing` — Move a waiting ticket to a service point
+- `diagnostic-result-to-patient` — Release a diagnostic result and record a patient's separate read receipt
+- `dispensing-and-partial-supply` — Verify and dispense an ordered item
+- `admission-and-bed-turnover` — Receive a ward admission and return the bed to service
+- `charges-and-settlement` — Collect charges, reconcile a payment and issue a receipt
+- `patient-appointment` — Request and manage an appointment from a patient account
+- `longitudinal-care-plan` — Enroll in a care plan and follow a scheduled visit
+- `offline-clinical-write` — Recover a queued clinical write on a shared device
+- `bedside-medication-record` — Record a bedside administration or a reason it was not given
+- `shift-handover-and-note` — Transfer clinical responsibility and sign a progress note
+- `cross-device-draft` — Continue one staff member's draft from a paired device
+- `clinical-message` — Send and acknowledge a scoped clinical message
+- `facility-emergency-broadcast` — Raise, acknowledge and close a facility emergency code
+- `delegated-patient-access` — Grant, limit and revoke a patient portal relationship
+- `staff-shift-cover` — Coordinate shift cover without self-approval
+- `community-assessment` — Record and review a community-health assessment
+- `outreach-report` — Prepare an outreach activity report
+- `health-id-at-point-of-care` — Identify a patient with a Health ID card
+- `remote-consultation` — Start and close a consented teleconsultation
+- `interfacility-referral` — Request a receiving facility's review and return its findings
+- `stock-lot-selection` — Receive and select an eligible stock lot
+- `insurance-claim-response` — Submit a claim and record a payer response
+- `theatre-to-recovery` — Trace a theatre case from booking to disposition
+- `specialty-records` — Record a maternity form or a blood-bank unit and cross-match slip
 
 ## Example work
 

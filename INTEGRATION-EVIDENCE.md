@@ -1,4 +1,16 @@
-# MEDICURIA implementation cross-check
+# Product workflow evidence
+
+## OPES Triage and MEDICABRIA in release 3.0.0
+
+The OPES Triage public check-in, patient guide and queue documentation support the phone, kiosk and assisted ticket journeys. The engineering profile labels the owner's settlement-before-routine-vitals policy separately from the public product description. The OHN-60 proposal describes design intent. OHN-61 provides related implementation evidence. [Public check-in](https://triage.opesware.com/check-in) · [OPES Triage FAQ](https://triage.opesware.com/faq?lang=en) · [Triage workflow and source categories](skills/clinical-triage/references/opes-triage.json)
+
+At OHN revision `db73e020c1aad1c5e95807567615cfe336bdd6bc`, the archived Java build reports recorded 56 passing tests across payment (11), core queues (17), care flow (10), clinical triage (9) and public access (9). The reviewed cases include a mismatched ledger receipt, delayed payment restoring an eligible patient's arrival order, protection of an already-called ticket, and first-look and emergency access. These reports came from the related OHN implementation. The exact standalone OPES Triage server build and its authenticated staff workflow remain unverified.
+
+The MEDICABRIA comparison used the Mobile Clinic application at revision `cb0641ee54771ca025578b1ea855781bb4425f34`. Four upstream mobile suites ran with the application's locked dependencies and Jest/Expo configuration. The run passed 27 clinical-flow tests, 10 handoff tests, 10 offline-integrity tests and six offline-queue tests, with zero failures or skips. The test sources, dependencies from the application tree and configuration used in that run were verified against their Git blob hashes. Other workflow mappings identify source implementation or inspected test definitions. This run used synthetic inputs, without a physical device, hospital backend or payment provider. [MEDICABRIA workflow profile](skills/outpatient-encounter/references/medicabria-mobile-clinic.json)
+
+The release validator traces product scenarios through named actions and allowed states, checks the declared outcomes, and requires evidence for every step. Dedicated regressions check the different payment rules in the two products and require server confirmation for an offline write. The machine-readable totals are recorded alongside the generic hospital contracts. [Validation totals](VALIDATION.txt) · [Product policy checks](quality/test_product_workflows.py)
+
+## MEDICURIA application cross-check from release 2.0.0
 
 On 6 December 2026, eight upstream MEDICURIA tests passed against two actual application routines in an isolated directory using synthetic inputs and Node.js v24.22.3. The tests cover clinical context transfer and the laboratory settings form. A separate source review traced pharmacy reservation and handover through its Java service. The application revision for all three checks is [opeshealth/medicuria at 9975556](https://github.com/opeshealth/medicuria/tree/9975556907b711d4ba8d7dbd9fa80934666da9ad).
 

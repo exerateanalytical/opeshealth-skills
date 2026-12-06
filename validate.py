@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 
 from quality.contracts import ROOT, SLUG, VERSION, field_schema, load_json, modules, value_valid
 from quality.publish import render
+from quality.product_workflows import validate_profile
 
 def require(ok, message):
     if not ok:
@@ -124,6 +125,12 @@ def validate():
         raw=(folder/"SKILL.md").read_text()
         meta=yaml.safe_load(raw.split("---\n",2)[1])
         require(meta["name"]==name and len(meta["description"])<=1024,"frontmatter mismatch "+name)
+        if "product_profile" in m:
+            profile = m["product_profile"]
+            filename = profile["file"]
+            require(re.fullmatch(r"[a-z0-9-]+\.json", filename) and profile["name"] in meta["description"]
+                    and f"](references/{filename})" in raw, "Undiscoverable product profile for "+name)
+            totals.update(validate_profile(folder / "references" / filename))
         for link in re.findall(r"\]\((references/[^)]+)\)",raw):
             require((folder/link).is_file(),"Broken guide reference "+link)
         for f in ("command.schema.json","event.schema.json"):
@@ -138,6 +145,7 @@ def validate():
     plugin=load_json(ROOT/".claude-plugin/plugin.json")
     marketplace=load_json(ROOT/".claude-plugin/marketplace.json")
     require(plugin["version"]==VERSION and plugin["name"]==marketplace["plugins"][0]["name"],"plugin metadata")
+    require(totals["product_profiles"] == 2, "expected OPES Triage and MEDICABRIA profiles")
     return {"release":VERSION,"skills":len(names),**dict(totals),"command_schemas":len(names),"event_schemas":len(names),"api_paths":len(doc["paths"])}
 
 if __name__=="__main__":

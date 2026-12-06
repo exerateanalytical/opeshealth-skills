@@ -4,10 +4,10 @@ The repository provides one plugin called `opes-health`. Its marketplace is `ope
 
 ## Install in an application project
 
-Open a terminal at the application repository root. These Bash and PowerShell commands install the audited 2.0.0 release using its full Git commit. Use Claude Code 2.1.324 or later for this marketplace pin.
+Open a terminal at the application repository root. These Bash and PowerShell commands install from the default branch. To select an immutable revision on Claude Code 2.1.324 or later, append its full commit to the marketplace source using `#<commit>`.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#953d95b74a64cb94f3e25cad40e63db51405d4d5' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -31,6 +31,7 @@ The package checks use Python 3.11 or later, jsonschema 4.25.1, PyYAML 6.0.3 and
 ```sh
 python validate.py
 python model_tests.py
+python -m quality.test_product_workflows
 python -m quality.test_wire
 python quality/check_openapi.py
 claude plugin validate . --strict

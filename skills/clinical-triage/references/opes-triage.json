@@ -1,0 +1,898 @@
+{
+  "name": "OPES Triage",
+  "scope": "Standalone patient pre-consultation and facility triage. Follow one ticket through the nurse worklist, verified routine settlement, physical assessment and receiving clinician. Use the product guide for patient-facing behavior and the separate implementation/test evidence for engineering comparison. Follow the assigned clinician’s room call through actual contact and disposition in the outpatient-encounter skill.",
+  "sources": {
+    "product-checkin": {
+      "basis": "design",
+      "description": "Public OPES Triage guest entry form. The service choice and immediate safety questions are visible before submission.",
+      "revision": null,
+      "url": "https://triage.opesware.com/check-in"
+    },
+    "product-guide": {
+      "basis": "design",
+      "description": "Standalone OPES Triage patient and hospital FAQ. Describes check-in channels, public display, role visibility, re-triage, network loss and patient access.",
+      "revision": null,
+      "url": "https://triage.opesware.com/faq?lang=en"
+    },
+    "product-reporting": {
+      "basis": "design",
+      "description": "OPES Triage product guide describes waiting times and queue escalation reporting.",
+      "revision": null,
+      "url": "https://opesware.com/health/opes-triage.html"
+    },
+    "owner-policy": {
+      "basis": "owner-requirement",
+      "description": "Owner specifies department-specific pre-consultation, an officer worklist, payment before routine vitals, post-payment queue recalculation and an emergency exception.",
+      "revision": null
+    },
+    "facility-design": {
+      "basis": "design",
+      "description": "Related OHN facility-triage design v1.2. Candidate questionnaires, role separation, payment-first queue and emergency exception. The design requires local review.",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    },
+    "queue-tests": {
+      "basis": "test",
+      "description": "Related OHN-61 API test source covers visit intake, duplicate requests, facility queue isolation, two concurrent callers, missed calls and the public display. The corresponding tests passed in the archived Java build for this revision.",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    },
+    "payment-tests": {
+      "basis": "test",
+      "description": "Related OHN-61 API test source covers exact ledger verification, a duplicate finance event, payer and receipt mismatches, original arrival ordering, called-ticket stability and emergency bypass. The corresponding tests passed in the archived Java build for this revision.",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    },
+    "care-tests": {
+      "basis": "test",
+      "description": "Related OHN-61 care-flow test source covers claim leases, recalls, overdue alerts, emergency acknowledgments and failed handover receipts. The corresponding tests passed in the archived Java build for this revision.",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    },
+    "assessment-code": {
+      "basis": "implementation",
+      "description": "Related OHN-61 clinical service keeps append-only observations, records reasons for missing measurements and applies reviewable priority decisions. Synthetic scale tests exercise re-evaluation. The archived Java build records nine passing clinical triage API tests.",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    },
+    "receiving-code": {
+      "basis": "implementation",
+      "description": "Related MEDICURIA handover service binds acceptance to the assigned clinician and records rejection, handover note, receipt and finalization.",
+      "revision": "c307ea5314f352b1bf3fd02c1d3bc01ef6fe6fdf"
+    },
+    "private-view-tests": {
+      "basis": "test",
+      "description": "Related OHN-61 public-access test source checks opaque ticket views, revocable access cards, scoped payment references and generic failure responses. The corresponding tests passed in the archived Java build for this revision.",
+      "revision": "db73e020c1aad1c5e95807567615cfe336bdd6bc"
+    }
+  },
+  "workflows": [
+    {
+      "id": "arrival-to-receiver",
+      "title": "Follow a visit from first contact through clinician handover, consultation and disposition",
+      "initial": "arrival",
+      "outcomes": [
+        "receiver-acknowledged",
+        "emergency-accepted",
+        "no-show",
+        "consultation-disposition",
+        "provider-no-show"
+      ],
+      "steps": [
+        {
+          "from": [
+            "arrival"
+          ],
+          "action": "create-guest-ticket",
+          "to": "ticket-issued",
+          "role": "Patient or reception officer",
+          "checks": "Use phone, web, kiosk or staff-issued access card. Bind the ticket to the facility, service and original arrival sequence. Capture the response author when staff assist. An urgent arrival can go straight to clinical staff.",
+          "sources": [
+            "product-checkin",
+            "product-guide",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "ticket-issued"
+          ],
+          "action": "record-preconsult",
+          "to": "intake-ready",
+          "role": "Patient, caregiver or authorized intake worker",
+          "checks": "Resolve the active department, visit type, age context and language. Distinguish new and follow-up visits. Apply approved branches only, retain the questionnaire revision, respondent and unanswered items. Separate clinician-only questions.",
+          "sources": [
+            "owner-policy",
+            "facility-design",
+            "product-checkin"
+          ]
+        },
+        {
+          "from": [
+            "ticket-issued"
+          ],
+          "action": "flag-incomplete-intake",
+          "to": "intake-ready",
+          "role": "Intake worker",
+          "checks": "Record unknown or declined answers and arrange staff review. The safety first look remains available while the form is incomplete or a template is missing.",
+          "sources": [
+            "facility-design",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "intake-ready"
+          ],
+          "action": "complete-first-look",
+          "to": "payment-pending",
+          "role": "Trained first-look staff",
+          "checks": "Record in-person safety screen and observation time. Proceed to the routine financial gate only after a staff decision. Essential safety observations can precede payment; questionnaire completion cannot clear an emergency concern.",
+          "sources": [
+            "owner-policy",
+            "facility-design",
+            "payment-tests"
+          ]
+        },
+        {
+          "from": [
+            "payment-pending"
+          ],
+          "action": "hold-unverified-payment",
+          "to": "payment-pending",
+          "role": "Billing service and cashier",
+          "checks": "Retain visible pending status and a responsible cashier for partial, failed, disputed, offline, mismatched or unconfirmed receipts. Coverage approval, a screenshot or a mobile-money callback alone cannot clear the visit. Staff continue safety observation.",
+          "sources": [
+            "facility-design",
+            "payment-tests"
+          ]
+        },
+        {
+          "from": [
+            "payment-pending"
+          ],
+          "action": "verify-full-settlement",
+          "to": "nurse-ready",
+          "role": "Billing service and queue service",
+          "checks": "Match the authoritative settled amount, currency, visit, facility, fee and receipt. Add this visit once. Rank eligible uncalled tickets by approved urgency, then original arrival order. At equal urgency, if A arrived before B and B pays first, B is ready first. A then paying moves A ahead of an unclaimed B. A cannot displace B once claimed, called or in service. Mobile-money, cashier and payer settlement follow the same evidence rule.",
+          "sources": [
+            "owner-policy",
+            "facility-design",
+            "payment-tests"
+          ]
+        },
+        {
+          "from": [
+            "nurse-ready"
+          ],
+          "action": "ignore-payment-replay",
+          "to": "nurse-ready",
+          "role": "Billing service and queue service",
+          "checks": "Detect a repeated finance event. Return the previous receipt and keep one entry in the officer worklist. Route a conflicting or later reversal to financial review; retain recorded clinical work.",
+          "sources": [
+            "facility-design",
+            "payment-tests"
+          ]
+        },
+        {
+          "from": [
+            "nurse-ready"
+          ],
+          "action": "claim-ticket",
+          "to": "claimed",
+          "role": "Triage officer",
+          "checks": "Scope the worklist and claim to the officer’s facility, department and authorized shift. Use a lease or version check; two workers cannot own one ticket simultaneously.",
+          "sources": [
+            "facility-design",
+            "care-tests",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "claimed"
+          ],
+          "action": "call-to-triage",
+          "to": "called",
+          "role": "Triage officer",
+          "checks": "Assign the room to the ticket. The public display shows ticket number and room. Optional notifications respect patient choice. Keep the call separate from arrival in the room.",
+          "sources": [
+            "product-guide",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "called"
+          ],
+          "action": "return-missed-call",
+          "to": "nurse-ready",
+          "role": "Triage officer",
+          "checks": "Record the call attempt and reason. Return an eligible ticket to the queue under the facility recall policy.",
+          "sources": [
+            "queue-tests",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "called"
+          ],
+          "action": "record-no-show",
+          "to": "no-show",
+          "role": "Triage officer",
+          "checks": "After the configured contact attempts, record the disposition with its time. A missed call cannot start an assessment or consultation.",
+          "sources": [
+            "queue-tests",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "called"
+          ],
+          "action": "record-routine-vitals",
+          "to": "assessment",
+          "role": "Triage nurse",
+          "checks": "Confirm physical attendance and ticket identity. Record measured values with time, units and recorder, or an allowed reason for each missing observation. Recheck eligibility at the write boundary.",
+          "sources": [
+            "owner-policy",
+            "facility-design",
+            "assessment-code",
+            "payment-tests"
+          ]
+        },
+        {
+          "from": [
+            "assessment"
+          ],
+          "action": "route-to-clinician",
+          "to": "consultation-wait",
+          "role": "Triage nurse",
+          "checks": "Sign the assessment with the approved protocol version, priority rationale, destination department and responsible queue. Retain the original waiting timestamp when reassessing.",
+          "sources": [
+            "facility-design",
+            "assessment-code"
+          ]
+        },
+        {
+          "from": [
+            "consultation-wait"
+          ],
+          "action": "reassess-wait",
+          "to": "consultation-wait",
+          "role": "Triage nurse",
+          "checks": "Record new observations, trigger, time and reviewer; preserve the original assessment. A wait-limit alert requests human review. Retain the more urgent priority on automatic recalculation.",
+          "sources": [
+            "product-guide",
+            "product-reporting",
+            "assessment-code",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "consultation-wait"
+          ],
+          "action": "request-handover",
+          "to": "receipt-due",
+          "role": "Triage officer",
+          "checks": "Identify the assigned receiving clinician or team and handover note. A message delivery or room announcement leaves the sender responsible pending receipt.",
+          "sources": [
+            "facility-design",
+            "receiving-code",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "receipt-due"
+          ],
+          "action": "recover-unaccepted-handover",
+          "to": "consultation-wait",
+          "role": "Triage officer and supervising clinician",
+          "checks": "Record rejection, absent receiver or timed-out receipt with the reason. Keep an owner and arrange cover or reroute. An unresolved emergency needs direct clinical escalation.",
+          "sources": [
+            "receiving-code",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "receipt-due"
+          ],
+          "action": "acknowledge-handover",
+          "to": "receiver-acknowledged",
+          "role": "Assigned receiving clinician",
+          "checks": "Verify the correct patient, visit and note. Record receiver identity and acceptance time before closing the transfer. Track actual consultation start separately.",
+          "sources": [
+            "receiving-code",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "arrival",
+            "ticket-issued",
+            "intake-ready",
+            "payment-pending",
+            "nurse-ready",
+            "claimed",
+            "called",
+            "assessment",
+            "consultation-wait",
+            "receipt-due",
+            "receiver-acknowledged",
+            "provider-called",
+            "consult-in-progress"
+          ],
+          "action": "escalate-immediately",
+          "to": "emergency-transfer",
+          "role": "Trained clinical responder",
+          "checks": "Start the local emergency response immediately. Record the first-look trigger and deferred billing when possible. Identity matching, forms, payment, clinical scoring and network availability cannot delay care. Maintain direct communication while a digital receipt is unavailable.",
+          "sources": [
+            "owner-policy",
+            "facility-design",
+            "payment-tests",
+            "product-guide"
+          ]
+        },
+        {
+          "from": [
+            "emergency-transfer"
+          ],
+          "action": "accept-emergency",
+          "to": "emergency-accepted",
+          "role": "Receiving emergency team",
+          "checks": "Record the responsible emergency receiver, time and disposition, or reconcile a witnessed direct handover after connectivity returns. Financial reconciliation follows separately; the bypass never creates a paid receipt.",
+          "sources": [
+            "facility-design",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "receiver-acknowledged"
+          ],
+          "action": "call-to-consultation",
+          "to": "provider-called",
+          "role": "Assigned clinician or authorized queue operator",
+          "checks": "Call the accepted ticket into the assigned clinician’s room and record the call time. Update the private ticket and show only ticket and room on the waiting-room board. An alert, patient click or opened chart cannot establish face-to-face contact.",
+          "sources": [
+            "product-guide",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "provider-called"
+          ],
+          "action": "recover-missed-provider-call",
+          "to": "receiver-acknowledged",
+          "role": "Receiving team",
+          "checks": "Log the missed attempt and keep the named receiving team accountable. Recall on the facility schedule and reassess anyone still waiting who reports deterioration.",
+          "sources": [
+            "queue-tests",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "provider-called"
+          ],
+          "action": "close-provider-no-show",
+          "to": "provider-no-show",
+          "role": "Receiving clinician or authorized coordinator",
+          "checks": "Document attempts and the no-show disposition under local policy. Keep the consult-start timestamp empty and provide a traceable rebooking or review route.",
+          "sources": [
+            "facility-design",
+            "queue-tests",
+            "care-tests"
+          ]
+        },
+        {
+          "from": [
+            "provider-called"
+          ],
+          "action": "confirm-provider-contact",
+          "to": "consult-in-progress",
+          "role": "Assigned clinician",
+          "checks": "After personally confirming the patient and visit at the point of care, record the actual start against the scoped encounter. Repeating the command must reuse the existing encounter. This event supplies time to clinician.",
+          "sources": [
+            "product-guide",
+            "facility-design",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "consult-in-progress"
+          ],
+          "action": "record-consultation-disposition",
+          "to": "consultation-disposition",
+          "role": "Treating clinician",
+          "checks": "Complete the outpatient encounter or document an accountable transfer. Capture the care plan, ordered downstream work and follow-up owner. The clinical-triage skill governs the transfer; use outpatient-encounter for consultation, order acknowledgment and disposition. Record physical departure separately for total visit time.",
+          "sources": [
+            "facility-design",
+            "queue-tests"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Routine visit reaches the assigned clinician",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover"
+          ],
+          "outcome": "receiver-acknowledged"
+        },
+        {
+          "title": "Incomplete answers, failed payment, duplicate callback and delayed receiver",
+          "actions": [
+            "create-guest-ticket",
+            "flag-incomplete-intake",
+            "complete-first-look",
+            "hold-unverified-payment",
+            "verify-full-settlement",
+            "ignore-payment-replay",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "reassess-wait",
+            "request-handover",
+            "recover-unaccepted-handover",
+            "request-handover",
+            "acknowledge-handover"
+          ],
+          "outcome": "receiver-acknowledged"
+        },
+        {
+          "title": "Recall attempts end in a documented no-show",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "return-missed-call",
+            "claim-ticket",
+            "call-to-triage",
+            "record-no-show"
+          ],
+          "outcome": "no-show"
+        },
+        {
+          "title": "Emergency response from arrival",
+          "actions": [
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from ticket issued",
+          "actions": [
+            "create-guest-ticket",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from intake ready",
+          "actions": [
+            "create-guest-ticket",
+            "flag-incomplete-intake",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from payment pending",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "hold-unverified-payment",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from nurse ready",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from claimed",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from called",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from assessment",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from consultation wait",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "reassess-wait",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency response from receipt due",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "The called patient is seen by the provider and leaves with a documented disposition",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover",
+            "call-to-consultation",
+            "confirm-provider-contact",
+            "record-consultation-disposition"
+          ],
+          "outcome": "consultation-disposition"
+        },
+        {
+          "title": "A missed provider call is recovered without a duplicate encounter",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover",
+            "call-to-consultation",
+            "recover-missed-provider-call",
+            "call-to-consultation",
+            "confirm-provider-contact",
+            "record-consultation-disposition"
+          ],
+          "outcome": "consultation-disposition"
+        },
+        {
+          "title": "Unsuccessful provider recalls end in no-show without a consult start",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover",
+            "call-to-consultation",
+            "recover-missed-provider-call",
+            "call-to-consultation",
+            "close-provider-no-show"
+          ],
+          "outcome": "provider-no-show"
+        },
+        {
+          "title": "Emergency after receipt recorded",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency after consultation room called",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover",
+            "call-to-consultation",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        },
+        {
+          "title": "Emergency after provider contact documented",
+          "actions": [
+            "create-guest-ticket",
+            "record-preconsult",
+            "complete-first-look",
+            "verify-full-settlement",
+            "claim-ticket",
+            "call-to-triage",
+            "record-routine-vitals",
+            "route-to-clinician",
+            "request-handover",
+            "acknowledge-handover",
+            "call-to-consultation",
+            "confirm-provider-contact",
+            "escalate-immediately",
+            "accept-emergency"
+          ],
+          "outcome": "emergency-accepted"
+        }
+      ]
+    },
+    {
+      "id": "ticket-visibility-and-recovery",
+      "title": "Show the right information on each ticket or display",
+      "initial": "active-ticket",
+      "outcomes": [
+        "private-view",
+        "public-view",
+        "restored",
+        "access-denied"
+      ],
+      "steps": [
+        {
+          "from": [
+            "active-ticket"
+          ],
+          "action": "view-own-ticket",
+          "to": "private-view",
+          "role": "Patient or authorized helper",
+          "checks": "Use the private ticket token for position and room. Offer English or French and accessible text. Access to historical results and visits requires the patient account and verified authorization.",
+          "sources": [
+            "product-guide",
+            "private-view-tests"
+          ]
+        },
+        {
+          "from": [
+            "active-ticket"
+          ],
+          "action": "show-waiting-room",
+          "to": "public-view",
+          "role": "Waiting-room display",
+          "checks": "Show only ticket number and room. Suppress identity, financial status, clinical urgency, symptoms and visit history.",
+          "sources": [
+            "product-guide",
+            "private-view-tests",
+            "queue-tests"
+          ]
+        },
+        {
+          "from": [
+            "active-ticket"
+          ],
+          "action": "reject-invalid-ticket",
+          "to": "access-denied",
+          "role": "Ticket service",
+          "checks": "Reject unknown, expired, revoked or out-of-scope access generically. Staff can reissue an authorized ticket without exposing another patient’s visit.",
+          "sources": [
+            "private-view-tests"
+          ]
+        },
+        {
+          "from": [
+            "active-ticket"
+          ],
+          "action": "lose-connectivity",
+          "to": "offline",
+          "role": "Patient or staff client",
+          "checks": "Mark the connection lost and cached information as stale. A permitted cached ticket can be viewed. Staff use downtime procedures for urgent care; an offline client cannot acknowledge a new clinical write.",
+          "sources": [
+            "product-guide"
+          ]
+        },
+        {
+          "from": [
+            "offline"
+          ],
+          "action": "reconcile-after-reconnect",
+          "to": "restored",
+          "role": "Triage officer",
+          "checks": "Refresh the authoritative ticket, queue, receipts and clinical state; reconcile any manual care with its actual time and source. Repeated synchronization must retain a single logical visit.",
+          "sources": [
+            "facility-design",
+            "queue-tests"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Patient follows the private ticket",
+          "actions": [
+            "view-own-ticket"
+          ],
+          "outcome": "private-view"
+        },
+        {
+          "title": "Waiting-room display has no clinical or payment information",
+          "actions": [
+            "show-waiting-room"
+          ],
+          "outcome": "public-view"
+        },
+        {
+          "title": "Revoked card cannot reveal another visit",
+          "actions": [
+            "reject-invalid-ticket"
+          ],
+          "outcome": "access-denied"
+        },
+        {
+          "title": "Lost connection during waiting",
+          "actions": [
+            "lose-connectivity",
+            "reconcile-after-reconnect"
+          ],
+          "outcome": "restored"
+        }
+      ]
+    },
+    {
+      "id": "department-questionnaire-governance",
+      "title": "Select and activate a usable specialty questionnaire",
+      "initial": "draft",
+      "outcomes": [
+        "active-version",
+        "held-for-review"
+      ],
+      "steps": [
+        {
+          "from": [
+            "draft"
+          ],
+          "action": "prepare-department-bank",
+          "to": "review",
+          "role": "Questionnaire editor",
+          "checks": "Associate the facility, specialty, age and visit context. For example, a dental visit and an eye follow-up select different question sets. Provide clinically reviewed translation candidates, accessible assistance and an incomplete-response path.",
+          "sources": [
+            "owner-policy",
+            "facility-design"
+          ]
+        },
+        {
+          "from": [
+            "review"
+          ],
+          "action": "withhold-unapproved-version",
+          "to": "held-for-review",
+          "role": "Clinical governance reviewer",
+          "checks": "Keep a draft or expired bank out of patient use. Refer missing content to staff, show what is unavailable and keep urgent assessment accessible.",
+          "sources": [
+            "facility-design"
+          ]
+        },
+        {
+          "from": [
+            "review"
+          ],
+          "action": "activate-signed-version",
+          "to": "active-version",
+          "role": "Authorized clinical governance reviewer",
+          "checks": "Verify independent clinical review, release date, service coverage, language and branching fixtures. Preserve the exact version that generated existing answers. Only patient-stage questions appear on the public intake form.",
+          "sources": [
+            "facility-design"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Approved translated specialty bank becomes available",
+          "actions": [
+            "prepare-department-bank",
+            "activate-signed-version"
+          ],
+          "outcome": "active-version"
+        },
+        {
+          "title": "Unapproved specialty bank remains unavailable",
+          "actions": [
+            "prepare-department-bank",
+            "withhold-unapproved-version"
+          ],
+          "outcome": "held-for-review"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The public demo and FAQ describe the standalone product. The exact standalone server revision and authenticated staff behavior were unavailable for this review. OHN and MEDICURIA evidence comes from separate applications. The archived Java build at the OHN revision reports 56 passing tests across the payment, core queue, care-flow, clinical triage and public-access suites. This run used synthetic fixtures and PostgreSQL. It did not exercise the standalone deployment.",
+    "Payment before routine nursing is the owner-directed policy modeled here. Related systems may expose configurable policy modes. Check the effective deployment policy and finance authority. Emergency assessment and necessary first-look observations remain available regardless of payment.",
+    "Clinical governance owns the department banks, scoring protocol, thresholds and target intervals. Public materials use different protocol names; identify the locally approved version before activating any rules. The profile intentionally supplies workflow controls and no medical decision thresholds.",
+    "Record arrival, first clinical assessment, actual clinician contact and departure as separate events. Compute time to triage, time to clinician and total visit time from those events, with no-show and still-waiting visits identified separately. Handover acceptance alone cannot establish clinician contact.",
+    "The standalone online demo describes cached private ticket viewing and connected clinical writes. Deployment-specific offline clinical synchronization, live finance and notification integrations need independent end-to-end verification."
+  ]
+}

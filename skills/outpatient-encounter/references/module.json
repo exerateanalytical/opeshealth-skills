@@ -402,5 +402,10 @@
     "amendments preserve original",
     "no autonomous diagnosis",
     "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership."
-  ]
+  ],
+  "product_profile": {
+    "file": "medicabria-mobile-clinic.json",
+    "name": "MEDICABRIA / Mobile Clinic",
+    "topics": "mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff"
+  }
 }

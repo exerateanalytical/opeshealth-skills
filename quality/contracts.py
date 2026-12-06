@@ -7,7 +7,8 @@ from decimal import Decimal
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.0.0"
+VERSION = "3.0.0"
+DEFAULT_EVENT_VERSION = "2.0.0"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 SLUG = r"^[a-z][a-z0-9_]*$"
 END = r"(?![\s\S])"
@@ -110,7 +111,7 @@ def actions_schema(module):
 
 def event_schema(name, module):
     props = {"event_id":field_schema("id"), "event_type":{"type":"string"},
-             "schema_version":{"const":VERSION}, "module":{"const":name}, "tenant_id":field_schema("id"),
+             "schema_version":{"const":module.get("contract_version", DEFAULT_EVENT_VERSION)}, "module":{"const":name}, "tenant_id":field_schema("id"),
              "facility_id":field_schema("id"), "record_id":field_schema("id"),
              "record_version":field_schema("positive-integer"), "command_id":field_schema("id"),
              "correlation_id":field_schema("id"), "occurred_at":field_schema("datetime"),
@@ -118,7 +119,11 @@ def event_schema(name, module):
     branches = [{"properties":{"event_type":{"const":name+"."+action},
                                "from_state":{"enum":src}, "to_state":{"const":dst}}}
                 for action,src,dst,_,_ in module["actions"]]
-    return {"$schema":DIALECT,"title":name+" committed event",**object_schema(props),"oneOf":branches}
+    current = {"$schema":DIALECT,"title":name+" committed event",**object_schema(props),"oneOf":branches}
+    if "historical_event_schema" in module:
+        historical = load_json(ROOT / "skills" / name / "references" / module["historical_event_schema"])
+        return {"$schema": DIALECT, "title": name+" committed event by version", "oneOf": [current, historical]}
+    return current
 
 def openapi_path(name):
     def content(schema): return {"application/json":{"schema":schema}}

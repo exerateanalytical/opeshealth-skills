@@ -29,6 +29,7 @@ jobs:
           python -m pip install --disable-pip-version-check jsonschema==4.25.1 PyYAML==6.0.3 openapi-spec-validator==0.7.2
           python validate.py
           python model_tests.py
+          python -m quality.test_product_workflows
           python -m quality.test_wire
           python quality/check_openapi.py
       - name: Install the published Claude Code CLI in the runner
@@ -71,9 +72,12 @@ jobs:
           assert Path(entry["projectPath"]).resolve() == Path.cwd().resolve()
           cache = Path(entry["installPath"]) / "skills"
           assert {p.parent.name for p in cache.glob("*/SKILL.md")} == expected
-          for path in (source / "skills").rglob("*"):
-              if path.is_file():
-                  assert (cache / path.relative_to(source / "skills")).read_bytes() == path.read_bytes(), path
+          skill_root = source / "skills"
+          expected_files = {p.relative_to(skill_root) for p in skill_root.rglob("*") if p.is_file()}
+          installed_files = {p.relative_to(cache) for p in cache.rglob("*") if p.is_file()}
+          assert installed_files == expected_files
+          for path in expected_files:
+              assert (cache / path).read_bytes() == (skill_root / path).read_bytes(), path
           details = Path("inventory.txt").read_text()
           line = re.search(r"^\s*Skills \(40\)\s+(.+)$", details, re.MULTILINE)
           assert line and {name.strip() for name in line.group(1).split(",")} == expected

@@ -7,7 +7,7 @@ from uuid import uuid4
 
 from . import business
 from .clinical_evidence import validate_clinical_history
-from .contracts import VERSION, guard_passes, transitions, value_valid
+from .contracts import DEFAULT_EVENT_VERSION, guard_passes, transitions, value_valid
 
 class Rejected(Exception):
     def __init__(self, code, message):
@@ -56,6 +56,20 @@ def execute(db, catalog, grant, *, module, record, tenant, facility, command_id,
         raise Rejected(403,"Action permission denied")
     if type(expected_version) is not int or expected_version < 0:
         raise Rejected(422,"Expected version must be a nonnegative integer")
+    if (module == "clinical-triage" and action == "call_for_consultation"
+            and isinstance(payload, dict) and set(payload) == {"receipt_id"}
+            and value_valid("id", payload["receipt_id"])):
+        # Old clients may retry an already committed v2 receipt after upgrading.
+        # Return only the exact original request in the authenticated record scope.
+        prior = db.execute(f"SELECT signature,event FROM events WHERE {SCOPE} AND actor=? AND command_id=?",
+                           (*scope, grant.actor, command_id)).fetchone()
+        if prior:
+            old_event = json.loads(prior[1])
+            if (old_event["schema_version"] == "2.0.0" and
+                    json.loads(prior[0]) == [action, expected_version, payload, grant.role, grant.purpose]):
+                return old_event
+            raise Rejected(409, "Command key reused for a different request")
+        raise Rejected(422, "A new consultation requires a queue call and a confirmed start")
     if not isinstance(payload,dict) or set(payload) != set(step[4]):
         raise Rejected(422,"Payload fields do not match action contract")
     for key,value in payload.items():
@@ -84,6 +98,13 @@ def execute(db, catalog, grant, *, module, record, tenant, facility, command_id,
         version, state = (row[0],json.loads(row[1])["to_state"]) if row else (0,contract["initial"])
         if version != expected_version or state not in step[1]:
             raise Rejected(409,"Record version or state conflict")
+        if module == "clinical-triage" and action in ("record_no_answer", "confirm_consultation_started"):
+            call = db.execute(
+                f"SELECT event FROM events WHERE {SCOPE} AND action='call_for_consultation' "
+                "ORDER BY version DESC LIMIT 1", scope
+            ).fetchone()
+            if call is None or json.loads(call[0])["event_id"] != payload["call_event_id"]:
+                raise Rejected(422, "The response must identify the current call for this ticket")
         if module in {"outpatient-encounter","patient-discharge"}:
             validate_clinical_history(db,scope,action,payload)
         stable = set(contract.get("stable_fields",[])) & payload.keys()
@@ -102,7 +123,8 @@ def execute(db, catalog, grant, *, module, record, tenant, facility, command_id,
             business.apply(db, contract, scope, action, payload)
         except business.BusinessError as exc:
             raise Rejected(exc.status, str(exc)) from exc
-        event = {"event_id":str(uuid4()), "event_type":module+"."+action,"schema_version":VERSION,"module":module,
+        event = {"event_id":str(uuid4()), "event_type":module+"."+action,
+                 "schema_version":contract.get("contract_version", DEFAULT_EVENT_VERSION),"module":module,
                  "tenant_id":tenant,"facility_id":facility,"record_id":record,"record_version":version+1,
                  "command_id":command_id,"correlation_id":correlation_id,
                  "occurred_at":datetime.now(timezone.utc).isoformat(),

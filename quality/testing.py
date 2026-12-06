@@ -173,6 +173,7 @@ class Record:
         self.last_command = None
         self.actors = {}
         self.test_orders = {}
+        self.last_call_event_id = None
         if name == "pharmacy-management":
             self.seed_pharmacy_balances()
 
@@ -209,6 +210,8 @@ class Record:
         command = dict(**scope, module=self.name, command_id=key or f"cmd-{self.version + 1}",
                        correlation_id="corr-1", action=action, expected_version=self.version,
                        payload=fixture(self.name, action, actor))
+        if self.name == "clinical-triage" and "call_event_id" in command["payload"] and self.last_call_event_id:
+            command["payload"]["call_event_id"] = self.last_call_event_id
         if self.name == "outpatient-encounter":
             if action == "record_order":
                 command["payload"]["order_id"] = f"order-{self.version + 1}"
@@ -217,6 +220,8 @@ class Record:
                 command["payload"]["order_id"] = next(iter(open_orders), next(iter(self.test_orders), "orphan"))
                 if action == "review_result":
                     command["payload"]["result_id"] = f"result-{self.version + 1}"
+                else:
+                    command["payload"]["followup_id"] = f"followup-{self.version + 1}"
         effect = self.module.get("effect_keys", {}).get(action)
         if effect and effect[1] not in self.module.get("stable_fields", []):
             command["payload"][effect[1]] = f"synthetic-{action}-{self.version + 1}"
@@ -236,6 +241,8 @@ class Record:
     def advance(self, action):
         grant, command = self.build(action)
         event = self.call(grant, command)
+        if self.name == "clinical-triage" and action == "call_for_consultation":
+            self.last_call_event_id = event["event_id"]
         if self.name == "outpatient-encounter" and action in ("record_order", "review_result", "assign_pending_results"):
             self.test_orders[command["payload"]["order_id"]] = action != "record_order"
         self.actors[action] = grant.actor

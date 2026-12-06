@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "scope": "Reference scenarios for synthetic workflow testing",
   "scenarios": [
     {
@@ -35,7 +35,8 @@
         "record_observation",
         "assign_priority",
         "enqueue",
-        "call_for_consultation"
+        "call_for_consultation",
+        "confirm_consultation_started"
       ],
       "expected_state": "seen"
     },
@@ -61,9 +62,39 @@
         "enqueue",
         "record_waiting_observation",
         "record_waiting_observation",
-        "call_for_consultation"
+        "call_for_consultation",
+        "confirm_consultation_started"
       ],
       "expected_state": "seen"
+    },
+    {
+      "id": "clinical-triage-06",
+      "name": "No answer followed by a successful recall",
+      "initial": "arrived",
+      "actions": [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "call_for_consultation",
+        "record_no_answer",
+        "call_for_consultation",
+        "confirm_consultation_started"
+      ],
+      "expected_state": "seen"
+    },
+    {
+      "id": "clinical-triage-07",
+      "name": "Deterioration after a call",
+      "initial": "arrived",
+      "actions": [
+        "start_assessment",
+        "assign_priority",
+        "enqueue",
+        "call_for_consultation",
+        "escalate_now",
+        "accept_emergency"
+      ],
+      "expected_state": "diverted"
     }
   ],
   "port_to_target": [

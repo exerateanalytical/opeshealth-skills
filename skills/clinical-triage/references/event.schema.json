@@ -1,236 +1,511 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "clinical-triage committed event",
-  "type": "object",
-  "properties": {
-    "event_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
-      "maxLength": 160
-    },
-    "event_type": {
-      "type": "string"
-    },
-    "schema_version": {
-      "const": "2.0.0"
-    },
-    "module": {
-      "const": "clinical-triage"
-    },
-    "tenant_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
-      "maxLength": 160
-    },
-    "facility_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
-      "maxLength": 160
-    },
-    "record_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
-      "maxLength": 160
-    },
-    "record_version": {
-      "type": "integer",
-      "minimum": 1
-    },
-    "command_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
-      "maxLength": 160
-    },
-    "correlation_id": {
-      "type": "string",
-      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
-      "maxLength": 160
-    },
-    "occurred_at": {
-      "type": "string",
-      "format": "date-time",
-      "maxLength": 2048,
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
-    },
-    "from_state": {
-      "type": "string"
-    },
-    "to_state": {
-      "type": "string"
-    }
-  },
-  "required": [
-    "event_id",
-    "event_type",
-    "schema_version",
-    "module",
-    "tenant_id",
-    "facility_id",
-    "record_id",
-    "record_version",
-    "command_id",
-    "correlation_id",
-    "occurred_at",
-    "from_state",
-    "to_state"
-  ],
-  "additionalProperties": false,
+  "title": "clinical-triage committed event by version",
   "oneOf": [
     {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "clinical-triage committed event",
+      "type": "object",
       "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
         "event_type": {
-          "const": "clinical-triage.start_assessment"
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "3.0.0"
+        },
+        "module": {
+          "const": "clinical-triage"
+        },
+        "tenant_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "facility_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "record_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "command_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "correlation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 2048,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
         },
         "from_state": {
-          "enum": [
-            "arrived"
-          ]
+          "type": "string"
         },
         "to_state": {
-          "const": "assessing"
+          "type": "string"
         }
-      }
+      },
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "module",
+        "tenant_id",
+        "facility_id",
+        "record_id",
+        "record_version",
+        "command_id",
+        "correlation_id",
+        "occurred_at",
+        "from_state",
+        "to_state"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.start_assessment"
+            },
+            "from_state": {
+              "enum": [
+                "arrived"
+              ]
+            },
+            "to_state": {
+              "const": "assessing"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.record_observation"
+            },
+            "from_state": {
+              "enum": [
+                "assessing"
+              ]
+            },
+            "to_state": {
+              "const": "assessing"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.assign_priority"
+            },
+            "from_state": {
+              "enum": [
+                "assessing"
+              ]
+            },
+            "to_state": {
+              "const": "classified"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.enqueue"
+            },
+            "from_state": {
+              "enum": [
+                "classified"
+              ]
+            },
+            "to_state": {
+              "const": "waiting"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.reassess"
+            },
+            "from_state": {
+              "enum": [
+                "waiting",
+                "called"
+              ]
+            },
+            "to_state": {
+              "const": "assessing"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.call_for_consultation"
+            },
+            "from_state": {
+              "enum": [
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "called"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.record_no_answer"
+            },
+            "from_state": {
+              "enum": [
+                "called"
+              ]
+            },
+            "to_state": {
+              "const": "waiting"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.confirm_consultation_started"
+            },
+            "from_state": {
+              "enum": [
+                "called"
+              ]
+            },
+            "to_state": {
+              "const": "seen"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.escalate_now"
+            },
+            "from_state": {
+              "enum": [
+                "arrived",
+                "assessing",
+                "classified",
+                "waiting",
+                "called"
+              ]
+            },
+            "to_state": {
+              "const": "emergency_called"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.accept_emergency"
+            },
+            "from_state": {
+              "enum": [
+                "emergency_called"
+              ]
+            },
+            "to_state": {
+              "const": "diverted"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.left_before_seen"
+            },
+            "from_state": {
+              "enum": [
+                "arrived",
+                "assessing",
+                "classified",
+                "waiting",
+                "called"
+              ]
+            },
+            "to_state": {
+              "const": "left"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.record_waiting_observation"
+            },
+            "from_state": {
+              "enum": [
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "waiting"
+            }
+          }
+        }
+      ]
     },
     {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "clinical-triage committed event",
+      "type": "object",
       "properties": {
+        "event_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
         "event_type": {
-          "const": "clinical-triage.record_observation"
+          "type": "string"
+        },
+        "schema_version": {
+          "const": "2.0.0"
+        },
+        "module": {
+          "const": "clinical-triage"
+        },
+        "tenant_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "facility_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "record_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "record_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "command_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "correlation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:@/-]{0,159}(?![\\s\\S])",
+          "maxLength": 160
+        },
+        "occurred_at": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 2048,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])(?![\\s\\S])"
         },
         "from_state": {
-          "enum": [
-            "assessing"
-          ]
+          "type": "string"
         },
         "to_state": {
-          "const": "assessing"
+          "type": "string"
         }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.assign_priority"
+      },
+      "required": [
+        "event_id",
+        "event_type",
+        "schema_version",
+        "module",
+        "tenant_id",
+        "facility_id",
+        "record_id",
+        "record_version",
+        "command_id",
+        "correlation_id",
+        "occurred_at",
+        "from_state",
+        "to_state"
+      ],
+      "additionalProperties": false,
+      "oneOf": [
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.start_assessment"
+            },
+            "from_state": {
+              "enum": [
+                "arrived"
+              ]
+            },
+            "to_state": {
+              "const": "assessing"
+            }
+          }
         },
-        "from_state": {
-          "enum": [
-            "assessing"
-          ]
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.record_observation"
+            },
+            "from_state": {
+              "enum": [
+                "assessing"
+              ]
+            },
+            "to_state": {
+              "const": "assessing"
+            }
+          }
         },
-        "to_state": {
-          "const": "classified"
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.assign_priority"
+            },
+            "from_state": {
+              "enum": [
+                "assessing"
+              ]
+            },
+            "to_state": {
+              "const": "classified"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.enqueue"
+            },
+            "from_state": {
+              "enum": [
+                "classified"
+              ]
+            },
+            "to_state": {
+              "const": "waiting"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.reassess"
+            },
+            "from_state": {
+              "enum": [
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "assessing"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.call_for_consultation"
+            },
+            "from_state": {
+              "enum": [
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "seen"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.escalate_now"
+            },
+            "from_state": {
+              "enum": [
+                "arrived",
+                "assessing",
+                "classified",
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "emergency_called"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.accept_emergency"
+            },
+            "from_state": {
+              "enum": [
+                "emergency_called"
+              ]
+            },
+            "to_state": {
+              "const": "diverted"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.left_before_seen"
+            },
+            "from_state": {
+              "enum": [
+                "arrived",
+                "assessing",
+                "classified",
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "left"
+            }
+          }
+        },
+        {
+          "properties": {
+            "event_type": {
+              "const": "clinical-triage.record_waiting_observation"
+            },
+            "from_state": {
+              "enum": [
+                "waiting"
+              ]
+            },
+            "to_state": {
+              "const": "waiting"
+            }
+          }
         }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.enqueue"
-        },
-        "from_state": {
-          "enum": [
-            "classified"
-          ]
-        },
-        "to_state": {
-          "const": "waiting"
-        }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.reassess"
-        },
-        "from_state": {
-          "enum": [
-            "waiting"
-          ]
-        },
-        "to_state": {
-          "const": "assessing"
-        }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.call_for_consultation"
-        },
-        "from_state": {
-          "enum": [
-            "waiting"
-          ]
-        },
-        "to_state": {
-          "const": "seen"
-        }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.escalate_now"
-        },
-        "from_state": {
-          "enum": [
-            "arrived",
-            "assessing",
-            "classified",
-            "waiting"
-          ]
-        },
-        "to_state": {
-          "const": "emergency_called"
-        }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.accept_emergency"
-        },
-        "from_state": {
-          "enum": [
-            "emergency_called"
-          ]
-        },
-        "to_state": {
-          "const": "diverted"
-        }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.left_before_seen"
-        },
-        "from_state": {
-          "enum": [
-            "arrived",
-            "assessing",
-            "classified",
-            "waiting"
-          ]
-        },
-        "to_state": {
-          "const": "left"
-        }
-      }
-    },
-    {
-      "properties": {
-        "event_type": {
-          "const": "clinical-triage.record_waiting_observation"
-        },
-        "from_state": {
-          "enum": [
-            "waiting"
-          ]
-        },
-        "to_state": {
-          "const": "waiting"
-        }
-      }
+      ]
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "defined_events": [
     "clinical-triage.start_assessment",
     "clinical-triage.record_observation",
@@ -7,6 +7,8 @@
     "clinical-triage.enqueue",
     "clinical-triage.reassess",
     "clinical-triage.call_for_consultation",
+    "clinical-triage.record_no_answer",
+    "clinical-triage.confirm_consultation_started",
     "clinical-triage.escalate_now",
     "clinical-triage.accept_emergency",
     "clinical-triage.left_before_seen",
@@ -19,9 +21,9 @@
       "responsibility": "Alert the receiving team immediately. Use bedside or telephone handover during outage and reconcile the electronic acknowledgement afterwards."
     },
     {
-      "event_type": "clinical-triage.call_for_consultation",
+      "event_type": "clinical-triage.confirm_consultation_started",
       "consumer": "outpatient-encounter",
-      "responsibility": "Open or resume a single scoped encounter. A duplicate call or notification must preserve the original consultation start."
+      "responsibility": "Open or resume the scoped encounter only when the clinician confirms the current call and records the start of care. A page or an unanswered call leaves the encounter unopened."
     }
   ],
   "delivery": "Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",

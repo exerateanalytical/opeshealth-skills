@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "default": "deny",
   "scope": [
     "tenant",
@@ -42,6 +42,16 @@
     {
       "action": "call_for_consultation",
       "permission": "clinical-triage.call_for_consultation",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "record_no_answer",
+      "permission": "clinical-triage.record_no_answer",
+      "role": "receiving clinician"
+    },
+    {
+      "action": "confirm_consultation_started",
+      "permission": "clinical-triage.confirm_consultation_started",
       "role": "receiving clinician"
     },
     {

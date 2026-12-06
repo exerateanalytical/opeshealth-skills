@@ -4,6 +4,8 @@ Reviewed on 6 December 2026. This release qualifies the published engineering li
 
 ## Results
 
+The 3.0.0 product comparison identified missing branded workflows and three defects in the synthetic reference adapter. A queue call had counted as clinical contact, two outstanding orders could share one follow-up obligation, and a late-result callback could close against an unrelated result. Targeted regression tests now cover the corrected behavior, rejected writes and historical records. The product profiles also have separate policy checks for routine settlement, emergency access and offline recovery. [Migration and behavior changes](CHANGELOG.md) · [Reference adapter regressions](model_tests.py) · [Product policy regressions](quality/test_product_workflows.py)
+
 | Question | Evidence and conclusion |
 | --- | --- |
 | Are all 40 installable? | Claude Code 2.1.332 validated the plugin in strict mode, installed it from a local marketplace into a fresh project, reported it enabled and listed all 40 names. The installed skill files matched the source. [Installation](INSTALL.md) |

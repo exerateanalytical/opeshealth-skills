@@ -1,7 +1,7 @@
 """Regenerate reference material from the 40 authored module specifications."""
 import argparse
 import json
-from .contracts import ROOT, VERSION, actions_schema, event_schema, field_schema, modules, openapi_path
+from .contracts import ROOT, VERSION, DEFAULT_EVENT_VERSION, actions_schema, event_schema, field_schema, load_json, modules, openapi_path
 
 def as_json(value):
     return json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
@@ -20,6 +20,7 @@ def pointers(module):
     }
 
 def skill_files(name, m):
+    contract_version = m.get("contract_version", DEFAULT_EVENT_VERSION)
     actions = m["actions"]
     roles = sorted({a[3] for a in actions})
     states = sorted({s for _,src,dst,_,_ in actions for s in [*src,dst]})
@@ -28,18 +29,21 @@ def skill_files(name, m):
     landing = m["screens"][0][0]
     sample = ", ".join(a[0].replace("_"," ") for a in actions[:3])
     description = f"Design, implement or audit {m['title'].lower()} in hospital software. Use for {m['entity']} records, {landing.lower()}, or tasks such as {sample}."
+    profile = m.get("product_profile")
+    if profile:
+        description += f" Use for {profile['name']} workflows covering {profile['topics']}."
     cmd = actions_schema(m)
     evt = event_schema(name,m)
     files = {}
     files["references/command.schema.json"] = as_json(cmd)
     files["references/event.schema.json"] = as_json(evt)
     files["references/workflow.json"] = as_json({
-        "version":VERSION,"entity":m["entity"],"initial_state":m["initial"],
+        "version":contract_version,"entity":m["entity"],"initial_state":m["initial"],
         "outcomes":m["terminal"],"states":states,"transitions":steps,
         "implementation_rules":m["rules"],"inherited_requirements":m["inherited_requirements"],
         "interpretation":"Sources list alternative starting states for one action. Repeated observations, holds, corrections and reopened cases preserve prior events. An outcome may admit a subsequent action."})
     files["references/security.json"] = as_json({
-        "version":VERSION,"default":"deny","scope":["tenant","facility","record","purpose"],
+        "version":contract_version,"default":"deny","scope":["tenant","facility","record","purpose"],
         "principal_source":"Authenticated, active and scoped server grant. Validate purpose against facility policy before creating a grant.",
         "roles":roles,"permissions":[{"action":a[0],"permission":name+"."+a[0],"role":a[3]} for a in actions],
         "independent_of":m.get("independent_of",{}),"actor_fields":m.get("actor_fields",{}),"stable_fields":m.get("stable_fields",[]),
@@ -52,7 +56,7 @@ def skill_files(name, m):
     fields={k:{"label":label,"definition":desc,"type":kind,"constraints":field_schema(kind),
                "required_by":[a[0] for a in actions if k in a[4]]} for k,(kind,label,desc) in m["fields"].items()}
     files["references/ui.json"]=as_json({
-        "version":VERSION,"screens":[{"title":title,"role":role,"fields":keys,"actions":acts,"interaction":notes} for title,role,keys,acts,notes in m["screens"]],
+        "version":contract_version,"screens":[{"title":title,"role":role,"fields":keys,"actions":acts,"interaction":notes} for title,role,keys,acts,notes in m["screens"]],
         "service_actions":m.get("service_actions",[]),"field_dictionary":fields,
         "forms":[{"action":a,"role":role,"required":required,"available_from":src,"result_state":dst,
                   "server_rules":m.get("guards",{}).get(a,[]),"actor_bound_field":m.get("actor_fields",{}).get(a),
@@ -74,14 +78,14 @@ def skill_files(name, m):
                             "success":"Show the durable receipt and distinguish downstream acknowledgment."}},
         "evidence":"Exercise keyboard-only use, visible focus, 320 CSS px reflow, 200% zoom, large touch targets and error announcements on the actual screens. Clinical review owns patient identification and urgency cues."})
     files["references/tests.json"]=as_json({
-        "version":VERSION,"scope":"Reference scenarios for synthetic workflow testing",
+        "version":contract_version,"scope":"Reference scenarios for synthetic workflow testing",
         "scenarios":[{"id":f"{name}-{i:02}","name":title,"initial":m["initial"],"actions":acts,"expected_state":end}
                      for i,(title,acts,end) in enumerate(m["scenarios"],1)],
         "port_to_target":["Run named examples on the actual API with synthetic data and verify the resulting state and evidence.",
                           "Cover unauthorized role and record, stale version, missing field, semantic rule violation, parallel commands, offline recovery and an unavailable consumer.",
                           "For each handoff inspect the receiver, operator queue and reconciliation ID before declaring completion."]})
     files["references/operational-contract.json"]=as_json({
-        "version":VERSION,"defined_events":[name+"."+a[0] for a in actions],
+        "version":contract_version,"defined_events":[name+"."+a[0] for a in actions],
         "handoffs":[{"event_type":name+"."+act,"consumer":peer,"responsibility":notes} for peer,act,notes in m["handoffs"]],
         "delivery":"Commit the local operation and scoped outbox atomically. Resolve the permitted destination and conditional routing from trusted business context. Deduplicate at the consumer by event ID before applying side effects. Receipt and business completion are distinct.",
         "outage":"Retain pending notifications, retry with bounded backoff, escalate persistent failures to an operator, and reconcile source and receiver versions.",
@@ -99,6 +103,13 @@ def skill_files(name, m):
     body+="2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.\n"
     body+="3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.\n"
     body+="4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.\n"
+    if profile:
+        body+=f"\n## {profile['name']}\n\nUse the [product workflow profile](references/{profile['file']}) for {profile['topics']}. "
+        body+="Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Trace its source IDs to distinguish implementation, upstream tests, design and owner requirements. Replay the scenarios with synthetic records on the target build and capture both ends of each handoff.\n\n"
+        product = load_json(ROOT / "skills" / name / "references" / profile["file"])
+        if product["name"] != profile["name"]:
+            raise ValueError(f"{name}: product profile name mismatch")
+        body+="".join(f"- `{flow['id']}` — {flow['title']}\n" for flow in product["workflows"])
     body+="\n## Example work\n\n"
     for title,path,end in m["scenarios"][:2]:
         body+=f"- **{title}.** "+' → '.join(x.replace('_',' ') for x in path)+f". Expected outcome: `{end}`.\n"

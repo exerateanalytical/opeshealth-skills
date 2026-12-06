@@ -1,6 +1,6 @@
 ---
 name: clinical-triage
-description: "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority."
+description: "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for OPES Triage workflows covering department questionnaires, payment before routine vitals, emergency bypass and the doctor queue."
 ---
 
 # Clinical Triage
@@ -12,6 +12,7 @@ Inspect the existing TriageAssessment model, its users and downstream systems. M
 - Permit direct emergency response without identity completion, payment, vitals, an acuity score or access to the routine triage policy.
 - Require approved policy and a human decision to assign a routine priority. Preserve observation units, timestamps and missing-value reasons.
 - Retain original queue arrival time across reassessment. Never infer that a patient has been seen from a page, SMS, elapsed time or payment.
+- Correlate no-answer and actual consultation start with the current ticket call event. Restore waiting on no answer. Send the outpatient handoff only when the receiving clinician confirms that care began.
 
 ## Use on a project
 
@@ -19,6 +20,14 @@ Inspect the existing TriageAssessment model, its users and downstream systems. M
 2. Map scoped identifiers and conditional fields using the command schema. Confirm each policy, date, unit and exceptional permission with its authoritative source.
 3. Implement the relevant alternate path, receipt and recovery behavior. Verify the receiving system for each handoff listed below.
 4. Replay a named scenario with synthetic records. Exercise a rejected command, a retry and the next user's visible work queue. Record the build, observed outcomes and any pending review.
+
+## OPES Triage
+
+Use the [product workflow profile](references/opes-triage.json) for department questionnaires, payment before routine vitals, emergency bypass and the doctor queue. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Trace its source IDs to distinguish implementation, upstream tests, design and owner requirements. Replay the scenarios with synthetic records on the target build and capture both ends of each handoff.
+
+- `arrival-to-receiver` — Follow a visit from first contact through clinician handover, consultation and disposition
+- `ticket-visibility-and-recovery` — Show the right information on each ticket or display
+- `department-questionnaire-governance` — Select and activate a usable specialty questionnaire
 
 ## Example work
 
@@ -28,7 +37,7 @@ Inspect the existing TriageAssessment model, its users and downstream systems. M
 ## Handoffs
 
 - On `escalate_now`, coordinate with `emergency-department`. Alert the receiving team immediately. Use bedside or telephone handover during outage and reconcile the electronic acknowledgement afterwards.
-- On `call_for_consultation`, coordinate with `outpatient-encounter`. Open or resume a single scoped encounter. A duplicate call or notification must preserve the original consultation start.
+- On `confirm_consultation_started`, coordinate with `outpatient-encounter`. Open or resume the scoped encounter only when the clinician confirms the current call and records the start of care. A page or an unanswered call leaves the encounter unopened.
 
 ## References
 

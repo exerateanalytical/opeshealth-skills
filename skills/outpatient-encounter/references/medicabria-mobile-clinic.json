@@ -1,0 +1,2998 @@
+{
+  "name": "MEDICABRIA / Mobile Clinic",
+  "scope": "Use this source-reviewed profile to trace MEDICABRIA SaaS, clinical and mobile workflows. Start with the named journey, then identify the responsible user, facility, server-confirmed transition, waiting work and exception path. Several downstream orders may progress independently for one encounter. Community assessments and outreach reporting have their own evidence and outcomes.",
+  "sources": {
+    "provision": {
+      "basis": "test",
+      "description": "SaaS onboarding rehearsal covering plan entitlement, approval of fees and tariffs, first administrator, tenant isolation and suspension.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "automation": {
+      "basis": "implementation",
+      "description": "Facility worklist service and event consumer for registration, preconsultation, encounters, orders, stock, admissions and charges.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "journey": {
+      "basis": "test",
+      "description": "Cross-department patient journey and workflow automation tests covering downstream tasks, replay, unpriced services and settlement.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "queue": {
+      "basis": "implementation",
+      "description": "Practitioner queue sorting and versioned ticket routing across service points.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "queuetest": {
+      "basis": "test",
+      "description": "Client routing and backend queue tests for active destinations, consultation routing, stale versions and exited tickets.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "rx": {
+      "basis": "implementation",
+      "description": "Mobile pharmacist verification, scanned item and lot checks, partial quantities, tariff display and remaining supply.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "rxbed": {
+      "basis": "test",
+      "description": "Medication verification, bedside administration, offline replay, ward handover and progress-note test cases.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "admit": {
+      "basis": "test",
+      "description": "Inpatient admission, exclusive bed occupancy, progress entry, discharge and bed turnover integration tests.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "portal": {
+      "basis": "implementation",
+      "description": "Authenticated patient application with appointment, consented patient-link, released records, invoice, payment and messaging services.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "care": {
+      "basis": "implementation",
+      "description": "Care-plan administration, subscription, enrollment, scheduling, patient progress, care team and signed review services.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "caretest": {
+      "basis": "test",
+      "description": "Care-plan release verification, clinician acceptance, failed scheduling, missed visits, restricted record sharing and payment confirmation tests.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "offline": {
+      "basis": "implementation",
+      "description": "Account-isolated mobile write queue and resolution interface for eligible offline submissions.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "offtest": {
+      "basis": "test",
+      "description": "Mobile tests for transient failure, retained clinical time, duplicate prevention, shared device isolation, authentication failure and supervisor review.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "pair": {
+      "basis": "implementation",
+      "description": "Staff device pairing, revocation, transfer of a supported editing context and destination acceptance.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "pairtest": {
+      "basis": "test",
+      "description": "Mobile tests for supported resource screens, editing lease, stale autosave and transfer expiration behavior.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "comms": {
+      "basis": "implementation",
+      "description": "Care team messaging, acknowledgment, quoted resource disclosures and authorized emergency broadcast actions.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "commstest": {
+      "basis": "test",
+      "description": "Mobile tests for urgent consultation acknowledgment, bilingual notifications, purpose of disclosure, emergency code permissions and responding.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "workforce": {
+      "basis": "test",
+      "description": "Staff roster and mobile shift tests covering own shifts, facility-scoped approvals, time off, and an independent decision on a shift exchange.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "chw": {
+      "basis": "implementation",
+      "description": "Community-health assessment recording and versioned review service, with facility access and versioned instrument context.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "outreach": {
+      "basis": "implementation",
+      "description": "Web outreach report composition, current source selection, field coverage display and printable or aggregate file output.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "identity": {
+      "basis": "test",
+      "description": "Mobile card reader and backend Health ID tests for local resolution, revoked credentials, camera fallback and an optional network lookup.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "telehealth": {
+      "basis": "test",
+      "description": "Remote consultation service tests for consent, versioned start, single-use join credentials and session termination.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "referrals": {
+      "basis": "test",
+      "description": "Cross-facility referral worklist tests for receiving-side acceptance, a returned consultation note, idempotency and event history.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "stock": {
+      "basis": "test",
+      "description": "Stock control scenarios for receipt, earliest eligible expiry, restricted alternative selection and rejected expired or quarantined lots.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "claims": {
+      "basis": "test",
+      "description": "Claims register and test payer scenarios for submitted item freeze, full and partial responses, denied responses, and concurrent attempts.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "theatre": {
+      "basis": "test",
+      "description": "Theatre case tests covering booking, ordered progression, recovery, permitted disposition and prevention of skipped or stale transitions.",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34"
+    },
+    "release": {
+      "basis": "implementation",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34",
+      "description": "Diagnostic write services and portal read predicates for verifier release, signed result versions, completed imaging and separate patient read receipts."
+    },
+    "diagnosticControls": {
+      "basis": "test",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34",
+      "description": "Diagnostic control cases for separate verifier release, signed correction, clinical read-back and final imaging report signing."
+    },
+    "specialtyRecords": {
+      "basis": "test",
+      "revision": "cb0641ee54771ca025578b1ea855781bb4425f34",
+      "description": "Maternity form and blood-bank register tests for scoped creation, versioned correction, recorded cross-match results and unit identity."
+    }
+  },
+  "workflows": [
+    {
+      "id": "tenant-onboarding",
+      "title": "Provision and activate a clinic",
+      "initial": "proposal",
+      "outcomes": [
+        "ready",
+        "refused",
+        "suspended"
+      ],
+      "steps": [
+        {
+          "from": [
+            "proposal"
+          ],
+          "action": "approve-plan",
+          "to": "approved",
+          "role": "Independent platform approver",
+          "checks": "Check entitlement and commercial terms with a different actor from the proposer.",
+          "sources": [
+            "provision"
+          ]
+        },
+        {
+          "from": [
+            "proposal"
+          ],
+          "action": "refuse-self-approval",
+          "to": "refused",
+          "role": "Platform control plane",
+          "checks": "Keep a proposed commercial change inactive when the proposer attempts to approve it.",
+          "sources": [
+            "provision"
+          ]
+        },
+        {
+          "from": [
+            "approved"
+          ],
+          "action": "provision-tenant",
+          "to": "provisioned",
+          "role": "Platform operator",
+          "checks": "Use a unique tenant identity and its approved plan. A duplicate request must not create a second clinic.",
+          "sources": [
+            "provision"
+          ]
+        },
+        {
+          "from": [
+            "provisioned"
+          ],
+          "action": "bootstrap-admin",
+          "to": "admin-assigned",
+          "role": "Platform operator",
+          "checks": "Assign the first administrator once. Concurrent bootstrap must yield a single active administrator.",
+          "sources": [
+            "provision"
+          ]
+        },
+        {
+          "from": [
+            "admin-assigned"
+          ],
+          "action": "enable-services",
+          "to": "ready",
+          "role": "Platform operator and clinic administrator",
+          "checks": "Activate entitled modules, assign scoped staff and have a second authorized administrator approve facility tariffs. Verify that another facility cannot access the new clinic's records.",
+          "sources": [
+            "provision"
+          ]
+        },
+        {
+          "from": [
+            "ready"
+          ],
+          "action": "suspend-tenant",
+          "to": "suspended",
+          "role": "Platform operator",
+          "checks": "Recheck access on the next request. Preserve the suspended clinic's records and keep other tenants operational.",
+          "sources": [
+            "provision"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Clinic starts work",
+          "actions": [
+            "approve-plan",
+            "provision-tenant",
+            "bootstrap-admin",
+            "enable-services"
+          ],
+          "outcome": "ready"
+        },
+        {
+          "title": "Author tries to approve their own plan change",
+          "actions": [
+            "refuse-self-approval"
+          ],
+          "outcome": "refused"
+        },
+        {
+          "title": "Access suspended after onboarding",
+          "actions": [
+            "approve-plan",
+            "provision-tenant",
+            "bootstrap-admin",
+            "enable-services",
+            "suspend-tenant"
+          ],
+          "outcome": "suspended"
+        }
+      ]
+    },
+    {
+      "id": "clinic-visit-worklists",
+      "title": "Route a registered patient through triage and consultation",
+      "initial": "arrival",
+      "outcomes": [
+        "doctor-waiting",
+        "consult-only",
+        "department-work-open"
+      ],
+      "steps": [
+        {
+          "from": [
+            "arrival"
+          ],
+          "action": "check-in",
+          "to": "triage-waiting",
+          "role": "Registration staff",
+          "checks": "With workflow automation enabled, record the patient and facility once and locate the triage work item.",
+          "sources": [
+            "automation",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "triage-waiting"
+          ],
+          "action": "record-preconsultation",
+          "to": "doctor-waiting",
+          "role": "Triage nurse",
+          "checks": "Record the preconsultation against the correct patient. Confirm closure of the triage work item and appearance in the doctor's queue.",
+          "sources": [
+            "automation",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "doctor-waiting"
+          ],
+          "action": "complete-consultation",
+          "to": "consult-only",
+          "role": "Clinician",
+          "checks": "Record the encounter once. Charge against the configured consultation tariff when charging is enabled and confirm the doctor's work has closed.",
+          "sources": [
+            "automation",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "doctor-waiting"
+          ],
+          "action": "request-downstream-work",
+          "to": "department-work-open",
+          "role": "Clinician and workflow service",
+          "checks": "Route only the requested tasks to their destinations. Lab and imaging orders, a prescription and an admission request can coexist. Check the facility and each receiving desk's permissions. Stock remains unchanged until a confirmed supply.",
+          "sources": [
+            "automation",
+            "journey"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Triage complete and patient still waiting",
+          "actions": [
+            "check-in",
+            "record-preconsultation"
+          ],
+          "outcome": "doctor-waiting"
+        },
+        {
+          "title": "Consultation with no downstream task",
+          "actions": [
+            "check-in",
+            "record-preconsultation",
+            "complete-consultation"
+          ],
+          "outcome": "consult-only"
+        },
+        {
+          "title": "Consultation routes to several departments",
+          "actions": [
+            "check-in",
+            "record-preconsultation",
+            "request-downstream-work"
+          ],
+          "outcome": "department-work-open"
+        }
+      ]
+    },
+    {
+      "id": "mobile-ticket-routing",
+      "title": "Move a waiting ticket to a service point",
+      "initial": "waiting",
+      "outcomes": [
+        "routed",
+        "conflict",
+        "exited"
+      ],
+      "steps": [
+        {
+          "from": [
+            "waiting"
+          ],
+          "action": "call-ticket",
+          "to": "called",
+          "role": "Triage desk",
+          "checks": "Select the current ticket using acuity and arrival order. Send the current revision and use the revision returned by the server.",
+          "sources": [
+            "queue",
+            "queuetest"
+          ]
+        },
+        {
+          "from": [
+            "called"
+          ],
+          "action": "serve-ticket",
+          "to": "served",
+          "role": "Serving desk",
+          "checks": "Confirm the called ticket is still current before marking service.",
+          "sources": [
+            "queue",
+            "queuetest"
+          ]
+        },
+        {
+          "from": [
+            "served"
+          ],
+          "action": "route-ticket",
+          "to": "routed",
+          "role": "Serving desk",
+          "checks": "Select an active destination other than the current point. Route the served ticket with its latest revision and, when supported, assign the named clinician.",
+          "sources": [
+            "queue",
+            "queuetest"
+          ]
+        },
+        {
+          "from": [
+            "waiting",
+            "called",
+            "served"
+          ],
+          "action": "detect-stale-change",
+          "to": "conflict",
+          "role": "Serving desk",
+          "checks": "Stop on the first refused transition and reload the ticket before choosing the next action.",
+          "sources": [
+            "queue",
+            "queuetest"
+          ]
+        },
+        {
+          "from": [
+            "waiting"
+          ],
+          "action": "observe-exited-ticket",
+          "to": "exited",
+          "role": "Serving desk",
+          "checks": "If another desk has already ended the ticket, disable routing and avoid issuing downstream commands.",
+          "sources": [
+            "queue",
+            "queuetest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Normal routing",
+          "actions": [
+            "call-ticket",
+            "serve-ticket",
+            "route-ticket"
+          ],
+          "outcome": "routed"
+        },
+        {
+          "title": "Concurrent change before call",
+          "actions": [
+            "detect-stale-change"
+          ],
+          "outcome": "conflict"
+        },
+        {
+          "title": "Concurrent change during service",
+          "actions": [
+            "call-ticket",
+            "detect-stale-change"
+          ],
+          "outcome": "conflict"
+        },
+        {
+          "title": "Concurrent change before routing",
+          "actions": [
+            "call-ticket",
+            "serve-ticket",
+            "detect-stale-change"
+          ],
+          "outcome": "conflict"
+        },
+        {
+          "title": "Ticket already exited",
+          "actions": [
+            "observe-exited-ticket"
+          ],
+          "outcome": "exited"
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-result-to-patient",
+      "title": "Release a diagnostic result and record a patient's separate read receipt",
+      "initial": "ordered",
+      "outcomes": [
+        "cancelled",
+        "withheld",
+        "released",
+        "seen"
+      ],
+      "steps": [
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "cancel-lab-order",
+          "to": "cancelled",
+          "role": "Authorized laboratory staff",
+          "checks": "Match the cancellation to the original order and open lab task. Cancelled orders stay outside the patient result list.",
+          "sources": [
+            "automation",
+            "release"
+          ]
+        },
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "record-lab-result",
+          "to": "entered",
+          "role": "Laboratory staff",
+          "checks": "Collect the specimen, enter the result and retain the original order and version. On the controlled release pathway the entered result awaits verification.",
+          "sources": [
+            "journey",
+            "diagnosticControls"
+          ]
+        },
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "prepare-imaging-report",
+          "to": "imaging-draft",
+          "role": "Authorized imaging staff",
+          "checks": "Link the study and draft findings to the imaging order. An unsigned report does not qualify for portal visibility.",
+          "sources": [
+            "release"
+          ]
+        },
+        {
+          "from": [
+            "entered",
+            "imaging-draft"
+          ],
+          "action": "withhold-unreleased",
+          "to": "withheld",
+          "role": "Diagnostics portal service",
+          "checks": "Exclude unsigned, incomplete or otherwise unreleased records. Refuse a read receipt on an unreleased result. A patient request cannot release a result.",
+          "sources": [
+            "release",
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "entered"
+          ],
+          "action": "verify-and-sign-lab",
+          "to": "released",
+          "role": "Active facility laboratory verifier",
+          "checks": "On the controlled pathway, enforce the configured separation from the entering actor and check the current version. Visibility requires a completed order with verifier and completion time plus a signed result version.",
+          "sources": [
+            "release",
+            "diagnosticControls"
+          ]
+        },
+        {
+          "from": [
+            "imaging-draft"
+          ],
+          "action": "sign-final-imaging",
+          "to": "released",
+          "role": "Authorized radiologist or responsible doctor",
+          "checks": "On the signed-report pathway verify the facility signer, sign the current report and complete the study. The portal requires both completion and signature.",
+          "sources": [
+            "release",
+            "diagnosticControls"
+          ]
+        },
+        {
+          "from": [
+            "released"
+          ],
+          "action": "fetch-own-result",
+          "to": "displayed",
+          "role": "Linked patient or permitted delegate",
+          "checks": "Authorize the signed-in account, patient and facility context. For a lab result return the latest signed version that qualifies for release.",
+          "sources": [
+            "release",
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "displayed"
+          ],
+          "action": "record-patient-read",
+          "to": "seen",
+          "role": "Linked patient or permitted delegate",
+          "checks": "Store the first read receipt for that released result. A read through the patient portal cannot satisfy the clinician's critical-result read-back.",
+          "sources": [
+            "portal",
+            "release",
+            "diagnosticControls"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Lab order cancelled",
+          "actions": [
+            "cancel-lab-order"
+          ],
+          "outcome": "cancelled"
+        },
+        {
+          "title": "Entered laboratory result still hidden",
+          "actions": [
+            "record-lab-result",
+            "withhold-unreleased"
+          ],
+          "outcome": "withheld"
+        },
+        {
+          "title": "Unsigned imaging still hidden",
+          "actions": [
+            "prepare-imaging-report",
+            "withhold-unreleased"
+          ],
+          "outcome": "withheld"
+        },
+        {
+          "title": "Lab verifier released result, patient has not opened it",
+          "actions": [
+            "record-lab-result",
+            "verify-and-sign-lab"
+          ],
+          "outcome": "released"
+        },
+        {
+          "title": "Released lab result opened",
+          "actions": [
+            "record-lab-result",
+            "verify-and-sign-lab",
+            "fetch-own-result",
+            "record-patient-read"
+          ],
+          "outcome": "seen"
+        },
+        {
+          "title": "Signed imaging report opened",
+          "actions": [
+            "prepare-imaging-report",
+            "sign-final-imaging",
+            "fetch-own-result",
+            "record-patient-read"
+          ],
+          "outcome": "seen"
+        }
+      ]
+    },
+    {
+      "id": "dispensing-and-partial-supply",
+      "title": "Verify and dispense an ordered item",
+      "initial": "ordered",
+      "outcomes": [
+        "verification-held",
+        "partially-supplied",
+        "supplied"
+      ],
+      "steps": [
+        {
+          "from": [
+            "ordered"
+          ],
+          "action": "hold-verification",
+          "to": "verification-held",
+          "role": "Pharmacist",
+          "checks": "Keep the order pending when a required alert override or verification evidence is missing.",
+          "sources": [
+            "rx"
+          ]
+        },
+        {
+          "from": [
+            "ordered",
+            "verification-held"
+          ],
+          "action": "verify-order",
+          "to": "verified",
+          "role": "Pharmacist",
+          "checks": "Confirm the actual order and line, required verification and documented alert overrides before dispensing.",
+          "sources": [
+            "rx",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "verified"
+          ],
+          "action": "supply-part",
+          "to": "partially-supplied",
+          "role": "Pharmacist",
+          "checks": "Check the barcode or authorized exception, lot selection, reason for a nonpreferred lot, available balance and requested quantity. Commit only the quantity actually supplied.",
+          "sources": [
+            "rx",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "verified",
+            "partially-supplied"
+          ],
+          "action": "finish-supply",
+          "to": "supplied",
+          "role": "Pharmacist",
+          "checks": "Recheck remaining authorization and lot balance. Finish the worklist only when its line is fulfilled. Replaying the confirmed supply must not deduct again.",
+          "sources": [
+            "rx",
+            "journey"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Verification blocked",
+          "actions": [
+            "hold-verification"
+          ],
+          "outcome": "verification-held"
+        },
+        {
+          "title": "Verified after the hold and supplied",
+          "actions": [
+            "hold-verification",
+            "verify-order",
+            "finish-supply"
+          ],
+          "outcome": "supplied"
+        },
+        {
+          "title": "Partial supply awaiting balance",
+          "actions": [
+            "verify-order",
+            "supply-part"
+          ],
+          "outcome": "partially-supplied"
+        },
+        {
+          "title": "Two legitimate supplies",
+          "actions": [
+            "verify-order",
+            "supply-part",
+            "finish-supply"
+          ],
+          "outcome": "supplied"
+        },
+        {
+          "title": "Full supply in one transaction",
+          "actions": [
+            "verify-order",
+            "finish-supply"
+          ],
+          "outcome": "supplied"
+        }
+      ]
+    },
+    {
+      "id": "admission-and-bed-turnover",
+      "title": "Receive a ward admission and return the bed to service",
+      "initial": "request",
+      "outcomes": [
+        "occupied",
+        "admission-held",
+        "available"
+      ],
+      "steps": [
+        {
+          "from": [
+            "request"
+          ],
+          "action": "admit-to-bed",
+          "to": "occupied",
+          "role": "Admitting clinician",
+          "checks": "Select a bed available at the authorized facility. An identical replay resolves to the first admission and a second patient cannot occupy the same bed.",
+          "sources": [
+            "admit",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "request"
+          ],
+          "action": "detect-bed-conflict",
+          "to": "admission-held",
+          "role": "Admitting clinician",
+          "checks": "A competing admission holds the bed. Preserve the request and select a different available bed before confirming.",
+          "sources": [
+            "admit"
+          ]
+        },
+        {
+          "from": [
+            "admission-held"
+          ],
+          "action": "select-available-bed",
+          "to": "occupied",
+          "role": "Admitting clinician",
+          "checks": "Verify a different bed is available before retrying. Recheck patient, facility and current bed occupancy.",
+          "sources": [
+            "admit"
+          ]
+        },
+        {
+          "from": [
+            "occupied"
+          ],
+          "action": "record-ward-note",
+          "to": "noted",
+          "role": "Ward care team",
+          "checks": "Attach the nursing observation to the active admission and verify its presence in the admission record.",
+          "sources": [
+            "admit"
+          ]
+        },
+        {
+          "from": [
+            "occupied",
+            "noted"
+          ],
+          "action": "discharge-patient",
+          "to": "cleaning",
+          "role": "Discharging clinician",
+          "checks": "Record the discharge summary once. Release patient occupancy and put the bed into cleaning.",
+          "sources": [
+            "admit"
+          ]
+        },
+        {
+          "from": [
+            "cleaning"
+          ],
+          "action": "confirm-cleaning",
+          "to": "available",
+          "role": "Authorized bed turnover staff",
+          "checks": "Return the bed to availability only after cleaning is recorded. Verify an occupied bed cannot be marked clean.",
+          "sources": [
+            "admit"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Admitted and still on ward",
+          "actions": [
+            "admit-to-bed"
+          ],
+          "outcome": "occupied"
+        },
+        {
+          "title": "Bed unavailable",
+          "actions": [
+            "detect-bed-conflict"
+          ],
+          "outcome": "admission-held"
+        },
+        {
+          "title": "Alternative bed, observation and discharge",
+          "actions": [
+            "detect-bed-conflict",
+            "select-available-bed",
+            "record-ward-note",
+            "discharge-patient",
+            "confirm-cleaning"
+          ],
+          "outcome": "available"
+        },
+        {
+          "title": "Discharged without an additional ward note in this trace",
+          "actions": [
+            "admit-to-bed",
+            "discharge-patient",
+            "confirm-cleaning"
+          ],
+          "outcome": "available"
+        }
+      ]
+    },
+    {
+      "id": "charges-and-settlement",
+      "title": "Collect charges, reconcile a payment and issue a receipt",
+      "initial": "service-delivered",
+      "outcomes": [
+        "cashier-work",
+        "open-balance",
+        "settled",
+        "unresolved"
+      ],
+      "steps": [
+        {
+          "from": [
+            "service-delivered"
+          ],
+          "action": "post-facility-charge",
+          "to": "cashier-work",
+          "role": "Billing service",
+          "checks": "Resolve the service against an approved facility tariff and deduplicate the source. Add it to an open invoice. A new charge after a previous settlement gets a new open invoice.",
+          "sources": [
+            "automation",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "service-delivered"
+          ],
+          "action": "flag-missing-tariff",
+          "to": "unresolved",
+          "role": "Billing service",
+          "checks": "Keep the item visibly unpriced for finance review when the tariff is missing. Preserve the source service and avoid treating its zero price as an approved rate.",
+          "sources": [
+            "automation",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "cashier-work"
+          ],
+          "action": "accept-partial-payment",
+          "to": "open-balance",
+          "role": "Cashier",
+          "checks": "Record the payment and remaining amount on the scoped invoice. Reject amounts above the outstanding balance.",
+          "sources": [
+            "journey",
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "cashier-work",
+            "open-balance"
+          ],
+          "action": "settle-balance",
+          "to": "settled",
+          "role": "Cashier",
+          "checks": "Record the final payment once, close the cashier task and surface the linked payment and receipt to the authorized patient.",
+          "sources": [
+            "journey",
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "cashier-work"
+          ],
+          "action": "start-mobile-collection",
+          "to": "collection-pending",
+          "role": "Linked patient",
+          "checks": "Select the invoice and amount, then request collection with a stable payment intent. A timeout must reuse the original intent.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "collection-pending"
+          ],
+          "action": "confirm-collection",
+          "to": "settled",
+          "role": "Payment service and linked patient",
+          "checks": "For a full-balance payment, wait for the server's successful collection and retrieve the invoice and payment record. Reconcile provider evidence before showing the receipt.",
+          "sources": [
+            "portal",
+            "journey"
+          ]
+        },
+        {
+          "from": [
+            "collection-pending"
+          ],
+          "action": "surface-collection-exception",
+          "to": "unresolved",
+          "role": "Payment service and linked patient",
+          "checks": "Show failure, expiry or a review state from the server. Keep the collection reference and show the invoice's actual balance.",
+          "sources": [
+            "portal"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Charge awaits cashier",
+          "actions": [
+            "post-facility-charge"
+          ],
+          "outcome": "cashier-work"
+        },
+        {
+          "title": "Partial balance remains",
+          "actions": [
+            "post-facility-charge",
+            "accept-partial-payment"
+          ],
+          "outcome": "open-balance"
+        },
+        {
+          "title": "Two payments clear one bill",
+          "actions": [
+            "post-facility-charge",
+            "accept-partial-payment",
+            "settle-balance"
+          ],
+          "outcome": "settled"
+        },
+        {
+          "title": "Cash payment clears entire bill",
+          "actions": [
+            "post-facility-charge",
+            "settle-balance"
+          ],
+          "outcome": "settled"
+        },
+        {
+          "title": "Missing tariff requires review",
+          "actions": [
+            "flag-missing-tariff"
+          ],
+          "outcome": "unresolved"
+        },
+        {
+          "title": "Mobile collection succeeds",
+          "actions": [
+            "post-facility-charge",
+            "start-mobile-collection",
+            "confirm-collection"
+          ],
+          "outcome": "settled"
+        },
+        {
+          "title": "Mobile collection expires or requires review",
+          "actions": [
+            "post-facility-charge",
+            "start-mobile-collection",
+            "surface-collection-exception"
+          ],
+          "outcome": "unresolved"
+        }
+      ]
+    },
+    {
+      "id": "patient-appointment",
+      "title": "Request and manage an appointment from a patient account",
+      "initial": "signed-in",
+      "outcomes": [
+        "requested",
+        "replacement-requested",
+        "cancelled",
+        "access-denied"
+      ],
+      "steps": [
+        {
+          "from": [
+            "signed-in"
+          ],
+          "action": "check-patient-link",
+          "to": "linked",
+          "role": "Portal service",
+          "checks": "Check that the account has an active relationship with the intended patient and the required scope.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "signed-in"
+          ],
+          "action": "deny-unlinked-access",
+          "to": "access-denied",
+          "role": "Portal service",
+          "checks": "An expired, revoked or unrelated account must not retrieve or change the patient's appointments.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "linked"
+          ],
+          "action": "request-slot",
+          "to": "requested",
+          "role": "Patient or authorized linked account",
+          "checks": "Choose an offered visit type, facility and preferred time. Display the appointment status returned by scheduling.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "requested"
+          ],
+          "action": "reschedule-appointment",
+          "to": "replacement-requested",
+          "role": "Patient or authorized linked account",
+          "checks": "Submit a future interval with the current version of an eligible appointment. The prior appointment records the reschedule and the server returns a new requested appointment ID. Retain both references.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "requested",
+            "replacement-requested"
+          ],
+          "action": "cancel-appointment",
+          "to": "cancelled",
+          "role": "Patient or authorized linked account",
+          "checks": "Cancel the eligible, current appointment with its version. After a reschedule, use the replacement appointment ID and version, retaining the predecessor for history.",
+          "sources": [
+            "portal"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "New request",
+          "actions": [
+            "check-patient-link",
+            "request-slot"
+          ],
+          "outcome": "requested"
+        },
+        {
+          "title": "Preferences changed",
+          "actions": [
+            "check-patient-link",
+            "request-slot",
+            "reschedule-appointment"
+          ],
+          "outcome": "replacement-requested"
+        },
+        {
+          "title": "Cancel the current request",
+          "actions": [
+            "check-patient-link",
+            "request-slot",
+            "cancel-appointment"
+          ],
+          "outcome": "cancelled"
+        },
+        {
+          "title": "Cancel after rescheduling",
+          "actions": [
+            "check-patient-link",
+            "request-slot",
+            "reschedule-appointment",
+            "cancel-appointment"
+          ],
+          "outcome": "cancelled"
+        },
+        {
+          "title": "Unlinked patient",
+          "actions": [
+            "deny-unlinked-access"
+          ],
+          "outcome": "access-denied"
+        }
+      ]
+    },
+    {
+      "id": "longitudinal-care-plan",
+      "title": "Enroll in a care plan and follow a scheduled visit",
+      "initial": "offering",
+      "outcomes": [
+        "pending",
+        "planned",
+        "signed",
+        "follow-up-open"
+      ],
+      "steps": [
+        {
+          "from": [
+            "offering"
+          ],
+          "action": "request-enrolment",
+          "to": "pending",
+          "role": "Linked patient",
+          "checks": "Select an active facility offering based on a verified, published template. Repeat subscription requests must resolve to the same pending enrollment.",
+          "sources": [
+            "care",
+            "caretest"
+          ]
+        },
+        {
+          "from": [
+            "pending"
+          ],
+          "action": "accept-enrolment",
+          "to": "active",
+          "role": "Authorized clinician",
+          "checks": "Assign the primary clinician, care team and schedule. Self-subscription alone creates no booked visit.",
+          "sources": [
+            "care",
+            "caretest"
+          ]
+        },
+        {
+          "from": [
+            "active"
+          ],
+          "action": "attempt-slot",
+          "to": "planned",
+          "role": "Scheduling service",
+          "checks": "Retain the planned visit and reason when the scheduling service refuses a slot. Keep it eligible for a safe retry.",
+          "sources": [
+            "care",
+            "caretest"
+          ]
+        },
+        {
+          "from": [
+            "active",
+            "planned"
+          ],
+          "action": "book-visit",
+          "to": "booked",
+          "role": "Scheduling service",
+          "checks": "Record the scheduling service's accepted appointment ID. Re-running generation must not book a duplicate visit.",
+          "sources": [
+            "care",
+            "caretest"
+          ]
+        },
+        {
+          "from": [
+            "booked"
+          ],
+          "action": "record-checks",
+          "to": "observed",
+          "role": "Authorized care-team member",
+          "checks": "Record visit-linked observations against the enrolled patient. Show targets only for a clinically verified plan version.",
+          "sources": [
+            "care",
+            "caretest"
+          ]
+        },
+        {
+          "from": [
+            "observed"
+          ],
+          "action": "sign-review",
+          "to": "signed",
+          "role": "Clinician",
+          "checks": "Open the review for the relevant period, then sign the current version with summary, decisions and any follow-up instruction.",
+          "sources": [
+            "care"
+          ]
+        },
+        {
+          "from": [
+            "booked"
+          ],
+          "action": "escalate-missed-visit",
+          "to": "follow-up-open",
+          "role": "Care-plan scheduler and follow-up team",
+          "checks": "Apply the facility's configured missed-visit steps once and link the resulting follow-up to the enrollment.",
+          "sources": [
+            "care",
+            "caretest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Self-enrollment awaiting acceptance",
+          "actions": [
+            "request-enrolment"
+          ],
+          "outcome": "pending"
+        },
+        {
+          "title": "No slot available",
+          "actions": [
+            "request-enrolment",
+            "accept-enrolment",
+            "attempt-slot"
+          ],
+          "outcome": "planned"
+        },
+        {
+          "title": "Booking retry and signed review",
+          "actions": [
+            "request-enrolment",
+            "accept-enrolment",
+            "attempt-slot",
+            "book-visit",
+            "record-checks",
+            "sign-review"
+          ],
+          "outcome": "signed"
+        },
+        {
+          "title": "Missed scheduled visit",
+          "actions": [
+            "request-enrolment",
+            "accept-enrolment",
+            "book-visit",
+            "escalate-missed-visit"
+          ],
+          "outcome": "follow-up-open"
+        }
+      ]
+    },
+    {
+      "id": "offline-clinical-write",
+      "title": "Recover a queued clinical write on a shared device",
+      "initial": "recorded",
+      "outcomes": [
+        "accepted",
+        "pending",
+        "reviewed"
+      ],
+      "steps": [
+        {
+          "from": [
+            "recorded"
+          ],
+          "action": "queue-authorized-write",
+          "to": "pending",
+          "role": "Signed-in practitioner",
+          "checks": "Use offline submission only for a supported command. Store its patient and facility context, original event time, version when required and stable idempotency key with the originating account.",
+          "sources": [
+            "offline",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "pending"
+          ],
+          "action": "pause-authentication",
+          "to": "awaiting-auth",
+          "role": "Mobile client",
+          "checks": "On authentication failure, pause replay. Keep the encrypted queue inaccessible to a different signed-in user.",
+          "sources": [
+            "offline",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "awaiting-auth"
+          ],
+          "action": "resume-own-session",
+          "to": "pending",
+          "role": "Originating practitioner",
+          "checks": "Restore that same account's authorized session before replaying its pending items.",
+          "sources": [
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "pending"
+          ],
+          "action": "retry-after-disconnect",
+          "to": "pending",
+          "role": "Mobile client",
+          "checks": "Leave the item pending after a transient network failure and use its original idempotency key on retry.",
+          "sources": [
+            "offline",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "pending"
+          ],
+          "action": "commit-on-server",
+          "to": "accepted",
+          "role": "Server and originating practitioner",
+          "checks": "Reauthorize the command and retain the actual clinical event time separately from replay time. Clear pending state only after acceptance.",
+          "sources": [
+            "offline",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "pending"
+          ],
+          "action": "retain-refusal",
+          "to": "refused",
+          "role": "Server and mobile client",
+          "checks": "Keep conflicting or invalid writes visible with the server reason. A queued dose with uncertain outcome must not reappear as an ordinary due dose.",
+          "sources": [
+            "offline",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "refused"
+          ],
+          "action": "document-resolution",
+          "to": "reviewed",
+          "role": "Practitioner and supervisor review queue",
+          "checks": "Choose the supported disposition, supply a note when required and queue the review report. Keep the original refusal and its resolution distinguishable from an accepted clinical write.",
+          "sources": [
+            "offline",
+            "offtest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Working without connectivity",
+          "actions": [
+            "queue-authorized-write"
+          ],
+          "outcome": "pending"
+        },
+        {
+          "title": "Reconnect with original key",
+          "actions": [
+            "queue-authorized-write",
+            "retry-after-disconnect",
+            "commit-on-server"
+          ],
+          "outcome": "accepted"
+        },
+        {
+          "title": "Resume after authentication expiry",
+          "actions": [
+            "queue-authorized-write",
+            "pause-authentication",
+            "resume-own-session",
+            "commit-on-server"
+          ],
+          "outcome": "accepted"
+        },
+        {
+          "title": "Server declines the original clinical write",
+          "actions": [
+            "queue-authorized-write",
+            "retain-refusal",
+            "document-resolution"
+          ],
+          "outcome": "reviewed"
+        }
+      ]
+    },
+    {
+      "id": "bedside-medication-record",
+      "title": "Record a bedside administration or a reason it was not given",
+      "initial": "due",
+      "outcomes": [
+        "recorded",
+        "not-given",
+        "safety-hold",
+        "awaiting-sync"
+      ],
+      "steps": [
+        {
+          "from": [
+            "due"
+          ],
+          "action": "verify-bedside-evidence",
+          "to": "identified",
+          "role": "Authorized bedside nurse",
+          "checks": "Match the actual patient and product using observed scans or the permitted manual identification with a documented reason. Bind the evidence to the selected administration.",
+          "sources": [
+            "rxbed"
+          ]
+        },
+        {
+          "from": [
+            "identified"
+          ],
+          "action": "observe-safety-hold",
+          "to": "safety-hold",
+          "role": "Bedside nurse",
+          "checks": "An incomplete mandatory check, applicable safety stop or missing required witness prevents completion. Retain the task for clinical resolution.",
+          "sources": [
+            "rxbed"
+          ]
+        },
+        {
+          "from": [
+            "identified"
+          ],
+          "action": "record-administration",
+          "to": "recorded",
+          "role": "Authorized bedside nurse",
+          "checks": "Complete applicable order-based checks and the required independent confirmation under facility policy. Record the actual administration time and server receipt.",
+          "sources": [
+            "rxbed",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "due"
+          ],
+          "action": "document-not-given",
+          "to": "not-given",
+          "role": "Authorized bedside nurse",
+          "checks": "Use the distinct not-given action and its reason. Under offline conditions use the supported queued form and reconcile it on reconnect.",
+          "sources": [
+            "rxbed",
+            "offtest"
+          ]
+        },
+        {
+          "from": [
+            "identified"
+          ],
+          "action": "queue-bedside-record",
+          "to": "awaiting-sync",
+          "role": "Authorized bedside nurse",
+          "checks": "Use an eligible offline action only after all required checks are satisfied under local policy. Preserve bedside time and identity, and hold its task pending server reconciliation.",
+          "sources": [
+            "rxbed",
+            "offtest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Confirmed bedside entry",
+          "actions": [
+            "verify-bedside-evidence",
+            "record-administration"
+          ],
+          "outcome": "recorded"
+        },
+        {
+          "title": "Outstanding safety check",
+          "actions": [
+            "verify-bedside-evidence",
+            "observe-safety-hold"
+          ],
+          "outcome": "safety-hold"
+        },
+        {
+          "title": "Administration omitted",
+          "actions": [
+            "document-not-given"
+          ],
+          "outcome": "not-given"
+        },
+        {
+          "title": "Clinical event awaiting server receipt",
+          "actions": [
+            "verify-bedside-evidence",
+            "queue-bedside-record"
+          ],
+          "outcome": "awaiting-sync"
+        }
+      ]
+    },
+    {
+      "id": "shift-handover-and-note",
+      "title": "Transfer clinical responsibility and sign a progress note",
+      "initial": "on-shift",
+      "outcomes": [
+        "handover-open",
+        "acknowledged",
+        "note-signed"
+      ],
+      "steps": [
+        {
+          "from": [
+            "on-shift"
+          ],
+          "action": "submit-handover",
+          "to": "handover-open",
+          "role": "Permitted sending nurse or clinician",
+          "checks": "Record the patient's situation, background, assessment and recommendation for the receiving shift within facility scope. Submit once and make the outstanding acknowledgment visible.",
+          "sources": [
+            "rxbed"
+          ]
+        },
+        {
+          "from": [
+            "handover-open"
+          ],
+          "action": "acknowledge-handover",
+          "to": "acknowledged",
+          "role": "Authorized receiving practitioner",
+          "checks": "The incoming practitioner, distinct from the author, acknowledges the current version once. A stale or repeat acknowledgment must not replace the recorded receipt.",
+          "sources": [
+            "rxbed"
+          ]
+        },
+        {
+          "from": [
+            "on-shift"
+          ],
+          "action": "draft-progress-note",
+          "to": "draft",
+          "role": "Clinician",
+          "checks": "Create the patient's progress note as a draft. Retain draft state until a clinician explicitly signs.",
+          "sources": [
+            "rxbed"
+          ]
+        },
+        {
+          "from": [
+            "draft"
+          ],
+          "action": "sign-progress-note",
+          "to": "note-signed",
+          "role": "Authorized clinician",
+          "checks": "Sign the current draft version and verify the signed record. A stale version must not silently replace the newer note.",
+          "sources": [
+            "rxbed"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Outgoing shift waits for receipt",
+          "actions": [
+            "submit-handover"
+          ],
+          "outcome": "handover-open"
+        },
+        {
+          "title": "Receiving clinician confirms handover",
+          "actions": [
+            "submit-handover",
+            "acknowledge-handover"
+          ],
+          "outcome": "acknowledged"
+        },
+        {
+          "title": "Clinician signs a separate progress note",
+          "actions": [
+            "draft-progress-note",
+            "sign-progress-note"
+          ],
+          "outcome": "note-signed"
+        }
+      ]
+    },
+    {
+      "id": "cross-device-draft",
+      "title": "Continue one staff member's draft from a paired device",
+      "initial": "unpaired",
+      "outcomes": [
+        "denied",
+        "resumed",
+        "conflict",
+        "expired"
+      ],
+      "steps": [
+        {
+          "from": [
+            "unpaired"
+          ],
+          "action": "claim-pairing",
+          "to": "claimed",
+          "role": "Same signed-in practitioner on two devices",
+          "checks": "Start a pairing request and claim it on the other device within its validity period. Keep user and facility identity scoped.",
+          "sources": [
+            "pair",
+            "pairtest"
+          ]
+        },
+        {
+          "from": [
+            "claimed"
+          ],
+          "action": "deny-link",
+          "to": "denied",
+          "role": "Originating practitioner",
+          "checks": "Decline an unexpected pairing or failed identity match. Do not send any draft over it.",
+          "sources": [
+            "pair"
+          ]
+        },
+        {
+          "from": [
+            "claimed"
+          ],
+          "action": "approve-link",
+          "to": "linked",
+          "role": "Originating practitioner",
+          "checks": "Verify the displayed device match before approving the staff member's link.",
+          "sources": [
+            "pair"
+          ]
+        },
+        {
+          "from": [
+            "linked"
+          ],
+          "action": "send-edit-context",
+          "to": "offered",
+          "role": "Practitioner on source device",
+          "checks": "Send a supported editing resource and revision to the chosen target. The destination must obtain its own authorized record access.",
+          "sources": [
+            "pair",
+            "pairtest"
+          ]
+        },
+        {
+          "from": [
+            "offered"
+          ],
+          "action": "expire-transfer",
+          "to": "expired",
+          "role": "Handoff service",
+          "checks": "Reject a transfer that expired or whose link was revoked before acceptance and require a new valid transfer.",
+          "sources": [
+            "pair"
+          ]
+        },
+        {
+          "from": [
+            "offered"
+          ],
+          "action": "accept-transfer",
+          "to": "editing",
+          "role": "Same practitioner on destination device",
+          "checks": "Accept the unexpired transfer once, recheck current facility access and determine who holds the editing lease.",
+          "sources": [
+            "pair",
+            "pairtest"
+          ]
+        },
+        {
+          "from": [
+            "editing"
+          ],
+          "action": "save-current-version",
+          "to": "resumed",
+          "role": "Destination practitioner",
+          "checks": "Save a supported draft under its active editing lease and confirm the returned current revision.",
+          "sources": [
+            "pairtest"
+          ]
+        },
+        {
+          "from": [
+            "editing"
+          ],
+          "action": "surface-version-conflict",
+          "to": "conflict",
+          "role": "Destination practitioner",
+          "checks": "When autosave encounters a newer server version, preserve the conflict for review before retrying.",
+          "sources": [
+            "pairtest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Pairing rejected",
+          "actions": [
+            "claim-pairing",
+            "deny-link"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Transfer resumes on destination",
+          "actions": [
+            "claim-pairing",
+            "approve-link",
+            "send-edit-context",
+            "accept-transfer",
+            "save-current-version"
+          ],
+          "outcome": "resumed"
+        },
+        {
+          "title": "Stale draft on the destination",
+          "actions": [
+            "claim-pairing",
+            "approve-link",
+            "send-edit-context",
+            "accept-transfer",
+            "surface-version-conflict"
+          ],
+          "outcome": "conflict"
+        },
+        {
+          "title": "Offer expired or link revoked",
+          "actions": [
+            "claim-pairing",
+            "approve-link",
+            "send-edit-context",
+            "expire-transfer"
+          ],
+          "outcome": "expired"
+        }
+      ]
+    },
+    {
+      "id": "clinical-message",
+      "title": "Send and acknowledge a scoped clinical message",
+      "initial": "compose",
+      "outcomes": [
+        "ordinary-sent",
+        "awaiting-ack",
+        "acknowledged"
+      ],
+      "steps": [
+        {
+          "from": [
+            "compose"
+          ],
+          "action": "send-routine",
+          "to": "ordinary-sent",
+          "role": "Authorized care-team sender",
+          "checks": "Select the intended conversation and record a purpose when patient context or a quoted item requires it. Share resource references that will be authorized again when opened.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        },
+        {
+          "from": [
+            "compose"
+          ],
+          "action": "send-priority-request",
+          "to": "awaiting-ack",
+          "role": "Authorized care-team sender",
+          "checks": "For an urgent message or consult requiring acknowledgment, identify the receiving participants, use the appropriate priority and preserve a stable send key.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        },
+        {
+          "from": [
+            "awaiting-ack"
+          ],
+          "action": "acknowledge-message",
+          "to": "acknowledged",
+          "role": "Intended recipient",
+          "checks": "Record the recipient's explicit acknowledgment once. An arrival notification or a device opening the thread does not replace this action.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Routine message delivered to conversation",
+          "actions": [
+            "send-routine"
+          ],
+          "outcome": "ordinary-sent"
+        },
+        {
+          "title": "Consult request awaiting receipt",
+          "actions": [
+            "send-priority-request"
+          ],
+          "outcome": "awaiting-ack"
+        },
+        {
+          "title": "Recipient accepts the urgent message",
+          "actions": [
+            "send-priority-request",
+            "acknowledge-message"
+          ],
+          "outcome": "acknowledged"
+        }
+      ]
+    },
+    {
+      "id": "facility-emergency-broadcast",
+      "title": "Raise, acknowledge and close a facility emergency code",
+      "initial": "available",
+      "outcomes": [
+        "blocked",
+        "active",
+        "closed"
+      ],
+      "steps": [
+        {
+          "from": [
+            "available"
+          ],
+          "action": "check-code-permission",
+          "to": "eligible",
+          "role": "Authorized staff member",
+          "checks": "Select an enabled emergency code at the current facility and verify that this role may trigger it.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        },
+        {
+          "from": [
+            "available"
+          ],
+          "action": "block-ineligible-code",
+          "to": "blocked",
+          "role": "Emergency service",
+          "checks": "Hide unavailable features and reject an unauthorized trigger without creating a broadcast.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        },
+        {
+          "from": [
+            "eligible"
+          ],
+          "action": "raise-broadcast",
+          "to": "active",
+          "role": "Authorized triggering staff member",
+          "checks": "Record a location and facility, submit once and show the active broadcast to permitted responders.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        },
+        {
+          "from": [
+            "active"
+          ],
+          "action": "acknowledge-broadcast",
+          "to": "responding",
+          "role": "Authorized responder",
+          "checks": "Record the responder's acknowledgment. Distinguish other responders' acknowledgments from the current user's status.",
+          "sources": [
+            "comms",
+            "commstest"
+          ]
+        },
+        {
+          "from": [
+            "responding"
+          ],
+          "action": "stand-down",
+          "to": "closed",
+          "role": "Authorized emergency coordinator",
+          "checks": "End the current broadcast with its current revision under an authorized role or as the original raiser. Confirm the broadcast leaves the active incident list.",
+          "sources": [
+            "comms"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Feature or role unavailable",
+          "actions": [
+            "block-ineligible-code"
+          ],
+          "outcome": "blocked"
+        },
+        {
+          "title": "Incident open",
+          "actions": [
+            "check-code-permission",
+            "raise-broadcast"
+          ],
+          "outcome": "active"
+        },
+        {
+          "title": "Acknowledged and closed",
+          "actions": [
+            "check-code-permission",
+            "raise-broadcast",
+            "acknowledge-broadcast",
+            "stand-down"
+          ],
+          "outcome": "closed"
+        }
+      ]
+    },
+    {
+      "id": "delegated-patient-access",
+      "title": "Grant, limit and revoke a patient portal relationship",
+      "initial": "unlinked",
+      "outcomes": [
+        "linked",
+        "denied",
+        "revoked",
+        "expired"
+      ],
+      "steps": [
+        {
+          "from": [
+            "unlinked"
+          ],
+          "action": "grant-delegated-link",
+          "to": "linked",
+          "role": "Authorized clinic administrator",
+          "checks": "Create the patient-account relationship with allowed scopes and validity. Apply the configured age-of-majority rule to a guardian relationship.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "linked"
+          ],
+          "action": "refuse-out-of-scope-access",
+          "to": "denied",
+          "role": "Portal service",
+          "checks": "A linked account requesting a disallowed area must not see the patient's records for that area or learn the existence of foreign records.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "linked"
+          ],
+          "action": "expire-link",
+          "to": "expired",
+          "role": "Portal service",
+          "checks": "Enforce expiry on access even if the user has an existing authenticated session.",
+          "sources": [
+            "portal"
+          ]
+        },
+        {
+          "from": [
+            "linked"
+          ],
+          "action": "revoke-delegation",
+          "to": "revoked",
+          "role": "Eligible adult patient or authorized administrator",
+          "checks": "Verify the account and relationship. A patient may revoke a permitted guardian or caregiver link on their own record. Preserve the revocation and its audit history.",
+          "sources": [
+            "portal"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Delegation active",
+          "actions": [
+            "grant-delegated-link"
+          ],
+          "outcome": "linked"
+        },
+        {
+          "title": "Linked caregiver lacks billing permission",
+          "actions": [
+            "grant-delegated-link",
+            "refuse-out-of-scope-access"
+          ],
+          "outcome": "denied"
+        },
+        {
+          "title": "Guardian validity elapsed",
+          "actions": [
+            "grant-delegated-link",
+            "expire-link"
+          ],
+          "outcome": "expired"
+        },
+        {
+          "title": "Patient withdraws delegated access",
+          "actions": [
+            "grant-delegated-link",
+            "revoke-delegation"
+          ],
+          "outcome": "revoked"
+        }
+      ]
+    },
+    {
+      "id": "staff-shift-cover",
+      "title": "Coordinate shift cover without self-approval",
+      "initial": "assigned",
+      "outcomes": [
+        "awaiting-colleague",
+        "awaiting-approval",
+        "approved"
+      ],
+      "steps": [
+        {
+          "from": [
+            "assigned"
+          ],
+          "action": "request-swap",
+          "to": "awaiting-colleague",
+          "role": "Staff member",
+          "checks": "Start from the user's own assigned shift. Select an eligible colleague and applicable shift, and retain an idempotent request reference.",
+          "sources": [
+            "workforce"
+          ]
+        },
+        {
+          "from": [
+            "awaiting-colleague"
+          ],
+          "action": "accept-swap",
+          "to": "awaiting-approval",
+          "role": "Named colleague",
+          "checks": "Accept the current version of the request. The initiator cannot accept on the colleague's behalf.",
+          "sources": [
+            "workforce"
+          ]
+        },
+        {
+          "from": [
+            "awaiting-approval"
+          ],
+          "action": "approve-swap",
+          "to": "approved",
+          "role": "Authorized independent workforce approver",
+          "checks": "Check scope, eligibility and current version. Update the assignments only after approval.",
+          "sources": [
+            "workforce"
+          ]
+        },
+        {
+          "from": [
+            "awaiting-approval"
+          ],
+          "action": "refuse-party-approval",
+          "to": "awaiting-approval",
+          "role": "Workforce service",
+          "checks": "A participant's attempt to approve their own exchange must fail. The pending request still needs an independent decision.",
+          "sources": [
+            "workforce"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Exchange offered",
+          "actions": [
+            "request-swap"
+          ],
+          "outcome": "awaiting-colleague"
+        },
+        {
+          "title": "Colleague accepted",
+          "actions": [
+            "request-swap",
+            "accept-swap"
+          ],
+          "outcome": "awaiting-approval"
+        },
+        {
+          "title": "Approved exchange",
+          "actions": [
+            "request-swap",
+            "accept-swap",
+            "approve-swap"
+          ],
+          "outcome": "approved"
+        },
+        {
+          "title": "Approval by an involved participant refused",
+          "actions": [
+            "request-swap",
+            "accept-swap",
+            "refuse-party-approval"
+          ],
+          "outcome": "awaiting-approval"
+        }
+      ]
+    },
+    {
+      "id": "community-assessment",
+      "title": "Record and review a community-health assessment",
+      "initial": "field-contact",
+      "outcomes": [
+        "recorded",
+        "reviewed",
+        "needs-correction"
+      ],
+      "steps": [
+        {
+          "from": [
+            "field-contact"
+          ],
+          "action": "submit-assessment",
+          "to": "recorded",
+          "role": "Facility-authorized field recorder",
+          "checks": "Use the facility's enabled assessment, required inputs and patient linkage where applicable. Store the rule edition with the result. Retrying the same submission returns the original record.",
+          "sources": [
+            "chw"
+          ]
+        },
+        {
+          "from": [
+            "field-contact"
+          ],
+          "action": "reject-incomplete-input",
+          "to": "needs-correction",
+          "role": "Assessment service",
+          "checks": "Reject an unsupported assessment, invalid inputs or absent write key before creating a clinical record.",
+          "sources": [
+            "chw"
+          ]
+        },
+        {
+          "from": [
+            "recorded"
+          ],
+          "action": "record-review",
+          "to": "reviewed",
+          "role": "Authorized clinical reviewer",
+          "checks": "Review the current assessment version in facility scope and retain the reviewer and review note. Keep facility approval of any clinical rules separate from this record review.",
+          "sources": [
+            "chw"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Field record ready for review",
+          "actions": [
+            "submit-assessment"
+          ],
+          "outcome": "recorded"
+        },
+        {
+          "title": "Clinical reviewer completes review",
+          "actions": [
+            "submit-assessment",
+            "record-review"
+          ],
+          "outcome": "reviewed"
+        },
+        {
+          "title": "Invalid field submission",
+          "actions": [
+            "reject-incomplete-input"
+          ],
+          "outcome": "needs-correction"
+        }
+      ]
+    },
+    {
+      "id": "outreach-report",
+      "title": "Prepare an outreach activity report",
+      "initial": "report-open",
+      "outcomes": [
+        "aggregate-exported",
+        "printed"
+      ],
+      "steps": [
+        {
+          "from": [
+            "report-open"
+          ],
+          "action": "read-activity-sources",
+          "to": "compiled",
+          "role": "Outreach reporting staff",
+          "checks": "Inspect the source available for encounters, active intake, follow-ups and inventory. The UI can use local data when server reads are unavailable. Record the source context before interpreting totals.",
+          "sources": [
+            "outreach"
+          ]
+        },
+        {
+          "from": [
+            "compiled"
+          ],
+          "action": "export-aggregate",
+          "to": "aggregate-exported",
+          "role": "Outreach reporting staff",
+          "checks": "Inspect the aggregate file in CSV or JSON. The encounter-plus-intake measure counts activity and can include a person twice. Calculate distinct people explicitly when reporting population coverage.",
+          "sources": [
+            "outreach"
+          ]
+        },
+        {
+          "from": [
+            "compiled"
+          ],
+          "action": "print-report",
+          "to": "printed",
+          "role": "Outreach reporting staff",
+          "checks": "Prepare the printable view and check the displayed source period and counts. The export timestamp alone cannot establish which activity dates were included.",
+          "sources": [
+            "outreach"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Review and export outreach metrics",
+          "actions": [
+            "read-activity-sources",
+            "export-aggregate"
+          ],
+          "outcome": "aggregate-exported"
+        },
+        {
+          "title": "Print the reviewed activity report",
+          "actions": [
+            "read-activity-sources",
+            "print-report"
+          ],
+          "outcome": "printed"
+        }
+      ]
+    },
+    {
+      "id": "health-id-at-point-of-care",
+      "title": "Identify a patient with a Health ID card",
+      "initial": "identity-needed",
+      "outcomes": [
+        "local-match",
+        "unresolved",
+        "delegated-result"
+      ],
+      "steps": [
+        {
+          "from": [
+            "identity-needed"
+          ],
+          "action": "read-card",
+          "to": "token-read",
+          "role": "Authorized staff member",
+          "checks": "Read the supported card identifier. Use the camera path when the device lacks NFC. A scan alone cannot grant chart access.",
+          "sources": [
+            "identity"
+          ]
+        },
+        {
+          "from": [
+            "token-read"
+          ],
+          "action": "resolve-local-card",
+          "to": "local-match",
+          "role": "Patient identity service and staff",
+          "checks": "Verify the credential and current facility authorization. Open the matching patient banner for confirmation before accessing the chart.",
+          "sources": [
+            "identity"
+          ]
+        },
+        {
+          "from": [
+            "token-read"
+          ],
+          "action": "surface-unusable-card",
+          "to": "unresolved",
+          "role": "Mobile practitioner",
+          "checks": "Handle an unknown or revoked credential explicitly. Do not link it to a guessed patient or expose another facility's record.",
+          "sources": [
+            "identity"
+          ]
+        },
+        {
+          "from": [
+            "token-read"
+          ],
+          "action": "resolve-with-network",
+          "to": "delegated-result",
+          "role": "Authorized practitioner and configured network connection",
+          "checks": "When network resolution is configured and authorized, pass the purpose of use and show the network response with its source.",
+          "sources": [
+            "identity"
+          ]
+        },
+        {
+          "from": [
+            "identity-needed"
+          ],
+          "action": "handle-reader-timeout",
+          "to": "unresolved",
+          "role": "Mobile practitioner",
+          "checks": "A timed-out read produces no server lookup. Offer a fresh scan or the supported alternate method.",
+          "sources": [
+            "identity"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Verify known card at facility",
+          "actions": [
+            "read-card",
+            "resolve-local-card"
+          ],
+          "outcome": "local-match"
+        },
+        {
+          "title": "Unknown or revoked card",
+          "actions": [
+            "read-card",
+            "surface-unusable-card"
+          ],
+          "outcome": "unresolved"
+        },
+        {
+          "title": "Network-linked credential",
+          "actions": [
+            "read-card",
+            "resolve-with-network"
+          ],
+          "outcome": "delegated-result"
+        },
+        {
+          "title": "Reader timed out",
+          "actions": [
+            "handle-reader-timeout"
+          ],
+          "outcome": "unresolved"
+        }
+      ]
+    },
+    {
+      "id": "remote-consultation",
+      "title": "Start and close a consented teleconsultation",
+      "initial": "requested",
+      "outcomes": [
+        "awaiting-consent",
+        "ended",
+        "credential-refused"
+      ],
+      "steps": [
+        {
+          "from": [
+            "requested"
+          ],
+          "action": "create-session",
+          "to": "awaiting-consent",
+          "role": "Authorized clinician",
+          "checks": "Create the enabled facility session with a stable request key and confirm patient context.",
+          "sources": [
+            "telehealth"
+          ]
+        },
+        {
+          "from": [
+            "awaiting-consent"
+          ],
+          "action": "start-consented-session",
+          "to": "active",
+          "role": "Authorized clinician",
+          "checks": "Record patient consent, then start against the current session revision. A start without consent or with a stale revision must fail.",
+          "sources": [
+            "telehealth"
+          ]
+        },
+        {
+          "from": [
+            "active"
+          ],
+          "action": "admit-participant",
+          "to": "joined",
+          "role": "Intended participant and session service",
+          "checks": "Redeem an unused, valid join credential only for an active session.",
+          "sources": [
+            "telehealth"
+          ]
+        },
+        {
+          "from": [
+            "joined"
+          ],
+          "action": "reject-reused-credential",
+          "to": "credential-refused",
+          "role": "Session service",
+          "checks": "Refuse a second redemption of the same credential. Keep the existing participant session distinct from the failed join attempt.",
+          "sources": [
+            "telehealth"
+          ]
+        },
+        {
+          "from": [
+            "joined"
+          ],
+          "action": "end-session",
+          "to": "ended",
+          "role": "Authorized clinician",
+          "checks": "End the clinical session and check that additional signaling or joins respect its terminal state.",
+          "sources": [
+            "telehealth"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Awaiting consent",
+          "actions": [
+            "create-session"
+          ],
+          "outcome": "awaiting-consent"
+        },
+        {
+          "title": "Consented session completed",
+          "actions": [
+            "create-session",
+            "start-consented-session",
+            "admit-participant",
+            "end-session"
+          ],
+          "outcome": "ended"
+        },
+        {
+          "title": "Second redemption refused",
+          "actions": [
+            "create-session",
+            "start-consented-session",
+            "admit-participant",
+            "reject-reused-credential"
+          ],
+          "outcome": "credential-refused"
+        }
+      ]
+    },
+    {
+      "id": "interfacility-referral",
+      "title": "Request a receiving facility's review and return its findings",
+      "initial": "referral-needed",
+      "outcomes": [
+        "received",
+        "accepted",
+        "findings-returned"
+      ],
+      "steps": [
+        {
+          "from": [
+            "referral-needed"
+          ],
+          "action": "send-request",
+          "to": "received",
+          "role": "Referring clinician and receiving facility worklist",
+          "checks": "Address the request to the named facility. Verify it appears in that recipient's worklist and is hidden from unrelated facilities. Queue visibility records receipt, pending clinical acceptance.",
+          "sources": [
+            "referrals"
+          ]
+        },
+        {
+          "from": [
+            "received"
+          ],
+          "action": "accept-at-destination",
+          "to": "accepted",
+          "role": "Receiving clinician",
+          "checks": "Accept the current version in the receiving facility. Record the actor and order of events.",
+          "sources": [
+            "referrals"
+          ]
+        },
+        {
+          "from": [
+            "accepted"
+          ],
+          "action": "return-findings",
+          "to": "findings-returned",
+          "role": "Receiving clinician",
+          "checks": "Attach a permitted counter-referral note after acceptance. An exact retry returns the same note. The referring team can read its content and history.",
+          "sources": [
+            "referrals"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Visible at the receiving desk",
+          "actions": [
+            "send-request"
+          ],
+          "outcome": "received"
+        },
+        {
+          "title": "Accepted with feedback pending",
+          "actions": [
+            "send-request",
+            "accept-at-destination"
+          ],
+          "outcome": "accepted"
+        },
+        {
+          "title": "Receiving clinician returns findings",
+          "actions": [
+            "send-request",
+            "accept-at-destination",
+            "return-findings"
+          ],
+          "outcome": "findings-returned"
+        }
+      ]
+    },
+    {
+      "id": "stock-lot-selection",
+      "title": "Receive and select an eligible stock lot",
+      "initial": "stock-received",
+      "outcomes": [
+        "available",
+        "deducted",
+        "blocked"
+      ],
+      "steps": [
+        {
+          "from": [
+            "stock-received"
+          ],
+          "action": "record-lot-receipt",
+          "to": "available",
+          "role": "Authorized stock staff",
+          "checks": "Record batch, quantity and expiry information and verify the receipt movement in facility stock.",
+          "sources": [
+            "stock"
+          ]
+        },
+        {
+          "from": [
+            "available"
+          ],
+          "action": "use-earliest-eligible",
+          "to": "deducted",
+          "role": "Pharmacist",
+          "checks": "Recommend the eligible lot with the earliest expiry. Deduct only the supplied quantity and preserve its ledger movement.",
+          "sources": [
+            "stock"
+          ]
+        },
+        {
+          "from": [
+            "available"
+          ],
+          "action": "select-approved-alternative",
+          "to": "deducted",
+          "role": "Pharmacist",
+          "checks": "An alternative eligible lot requires a pharmacist and a documented reason. A replay of the confirmed movement must not deduct twice.",
+          "sources": [
+            "stock"
+          ]
+        },
+        {
+          "from": [
+            "available"
+          ],
+          "action": "block-ineligible-lot",
+          "to": "blocked",
+          "role": "Stock service",
+          "checks": "Reject expired or quarantined stock even when an override reason is supplied. Keep the rejected attempt out of issued quantities.",
+          "sources": [
+            "stock"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Lot received and available",
+          "actions": [
+            "record-lot-receipt"
+          ],
+          "outcome": "available"
+        },
+        {
+          "title": "Earliest eligible lot supplied",
+          "actions": [
+            "record-lot-receipt",
+            "use-earliest-eligible"
+          ],
+          "outcome": "deducted"
+        },
+        {
+          "title": "Authorized alternative",
+          "actions": [
+            "record-lot-receipt",
+            "select-approved-alternative"
+          ],
+          "outcome": "deducted"
+        },
+        {
+          "title": "Quarantined or expired lot",
+          "actions": [
+            "record-lot-receipt",
+            "block-ineligible-lot"
+          ],
+          "outcome": "blocked"
+        }
+      ]
+    },
+    {
+      "id": "insurance-claim-response",
+      "title": "Submit a claim and record a payer response",
+      "initial": "claim-needed",
+      "outcomes": [
+        "draft",
+        "full-response",
+        "partial-response",
+        "denied-response"
+      ],
+      "steps": [
+        {
+          "from": [
+            "claim-needed"
+          ],
+          "action": "prepare-claim",
+          "to": "draft",
+          "role": "Authorized claims staff",
+          "checks": "Capture the payer, patient linkage and tariff lines. An idempotent create preserves one claim number and draft.",
+          "sources": [
+            "claims"
+          ]
+        },
+        {
+          "from": [
+            "draft"
+          ],
+          "action": "submit-claim",
+          "to": "submitted",
+          "role": "Authorized claims staff",
+          "checks": "Submit with the current version. Preserve the submitted financial snapshot, restrict clinical details by role and record a single submission response.",
+          "sources": [
+            "claims"
+          ]
+        },
+        {
+          "from": [
+            "submitted"
+          ],
+          "action": "record-full-response",
+          "to": "full-response",
+          "role": "Test payer connector and claims staff",
+          "checks": "Match the response and adjudicated amount to the submitted claim. Keep the response distinct from money received.",
+          "sources": [
+            "claims"
+          ]
+        },
+        {
+          "from": [
+            "submitted"
+          ],
+          "action": "record-partial-response",
+          "to": "partial-response",
+          "role": "Test payer connector and claims staff",
+          "checks": "Retain the response showing the partial adjudication with its claim reference.",
+          "sources": [
+            "claims"
+          ]
+        },
+        {
+          "from": [
+            "submitted"
+          ],
+          "action": "record-denial",
+          "to": "denied-response",
+          "role": "Test payer connector and claims staff",
+          "checks": "Keep the denied or error response available for review, without representing the amount requested as received.",
+          "sources": [
+            "claims"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Claim remains draft",
+          "actions": [
+            "prepare-claim"
+          ],
+          "outcome": "draft"
+        },
+        {
+          "title": "Full test-payer adjudication",
+          "actions": [
+            "prepare-claim",
+            "submit-claim",
+            "record-full-response"
+          ],
+          "outcome": "full-response"
+        },
+        {
+          "title": "Partial test-payer response",
+          "actions": [
+            "prepare-claim",
+            "submit-claim",
+            "record-partial-response"
+          ],
+          "outcome": "partial-response"
+        },
+        {
+          "title": "Test payer denies claim",
+          "actions": [
+            "prepare-claim",
+            "submit-claim",
+            "record-denial"
+          ],
+          "outcome": "denied-response"
+        }
+      ]
+    },
+    {
+      "id": "theatre-to-recovery",
+      "title": "Trace a theatre case from booking to disposition",
+      "initial": "booked",
+      "outcomes": [
+        "in-recovery",
+        "discharged-to-home",
+        "ward-transfer"
+      ],
+      "steps": [
+        {
+          "from": [
+            "booked"
+          ],
+          "action": "record-preop",
+          "to": "preop",
+          "role": "Authorized theatre team",
+          "checks": "Open the correct patient's booking and transition the current version into preoperative preparation.",
+          "sources": [
+            "theatre"
+          ]
+        },
+        {
+          "from": [
+            "preop"
+          ],
+          "action": "record-safety-checklist",
+          "to": "checklist",
+          "role": "Authorized theatre team",
+          "checks": "Record the required checklist stage before the operation stage. Preserve its version and author.",
+          "sources": [
+            "theatre"
+          ]
+        },
+        {
+          "from": [
+            "checklist"
+          ],
+          "action": "start-operation",
+          "to": "operating",
+          "role": "Authorized theatre team",
+          "checks": "Move the case forward one stage. Reject an attempt to skip a prior stage or overwrite a concurrent change.",
+          "sources": [
+            "theatre"
+          ]
+        },
+        {
+          "from": [
+            "operating"
+          ],
+          "action": "enter-recovery",
+          "to": "in-recovery",
+          "role": "Authorized theatre and recovery staff",
+          "checks": "Record entry to post-anesthesia recovery on the same case.",
+          "sources": [
+            "theatre"
+          ]
+        },
+        {
+          "from": [
+            "in-recovery"
+          ],
+          "action": "record-ward-outcome",
+          "to": "ward-transfer",
+          "role": "Authorized theatre team",
+          "checks": "Record an allowed ward outcome with time and verify the final case state. Ward receipt is a separate event if the receiving system supports it.",
+          "sources": [
+            "theatre"
+          ]
+        },
+        {
+          "from": [
+            "in-recovery"
+          ],
+          "action": "record-home-outcome",
+          "to": "discharged-to-home",
+          "role": "Authorized theatre team",
+          "checks": "Record home as the allowed disposition and preserve the terminal record. Verify that an unspecified disposition is refused.",
+          "sources": [
+            "theatre"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Awaiting recovery disposition",
+          "actions": [
+            "record-preop",
+            "record-safety-checklist",
+            "start-operation",
+            "enter-recovery"
+          ],
+          "outcome": "in-recovery"
+        },
+        {
+          "title": "Home disposition",
+          "actions": [
+            "record-preop",
+            "record-safety-checklist",
+            "start-operation",
+            "enter-recovery",
+            "record-home-outcome"
+          ],
+          "outcome": "discharged-to-home"
+        },
+        {
+          "title": "Ward disposition",
+          "actions": [
+            "record-preop",
+            "record-safety-checklist",
+            "start-operation",
+            "enter-recovery",
+            "record-ward-outcome"
+          ],
+          "outcome": "ward-transfer"
+        }
+      ]
+    },
+    {
+      "id": "specialty-records",
+      "title": "Record a maternity form or a blood-bank unit and cross-match slip",
+      "initial": "record-needed",
+      "outcomes": [
+        "maternity-recorded",
+        "maternity-amended",
+        "unit-registered",
+        "crossmatch-recorded"
+      ],
+      "steps": [
+        {
+          "from": [
+            "record-needed"
+          ],
+          "action": "record-maternity-form",
+          "to": "maternity-recorded",
+          "role": "Authorized maternity records user",
+          "checks": "Select a supported form, bind it to the intended patient and facility, and require a unique request key. Record supplied observations as entered.",
+          "sources": [
+            "specialtyRecords"
+          ]
+        },
+        {
+          "from": [
+            "maternity-recorded"
+          ],
+          "action": "amend-maternity-form",
+          "to": "maternity-amended",
+          "role": "Authorized maternity records user",
+          "checks": "Require the current version on update and preserve the audit trail. Cross-facility access remains restricted.",
+          "sources": [
+            "specialtyRecords"
+          ]
+        },
+        {
+          "from": [
+            "record-needed"
+          ],
+          "action": "register-blood-unit",
+          "to": "unit-registered",
+          "role": "Authorized blood-bank records staff",
+          "checks": "Record the actual unit reference and facility and enforce uniqueness within the tenant. An identical retry resolves to the existing record.",
+          "sources": [
+            "specialtyRecords"
+          ]
+        },
+        {
+          "from": [
+            "unit-registered"
+          ],
+          "action": "record-crossmatch-slip",
+          "to": "crossmatch-recorded",
+          "role": "Authorized blood-bank records staff",
+          "checks": "Record the measured or independently determined result for the named patient and referenced unit. The resulting form is evidence of a recorded cross-match only.",
+          "sources": [
+            "specialtyRecords"
+          ]
+        }
+      ],
+      "scenarios": [
+        {
+          "title": "Maternity form awaits further observations",
+          "actions": [
+            "record-maternity-form"
+          ],
+          "outcome": "maternity-recorded"
+        },
+        {
+          "title": "Maternity form corrected",
+          "actions": [
+            "record-maternity-form",
+            "amend-maternity-form"
+          ],
+          "outcome": "maternity-amended"
+        },
+        {
+          "title": "Unit registered",
+          "actions": [
+            "register-blood-unit"
+          ],
+          "outcome": "unit-registered"
+        },
+        {
+          "title": "Cross-match recorded",
+          "actions": [
+            "register-blood-unit",
+            "record-crossmatch-slip"
+          ],
+          "outcome": "crossmatch-recorded"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The pinned revision was reviewed through implementation and test-source inspection. Four upstream mobile suites were also executed. All 53 tests passed across clinical routing (27), offline clinical integrity (10), the per-user queue (6), and device handoff (10). The remaining cited test cases are source-inspection evidence. The scenario checker exercises this profile's transitions independently of the application.",
+    "Feature flags, tenant entitlements, facility access, approved clinical rules and tariffs determine the available actions. Clinical screening instruments and provisional service roles require local review. Inspect actual server authorization before assigning staff permissions.",
+    "Coverage spans the practitioner and patient apps plus selected web and server services. Patient result reads, clinician critical-result acknowledgment, medicine supply, administration, claim adjudication and cash settlement each require different evidence. The reviewed claim simulations use a test payer connector. A successful live payer or mobile-money transaction needs separate verification.",
+    "Offline write support applies only to eligible actions. Confirm local queue ownership, persistence and server reconciliation for each additional offline action. An outreach report can use local or server-backed inputs. A printable activity total by itself does not verify a mobile-clinic field deployment.",
+    "Specialty coverage in this profile extends to recorded maternity forms, blood-unit registration, recorded cross-match and theatre flow. The wider skill library also models maternity, transfusion, inventory and admission/discharge/transfer. A complete Mobile Clinic birth, transfusion, procurement or interfacility physical transport journey remains separately unverified.",
+    "The repository also contains home health and palliative care, specialty and public health registers, clinical research, medical finance, logistics and integration services beyond the traced workflows. Reachability via a menu or presence of a backend class alone does not establish an end-to-end workflow. Live deployments, device hardware, teleconsultation connectivity and clinical sign-off are outside these checks."
+  ]
+}

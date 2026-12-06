@@ -5,6 +5,7 @@ from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Barrier
+import json
 import sqlite3
 import unittest
 
@@ -181,6 +182,61 @@ def register_contract_tests():
 
 
 class PersistenceTests(unittest.TestCase):
+    def test_historical_triage_receipt_is_readable_and_only_replays_the_original_request(self):
+        rec = self.record
+        rec.replay(["start_assessment", "assign_priority", "enqueue"])
+        grant, cmd = rec.build("call_for_consultation")
+        old_payload = {"receipt_id": "old-receipt"}
+        cmd["payload"] = old_payload
+        with self.assertRaises(reference.Rejected) as fresh:
+            rec.call(grant, cmd)
+        self.assertEqual(fresh.exception.code, 422)
+        event = {"event_id": "original-event", "event_type": "clinical-triage.call_for_consultation",
+                 "schema_version": "2.0.0", "module": rec.name, "tenant_id": grant.tenant,
+                 "facility_id": grant.facility, "record_id": grant.record, "record_version": rec.version + 1,
+                 "command_id": cmd["command_id"], "correlation_id": cmd["correlation_id"],
+                 "occurred_at": "2026-05-05T09:05:00Z", "from_state": "waiting", "to_state": "seen"}
+        signature = [cmd["action"], rec.version, old_payload, grant.role, grant.purpose]
+        self.db.execute("INSERT INTO events VALUES (?,?,?,?,?,?,?,?,?,?)",
+                        (grant.tenant, grant.facility, rec.name, grant.record, rec.version + 1, cmd["action"],
+                         grant.actor, cmd["command_id"], json.dumps(signature), json.dumps(event)))
+        before = table_counts(self.db)
+        schema = validators(rec.name)[1]
+        schema.validate(event)
+        self.assertFalse(schema.is_valid({**event, "schema_version": "3.0.0"}))
+        self.assertEqual(rec.call(grant, cmd), event)
+        for altered_grant, altered_cmd, code in (
+                (grant, {**cmd, "payload": {"receipt_id": "different"}}, 409),
+                (replace(grant, role="different"), cmd, 403),
+                (replace(grant, record="other"), cmd, 403)):
+            with self.assertRaises(reference.Rejected) as refused:
+                rec.call(altered_grant, altered_cmd)
+            self.assertEqual(refused.exception.code, code)
+        self.assertEqual(table_counts(self.db), before)
+
+    def test_only_a_confirmed_current_triage_call_hands_off_to_outpatient(self):
+        rec = self.record
+        rec.replay(["start_assessment", "assign_priority", "enqueue"])
+        first = rec.advance("call_for_consultation")
+        self.assertEqual(first["to_state"], "called")
+        rec.advance("record_no_answer")
+        self.assertEqual(rec.state, "waiting")
+        latest = rec.advance("call_for_consultation")
+        for action in ("confirm_consultation_started", "record_no_answer"):
+            grant, command = rec.build(action)
+            command["payload"]["call_event_id"] = first["event_id"]
+            before = table_counts(self.db)
+            with self.assertRaises(reference.Rejected) as refused:
+                rec.call(grant, command)
+            self.assertEqual(refused.exception.code, 422)
+            self.assertEqual(table_counts(self.db), before)
+        self.assertEqual(reference.pending(self.db, "outpatient-encounter", **self.scope), [])
+        confirmed = rec.advance("confirm_consultation_started")
+        self.assertEqual(rec.last_command["payload"]["call_event_id"], latest["event_id"])
+        self.assertEqual(confirmed["to_state"], "seen")
+        self.assertEqual(rec.call(rec.last_grant, rec.last_command), confirmed)
+        self.assertEqual(reference.pending(self.db, "outpatient-encounter", **self.scope), [confirmed])
+
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)
@@ -287,6 +343,53 @@ class PersistenceTests(unittest.TestCase):
         self.assertEqual(rec.state, "in_care")
         for receiver in ("admission-discharge-transfer","clinical-documentation"):
             self.assertIn(event, reference.pending(self.db, receiver, **self.scope))
+
+    def test_followup_obligation_cannot_close_two_orders(self):
+        rec = Record(self.db, "outpatient-encounter")
+        rec.replay(["begin_visit", "document_assessment", "record_order", "record_order", "assign_pending_results"])
+        first_obligation = rec.last_command["payload"]["followup_id"]
+        grant, command = rec.build("assign_pending_results")
+        duplicate = {**command, "payload": {**command["payload"], "followup_id": first_obligation}}
+        before = table_counts(self.db)
+        with self.assertRaises(reference.Rejected) as reused:
+            rec.call(grant, duplicate)
+        self.assertEqual(reused.exception.code, 422)
+        with self.assertRaises(reference.Rejected) as still_pending:
+            rec.advance("sign_and_close")
+        self.assertEqual(still_pending.exception.code, 409)
+        self.assertEqual(table_counts(self.db), before)
+        event = rec.advance("assign_pending_results")
+        self.assertEqual(rec.call(rec.last_grant, rec.last_command), event)
+        self.assertEqual(rec.advance("sign_and_close")["to_state"], "completed")
+
+    def test_legacy_ambiguous_obligation_requires_reconciliation(self):
+        rec = Record(self.db, "outpatient-encounter")
+        rec.replay(["begin_visit", "document_assessment", "record_order", "record_order",
+                    "assign_pending_results", "assign_pending_results"])
+        # Represent persisted v2.0 events that used one obligation for both orders.
+        self.db.execute("""UPDATE events SET signature=json_set(signature, '$[2].followup_id', ?)
+            WHERE module=? AND action='assign_pending_results'""", ("legacy-followup", rec.name))
+        for order in rec.test_orders:
+            with self.assertRaises(reference.Rejected) as unresolved:
+                rec.advance("sign_and_close")
+            self.assertEqual(unresolved.exception.code, 409)
+            rec.test_orders[order] = False
+            rec.advance("review_result")
+        self.assertEqual(rec.advance("sign_and_close")["to_state"], "completed")
+
+    def test_late_result_disposition_must_match_the_open_callback(self):
+        rec = Record(self.db, "outpatient-encounter")
+        rec.replay(["open_late_result_review", "attempt_contact"])
+        grant, command = rec.build("confirm_followup_disposition")
+        wrong = {**command, "payload": {**command["payload"], "result_id": "unrelated-result"}}
+        before = table_counts(self.db)
+        with self.assertRaises(reference.Rejected) as failure:
+            rec.call(grant, wrong)
+        self.assertEqual(failure.exception.code, 422)
+        self.assertEqual(table_counts(self.db), before)
+        event = rec.call(grant, command)
+        self.assertEqual(event["to_state"], "completed")
+        self.assertEqual(rec.call(grant, command), event)
 
     def test_refused_handover_preserves_outstanding_nursing_escalation(self):
         rec = Record(self.db, "nursing-workflows")

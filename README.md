@@ -1,13 +1,22 @@
 # OPES Healthcare Engineering Skills
 
-Version **2.0.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.0.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+
+## OPES product workflows
+
+| Product | Claude skill | What to trace |
+|---|---|---|
+| OPES Triage | [Clinical Triage](skills/clinical-triage/SKILL.md) | Department intake, first safety look, routine settlement, nurse queue and vitals, emergency bypass, missed calls and confirmed clinician contact. |
+| MEDICABRIA / Mobile Clinic | [Outpatient Encounter](skills/outpatient-encounter/SKILL.md) | Patient and staff journeys across facility worklists, diagnostics, pharmacy, billing, mobile offline writes and handovers. The skill includes an index of the reviewed workflows. |
+
+For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES tickets when the later patient pays first. Ask `/opes-health:outpatient-encounter` to trace a MEDICABRIA nurse's offline write through reauthentication and a server refusal. Use the source labels and acceptance checks in each profile to decide what the target application still needs to demonstrate.
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. The marketplace command pins the audited 2.0.0 release and requires Claude Code 2.1.324 or later.
+Run these commands in the application repository where you use Claude Code. To select an immutable revision on Claude Code 2.1.324 or later, append its full commit to the marketplace source using `#<commit>`.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#953d95b74a64cb94f3e25cad40e63db51405d4d5' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -24,7 +33,7 @@ Example prompt for a developer working on an EMR:
 
 - [Clinical skills and complete inventory](skills/) · [Machine-readable manifest](manifest.json)
 - [OpenAPI 3.1.1 reference API](contracts/openapi.json) · [Shared engineering requirements](ENGINEERING-CONTRACT.md)
-- [Release audit](AUDIT.md) · [MEDICURIA implementation evidence](INTEGRATION-EVIDENCE.md) · [Changes and migration](CHANGELOG.md)
+- [Release audit](AUDIT.md) · [Product implementation evidence](INTEGRATION-EVIDENCE.md) · [Changes and migration](CHANGELOG.md)
 
 Every skill includes a concise instruction file, a branching workflow, a typed field dictionary, role-specific forms, command and event schemas, handoff responsibilities, runnable scenario paths and references to official sources. A hospital can adapt the role names, protocols and service boundaries to its deployment.
 
@@ -91,6 +100,7 @@ python -m quality.publish --check
 python validate.py
 python quality/check_openapi.py
 python model_tests.py
+python -m quality.test_product_workflows
 python -m quality.test_wire
 claude plugin validate . --strict
 ```
