@@ -1,0 +1,2072 @@
+{
+  "schema_version": 1,
+  "repository": "opeshealth/medicuria",
+  "base_revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+  "case_source": "skills/clinical-workflow-testing/references",
+  "assessment_scope": "Synthetic engineering audit. The given/when/then fields define the requested patient-level experiment. The disposition describes how much of that claim was tested. Each evidence reference identifies a narrower observation or a candidate implementation surface. This audit did not test a commissioned facility, production patient or live external clinical handoff.",
+  "dispositions": {
+    "partial": "A material component was exercised. At least one required input, action or outcome was outside the observed run.",
+    "subcheck_failed": "A target subcheck was exercised with a counterexample. Read its boundary for differences from the full canonical case.",
+    "not_replayed": "The specific clinical event was not replayed. References identify design, product source or adjacent engineering behavior only.",
+    "verified": "An exact target replay with every stated input and action established the complete oracle."
+  },
+  "evidence": {
+    "medrec": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/medication/MedicationPgIntegrationTest.java",
+      "methods": [
+        "reconciliationIsMakerCheckerAndUnresolvedLinesBlock"
+      ],
+      "observed": "Unresolved lines block reconciliation confirmation; the original author cannot independently check the proposal."
+    },
+    "rx": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/medication/MedicationPgIntegrationTest.java",
+      "methods": [
+        "r01HundredPairedAllergyUpdatesAndOrderAuthorizations",
+        "staleBasisRevisionRefuses",
+        "safetyChangeBeforeConsumeDeniesAndAfterConsumeRaisesAStop",
+        "dosesAreMintedByTheOrderOwnerAndReplay"
+      ],
+      "observed": "Concurrent allergy/order authorization, stale safety basis, stopped release and replay of a dose command were tested."
+    },
+    "allergy": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/allergy/AllergyPgIntegrationTest.java",
+      "methods": [
+        "correctionsAreAppendOnlyVersionedAndEnteredInErrorIsTerminal",
+        "notAssessedNoKnownAllergiesUnknownAndHasAllergiesAreDistinctExplicitStates",
+        "reconciliationIsMakerCheckerWithStaleBasisProtectionAndOneAtomicApply",
+        "idorForgedScopeWrongRoleAndAuditAreEnforced"
+      ],
+      "observed": "The scoped allergy record has explicit states, immutable correction history and independent review against the current revision."
+    },
+    "nursing": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/nursing/NursingHandoverPgIntegrationTest.java",
+      "methods": [
+        "aHandoverIsCompleteOnlyAfterTheDesignatedReceiverAcknowledges",
+        "acknowledgementRacesAdmitExactlyOneDecision"
+      ],
+      "observed": "Nursing handover closes only after the designated receiver acknowledges and competing decisions have one winner."
+    },
+    "nursingplan": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/nursing/NursingCarePlanPgIntegrationTest.java",
+      "methods": [
+        "concurrentRevisionsAndDecisionsAdmitExactlyOneWinner",
+        "lifecycleDraftPublishReviseApproveCompleteWithAppendOnlyRevisions"
+      ],
+      "observed": "Generic nursing plans retained append-only revisions and concurrent decisions had one winner."
+    },
+    "nurseclock": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/nursing/NursingTaskPgIntegrationTest.java",
+      "methods": [
+        "overdueIsComputedOnTheDatabaseClockFromTheSnapshottedPolicyAndPolicyChangesDoNotRewriteHistory",
+        "overdueCriticalTasksEscalateOnceThroughTheOutboxWithoutPhi"
+      ],
+      "observed": "An existing nursing task can age by its snapshotted policy and trigger one escalation. Task creation from a particular clinical condition requires separate evidence."
+    },
+    "obs": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/longitudinal/ObservationPgIntegrationTest.java",
+      "methods": [
+        "aCorrectionKeepsTheOriginalAndTheLineageIsReconstructable",
+        "measurementTimeAndRecordingTimeAreDistinctAndTheTimelineIsOrdered"
+      ],
+      "observed": "An observation correction retained its original and actual versus recorded times were distinct."
+    },
+    "adt": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/facility/AdtWorkflowPgIntegrationTest.java",
+      "methods": [
+        "outcomesAreDistinctMakerCheckerStatesThatEndTheBedStay",
+        "theBedEventConsumerIsIdempotentMonotonicAndScoped"
+      ],
+      "observed": "ADT had separate independently confirmed dispositions and the scoped bed consumer could replay a movement."
+    },
+    "emergency": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/triage/EmergencyIntakeHttpPgIntegrationTest.java",
+      "methods": [
+        "createsProvisionalPatientAndCaseOverHttpWithScopeFromTheBearerOnly",
+        "concurrentHttpRetriesOfOneCommandCreateExactlyOnePatientAndCase"
+      ],
+      "observed": "ED intake over HTTP created a provisional patient and case, with one outcome for concurrent retries."
+    },
+    "labread": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/laboratory/LabOrderingDoctorPgIntegrationTest.java",
+      "methods": [
+        "theDoctorSeesOrderReportAndAlertOfThePatientInScopeAndNothingElse",
+        "theDoctorSeesAReceivedSpecimenOfTheirPatientWhileAnotherOfThatOrderIsAwaited"
+      ],
+      "observed": "A scoped doctor can read the order and its released reports and see a received specimen separately from an awaited specimen."
+    },
+    "labversions": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/laboratory/LabPgIntegrationTest.java",
+      "methods": [
+        "amendmentKeepsTheOriginalAndLinksTheReportLineage",
+        "verificationIsSeparateQualifiedAndEnforcedInTheDatabase"
+      ],
+      "observed": "Amended reports retain the original and link their lineage; verification is an independently qualified action."
+    },
+    "labinput": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/clinical-core/src/it/java/org/medicuria/laboratory/LabPgIntegrationTest.java",
+      "methods": [
+        "inboundSubmissionIsIdempotentAttributedAndHeldForVerification",
+        "positiveIdentificationReceiptAndRejectionWithRecollection"
+      ],
+      "observed": "An incoming lab submission bound to the known specimen is held for verification and can be replayed without duplication."
+    },
+    "ward": {
+      "kind": "executed_probe",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "local_path": "examples/medicuria-target-audit/AuditTransferredOrder.java",
+      "observed": "One patient moved wards with two expected lab orders. The absent report stayed in the order register, was off the received bench, and produced zero critical alerts and zero receiving-ward tasks in this encounter. No accepted timed chase was visible."
+    },
+    "referral": {
+      "kind": "executed_test",
+      "revision": "283fb8eaf8ccbbf43b77072b2bb56f5919b66fa9",
+      "path": "services/referrals-core/src/test/java/org/medicuria/referrals/ReferralLifecycleExtensionsIntegrationTest.java",
+      "methods": [
+        "rejectionReturnsOwnershipAndTheReferringTeamMustActOnIt",
+        "reopenAndWithdrawOnlyFromRejectedAndReplayIsIdempotent"
+      ],
+      "observed": "A decline returns referral ownership to the referring team. Reopening/withdrawal are constrained and replay is idempotent."
+    },
+    "stock": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/pharmacy-core/src/test/java/org/medicuria/pharmacy/PharmacyPgIntegrationTest.java",
+      "methods": [
+        "fullLifecycleUsesFefoAndBindsTheTicketToTheSafetyRevision",
+        "aLostResponseBlocksRepeatAndGoesToHumanReconciliation",
+        "aStopRequestBlocksHandoverAndIsDeduplicated"
+      ],
+      "observed": "Dispense uses a safety revision; a lost response requires reconciliation, and duplicate stop commands are handled."
+    },
+    "meals": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/nutrition-core/src/test/java/org/medicuria/nutrition/NutritionPgIntegrationTest.java",
+      "methods": [
+        "revokedDietaryOrderHoldsPlannedMealsAndBlocksDelivery",
+        "allergyAddedAfterPlanningHoldsOnlyAffectedUndeliveredMeals",
+        "dischargeHoldsUndeliveredMealsAndDeliveredMealsAreLeftAlone",
+        "amendmentSupersedesAtomicallyAndOrderHistoryIsImmutable"
+      ],
+      "observed": "Dietary tray production, delivery, active holds, discharge feed and immutable order revisions were exercised. This suite concerns diet/meal service."
+    },
+    "sursig": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/programmes-core/src/test/java/org/medicuria/programmes/ExchangePgIntegrationTest.java",
+      "methods": [
+        "signalsNeedAnApprovedConditionAndRuleAndNeverDuplicateACase"
+      ],
+      "observed": "Two accepted signals for the same synthetic patient and condition produced one open episode. The synthetic condition is not an HAI, HIV or TB clinical policy."
+    },
+    "surreport": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/programmes-core/src/test/java/org/medicuria/programmes/ExchangePgIntegrationTest.java",
+      "methods": [
+        "notificationLeavesThroughTheOutboxAndCorrectionsSupersedeIt",
+        "routineReportsCountCasesAttestZeroAndSupersedeLateRevisions"
+      ],
+      "observed": "An authorized synthetic routine report/notification recorded its predecessor on correction and retained the original."
+    },
+    "exchange": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/programmes-core/src/test/java/org/medicuria/programmes/ExchangePgIntegrationTest.java",
+      "methods": [
+        "aLostAnswerResendsTheSameBytesOnce",
+        "outagesRetryWithoutLossThenQuarantineAndTwoPersonRedrive",
+        "feedbackIsVerifiedDeduplicatedAndRoutedToItsOwner"
+      ],
+      "observed": "Programme-to-OHN transport preserved signed bytes on retry, quarantined unacknowledged exchanges, and authenticated and deduplicated feedback."
+    },
+    "indicator": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/programmes-core/src/test/java/org/medicuria/programmes/IndicatorsPgIntegrationTest.java",
+      "methods": [
+        "nothingShipsAndEveryPageSaysWhyThereIsNoNumber",
+        "theFeedNeedsAnApprovedCrosswalkAndAnAnsweringLedger"
+      ],
+      "observed": "An unavailable source and an unapproved definition/mapping prevent a programme indicator from reporting a number."
+    },
+    "anc": {
+      "kind": "executed_test",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/programmes-core/src/test/java/org/medicuria/programmes/ExchangePgIntegrationTest.java",
+      "methods": [
+        "preventionDeliveriesNeedAnApprovedProductAndTheObstetricEpisode"
+      ],
+      "observed": "The malaria prevention delivery link required the obstetric episode and an approved product."
+    },
+    "sursrc": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/programmes-core/src/main/java/org/medicuria/programmes/Surveillance.java",
+      "observed": "General signals, authorized review, case revisions and reporting are implemented in the programme service."
+    },
+    "privacy": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/privacy-core/src/main/java/org/medicuria/privacy/PrivacyStore.java",
+      "observed": "Privacy service persists access/consent decisions; this audit did not replay clinical forensic or donation authority."
+    },
+    "proxy": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/portal-core/src/main/java/org/medicuria/portal/PatientApi.java",
+      "observed": "Patient-facing API and signed access boundary were reviewed. A shared device or unsafe proxy was not exercised in these cases."
+    },
+    "scheduling": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "services/scheduling-core/src/main/java/org/medicuria/scheduling/SchedulingStore.java",
+      "observed": "Appointment/availability service is a candidate scheduling surface. A booking alone supplies no encounter, procedure or specialist intervention evidence."
+    },
+    "obgyn": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P01-r2.json",
+      "observed": "Obstetrics and gynecology (OBGYN) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "child": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P02-r2.json",
+      "observed": "Pediatrics and neonatology (PEDIATRICS_NEONATOLOGY) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "dental": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P04-r2.json",
+      "observed": "Dentistry (DENTISTRY) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "skin": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P05-r2.json",
+      "observed": "Dermatology (DERMATOLOGY) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "chronic": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P06-r2.json",
+      "observed": "Endocrinology and chronic disease (ENDOCRINOLOGY_CHRONIC) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "oncology": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P07-r2.json",
+      "observed": "Oncology (ONCOLOGY) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "rehab": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P08-r2.json",
+      "observed": "Rehabilitation (REHABILITATION) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "dialysis": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P11-r1.json",
+      "observed": "Nephrology and dialysis (NEPHROLOGY_DIALYSIS) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "psych": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P12-r1.json",
+      "observed": "Psychiatry (PSYCHIATRY) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "infectious": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P19-r1.json",
+      "observed": "Infectious disease medicine (INFECTIOUS_DISEASE) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    },
+    "palliative": {
+      "kind": "source_review",
+      "revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+      "path": "registers/m17-package-drafts-v1/M17-P20-r1.json",
+      "observed": "Palliative medicine (PALLIATIVE_MEDICINE) is marked DESIGN_REVIEW_ONLY, clinicalApproval NOT_GRANTED and activation DENIED. This file identifies design fields; it supplies no commissioned clinical workflow."
+    }
+  },
+  "native_test_runs": {
+    "nutrition-core": {
+      "suites": {
+        "org.medicuria.nutrition.ApiAdmissionTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 4
+        },
+        "org.medicuria.nutrition.DomainRulesTest": {
+          "tests": 13,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 13
+        },
+        "org.medicuria.nutrition.FacilityZonesTest": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 2
+        },
+        "org.medicuria.nutrition.NutritionJwtHttpIntegrationTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 4
+        },
+        "org.medicuria.nutrition.NutritionOutboxDispatcherPgIntegrationTest": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 3
+        },
+        "org.medicuria.nutrition.NutritionPgIntegrationTest": {
+          "tests": 44,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 44
+        },
+        "org.medicuria.nutrition.RequiredConfigStartupTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 6
+        }
+      },
+      "scope": "Unmodified application module; native Java tests with synthetic database, HTTP and unit boundaries. Inspect case evidence for the particular behavior."
+    },
+    "programmes-core": {
+      "suites": {
+        "org.medicuria.programmes.DomainRulesTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 6
+        },
+        "org.medicuria.programmes.ExchangePgIntegrationTest": {
+          "tests": 40,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 40
+        },
+        "org.medicuria.programmes.IndicatorsPgIntegrationTest": {
+          "tests": 9,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 9
+        },
+        "org.medicuria.programmes.OwnerRecordsTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 4
+        },
+        "org.medicuria.programmes.UhcAdaptersPgTest": {
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 10
+        }
+      },
+      "scope": "Unmodified application module; native Java tests with synthetic database, HTTP and unit boundaries. Inspect case evidence for the particular behavior."
+    },
+    "specialty-core": {
+      "suites": {
+        "org.medicuria.specialty.Issue71ModuleGateFilterTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 6
+        },
+        "org.medicuria.specialty.SpecialtyAdmissionTest": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 4
+        },
+        "org.medicuria.specialty.SpecialtyDefinitionMigrationPgTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "passed": 0
+        },
+        "org.medicuria.specialty.SpecialtyJwtHttpIntegrationTest": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 3
+        },
+        "org.medicuria.specialty.SpecialtyPgIntegrationTest": {
+          "tests": 10,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 10
+        },
+        "org.medicuria.specialty.install.PackageInstallerPgIntegrationTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "passed": 0
+        },
+        "org.medicuria.specialty.install.TypedRecordPgIntegrationTest": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1,
+          "passed": 0
+        }
+      },
+      "scope": "Unmodified application module; native Java tests with synthetic database, HTTP and unit boundaries. Inspect case evidence for the particular behavior."
+    },
+    "clinical-core-additional": {
+      "suites": {
+        "org.medicuria.allergy.AllergyPgIntegrationTest": {
+          "tests": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 15
+        },
+        "org.medicuria.longitudinal.ObservationPgIntegrationTest": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 8
+        },
+        "org.medicuria.medication.MedicationPgIntegrationTest": {
+          "tests": 34,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 34
+        },
+        "org.medicuria.nursing.NursingCarePlanPgIntegrationTest": {
+          "tests": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 6
+        },
+        "org.medicuria.nursing.NursingHandoverPgIntegrationTest": {
+          "tests": 5,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 5
+        },
+        "org.medicuria.nursing.NursingTaskPgIntegrationTest": {
+          "tests": 7,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0,
+          "passed": 7
+        }
+      },
+      "scope": "Six additional unmodified classes, same clinical-core base and PostgreSQL 18.6 runtime setup as the main audit."
+    }
+  },
+  "specialty_opt_in_replays": [
+    {
+      "disposable_database": "medicuria_m17_e1b_ci",
+      "class": "org.medicuria.specialty.SpecialtyDefinitionMigrationPgTest",
+      "method": "populatedUpgradePreservesLegacyRecordsAndRejectsUninstalledDefinitions",
+      "passed": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "disposable_database": "medicuria_m17_install_ci",
+      "class": "org.medicuria.specialty.install.PackageInstallerPgIntegrationTest",
+      "method": "freshMigrationScopedInstallReplayImmutabilityAndWriteFence",
+      "passed": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "disposable_database": "medicuria_m17_typed_ci",
+      "class": "org.medicuria.specialty.install.TypedRecordPgIntegrationTest",
+      "method": "migrationsAndTypedRecordRoundTrip",
+      "passed": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    },
+    {
+      "disposable_database": "medicuria_m17_typed_restricted_ci",
+      "class": "org.medicuria.specialty.install.TypedRecordPgIntegrationTest",
+      "method": "migrationsAndTypedRecordRoundTrip",
+      "passed": 1,
+      "skipped": 0,
+      "errors": 0,
+      "failures": 0
+    }
+  ],
+  "specialty_evidence_boundary": "The default specialty suite passed 23 and skipped three guarded migration/installer/typed tests. Separate isolated PostgreSQL lanes then exercised each, including the typed record path under two different database owners. These lanes prove package mechanics. The eight installed codes and twenty review definitions do not establish commissioned or clinically approved specialty care.",
+  "cases": [
+    {
+      "id": "medication-reconciliation-at-transitions/1",
+      "pathway": "medication-reconciliation-at-transitions",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "A reported home medication is absent from the receiving orders.",
+      "when": "The reviewer attempts to sign the comparison without a disposition.",
+      "then": "The discrepancy stays visible against both records. After prescriber review the retained action, reason and source are independently retrievable.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "medrec"
+      ],
+      "boundary": "Independent review rejected an unresolved reconciliation line. A reviewer still needs to recover the reported home drug, current order, clinical rationale and source together after resolution."
+    },
+    {
+      "id": "medication-reconciliation-at-transitions/2",
+      "pathway": "medication-reconciliation-at-transitions",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "No reliable history is available when care transfers.",
+      "when": "The source is marked unavailable and the sender ends the encounter.",
+      "then": "The receiving queue shows the unresolved items, interim plan, accepting person and follow-up due time. The history still reads incomplete.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "medrec",
+        "nursing"
+      ],
+      "boundary": "Each service has its own reconciliation or handover record. An unavailable history transferring together with its interim plan and original due item was not exercised."
+    },
+    {
+      "id": "medication-reconciliation-at-transitions/3",
+      "pathway": "medication-reconciliation-at-transitions",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "A late correction arrives after a signed discharge list was delivered.",
+      "when": "The new version is signed and synchronisation replays twice.",
+      "then": "Old and new lists remain accessible, affected recipients see the amendment once, and no extra order or dose is created.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "medrec",
+        "rx"
+      ],
+      "boundary": "Idempotent order and dose commands have their own identity. Delivery of a signed, corrected discharge list to the affected recipients was not exercised."
+    },
+    {
+      "id": "medication-reconciliation-at-transitions/4",
+      "pathway": "medication-reconciliation-at-transitions",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 4,
+      "given": "History is available, but one intended change remains unexplained and transfer is clinically urgent.",
+      "when": "The patient departs before the new team accepts the task.",
+      "then": "The comparison records the interim prescriber decision and current owner. A failed handoff stays open with a recovery route. Only explicit acceptance transfers responsibility, and the item stays unresolved until reviewed.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "medrec",
+        "nursing"
+      ],
+      "boundary": "The independent nursing acknowledgement is a relevant control. An unaccepted urgent transfer of one specific unresolved home-medicine change was not replayed."
+    },
+    {
+      "id": "drug-allergy-and-adverse-reaction-record/1",
+      "pathway": "drug-allergy-and-adverse-reaction-record",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "Two patients share a last name and one has a documented intolerance.",
+      "when": "A suspected allergy is recorded for the other patient.",
+      "then": "Only that patient’s profile and linked current tasks change. The intolerance remains separately visible in its original record and an unverified allergy is labelled accordingly.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "allergy"
+      ],
+      "boundary": "Scoped allergy reads, explicit profile states and versioned corrections ran. The two similar-name charts with intolerance in one and a new suspected allergy in the other were not paired in a test."
+    },
+    {
+      "id": "drug-allergy-and-adverse-reaction-record/2",
+      "pathway": "drug-allergy-and-adverse-reaction-record",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "A prescribing safety review used an older allergy revision.",
+      "when": "A relevant new reaction is entered before signing or administration.",
+      "then": "The affected screen surfaces the new revision and approved review route. A stale acknowledgment cannot silently discharge the review obligation.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "allergy",
+        "rx"
+      ],
+      "boundary": "Concurrent allergy changes and medication authorization were exercised on PostgreSQL. Replaying the old professional acknowledgement at both prescribing and administration screens remains untested."
+    },
+    {
+      "id": "drug-allergy-and-adverse-reaction-record/3",
+      "pathway": "drug-allergy-and-adverse-reaction-record",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "An authorized specialist reassessment excludes a prior suspected allergy and a receiving pharmacy is offline.",
+      "when": "The amended record is delivered after reconnection.",
+      "then": "The prior assertion and exclusion rationale remain traceable, a retry is recorded and the pharmacy displays the latest status without duplicating the reaction.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "allergy"
+      ],
+      "boundary": "The record retained append-only corrections and a scoped feed projection. An excluding specialist decision delivered after a remote pharmacy reconnects was not shown."
+    },
+    {
+      "id": "diagnostic-order-to-followup/1",
+      "pathway": "diagnostic-order-to-followup",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "A synthetic inpatient leaves before collection, and no report arrives.",
+      "when": "The configured expected-return window passes.",
+      "then": "The order tracker identifies the unresolved test even though no message exists. The covering clinician can establish whether it was collected, cancelled or requires further action.",
+      "disposition": "subcheck_failed",
+      "evidence_refs": [
+        "ward",
+        "labread"
+      ],
+      "boundary": "After transfer before collection the order remained in the register, with zero receiving-ward tasks and no critical alert. The probe did not supply a facility turnaround or reproduce a discharge; this is a demonstrated handoff gap and a partially exercised target case."
+    },
+    {
+      "id": "diagnostic-order-to-followup/2",
+      "pathway": "diagnostic-order-to-followup",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "A preliminary report is released while a final report is still expected.",
+      "when": "A clinician reviews the preliminary findings.",
+      "then": "The review names its version. The final report obligation retains an owner and the final version creates its own review even if preliminary actions were completed.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "labversions"
+      ],
+      "boundary": "The released amendment retained its original lineage. The team did not independently review preliminary and final versions in separate owned queues."
+    },
+    {
+      "id": "diagnostic-order-to-followup/3",
+      "pathway": "diagnostic-order-to-followup",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "The ordering clinician rotates off service and the old inbox records a read receipt.",
+      "when": "A clinically significant amendment arrives for a closed encounter.",
+      "then": "The amended version reaches the covering clinician; the receipt, review, communication attempts and action outcome are distinct. The old action cannot complete the amended review.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "labversions",
+        "labread"
+      ],
+      "boundary": "Version lineage and a scoped clinician read ran separately. Read receipts, off-service coverage, patient contact and closure of the amended review were not joined."
+    },
+    {
+      "id": "diagnostic-order-to-followup/4",
+      "pathway": "diagnostic-order-to-followup",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 4,
+      "given": "An unmatched report arrives from an outside laboratory.",
+      "when": "No patient-order combination can be verified.",
+      "then": "The report is quarantined to a reconciler and the real expected order stays open. No result or review appears in an unrelated chart.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "labinput"
+      ],
+      "boundary": "The lab verified a correlated inbound submission and its replay. An unmatched external report reconciled without closing a separate expected order remains untested."
+    },
+    {
+      "id": "diagnostic-order-to-followup/5",
+      "pathway": "diagnostic-order-to-followup",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 5,
+      "given": "The order crossed facilities; a final report arrives after the encounter closes and its original ordering clinician cannot be reached.",
+      "when": "A tracking investigation is open and an unverified death flag or contact suggestion also arrives.",
+      "then": "The result reaches a covered work queue. A clinician verifies identity and the recorded death before choosing the contact or post-death disposition. The system sends no automatic reminder to a shared account on the strength of an unverified status change.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "labread",
+        "adt"
+      ],
+      "boundary": "Death and departure are authorized ADT dispositions. A cross-facility late report plus unverified death/contact information did not traverse a covered queue and a real notification adapter."
+    },
+    {
+      "id": "ward-deterioration-and-rapid-response/1",
+      "pathway": "ward-deterioration-and-rapid-response",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "A family reports an acute change and no complete observation set exists.",
+      "when": "The bedside or family route is used during a network outage.",
+      "then": "The urgent call can proceed immediately. On recovery a single response episode retains the original call time and reporter, actual response and later entry time.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "emergency"
+      ],
+      "boundary": "Emergency intake exists, but no offline family-initiated rapid-response call and later reconciliation were run."
+    },
+    {
+      "id": "ward-deterioration-and-rapid-response/2",
+      "pathway": "ward-deterioration-and-rapid-response",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "The first responder acknowledges remotely but does not attend.",
+      "when": "The local response interval expires or the patient worsens.",
+      "then": "An unresolved response remains visible to the current care team; the alternate team and contact channel are recorded. Acknowledgment produces no fabricated examination.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "nurseclock"
+      ],
+      "boundary": "The nursing task timer retains policy and issues one escalation. Real attendance versus remote acknowledgement on a rapid-response episode was not demonstrated."
+    },
+    {
+      "id": "ward-deterioration-and-rapid-response/3",
+      "pathway": "ward-deterioration-and-rapid-response",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "A transfer request is declined or delayed because there is no staffed bed.",
+      "when": "The ward clinician continues care and the next assessment falls due.",
+      "then": "A named team and recorded interim plan remain active. The receiving unit acquires responsibility only with verified handover.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "nursing"
+      ],
+      "boundary": "Rejection returns referral ownership, and a designated nurse can accept a handover. Neither test tracked next assessment while an acutely deteriorating patient awaited a staffed bed."
+    },
+    {
+      "id": "transmission-precautions-and-transfer/1",
+      "pathway": "transmission-precautions-and-transfer",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "A patient requires precautions on clinical suspicion while testing is pending and isolation capacity is constrained.",
+      "when": "The assigned clinician records the plan.",
+      "then": "The bedside team can see active requirements, the placement exception, interim measures and a responsible reviewer without waiting for a positive test.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "nursingplan",
+        "adt"
+      ],
+      "boundary": "A generic care plan and placement are available. Creating isolation precautions on suspicion with a documented capacity exception has no replay here."
+    },
+    {
+      "id": "transmission-precautions-and-transfer/2",
+      "pathway": "transmission-precautions-and-transfer",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "The ADT feed arrives before the receiving team acknowledges the precaution plan.",
+      "when": "A transfer and a duplicate movement message are processed.",
+      "then": "The handoff remains outstanding, a fallback notifies the correct recipient and only one effective plan is active for the patient.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "adt",
+        "nursing"
+      ],
+      "boundary": "Duplicate bed movement and a named nursing receiver were exercised independently. An IPC precaution plan, one active revision and fallback notification have no joint trace."
+    },
+    {
+      "id": "transmission-precautions-and-transfer/3",
+      "pathway": "transmission-precautions-and-transfer",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "A new result is negative or attributed to the wrong encounter.",
+      "when": "The interface delivers it to the IPC view.",
+      "then": "The current plan remains active pending authorized reassessment. The scoped team can retrieve the signed discontinuation and the precise notifications after an approved review.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "labversions",
+        "nursingplan"
+      ],
+      "boundary": "Laboratory revisions and signed care plans are separate surfaces. No wrong-encounter negative result was delivered to a live precaution plan."
+    },
+    {
+      "id": "transmission-precautions-and-transfer/4",
+      "pathway": "transmission-precautions-and-transfer",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 4,
+      "given": "Transport acknowledged an earlier plan while the receiving unit is temporarily unreachable.",
+      "when": "An authorized reviewer changes the active precautions during the journey.",
+      "then": "The receiving team sees the latest version, fallback contact has an owner and the old receipt cannot complete the revised handoff. Clinical movement and notification evidence have distinct timestamps.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "nursing"
+      ],
+      "boundary": "A nursing handover has a designated receiver. Transport receipt of v1 followed by an in-transit IPC revision and fallback contact was not exercised."
+    },
+    {
+      "id": "healthcare-associated-infection-surveillance/1",
+      "pathway": "healthcare-associated-infection-surveillance",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "Two laboratory messages reflect the same episode.",
+      "when": "They enter the surveillance review queue with a positive result.",
+      "then": "Reviewers can trace both signals to one episode. Positivity alone does not determine case status or clinician diagnosis.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "sursig"
+      ],
+      "boundary": "Synthetic approved-condition signals required review and duplicate source signals did not create a second case. Two distinct lab messages about the same HAI episode and a clinical IPC definition were not both tested."
+    },
+    {
+      "id": "healthcare-associated-infection-surveillance/2",
+      "pathway": "healthcare-associated-infection-surveillance",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "A numerator is available but the denominator is zero or missing for the reporting period.",
+      "when": "The IPC lead prepares a surveillance rate.",
+      "then": "The output identifies denominator quality and scope and does not emit a misleading zero or numeric rate.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "indicator"
+      ],
+      "boundary": "Programme indicators distinguish unavailable data and missing mapping. The HAI numerator with a zero or absent exposure denominator was not submitted for a surveillance rate."
+    },
+    {
+      "id": "healthcare-associated-infection-surveillance/3",
+      "pathway": "healthcare-associated-infection-surveillance",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "An included case is excluded after the unit has received a report.",
+      "when": "The correction is approved.",
+      "then": "The earlier classification and report are retained. Released counts and any affected recipients get a linked correction; a second transmission makes no extra count.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "surreport",
+        "exchange"
+      ],
+      "boundary": "Approved report corrections superseded an earlier version in the outbox. The reporting unit's revised HAI exclusion and its receipt after duplicate transmission were not joined in a test."
+    },
+    {
+      "id": "child-safeguarding-and-safe-referral/1",
+      "pathway": "child-safeguarding-and-safe-referral",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "A child identifies an unsafe proxy contact whose phone receives ordinary appointment messages.",
+      "when": "A clinician records a protection concern and requests follow-up.",
+      "then": "An authorized user can verify permitted recipients and the agreed safe channel. No automatic outreach, ordinary proxy export or shared-device preview discloses the protected content contrary to the approved local rule.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "proxy"
+      ],
+      "boundary": "A portal route and consent decisions exist. No unsafe child proxy was tested across ordinary messages, device previews and exports."
+    },
+    {
+      "id": "child-safeguarding-and-safe-referral/2",
+      "pathway": "child-safeguarding-and-safe-referral",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "An urgent concern arises before an electronic form is complete.",
+      "when": "Staff seek immediate help using the approved direct route.",
+      "then": "The incomplete form does not block the urgent call. Later documentation links original time, responder and continuing protective actions.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "emergency"
+      ],
+      "boundary": "Emergency intake supported a provisional patient. The protection-specific immediate route, incomplete documentation and retrospective safeguarding timeline were not exercised."
+    },
+    {
+      "id": "child-safeguarding-and-safe-referral/3",
+      "pathway": "child-safeguarding-and-safe-referral",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "A recipient returns a technical receipt and then declines the referral.",
+      "when": "The assigned professional reviews the record.",
+      "then": "The case remains owned and escalatable with an interim safety plan. The trace distinguishes delivery, professional response and the accepted plan.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral"
+      ],
+      "boundary": "Decline returns routine referral responsibility to the sending side. A safeguarding professional's interim safety plan and escalation against that same case were not observed."
+    },
+    {
+      "id": "child-safeguarding-and-safe-referral/4",
+      "pathway": "child-safeguarding-and-safe-referral",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 4,
+      "given": "A previously agreed contact becomes unsafe after a referral is sent, and the child reports a new immediate threat.",
+      "when": "The safeguarding professional changes the contact and activates urgent protection.",
+      "then": "Existing scheduled messages, portal access and authorized agency communications are reviewed against the current safe-contact plan and local rules. Urgent help can proceed and the open referral retains one accountable owner and its original case identity.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "proxy",
+        "referral"
+      ],
+      "boundary": "No replay revoked an unsafe contact across queued reminders and agency channels during a new immediate threat."
+    },
+    {
+      "id": "inpatient-antibiotic-stewardship-review/1",
+      "pathway": "inpatient-antibiotic-stewardship-review",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 1,
+      "given": "A stewardship recommendation exists and its recipient is offline.",
+      "when": "The reviewer submits the recommendation a second time.",
+      "then": "There is one open decision for the current order and no unapproved change to pharmacy or administration records.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "rx"
+      ],
+      "boundary": "Prescription idempotency is implemented. An offline stewardship recommendation with duplicate receipt and unchanged administration/pharmacy records was not tested."
+    },
+    {
+      "id": "inpatient-antibiotic-stewardship-review/2",
+      "pathway": "inpatient-antibiotic-stewardship-review",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 2,
+      "given": "A prescriber changes an order while feedback is in transit.",
+      "when": "The receiving team opens the earlier review.",
+      "then": "The earlier version remains visible with its timestamp; the active order requires an explicit review and the stale action cannot silently replace it.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "rx"
+      ],
+      "boundary": "Stale medication safety revisions were refused. No stewardship recommendation was in transit when an independent prescriber changed the order."
+    },
+    {
+      "id": "inpatient-antibiotic-stewardship-review/3",
+      "pathway": "inpatient-antibiotic-stewardship-review",
+      "collection": "hospital-safety-pathways.json",
+      "ordinal": 3,
+      "given": "A transfer occurs with relevant results pending.",
+      "when": "The sender records departure before the receiver accepts.",
+      "then": "The sender can see and escalate the pending handoff. After acceptance the receiving queue shows the correct course, result obligation and review window.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "nursing",
+        "ward"
+      ],
+      "boundary": "A generic handoff can be accepted, but the ward probe showed no automatic task for a pending order. A single course with a protected review window after transfer was not exercised."
+    },
+    {
+      "id": "chronic-care-recall/1",
+      "pathway": "chronic-care-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "A person has two active goals and all administrative tasks are complete.",
+      "when": "Submit the last task while one clinical goal has no measurement and the other is explicitly unmet.",
+      "then": "The audit shows separate unknown and unmet outcomes. No success measure or goal is marked achieved by task completion.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "chronic",
+        "nursingplan"
+      ],
+      "boundary": "A specialty design and a general nursing care plan exist. Unmeasured and explicitly unmet clinical goals were not compared after the last administrative task."
+    },
+    {
+      "id": "chronic-care-recall/2",
+      "pathway": "chronic-care-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "An overdue patient has only a refill, portal login or scheduling action.",
+      "when": "Rebuild the register after that event and after a service restart.",
+      "then": "Exactly one overdue review remains with its original date, owner and next action.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "chronic",
+        "scheduling"
+      ],
+      "boundary": "There is a chronic specialty draft and booking service. No register rebuild with only an administrative event showed the original clinical deadline surviving restart."
+    },
+    {
+      "id": "chronic-care-recall/3",
+      "pathway": "chronic-care-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "A patient transfers with a pending result.",
+      "when": "Replay a transfer request and then deliver one authenticated acceptance.",
+      "then": "One transfer exists. The result and its due date have an accountable named receiver or stay explicitly with the sender.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "ward"
+      ],
+      "boundary": "A generic clinical referral has versioned ownership. One duplicate chronic-care transfer followed by acceptance of a named patient's expected result and deadline was not replayed."
+    },
+    {
+      "id": "chronic-care-recall/4",
+      "pathway": "chronic-care-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 4,
+      "given": "Two care workers attempt to update the same signed review.",
+      "when": "Submit the stale update after a newer version is saved.",
+      "then": "The conflict reaches a reviewer and the register retains the current clinical disposition and both version histories.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "nursingplan"
+      ],
+      "boundary": "Concurrent revisions to a nursing plan admitted one winner. Chronic signed review conflicts were not routed to a reviewer with both histories visible."
+    },
+    {
+      "id": "preventive-screening-resolution/1",
+      "pathway": "preventive-screening-resolution",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "An invited patient declines and a second patient has an inadequate sample.",
+      "when": "Count completed screening dispositions and inspect their records.",
+      "then": "Neither is counted as a valid completed screen. The refusal retains the documented preference and the inadequate episode has an owned repeat.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "scheduling",
+        "labinput"
+      ],
+      "boundary": "Booking and specimen rejection have owning services. No screening denominator was derived across one refusal and an inadequate sample with an assigned repeat."
+    },
+    {
+      "id": "preventive-screening-resolution/2",
+      "pathway": "preventive-screening-resolution",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "An actionable screen leads to a scheduled appointment.",
+      "when": "Let its due time pass without proof of the clinical disposition.",
+      "then": "The case remains visible to a named coordinator and the overdue work-up count includes it.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "nurseclock"
+      ],
+      "boundary": "A deadline-based nursing queue exists. A missed booked diagnostic work-up was not shown as still unclosed for the screening coordinator."
+    },
+    {
+      "id": "preventive-screening-resolution/3",
+      "pathway": "preventive-screening-resolution",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "A routine report was communicated before a material amendment arrived.",
+      "when": "Deliver the same amendment twice and inspect clinical and patient worklists.",
+      "then": "One new versioned review opens with corrective communication tracked. The previous report and communication remain attributable.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "labversions",
+        "exchange"
+      ],
+      "boundary": "Superseding a report and deduplicating a transport reply were separately exercised. An amended screen did not spawn and close one corrective communication."
+    },
+    {
+      "id": "immunization-delivery-recall/1",
+      "pathway": "immunization-delivery-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "An old card is imported, a second person declines and a third has a dose deferred.",
+      "when": "Inspect facility administration, stock usage and coverage tallies.",
+      "then": "The events are classified by provenance. Zero newly administered doses or new stock issues are attributed to those three events.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "rx",
+        "stock"
+      ],
+      "boundary": "Pharmacy movement and dose issuance were exercised; importing an old card, documenting refusal and deferral were not presented to a vaccination coverage denominator."
+    },
+    {
+      "id": "immunization-delivery-recall/2",
+      "pathway": "immunization-delivery-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "A prior administration is entered days later.",
+      "when": "Forecast the next due item for two different products and schedule versions using synthetic approved fixtures.",
+      "then": "The derived disposition identifies the applicable rule and actual dose date. It cannot silently substitute the entry date or a universal interval.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "child"
+      ],
+      "boundary": "The paediatric draft records child-related fields. No rule-versioned product-specific vaccination forecast from the actual dose date was observed."
+    },
+    {
+      "id": "immunization-delivery-recall/3",
+      "pathway": "immunization-delivery-recall",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "The same offline administration is delivered twice; an AEFI submission subsequently times out.",
+      "when": "Reconnect and retry both records using their original identities.",
+      "then": "Exactly one dose and one linked report case exist. The reporting owner retains work until acknowledged, and the case records suspected association without asserting causality.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "exchange"
+      ],
+      "boundary": "Retry of a signed exchange was exercised. An administration connected to stock, an AEFI case and a reporting owner after two offline deliveries has no target replay."
+    },
+    {
+      "id": "child-growth-development/1",
+      "pathway": "child-growth-development",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "Two siblings have visits on the same day and one has a corrected measurement.",
+      "when": "Reload both charts and review the raw observation history and trend.",
+      "then": "Only the intended child has the amended observation. Original method, units and provenance remain traceable and the sibling’s chart is unaffected.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "obs",
+        "child"
+      ],
+      "boundary": "Observation storage is patient scoped. The sibling correction, raw method/units and recomputed child trend were not verified together."
+    },
+    {
+      "id": "child-growth-development/2",
+      "pathway": "child-growth-development",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "Caregiver concern is recorded despite a reassuring structured screen.",
+      "when": "Review the record using the responsible clinician role.",
+      "then": "The concern remains visible with an explicit disposition. The routine score cannot automatically reject a referral or record a diagnosis.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "child"
+      ],
+      "boundary": "The paediatrics draft is for design review. An independently recorded caregiver concern was not carried through a reassuring structured screen to a professional decision."
+    },
+    {
+      "id": "child-growth-development/3",
+      "pathway": "child-growth-development",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "A child is referred to a waitlisted service.",
+      "when": "The referral receipt arrives without an assessment.",
+      "then": "The team can show an owner, expected response and next contact; the child cannot appear as having received an intervention.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "scheduling"
+      ],
+      "boundary": "Referrals distinguish receipt from a professional decision. A waitlisted developmental service, named next contact and intervention count were not joined."
+    },
+    {
+      "id": "mental-health-crisis-continuity/1",
+      "pathway": "mental-health-crisis-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "An urgent handover request reaches a queue but no clinician accepts.",
+      "when": "Advance to the locally approved deadline.",
+      "then": "The sending team retains active responsibility and an escalation event identifies who is acting now. The discharge view cannot show an accepted handover.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "nurseclock"
+      ],
+      "boundary": "Referral decline and task escalation were exercised. No urgent psychiatric handoff stayed on the discharge view through its configured expiry."
+    },
+    {
+      "id": "mental-health-crisis-continuity/2",
+      "pathway": "mental-health-crisis-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "A remote responder cannot complete a direct assessment before emergency handover.",
+      "when": "Record an urgent handover using locally authorised emergency procedures.",
+      "then": "The receiver sees the known concern and explicit assessment limits; no synthetic clinical score or completed assessment appears and transfer is not delayed for a form.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "psych",
+        "emergency"
+      ],
+      "boundary": "A psychiatric draft and emergency intake are present. No urgent remote transfer was exercised with an explicit incomplete mental health assessment presented to the receiver."
+    },
+    {
+      "id": "mental-health-crisis-continuity/3",
+      "pathway": "mental-health-crisis-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "The patient designates a private contact channel and a proxy also has portal access.",
+      "when": "Attempt a missed-contact notification and inspect the proxy-visible view and notification metadata.",
+      "then": "Only policy-authorised contacts and fields are exposed; the clinician can see a safe retry or escalation task with its clock.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "psych",
+        "proxy"
+      ],
+      "boundary": "A psychiatry definition and a portal implementation exist. Safe contact preference, proxy visibility and an overdue confidential follow-up were not tested together."
+    },
+    {
+      "id": "mental-health-crisis-continuity/4",
+      "pathway": "mental-health-crisis-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 4,
+      "given": "A message has a delivery receipt but the patient has not been assessed again.",
+      "when": "Calculate follow-up completion.",
+      "then": "Zero completed clinical follow-ups are attributed to the message and a responsible team owns the unresolved case.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "psych"
+      ],
+      "boundary": "The psychiatry definition is design-only evidence. No delivered message was compared with the clinical follow-up count and unresolved accountable staff member."
+    },
+    {
+      "id": "home-palliative-continuity/1",
+      "pathway": "home-palliative-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "A home-care enrollment exists and a visit has been scheduled.",
+      "when": "Count delivered home visits without a dated provider contact.",
+      "then": "The count is zero. The missing visit is shown with an owner and due date.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "palliative",
+        "scheduling"
+      ],
+      "boundary": "Scheduling and a palliative design exist. No no-contact scheduled visit was reconciled against an actual provider visit and an overdue home queue."
+    },
+    {
+      "id": "home-palliative-continuity/2",
+      "pathway": "home-palliative-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "A caregiver reports they cannot sustain the plan.",
+      "when": "Record symptom/support escalation but leave receiving-team acceptance blank.",
+      "then": "The sending team still owns escalation; current preferences and the contingency plan remain visible to authorised staff.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "palliative"
+      ],
+      "boundary": "A rejected referral returns to the origin. The caregiver's inability to sustain care and continued visibility of current preferences were not tested after escalation."
+    },
+    {
+      "id": "home-palliative-continuity/3",
+      "pathway": "home-palliative-continuity",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "A verified death is received twice.",
+      "when": "Reconcile future appointments and family contact preferences.",
+      "then": "Active patient recall is suppressed with an audit trail. At most one appropriately authorised family support task is created; consent and unresolved administrative or clinical follow-up are preserved.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "adt",
+        "palliative"
+      ],
+      "boundary": "Authorized death and bed release were tested. Duplicate death events, patient reminder suppression, permitted family support and retained open obligations were not reconciled."
+    },
+    {
+      "id": "rehabilitation-functional-review/1",
+      "pathway": "rehabilitation-functional-review",
+      "collection": "continuity-pathways.json",
+      "ordinal": 1,
+      "given": "Every scheduled therapy session is administratively complete but no repeat functional observation exists.",
+      "when": "Review outcomes.",
+      "then": "The record preserves missing or unknown outcomes and an attributable clinical disposition. Session count cannot set a goal to achieved.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "rehab"
+      ],
+      "boundary": "The rehabilitation definition identifies specialty content but was not activated for this clinical scenario. Unknown functional outcome after administrative completion remains untested."
+    },
+    {
+      "id": "rehabilitation-functional-review/2",
+      "pathway": "rehabilitation-functional-review",
+      "collection": "continuity-pathways.json",
+      "ordinal": 2,
+      "given": "A person requires an accessible delivery arrangement.",
+      "when": "Record a missed appointment and then the agreed alternative.",
+      "then": "The missed session never counts as therapy delivered. The accommodation, revised owner and future review can be recovered after reload.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "rehab",
+        "scheduling"
+      ],
+      "boundary": "An appointment can be booked. No missed therapy visit was reconciled with alternative accessible arrangements, named staff and a dated reassessment after reload."
+    },
+    {
+      "id": "rehabilitation-functional-review/3",
+      "pathway": "rehabilitation-functional-review",
+      "collection": "continuity-pathways.json",
+      "ordinal": 3,
+      "given": "An outgoing referral includes an assistive-device or community support need.",
+      "when": "Try to close the handover without receiver confirmation.",
+      "then": "The outgoing team retains an owned pending task and deadline; the record identifies any outstanding equipment and the incoming service once it accepts.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "rehab"
+      ],
+      "boundary": "A referral can return to its sender. The assistive-device need, receiving therapy service and outstanding deadline were not followed together."
+    },
+    {
+      "id": "anaesthesia-and-post-anaesthetic-recovery/1",
+      "pathway": "anaesthesia-and-post-anaesthetic-recovery",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "PACU signed for a patient who subsequently develops a new concern.",
+      "when": "An operator tries to reuse the earlier clearance for ward transfer.",
+      "then": "The prior clearance is invalidated; timing, reassessment, accountable clinician and actual receipt can be retrieved.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "adt",
+        "obs"
+      ],
+      "boundary": "Bed decisions and observation primitives are available. No PACU revision invalidated an earlier transfer clearance after a new concern."
+    },
+    {
+      "id": "anaesthesia-and-post-anaesthetic-recovery/2",
+      "pathway": "anaesthesia-and-post-anaesthetic-recovery",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "The destination has reserved an ICU bed but cannot receive the patient yet.",
+      "when": "The transport team opens the handover.",
+      "then": "The sender retains identifiable coverage and monitoring obligations until the actual receiving team accepts.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "nursing",
+        "adt"
+      ],
+      "boundary": "Tests prove who can accept a nursing handover and who can move a patient. A reserved ICU bed, an unavailable receiver and continuing PACU monitoring were not linked."
+    },
+    {
+      "id": "anaesthesia-and-post-anaesthetic-recovery/3",
+      "pathway": "anaesthesia-and-post-anaesthetic-recovery",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "An urgent case starts under a temporary identifier during downtime.",
+      "when": "The record is reconciled after service returns.",
+      "then": "The timeline preserves who provided care and which checks were deferred, reconciles identity once, and leaves unrelated cases unchanged.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "emergency"
+      ],
+      "boundary": "Provisional emergency intake was exercised. No downtime theatre case was reconciled with deferred checks, provider timing and the final unique patient identity."
+    },
+    {
+      "id": "small-sick-newborn-unit/1",
+      "pathway": "small-sick-newborn-unit",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "One twin is ready to leave while the other requires monitoring.",
+      "when": "The first infant is discharged to the caregiver.",
+      "then": "Only the first infant's episode ends. Its outstanding results and follow-up remain owned. The second infant remains visible on the neonatal team list.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "child",
+        "adt"
+      ],
+      "boundary": "Adult/general ADT disposition is independently confirmed. Twin-specific discharge with separate pending tests and continued newborn-unit team visibility was not exercised."
+    },
+    {
+      "id": "small-sick-newborn-unit/2",
+      "pathway": "small-sick-newborn-unit",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "An outborn infant requires transfer before birth documentation is available.",
+      "when": "The first unit declines and a second unit receives the infant under a provisional identifier.",
+      "then": "One infant has a traceable sequence of accountable teams with provisional identity, declined referral, transport and actual recipient receipt.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "emergency",
+        "referral",
+        "child"
+      ],
+      "boundary": "Provisional identity and returning a declined referral were separately tested. Reassignment of the same outborn infant across two recipient teams and transport was not traced."
+    },
+    {
+      "id": "small-sick-newborn-unit/3",
+      "pathway": "small-sick-newborn-unit",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A newborn dies while an investigation is outstanding.",
+      "when": "The death is recorded on that infant's episode.",
+      "then": "Family communication and review have owners, the pending test is explicitly dispositioned and a sibling's care is unaffected.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "adt",
+        "ward",
+        "child"
+      ],
+      "boundary": "Death and a missing order after bed transfer were separately exercised. No newborn death closed or reassigned a result while protecting the surviving sibling's case."
+    },
+    {
+      "id": "antenatal-programme-to-birth-handover/1",
+      "pathway": "antenatal-programme-to-birth-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "A result for the previous pregnancy and an outstanding order for the current pregnancy both belong to the same person.",
+      "when": "The birth team accepts the current handover.",
+      "then": "The earlier result cannot settle this order. The current order has a visible owner after transfer, and a matched late report reopens review.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "anc",
+        "ward"
+      ],
+      "boundary": "The programme suite bound a synthetic prevention delivery to an obstetric episode. A previous pregnancy result versus a current missing order, receiving acceptance and late result were not joined."
+    },
+    {
+      "id": "antenatal-programme-to-birth-handover/2",
+      "pathway": "antenatal-programme-to-birth-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "Safe contact is unavailable after a missed appointment.",
+      "when": "Staff attempts fail or an unsafe proxy offers to receive messages.",
+      "then": "Outreach remains owned with a due time, no unauthorized details are sent and the case retains its original due date.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "obgyn",
+        "proxy"
+      ],
+      "boundary": "No missed antenatal contact was retried via an unsafe proxy while retaining the original deadline and suppressing sensitive content."
+    },
+    {
+      "id": "antenatal-programme-to-birth-handover/3",
+      "pathway": "antenatal-programme-to-birth-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "The first recorded event is an urgent presentation before enrolment.",
+      "when": "Staff initiate transfer with incomplete dating or no formal antenatal booking.",
+      "then": "The urgent route is available, records a responsible clinician and tracks receiver acceptance without requiring completion of routine forms.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "emergency",
+        "obgyn"
+      ],
+      "boundary": "ED intake reached a provisional encounter. An unbooked antenatal emergency did not traverse clinical transfer and recorded recipient acceptance in the same test."
+    },
+    {
+      "id": "antenatal-programme-to-birth-handover/4",
+      "pathway": "antenatal-programme-to-birth-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 4,
+      "given": "A verified pregnancy loss is entered.",
+      "when": "The system updates a scheduled contact due next week.",
+      "then": "Inapplicable routine reminders stop for this pregnancy while appropriately assigned follow-up, confidential communication and outstanding results remain traceable.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "obgyn",
+        "scheduling"
+      ],
+      "boundary": "Pregnancy loss was not replayed against a pre-existing scheduled reminder, outstanding result and confidential follow-up."
+    },
+    {
+      "id": "postnatal-dyad-and-separate-dispositions/1",
+      "pathway": "postnatal-dyad-and-separate-dispositions",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "A mother is ready for discharge, one twin remains in neonatal care and one twin is home.",
+      "when": "Staff record the mother's departure and follow-up.",
+      "then": "The mother, hospitalized infant and discharged infant retain separate status, teams, outstanding items and contact evidence.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "adt",
+        "obgyn",
+        "child"
+      ],
+      "boundary": "Individual ADT dispositions were exercised. No joined mother/two-infant case verified all three worklists and pending items following different departures."
+    },
+    {
+      "id": "postnatal-dyad-and-separate-dispositions/2",
+      "pathway": "postnatal-dyad-and-separate-dispositions",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "A home worker cannot reach the patient and has an unapproved shared telephone number.",
+      "when": "A relative calls requesting clinical details.",
+      "then": "The assigned worker still owns follow-up. Disclosure and contact follow the recorded consent and safety plan, with an approved alternate route where available.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "proxy",
+        "obgyn"
+      ],
+      "boundary": "Protected patient/portal APIs exist. No community worker attempted follow-up on an unapproved shared phone during a relative's request."
+    },
+    {
+      "id": "postnatal-dyad-and-separate-dispositions/3",
+      "pathway": "postnatal-dyad-and-separate-dispositions",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A newborn dies after its twin has transferred.",
+      "when": "Death is reconciled across maternity and community lists.",
+      "then": "Only the deceased infant's routine recalls are ended. Appropriate family support is offered and the surviving twin's contact, clinical records and pending tests remain open.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "adt",
+        "child"
+      ],
+      "boundary": "Patient-scoped disposition was tested. No twin death propagated to community recall while the surviving infant's result and named team stayed open."
+    },
+    {
+      "id": "systemic-antineoplastic-treatment-cycle/1",
+      "pathway": "systemic-antineoplastic-treatment-cycle",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "An oncology product is prepared and then the prescriber places its cycle on hold.",
+      "when": "An old barcode or offline worklist is used at administration.",
+      "then": "The stale version cannot release treatment. The pharmacy and administration lists agree on hold, physical product disposition and who must reconcile it.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "rx",
+        "stock",
+        "oncology"
+      ],
+      "boundary": "A generic release after a medication safety change is fenced. A prepared oncology product, a new cycle hold and a stale bedside barcode were not reconciled with actual product disposal."
+    },
+    {
+      "id": "systemic-antineoplastic-treatment-cycle/2",
+      "pathway": "systemic-antineoplastic-treatment-cycle",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "A patient has two ordered components and only part of the first is delivered before an interruption.",
+      "when": "The team records the incident and a later reviewer reopens the plan.",
+      "then": "Actual delivered, withheld and remaining components have distinct status. Any future exposure requires documented review. No automatic replacement or next-cycle authorization is issued.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "oncology"
+      ],
+      "boundary": "A design-only oncology definition describes the specialty. A partially delivered first component, a wholly withheld second and independent reauthorization were not exercised."
+    },
+    {
+      "id": "systemic-antineoplastic-treatment-cycle/3",
+      "pathway": "systemic-antineoplastic-treatment-cycle",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A home medicine is delivered but the patient cannot be reached to confirm use.",
+      "when": "The shipment receipt arrives twice.",
+      "then": "Deduplication preserves one supply record. Intake remains unknown and active outreach or review stays with a named team.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "stock",
+        "oncology"
+      ],
+      "boundary": "Pharmacy dispensing/replay was tested. A repeated home delivery receipt did not traverse oncology adherence, unknown exposure and assigned outreach."
+    },
+    {
+      "id": "systemic-antineoplastic-treatment-cycle/4",
+      "pathway": "systemic-antineoplastic-treatment-cycle",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 4,
+      "given": "A concern arrives after the treatment record was closed.",
+      "when": "An out-of-hours clinician accepts the patient.",
+      "then": "Prior cycle and actual exposure are visible, urgent care receipt is documented and the next oncology review remains owned.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "oncology",
+        "emergency"
+      ],
+      "boundary": "A specialty design and emergency intake exist. No after-hours recipient saw prior actual exposure and inherited a named next-oncology review after the original record closed."
+    },
+    {
+      "id": "dialysis-prescription-session-and-handover/1",
+      "pathway": "dialysis-prescription-session-and-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "A dialysis appointment was booked but no treatment was recorded.",
+      "when": "Billing or a schedule reconciliation marks the appointment attended.",
+      "then": "The treatment remains undelivered or unverified. Renal outreach retains a current owner and the scheduler cannot synthesize a completed session.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "dialysis",
+        "scheduling"
+      ],
+      "boundary": "A review-only dialysis draft exists. A booking or billing event was not reconciled against actual renal treatment and outreach ownership."
+    },
+    {
+      "id": "dialysis-prescription-session-and-handover/2",
+      "pathway": "dialysis-prescription-session-and-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "A machine stops mid-session and sends the same closing message twice.",
+      "when": "The ICU or dialysis team reconciles the interrupted course.",
+      "then": "One actual treatment has documented delivered intervals and a separately authorized continuation or disposition. A booked duration cannot overwrite it.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "dialysis"
+      ],
+      "boundary": "No dialysis machine closing message, duplicate or partial-session reconciliation was available in the executed target suites."
+    },
+    {
+      "id": "dialysis-prescription-session-and-handover/3",
+      "pathway": "dialysis-prescription-session-and-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A home device is offline but a patient reports completing exchanges.",
+      "when": "The missing upload is later restored.",
+      "then": "The sources are reconciled for the correct patient and exchanges without duplicate treatments. Uncertain delivery remains identifiable to the renal team.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "dialysis",
+        "exchange"
+      ],
+      "boundary": "General exchange retry does not demonstrate reconciliation of home dialysis device intervals against patient-reported exchanges."
+    },
+    {
+      "id": "dialysis-prescription-session-and-handover/4",
+      "pathway": "dialysis-prescription-session-and-handover",
+      "collection": "acute-specialty-pathways.json",
+      "ordinal": 4,
+      "given": "A patient with a concerning access finding is referred while transport is delayed.",
+      "when": "A dispatcher acknowledges the transfer request.",
+      "then": "The sending team still owns coverage until actual clinical acceptance. The destination receives the prescription revision, access concern and actual or uncertain delivered treatment.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "dialysis",
+        "referral"
+      ],
+      "boundary": "Referral rejection and escalation were exercised; a patient with an access finding, delayed transport and a prescription/session summary was not received by a renal service."
+    },
+    {
+      "id": "hiv-programme-continuity/1",
+      "pathway": "hiv-programme-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "A shared phone is explicitly unsafe for HIV communications.",
+      "when": "A review becomes overdue and a worker retries outreach.",
+      "then": "The message feed contains zero prohibited sends. The confidential team queue still shows the original due item and safe contact disposition.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "infectious",
+        "proxy"
+      ],
+      "boundary": "The infectious-diseases draft is not HIV programme activation. No unsafe telephone suppression and preserved original overdue item were demonstrated."
+    },
+    {
+      "id": "hiv-programme-continuity/2",
+      "pathway": "hiv-programme-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "Two copies of a reactive screening message arrive for an unlinked episode.",
+      "when": "The service replays the second event.",
+      "then": "There is one identity-scoped confirmation task and zero new confirmed enrollments until an authorized decision is recorded.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "sursig"
+      ],
+      "boundary": "Duplicated synthetic surveillance signals can require a reviewer. No reactive HIV screen produced a confirmation task with zero premature confirmed enrolments."
+    },
+    {
+      "id": "hiv-programme-continuity/3",
+      "pathway": "hiv-programme-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A receiving site has acknowledged transport of a referral but has not accepted responsibility.",
+      "when": "The sending service discharges its encounter.",
+      "then": "The sender retains the outstanding programme work. Only a matching receiving acceptance changes its owner.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral"
+      ],
+      "boundary": "The sender can regain a generic referral after refusal. Receipt of an HIV transfer without clinical acceptance was not exercised against outstanding programme work after discharge."
+    },
+    {
+      "id": "tb-programme-continuity/1",
+      "pathway": "tb-programme-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "An evaluation has an overdue external test and the patient changes facility.",
+      "when": "The sender closes the encounter.",
+      "then": "One owned outstanding test persists with patient, episode, deadline and an accepted handoff if assigned elsewhere.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "ward",
+        "sursig"
+      ],
+      "boundary": "A generic order remained visible following bed movement; the receiving ward had zero tasks. An external TB investigation crossing facilities with original deadline and accepted owner was not executed."
+    },
+    {
+      "id": "tb-programme-continuity/2",
+      "pathway": "tb-programme-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "Two facilities receive a transfer duplicate for one open TB episode.",
+      "when": "The same receiver retries acceptance.",
+      "then": "The programme reconciles the original and receiving identifiers. Transfer cannot double count the case or assign a successful treatment outcome.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "sursig",
+        "exchange"
+      ],
+      "boundary": "Signals and exchange commands were deduplicated. This did not reconcile the two facilities' TB identifiers with a single transfer and treatment-outcome count."
+    },
+    {
+      "id": "tb-programme-continuity/3",
+      "pathway": "tb-programme-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A later signed assessment changes the reported outcome.",
+      "when": "The programme sends its corrected report.",
+      "then": "Original evidence is retained, the versioned correction is reconciled with the receiver, and a failed submission remains retryable.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "surreport",
+        "exchange"
+      ],
+      "boundary": "Superseding programme report and retry paths ran with synthetic conditions. No later signed TB treatment assessment completed this entire reporting and receiving workflow."
+    },
+    {
+      "id": "public-health-outbreak-investigation/1",
+      "pathway": "public-health-outbreak-investigation",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "Two submissions describe one clinical case and one report is later reclassified.",
+      "when": "The incident dashboard refreshes after both submissions and the correction.",
+      "then": "The case is counted once within the applicable definition. The revised aggregate exposes its reporting version and the original is auditable.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "sursig",
+        "surreport"
+      ],
+      "boundary": "Duplicate signals and a late revised aggregate were exercised in distinct programme tests. Two independent submissions for one case plus reclassification were not inspected on the same incident dashboard."
+    },
+    {
+      "id": "public-health-outbreak-investigation/2",
+      "pathway": "public-health-outbreak-investigation",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "A required destination cannot receive a notice during a provisional response.",
+      "when": "A retry also fails.",
+      "then": "An alternate notification task, owner and due time remain visible. Clinical escalation can proceed independently.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "exchange"
+      ],
+      "boundary": "A failed programme exchange could be retried or quarantined. An alternate notice task with an owner and deadline during an active provisional outbreak response was not exercised."
+    },
+    {
+      "id": "public-health-outbreak-investigation/3",
+      "pathway": "public-health-outbreak-investigation",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "An incident satisfies closure criteria while a patient still needs follow-up.",
+      "when": "The authorized lead stands down the incident.",
+      "then": "The post-incident surveillance and individual patient follow-up queues each retain their assigned work.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "sursrc"
+      ],
+      "boundary": "Surveillance case revisions exist. No authorized incident stand-down showed separate retained post-incident surveillance and individual patient worklists."
+    },
+    {
+      "id": "clinical-nutrition-delivery/1",
+      "pathway": "clinical-nutrition-delivery",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "Two patients have similar nutrition orders but one has a newly held route.",
+      "when": "A cached worklist attempts to document delivery using the earlier plan.",
+      "then": "The held patient has zero new deliveries. The unaffected order remains usable and an authorized reviewer can see the outstanding safety decision.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "meals"
+      ],
+      "boundary": "A changed diet/allergy held only affected undelivered meals and revoked orders blocked delivery. The tested service concerns meal/tray delivery. A held feeding route, unchanged patient and outstanding safety decision on one cached clinical feeding list remain unverified."
+    },
+    {
+      "id": "clinical-nutrition-delivery/2",
+      "pathway": "clinical-nutrition-delivery",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "Part of a scheduled feed was delivered before interruption.",
+      "when": "The team reconciles intake and revises the plan.",
+      "then": "Actual delivery is preserved once, the undelivered amount remains explicit, and the signed replacement order reaches the bedside.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "meals"
+      ],
+      "boundary": "Existing meals and signed order revisions survived amendments in separate cases. No partial feed reconciled actual and remaining quantities into a replacement bedside plan."
+    },
+    {
+      "id": "clinical-nutrition-delivery/3",
+      "pathway": "clinical-nutrition-delivery",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A discharge order exists but home supplies and trained support have not been confirmed.",
+      "when": "The sender attempts to mark transition complete.",
+      "then": "The unresolved requirement and named interim owner remain visible until the receiving service establishes the safe plan.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "meals"
+      ],
+      "boundary": "The discharge feed held undelivered meals. No home-services acceptance or proof of supplies/training was required by the exercised kitchen workflow."
+    },
+    {
+      "id": "wound-and-pressure-injury-care/1",
+      "pathway": "wound-and-pressure-injury-care",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "One person has two wounds and a healed assessment identifies only the left heel.",
+      "when": "The nurse signs the assessment and reloads the community queue.",
+      "then": "Only that site can close; the other lesion retains its plan, status and review date.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "skin",
+        "nursingplan"
+      ],
+      "boundary": "A dermatology draft and nursing care plans are present. Two simultaneous lesions on one patient were not maintained independently after the left heel healed."
+    },
+    {
+      "id": "wound-and-pressure-injury-care/2",
+      "pathway": "wound-and-pressure-injury-care",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "The patient declines photography and the wound has concerning findings.",
+      "when": "The nurse initiates urgent review without an image.",
+      "then": "The clinical handoff is available with the site and findings. No image, false consent or completed transfer is recorded.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "skin",
+        "referral"
+      ],
+      "boundary": "No consent refusal for wound photographs was carried through a lesion-specific urgent referral and actual handoff."
+    },
+    {
+      "id": "wound-and-pressure-injury-care/3",
+      "pathway": "wound-and-pressure-injury-care",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "Routine repositioning was logged while a skin review was missed.",
+      "when": "The day summary is finalized.",
+      "then": "The completed interventions and overdue assessment remain distinct, and no healing status is inferred.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "nurseclock",
+        "nursingplan"
+      ],
+      "boundary": "A task may age independently of a signed plan. Completed repositioning, an overdue skin review and a persistent unassessed wound outcome were not joined."
+    },
+    {
+      "id": "oral-and-dental-care/1",
+      "pathway": "oral-and-dental-care",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "Two tooth numbering systems give a distinct meaning to one number.",
+      "when": "An external plan is selected for a procedure without notation reconciliation.",
+      "then": "The procedure remains on site hold, the source survives, and the alternate site can receive no treatment record.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "dental"
+      ],
+      "boundary": "The dental design includes dental charting and treatment fields. No runtime test reconciled numbering systems and held the wrong-site procedure."
+    },
+    {
+      "id": "oral-and-dental-care/2",
+      "pathway": "oral-and-dental-care",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "An urgent case needs a receiving facility that initially declines.",
+      "when": "The user sends a second referral.",
+      "then": "The original urgent obligation and elapsed time remain visible until actual clinical acceptance, with all attempted destinations retained.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "dental"
+      ],
+      "boundary": "Refusal returns ownership to the sender; proof of elapsed time across a second destination for one dental emergency was not exercised."
+    },
+    {
+      "id": "oral-and-dental-care/3",
+      "pathway": "oral-and-dental-care",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "An oral lesion referral has a booking and no specialist report.",
+      "when": "Scheduled review becomes due.",
+      "then": "A named clinician sees an unresolved diagnostic task until the lesion-specific decision and next action are documented.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "labread",
+        "dental"
+      ],
+      "boundary": "A scoped order remains visible independently of its report. There was no tooth/lesion-specific unresolved diagnostic task after a booking passed its due date."
+    },
+    {
+      "id": "prehospital-dispatch-and-handover/1",
+      "pathway": "prehospital-dispatch-and-handover",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "Two victims share an incident number but only one is transported.",
+      "when": "The receiving clinician accepts the arriving patient.",
+      "then": "One patient-specific handover is created. The other person's disposition and response owner remain independent.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "emergency"
+      ],
+      "boundary": "The ED register can accept an arrival. No shared incident was forked into independent patient-specific EMS dispositions for two victims."
+    },
+    {
+      "id": "prehospital-dispatch-and-handover/2",
+      "pathway": "prehospital-dispatch-and-handover",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "The crew arrives during an information-system outage and hands over verbally under local policy.",
+      "when": "Paper and electronic records later reconcile twice.",
+      "then": "The time, source and actual handover recipient survive in a single encounter. Replay cannot create a second transfer.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "emergency",
+        "nursing"
+      ],
+      "boundary": "Provisional ED identity and named ward handover were exercised separately. The same verbal EMS transfer was not reconciled twice against its original time and receiver."
+    },
+    {
+      "id": "prehospital-dispatch-and-handover/3",
+      "pathway": "prehospital-dispatch-and-handover",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A crew reports a patient could not be found.",
+      "when": "A supervisor reviews the event.",
+      "then": "The record cannot show patient assessment, refusal or hospital acceptance without their respective evidence.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "emergency"
+      ],
+      "boundary": "An ED encounter is distinct from an ambulance dispatch. No supervisor adjudicated a person-not-found incident against assessment, refusal and acceptance records."
+    },
+    {
+      "id": "organ-donation-coordination/1",
+      "pathway": "organ-donation-coordination",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "A living donor privately withdraws after scheduling and before the procedure.",
+      "when": "The recipient team opens its worklist.",
+      "then": "The planned action cannot proceed, affected tasks are cancelled, and the restricted withdrawal reason is not disclosed through recipient-facing records.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "privacy"
+      ],
+      "boundary": "A privacy decision surface exists. No living donor withdrawal cancelled recipient work while concealing the donor's reason from recipient-side staff."
+    },
+    {
+      "id": "organ-donation-coordination/2",
+      "pathway": "organ-donation-coordination",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "Two organ records share a donor and only one has a mismatched handoff label.",
+      "when": "A coordinator attempts batch reconciliation.",
+      "then": "The affected record remains on hold. Each organ retains its own trace and disposition, and other records cannot supply its receipt.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "labinput"
+      ],
+      "boundary": "A laboratory specimen's identity is checked. No organ allocation inventory, organ-specific custody or mismatched donation handoff label was exercised."
+    },
+    {
+      "id": "organ-donation-coordination/3",
+      "pathway": "organ-donation-coordination",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "The donor referral is present but evidence of lawful authorization or independent death determination is absent.",
+      "when": "A user attempts to authorize a deceased-donor plan.",
+      "then": "The action is blocked and auditable while independent donor and family care continue.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "adt",
+        "privacy"
+      ],
+      "boundary": "ADT can register a death independently. It did not prove donation authority, independent determination or continuing family care through a blocked donor plan."
+    },
+    {
+      "id": "transplant-recipient-continuity/1",
+      "pathway": "transplant-recipient-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "The proposed recipient agrees to an offer, then withdraws before surgery.",
+      "when": "The coordinator attempts to record the scheduled procedure as performed.",
+      "then": "No implant is recorded. The offer disposition, patient plan and organ-specific network notice are reconciled.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "scheduling"
+      ],
+      "boundary": "Booking and clinical procedure are independent concepts. No withdrawn organ offer held a scheduled implant or notified the organ-specific network."
+    },
+    {
+      "id": "transplant-recipient-continuity/2",
+      "pathway": "transplant-recipient-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "Two recipients with the same name have separate organ offers.",
+      "when": "A final check receives the other recipient identifier.",
+      "then": "The verification hold is visible at theatre and network interfaces. Neither implant nor recipient link exists.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "adt"
+      ],
+      "boundary": "Scoped patient placement is a transversal control. No theatre/network organ-offer mismatch tested two same-name transplant recipients."
+    },
+    {
+      "id": "transplant-recipient-continuity/3",
+      "pathway": "transplant-recipient-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A discharged recipient reports loss of access to an essential medicine.",
+      "when": "The local clinic forwards a message but the transplant team does not acknowledge it.",
+      "then": "The sender retains an actionable escalation with backup coverage until a named clinician accepts and assesses it.",
+      "disposition": "partial",
+      "evidence_refs": [
+        "referral",
+        "rx"
+      ],
+      "boundary": "Referral ownership and medication safety were exercised. No transplant coordinator kept backup responsibility for an essential medicine access failure until a qualified receiver assessed it."
+    },
+    {
+      "id": "sexual-violence-care-and-forensic-continuity/1",
+      "pathway": "sexual-violence-care-and-forensic-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 1,
+      "given": "A survivor accepts care and declines forensic collection and police contact.",
+      "when": "The clinician completes the visit.",
+      "then": "The clinical plan and protected follow-up are actionable, and no specimen, external disclosure or completed police referral is inferred.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "privacy"
+      ],
+      "boundary": "No survivor consent split between clinical care, forensic collection and disclosure was replayed through independent care and protected follow-up paths."
+    },
+    {
+      "id": "sexual-violence-care-and-forensic-continuity/2",
+      "pathway": "sexual-violence-care-and-forensic-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 2,
+      "given": "A stored item has consent to retain but no authority to release to a third party.",
+      "when": "An external release is requested or retried.",
+      "then": "Access is restricted; the item stays with its recorded custodian, and an actual approved transfer requires distinct lawful authority and receipt.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "privacy",
+        "labinput"
+      ],
+      "boundary": "A routine lab specimen can be tracked. No lawful forensic release, custodian identity and actual custody receipt were tested after refusal or duplicate request."
+    },
+    {
+      "id": "sexual-violence-care-and-forensic-continuity/3",
+      "pathway": "sexual-violence-care-and-forensic-continuity",
+      "collection": "programme-specialty-pathways.json",
+      "ordinal": 3,
+      "given": "A child’s authorized portal proxy is identified as unsafe after referral.",
+      "when": "An automatic appointment reminder is scheduled.",
+      "then": "The unsafe route is suppressed, case ownership continues in the restricted queue and any disclosure required by law has its own accountable decision.",
+      "disposition": "not_replayed",
+      "evidence_refs": [
+        "proxy",
+        "privacy"
+      ],
+      "boundary": "No unsafe proxy was removed across an already-scheduled appointment reminder while a protection professional retained case responsibility."
+    }
+  ],
+  "summary": {
+    "pathways": 31,
+    "cases": 103,
+    "dispositions": {
+      "not_replayed": 45,
+      "partial": 57,
+      "subcheck_failed": 1
+    }
+  }
+}

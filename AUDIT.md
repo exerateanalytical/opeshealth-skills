@@ -6,6 +6,8 @@ Reviewed on 6 December 2026. This release qualifies the published engineering li
 
 The sixteen specialty services listed as open in 3.2.0 now have dedicated source-mapped pathways. They add 276 distinct source-state/action transitions, 125 replay scenarios and 51 target acceptance probes. Combined with the first expansion, the 31 clinical reference pathways cover 447 transitions, 204 scenarios and 103 target checks. The publisher includes the applicable pathways in 23 individual domain skills. The library still has 40 installable skills. The [service index](skills/clinical-workflow-testing/references/clinical-coverage.md) identifies the initiating case, scope and responsible reviewers.
 
+The [103-case MEDICURIA register](examples/medicuria-target-audit/clinical-acceptance-register.json) preserves the original setup, action and expected result for each target case and documents the observed evidence and its limits.
+
 The [OHN handoff evidence](skills/clinical-workflow-testing/references/ohn-triage-handoffs.md) distinguishes querying a recorded receipt from notifying the originating team, and calling a ticket from actual consultation. The [integration evidence](INTEGRATION-EVIDENCE.md) records tests in the owning products and links to proposed repairs. Target acceptance checks are specifications until the named behavior has been observed on the identified application revision.
 
 ## Clinical scope in 3.2.0

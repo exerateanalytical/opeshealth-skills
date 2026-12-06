@@ -1,9 +1,10 @@
 """Catch routing, false coverage and source-mapping regressions in the prescriptive inventory."""
+from collections import Counter
 from copy import deepcopy
 import unittest
 
-from .clinical_pathways import collections, entry_points, validate_pathway
-from .contracts import modules
+from .clinical_pathways import COLLECTIONS, DIRECTORY, collections, entry_points, validate_pathway
+from .contracts import ROOT, load_json, modules
 
 
 class ClinicalPathwaysTest(unittest.TestCase):
@@ -12,6 +13,60 @@ class ClinicalPathwaysTest(unittest.TestCase):
         cls.skills = set(modules())
         cls.paths, cls.totals = collections(cls.skills)
         cls.lookup = {path["id"]: path for path in cls.paths}
+
+    def test_medicuria_register_matches_every_canonical_oracle(self):
+        register = load_json(ROOT / "examples/medicuria-target-audit/clinical-acceptance-register.json")
+        expected = {}
+        for collection in COLLECTIONS:
+            for pathway in load_json(DIRECTORY / collection)["pathways"]:
+                for ordinal, oracle in enumerate(pathway["acceptance"], 1):
+                    identifier = f"{pathway['id']}/{ordinal}"
+                    expected[identifier] = dict(pathway=pathway["id"], ordinal=ordinal,
+                                                collection=collection, **oracle)
+        cases = register["cases"]
+        self.assertCountEqual([case["id"] for case in cases], list(expected))
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                oracle = expected[case["id"]]
+                self.assertEqual({key: case[key] for key in oracle}, oracle)
+                self.assertTrue(case["boundary"].strip())
+                self.assertIn(case["disposition"], register["dispositions"])
+                references = case["evidence_refs"]
+                self.assertTrue(references)
+                self.assertEqual(len(references), len(set(references)))
+                evidence = [register["evidence"][key] for key in references]
+                if case["disposition"] in {"partial", "subcheck_failed"}:
+                    self.assertTrue(any(e["kind"] in {"executed_test", "executed_probe"} for e in evidence))
+                if case["disposition"] == "verified":
+                    # A source listing or adjacent passing suite cannot verify the entire patient-level case.
+                    self.assertTrue(any(e.get("replayed_case") == case["id"]
+                                        and e.get("oracle_observed") == oracle["then"]
+                                        and e["kind"] in {"executed_test", "executed_probe"} for e in evidence))
+        self.assertEqual(register["summary"]["cases"], len(expected))
+        self.assertEqual(register["summary"]["pathways"], len({case["pathway"] for case in cases}))
+        self.assertEqual(register["summary"]["dispositions"], dict(Counter(case["disposition"] for case in cases)))
+
+    def test_medicuria_evidence_is_traceable_and_test_totals_balance(self):
+        register = load_json(ROOT / "examples/medicuria-target-audit/clinical-acceptance-register.json")
+        references = {ref for case in register["cases"] for ref in case["evidence_refs"]}
+        self.assertEqual(references, set(register["evidence"]))
+        for key, item in register["evidence"].items():
+            with self.subTest(evidence=key):
+                self.assertRegex(item["revision"], r"^[0-9a-f]{40}$")
+                self.assertTrue(item["observed"].strip())
+                if item["kind"] == "executed_probe":
+                    self.assertTrue((ROOT / item["local_path"]).is_file())
+                else:
+                    self.assertTrue(item["path"].startswith(("services/", "registers/")))
+                if item["kind"] == "executed_test":
+                    self.assertTrue(item["methods"])
+        for module, run in register["native_test_runs"].items():
+            for suite, result in run["suites"].items():
+                with self.subTest(module=module, suite=suite):
+                    self.assertEqual(result["tests"], sum(result[k] for k in ("passed", "failures", "errors", "skipped")))
+        for replay in register["specialty_opt_in_replays"]:
+            self.assertEqual(replay["passed"], 1)
+            self.assertEqual(sum(replay[key] for key in ("failures", "errors", "skipped")), 0)
 
     def test_new_service_paths_are_reachable_from_individual_skills(self):
         for name, entry in [

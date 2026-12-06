@@ -2,6 +2,10 @@
 
 ## Application tests and repairs in 3.3.0
 
+Claude Code 2.1.332 installed release 3.3.0 from its GitHub commit in a fresh project and upgraded a separately pinned 3.2.0 project. Each project recorded the requested Git commit, and all 624 files under the installed skill directories matched the checkout byte for byte. The release workflow also installed the plugin, checked the 40 commands, validated the model and replayed the HealthCore baseline and candidate. [Installable release](https://github.com/exerateanalytical/opeshealth-skills/tree/bf65e9d371fe0e09879d2182a5b6d63d8e129ac7) · [Passing GitHub run](https://github.com/exerateanalytical/opeshealth-skills/actions/runs/47698241083)
+
+The [MEDICURIA case register](examples/medicuria-target-audit/clinical-acceptance-register.json) records the exact setup, action and expected outcome for every one of the 103 target checks. Each entry identifies its tested build, available evidence, disposition and remaining clinical observation. Separate native runs at the pinned baseline passed 76 nutrition tests, 69 programme tests and 75 additional clinical tests. The specialty run passed 23 cases with three opt-in cases skipped on its default settings. Four isolated replays covered the opt-in cases, including both supported database ownership modes for typed records. The register documents how each observation applies to the patient journey.
+
 | Application | Evidence from the repository-backed environment | Review |
 |---|---|---|
 | MEDICURIA | A lost response during referral submission exposed a duplicate-intent risk. The repair carries the original intent through uncertain outcomes and supports server-side reconciliation. The target audit includes a transferred inpatient with two orders, only one of which produces a report. | [MEDICURIA referral repair](https://github.com/opeshealth/medicuria/pull/537) · [Triage regression](https://github.com/opeshealth/medicuria/pull/538) · [Missing-result repair](https://github.com/opeshealth/medicuria/pull/539) · [Journey evidence](examples/medicuria-target-audit/) |

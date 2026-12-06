@@ -38,7 +38,7 @@ For a narrower review, start with the matching domain skill. Every skill include
 python -m quality.audit_guide path/to/report.json
 ```
 
-[Cross-module audit procedure](skills/clinical-workflow-testing/references/cross-module-audit.md) · [MEDICURIA target audit](examples/medicuria-target-audit/) · [Example finding reproduced against the MEDICURIA referral client](examples/medicuria-referral-retry/report.json)
+[Cross-module audit procedure](skills/clinical-workflow-testing/references/cross-module-audit.md) · [MEDICURIA target audit](examples/medicuria-target-audit/) · [103-case MEDICURIA register](examples/medicuria-target-audit/clinical-acceptance-register.json) · [Example finding reproduced against the MEDICURIA referral client](examples/medicuria-referral-retry/report.json)
 
 ## OPES product workflows
 
@@ -52,10 +52,10 @@ For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES 
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. These commands follow the marketplace default branch. Git commit pins require Claude Code 2.1.324 or later.
+Run these commands in the application repository where you use Claude Code. These commands pin the tested 3.3.0 release. Git commit pins require Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#bf65e9d371fe0e09879d2182a5b6d63d8e129ac7' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
