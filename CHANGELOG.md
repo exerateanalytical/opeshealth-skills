@@ -1,5 +1,9 @@
 # Changes
 
+## 3.3.3
+
+The six ambulatory skills now include target procedures for checking emergency intake from the browser through the receiving worklist and a partial-fill retry across independent prescribing and pharmacy databases. The triage, referral, exchange and testing skills include a reproducible OHN referral decision through its event hub and notification inbox. [Application evidence](INTEGRATION-EVIDENCE.md#verification-of-release-333)
+
 ## 3.3.2
 
 - Added a sixth portable outpatient case to the testing skill and the five skills used for ordinary clinic visits. The auditor checks the first eligible patient at high census, consent and permissions before pagination, and actual clinician contact after an unanswered call.

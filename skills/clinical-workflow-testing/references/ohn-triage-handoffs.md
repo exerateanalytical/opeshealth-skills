@@ -17,6 +17,12 @@ On 6 December 2026 a local replay verified 55 Git blobs from OHN revision `db73e
 
 Archived native Java API reports at that revision contain 13 passing OHN-27 API cases and 56 passing OHN-61 cases across core, payment, clinical triage, care-flow and public API suites. Those reports include handover receipt and deadline tests. The six new service checks used a separate harness and do not duplicate a fresh HTTP or hospital test. OHN-60’s outreach attendance evidence applies within its partnership scope.
 
+## Trace a referral decision into the originating clinician's inbox
+
+A separate replay connected OHN’s actual referral outbox, event hub and notification intake at revision `db73e020c1aad1c5e95807567615cfe336bdd6bc`. After facility B recorded receipt, facility A could query the status and the outbox gained zero new events. When B accepted, the original decision produced one notification for A's referring clinician and one for the synthetic patient. An unrelated patient and staff member each received zero. An interrupted delivery could be retried, and the hub rejected a changed recipient using the original event identifier. The referrer's notification was still unread. The run used a test subscription, controlled in-process transfers and three independently migrated PostgreSQL schemas. [Reproduction and expected outcomes](https://github.com/exerateanalytical/opeshealth-skills/tree/main/examples/ohn-handoffs)
+
+For an adopting product, test receipt, clinical acceptance, notification delivery, clinician review and attendance as distinct transitions. Record the originating event ID, intended recipient, patient and version. Compare one exact retry with a later request that reuses the ID with a different recipient. The receiver must preserve the original work and expose the conflicting attempt for reconciliation where its input contract permits such an attempt. OHN’s normal publication path detected the conflict. Its notification intake, exercised directly, returned the same duplicate response for identical and changed content. An inbox item alone cannot establish review or clinical follow-up.
+
 ## Acceptance cases for the receiving product
 
 Use two synthetic facilities and one referring clinician, receiving clinician and alternate receiver. Give each visit, referral, ticket, patient, responsible actor and outcome version a separate identifier. Use distinct test subjects. Record the build and policy version, compare authenticated sender and receiver worklists, and inspect the durable state, time, outbox and inbox after a restart.

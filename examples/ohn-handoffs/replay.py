@@ -14,15 +14,17 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 
 
-def prepare_sources(checkout, scratch):
+def prepare_sources(checkout, scratch, notification_receipt):
     entries = json.loads((HERE / "upstream-blobs.json").read_text())
+    if notification_receipt:
+        entries.update(json.loads((HERE / "notification-receipt-blobs.json").read_text()))
     project = scratch / "project"
     source = scratch / "upstream"
     for path, expected in entries.items():
         data = (checkout / path).read_bytes()
         if hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest() != expected:
             raise ValueError(f"Source differs from the reviewed revision: {path}")
-        if path.endswith(".java"):
+        if path.endswith(".java") or path.endswith("/relay/event-schemas.json"):
             target = project / "src" / path.split("/src/", 1)[1]
         else:
             target = source / path
@@ -38,6 +40,8 @@ def prepare_sources(checkout, scratch):
         target = test_dir / package
         target.mkdir(parents=True, exist_ok=True)
         shutil.copy2(HERE / filename, target)
+    if notification_receipt:
+        shutil.copy2(HERE / "CrossOrganizationReceiptTest.java", test_dir)
     return project, source
 
 
@@ -53,6 +57,8 @@ def main():
     parser.add_argument("--pg-bin", required=True, type=Path, help="PostgreSQL 18 bin directory")
     parser.add_argument("--maven-settings", type=Path, help="optional Maven settings.xml")
     parser.add_argument("--offline", action="store_true", help="use previously cached Maven dependencies")
+    parser.add_argument("--notification-receipt", action="store_true",
+                        help="also exercise the referral decision, event hub and personal inbox together")
     args = parser.parse_args()
     pg_bin = args.pg_bin.resolve()
     version = subprocess.check_output([pg_bin / "postgres", "--version"], text=True)
@@ -64,7 +70,7 @@ def main():
     settings = args.maven_settings.resolve() if args.maven_settings else None
     with tempfile.TemporaryDirectory(prefix="opes-ohn-handoff-") as work:
         scratch = Path(work)
-        project, source = prepare_sources(args.checkout.resolve(), scratch)
+        project, source = prepare_sources(args.checkout.resolve(), scratch, args.notification_receipt)
         password = secrets.token_urlsafe(28)
         secret = scratch / "cluster-password"
         secret.write_text(password + "\n")

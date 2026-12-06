@@ -25,6 +25,8 @@ Inspect the existing TriageAssessment model, its users and downstream systems. M
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+Follow a referral decision from the source outbox into the named recipient's worklist with the [OHN referral and triage handoff cases](references/ohn-triage-handoffs.md).
+
 For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including high-census ranking and visibility, missed calls, partial supply, late results and interrupted writes.
 
 ## Additional clinical pathways to audit

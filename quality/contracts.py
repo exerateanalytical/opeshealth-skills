@@ -7,7 +7,7 @@ from decimal import Decimal
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "3.3.2"
+VERSION = "3.3.3"
 DEFAULT_EVENT_VERSION = "2.0.0"
 DIALECT = "https://json-schema.org/draft/2020-12/schema"
 SLUG = r"^[a-z][a-z0-9_]*$"

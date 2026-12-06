@@ -82,6 +82,16 @@ class AuditContractTests(unittest.TestCase):
                 self.assertIn("(references/ambulatory-visit.md)",
                               (path.parents[1] / "SKILL.md").read_text(encoding="utf-8"))
 
+    def test_handoff_procedure_is_available_inside_each_relevant_skill(self):
+        root = Path(__file__).resolve().parents[1]
+        canonical = (root / "quality/ohn-triage-handoffs.md").read_bytes()
+        copies = list((root / "skills").glob("*/references/ohn-triage-handoffs.md"))
+        self.assertEqual({p.parents[1].name for p in copies},
+                         {"clinical-workflow-testing", "clinical-triage", "clinical-referrals", "health-information-exchange"})
+        for path in copies:
+            self.assertEqual(path.read_bytes(), canonical)
+            self.assertIn("(references/ohn-triage-handoffs.md)", (path.parents[1] / "SKILL.md").read_text())
+
     def test_generated_reference_is_portable_and_the_schema_is_valid(self):
         files = audit_files()
         schema = json.loads(files["references/audit-report.schema.json"])

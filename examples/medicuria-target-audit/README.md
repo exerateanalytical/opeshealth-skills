@@ -4,7 +4,7 @@ The clinical implementation reviewed was [opeshealth/medicuria at 7318e87](https
 
 ## Coverage of the 103 clinical acceptance cases
 
-The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, two cases met their full synthetic service-level oracles, 55 have an exercised component, 45 specific clinical scenarios were not replayed, and one produced an observed failing subcheck after a ward transfer. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
+The [case-by-case register](clinical-acceptance-register.json) reproduces the exact inputs, actions and expected outcomes for all 103 canonical cases across 31 pathways. On the pinned target, two cases met their full synthetic service-level oracles, 56 have an exercised component, 44 specific clinical scenarios were not replayed, and one produced an observed failing subcheck after a ward transfer. Each row identifies its clinical boundary and points to a specific test method, source file or runnable probe. Code and form availability alone do not establish that the hospital can deliver that service.
 
 Additional native runs passed 76 nutrition tests, 69 programmes tests and 75 further clinical-core tests covering allergies, medication reconciliation, observations and nursing. The default specialty suite passed 23 cases and skipped three opt-in tests. In four additional PostgreSQL runs, all three then passed, with typed records exercised under two database owners. The register separates these repeats. It also identifies which specialty packages appear as design-only definitions.
 
@@ -51,6 +51,33 @@ The probe used the actual medication HTTP handler, scoped PostgreSQL transaction
 Two synthetic patients shared a surname and each had an active medication order. One had a confirmed intolerance. A clinician recorded an unconfirmed allergy for the other patient. M07 returned the two distinct types and verification statuses. The first patient’s change placed exactly one active order on the M08 reassessment list and identified the changed allergy input. The control profile and order details matched the pre-change reads. A session scoped only to the control patient saw zero reassessment items. This met all predicates of the first allergy case at the application service layer. [Paired-chart probe](AuditSimilarNameAllergy.java)
 
 For the second case, a prescribing assessment predated the reaction. The subsequent authorization returned `stale_revision` and produced zero authorization rows for that draft. A fresh assessment observed the new revision. In a separate M09 exercise, an actual M07 update followed a bedside check. M09 refused the old check both with the old revision and with a substituted current revision. Zero target dose records were written. A new check referenced the new revision, and the unaffected control’s check could still proceed. M09 used its native fixture for ordered doses, eligibility and medication content. The rendered prescribing and bedside screens and the local review route still need observation. [Bedside probe](AuditBedsideAllergy.java)
+
+## Rehabilitation follow-up completion and clinical outcomes
+
+At the pinned baseline, two synthetic therapy-purpose follow-ups were completed through the M17 specialty HTTP API. On a separate read, the patient’s episode still had its initial functional assessment, no outcome and a status of `TREATMENT_FOLLOWUP`. A read-only user’s attempt to close returned 403. A clinician’s closure with an empty outcome returned 422. A separate clinical reviewer recorded `UNKNOWN` with the reason that there was no repeat functional observation. An independent read preserved both fields, the closing clinician and the close time. The second patient’s episode was unchanged.
+
+In a separate episode with only a baseline assessment, the reviewer explicitly entered `ACHIEVED`. The service stored that declaration without requiring a linked repeat observation. No automatic achievement appeared in either case. A qualitative assessment, patient report or formal measure can support a clinical judgment according to local practice. The compatibility record does not establish which evidence the facility requires or whether the reviewer had that evidence outside the record.
+
+The run used seven upstream specialty migrations, signed synthetic JWTs, the restricted runtime role, a two-patient directory fixture and a test-only configuration for the existing rehabilitation code. The application operated its revision-one compatibility workflow. The P08 revision-two design at this revision is marked clinically unapproved. Administrative follow-up records do not establish physical therapy delivery. This leaves the canonical case partially replayed. [Rehabilitation probe](AuditRehabilitationReview.java)
+
+To reproduce, configure the disposable PostgreSQL environment in the pinned repository’s M17 specialty CI workflow. The test recreates the entire specialty schema, so use a new database dedicated to this test. Set `PROBES` to this example directory and run from the MEDICURIA root. Select the named method to avoid also running the inherited authentication tests. [Upstream M17 test environment](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/.github/workflows/m17-specialty-ci.yml)
+
+```sh
+cp "$PROBES/AuditRehabilitationReview.java" services/specialty-core/src/test/java/org/medicuria/specialty/
+cd services/specialty-core
+MEDICURIA_M17_PG_TEST=1 mvn -B -ntp '-Dtest=AuditRehabilitationReview#completedFollowupsLeaveUnmeasuredFunctionUnchanged' test
+```
+
+## A delayed partial-fill acknowledgment across two real services
+
+The prescribing and pharmacy services at `7318e87` use different databases and record different facts. A three-unit synthetic order was issued as one unit and then two under two release tickets. The prescribing service recorded the first handover, and the loopback proxy dropped its reply. Pharmacy returned `m08Confirmed=false`. The second fill completed. Two retries of the original confirmation then recovered its receipt. Database reads showed exactly one one-unit and one two-unit handover, each tied to the original actor and ticket. Pharmacy retained a matching recipient, acknowledgment and single stock movement for each fill. A further unit was refused and the second patient's prescription still had zero fills. The tests used synthetic stock, identities, issuer and orders. Physical collection requires independent evidence. [Original probe](AuditRealPartialRelease.java)
+
+To reproduce, use a disposable checkout of the pinned MEDICURIA source, Java 25, PostgreSQL 18.6 and the two-database setup, restricted roles, migrations, classpath and environment from the upstream M13 workflow. Place `AuditRealPartialRelease.java` in `services/pharmacy-core/src/test/java/org/medicuria/pharmacy/`. Within `services/pharmacy-core`, run the command below. Individual test JVMs isolate the upstream fixture's process lifecycle. The new case and fourteen unchanged cross-service tests passed with zero skips. [Pinned M13 setup](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/.github/workflows/m13-pharmacy-gated-ci.yml)
+
+```sh
+mvn -B -ntp -DreuseForks=false '-Dtest=ReleaseAuthorityRealM08PgIntegrationTest,AuditRealPartialRelease#aLostFirstConfirmationDoesNotMoveOrReassignEitherFill' test
+python3 ../../tools/assert_surefire_ran.py target/surefire-reports ReleaseAuthorityRealM08PgIntegrationTest AuditRealPartialRelease
+```
 
 ## Reproduce the probes
 

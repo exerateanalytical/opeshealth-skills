@@ -123,6 +123,10 @@ def skill_files(name, m, clinical_paths=()):
         body+="\nFor a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.\n"
     if name == "clinical-workflow-testing":
         body+="\nStart at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select a [hospital safety](references/hospital-safety-pathways.json), [continuity](references/continuity-pathways.json), [acute specialty](references/acute-specialty-pathways.json) or [programme and specialty](references/programme-specialty-pathways.json) pathway. For a missing diagnostic report, run the [expected-result check](references/expected-results-check.md). For cross-facility referral and triage, consult [OHN and standalone triage handoff evidence](references/ohn-triage-handoffs.md). For offline bedside administration and outpatient synchronization, use the [Mobile Clinic handoff checks](references/mobile-clinic-handoffs.md).\n"
+    if name in {"clinical-workflow-testing", "clinical-triage", "clinical-referrals", "health-information-exchange"}:
+        files["references/ohn-triage-handoffs.md"] = (ROOT / "quality/ohn-triage-handoffs.md").read_text(encoding="utf-8")
+        if name != "clinical-workflow-testing":
+            body+="\nFollow a referral decision from the source outbox into the named recipient's worklist with the [OHN referral and triage handoff cases](references/ohn-triage-handoffs.md).\n"
     if name in VISIT_TASKS or name == "clinical-workflow-testing":
         files["scripts/check_consultation_queue.py"] = (ROOT / "quality/consultation_queue.py").read_text(encoding="utf-8")
         files["references/ambulatory-visit.md"] = (ROOT / "quality/ambulatory-visit.md").read_text(encoding="utf-8")

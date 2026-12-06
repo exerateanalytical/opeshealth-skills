@@ -2,7 +2,7 @@
   "openapi": "3.1.1",
   "info": {
     "title": "OPES Healthcare Engineering Reference API",
-    "version": "3.3.2",
+    "version": "3.3.3",
     "description": "Proposed implementation contracts for synthetic or approved adapters. Roles, policies and identity are resolved by the adopting system."
   },
   "paths": {

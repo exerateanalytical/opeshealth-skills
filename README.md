@@ -1,6 +1,6 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.3.2** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.3.3** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
 
 ## Find a skill for an ordinary clinic visit
 
@@ -13,6 +13,8 @@ Version **3.3.2** contains 40 Claude Code skills for building and reviewing hosp
 | Dispensing medicines | `/opes-health:pharmacy-management` | Order verification, lot and quantity, partial fills, collection, outstanding balance and stock reconciliation. |
 
 To audit the whole visit, start with `/opes-health:clinical-workflow-testing`. The [outpatient visit audit](skills/clinical-workflow-testing/references/ambulatory-visit.md) ties these commands together with six target cases. The sixth checks the first visible patient on a crowded list, an unanswered call and the first actual contact. It is also included inside each of the five individual skills. The [MEDICURIA pharmacy case](INTEGRATION-EVIDENCE.md#partial-dispensing-after-a-lost-acknowledgment) shows exactly what survived when an acknowledgment was lost after a four-unit handover.
+
+The guide includes two worked handoffs from real application services. One follows an interrupted emergency registration to the receiving clinician's pending list. The other checks dispensing on both the prescribing and inventory sides after a partial fill loses its acknowledgment. For interfacility workflows, the installed triage, referral and exchange skills also trace the distinction between a facility recording receipt, a clinician accepting the referral, and the referrer reading the outcome. [Intake repair](https://github.com/opeshealth/medicuria/pull/542) · [Pharmacy probe](examples/medicuria-target-audit/AuditRealPartialRelease.java) · [OHN receiver evidence](examples/ohn-handoffs/)
 
 ## Clinical coverage
 

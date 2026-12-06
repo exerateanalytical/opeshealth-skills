@@ -2,6 +2,10 @@
 
 Reviewed on 6 December 2026. The version-specific evidence below covers the engineering library, its reference adapter and selected target application workflows. Tests used synthetic records.
 
+## Cross-service clinical handoffs in 3.3.3
+
+The connected MEDICURIA intake, partial pharmacy confirmation and OHN referral examples each compare an independently persisted sender and receiver on synthetic records. Each records the actor, amount or case identity, response-loss boundary, retry outcome and an applicable control. The worked examples distinguish staff acceptance from attendance, and recorded pharmacy handover from physical collection. [Clinical application evidence](INTEGRATION-EVIDENCE.md#verification-of-release-333)
+
 ## High-census consultation queues and paired allergy records in 3.3.2
 
 The sixth ambulatory case exercises two common errors in a long queue. An early row limit can hide an eligible patient, and a missed call can incorrectly remove that patient or mark them seen. The procedure compares every page with an independently ranked, permission-filtered census, then traces an unanswered call and a later confirmed first contact across two sessions. This is a portable target test. A current facility policy, synthetic census and observations from the application under review supply its expected ordering and actual result. [Outpatient visit guide](skills/clinical-workflow-testing/references/ambulatory-visit.md)
