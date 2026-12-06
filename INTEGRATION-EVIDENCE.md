@@ -2,6 +2,8 @@
 
 ## Rechecking source patterns for 3.2.0
 
+Claude Code 2.1.332 installed the pinned 3.2.0 package from GitHub in a fresh project. A separate project upgraded from 3.1.0 to the same commit. Both recorded the requested revision, and all 547 files under the installed skill directories matched the committed sources byte for byte. GitHub Actions separately passed contract and pathway validation, the HealthCore baseline/candidate probe, and native installation of all 40 skills. [Installable payload](https://github.com/exerateanalytical/opeshealth-skills/tree/753ef8f0d0d755e156a64af3ccd7a7ad84cb4039) · [Release CI](https://github.com/exerateanalytical/opeshealth-skills/actions/runs/47693169033)
+
 The [repository evidence guide](skills/clinical-workflow-testing/references/repository-evidence.md) contains transfer tests for scoped medicine recalls, clinical result provenance, offline conflict recovery, payer decisions and community referrals. It also documents counterexamples for care goals and vaccine forecasts. Test design and CI evidence are labeled separately.
 
 The existing referral retry regression was replayed against the unmodified MEDICURIA client from `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. Two submissions of one synthetic clinical intent produced two command keys after simulated loss of the first reply. The test exercised actual client code and an in-memory transport. It produced no database records. The application finding stays open. [Application revision](https://github.com/opeshealth/medicuria/tree/7318e87a70b958aef6c0b5c2ebc947f5987ce04c) · [Runnable check](examples/medicuria-referral-retry/check.mjs)

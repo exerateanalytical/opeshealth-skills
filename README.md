@@ -39,10 +39,10 @@ For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES 
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. These commands install the default branch. For a reproducible installation, append # followed by the full reviewed commit to the marketplace source. Git commit pins require Claude Code 2.1.324 or later.
+Run these commands in the application repository where you use Claude Code. These commands pin the tested 3.2.0 release. Git commit pins require Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#753ef8f0d0d755e156a64af3ccd7a7ad84cb4039' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
