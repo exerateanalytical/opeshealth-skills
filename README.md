@@ -13,10 +13,10 @@ For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES 
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. To select an immutable revision on Claude Code 2.1.324 or later, append its full commit to the marketplace source using `#<commit>`.
+Run these commands in the application repository where you use Claude Code. The command pins the audited 3.0.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#5cf5b0200102ecea28b9c264ff1987f069bae99e' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```

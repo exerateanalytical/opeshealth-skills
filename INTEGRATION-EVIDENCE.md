@@ -10,6 +10,8 @@ The MEDICABRIA comparison used the Mobile Clinic application at revision `cb0641
 
 The release validator traces product scenarios through named actions and allowed states, checks the declared outcomes, and requires evidence for every step. Dedicated regressions check the different payment rules in the two products and require server confirmation for an offline write. The machine-readable totals are recorded alongside the generic hospital contracts. [Validation totals](VALIDATION.txt) · [Product policy checks](quality/test_product_workflows.py)
 
+Claude Code 2.1.332 also installed the GitHub release in a fresh isolated project. Its inventory showed all 40 skills, and all 403 installed files matched the source under `skills/` byte for byte. In a second isolated project, the CLI upgraded a pinned 2.0.0 installation in place, reported version 3.0.0 and recorded the new payload's exact commit in its project installation entry. [Audited payload](https://github.com/exerateanalytical/opeshealth-skills/tree/5cf5b0200102ecea28b9c264ff1987f069bae99e) · [Pinned installation and upgrade commands](INSTALL.md)
+
 ## MEDICURIA application cross-check from release 2.0.0
 
 On 6 December 2026, eight upstream MEDICURIA tests passed against two actual application routines in an isolated directory using synthetic inputs and Node.js v24.22.3. The tests cover clinical context transfer and the laboratory settings form. A separate source review traced pharmacy reservation and handover through its Java service. The application revision for all three checks is [opeshealth/medicuria at 9975556](https://github.com/opeshealth/medicuria/tree/9975556907b711d4ba8d7dbd9fa80934666da9ad).

@@ -4,10 +4,10 @@ The repository provides one plugin called `opes-health`. Its marketplace is `ope
 
 ## Install in an application project
 
-Open a terminal at the application repository root. These Bash and PowerShell commands install from the default branch. To select an immutable revision on Claude Code 2.1.324 or later, append its full commit to the marketplace source using `#<commit>`.
+Open a terminal at the application repository root. The commands below work in Bash and PowerShell. The command pins the audited 3.0.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#5cf5b0200102ecea28b9c264ff1987f069bae99e' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -41,6 +41,14 @@ claude --plugin-dir . plugin details opes-health
 Use `python3` where that is the installed executable. The inventory command loads the local directory for this command without editing project plugin settings. To install a reviewed revision, check it out in a separate directory and use that directory as the marketplace source. Keep the directory at the approved revision while the local installation depends on it.
 
 ## Update or remove the project installation
+
+To upgrade an existing project pinned to 2.0.0, run these commands from the project root. The first changes the marketplace revision and the second upgrades the installed plugin. Start a new Claude Code session to load the new version.
+
+```sh
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills#5cf5b0200102ecea28b9c264ff1987f069bae99e' --scope project
+claude plugin update opes-health@opes-health-skills --scope project
+claude plugin details opes-health
+```
 
 The release pin keeps refreshes on the recorded commit. To adopt another reviewed release, use its published commit and check that its plugin manifest declares a new version. Claude Code can reuse the installed payload when the manifest version stays the same. For an exact check, find this plugin's entry for your project path in `plugins/installed_plugins.json` under the Claude Code configuration directory (normally `~/.claude`). Its `gitCommitSha` records the installed revision.
 
