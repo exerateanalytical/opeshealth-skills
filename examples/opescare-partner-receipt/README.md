@@ -25,6 +25,7 @@ mkdir -p "$work/app" "$work/socket"
 git -C "$OPESCARE_SOURCE" archive "$revision" | tar -x -C "$work/app"
 cp "$example_dir/PartnerReceiptTraceTest.php" "$work/app/tests/Feature/Fhir/"
 
+unset DATABASE_URL DB_URL DB_READ_HOST_1 DB_READ_HOST_2 APP_CONFIG_CACHE PGSERVICE
 export PGHOST="$work/socket" PGPORT=5432 PGUSER=postgres
 initdb -D "$work/db" -U "$PGUSER" --auth-local=trust --auth-host=reject >/dev/null
 pg_ctl -D "$work/db" -l "$work/postgres.log" \
@@ -35,6 +36,8 @@ export APP_ENV=testing DB_CONNECTION=pgsql DB_DATABASE=opescare_test
 export DB_HOST="$PGHOST" DB_PORT="$PGPORT" DB_USERNAME="$PGUSER" DB_PASSWORD=''
 export CACHE_STORE=array SESSION_DRIVER=array QUEUE_CONNECTION=sync MAIL_MAILER=array
 export APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+export JWT_PRIVATE_KEY_PATH="$work/app/storage/keys/receipt_private.pem"
+export JWT_PUBLIC_KEY_PATH="$work/app/storage/keys/receipt_public.pem"
 cd "$work/app"
 mkdir -p bootstrap/cache storage/framework/{cache/data,sessions,views} storage/logs
 composer install --no-interaction --prefer-dist --no-scripts
