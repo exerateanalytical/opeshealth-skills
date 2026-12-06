@@ -1,0 +1,154 @@
+{
+  "screens": [
+    {
+      "name": "work queue",
+      "purpose": "ICU clinician sees authorized pending ICUEpisode records",
+      "fields": [
+        "identifier",
+        "status",
+        "assigned actor",
+        "last update",
+        "next action"
+      ]
+    },
+    {
+      "name": "detail",
+      "purpose": "review record and timeline",
+      "fields": [
+        "identifier",
+        "version",
+        "status",
+        "provenance",
+        "history"
+      ]
+    },
+    {
+      "name": "admit",
+      "purpose": "Perform admit on ICUEpisode",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "record monitoring plan",
+      "purpose": "Perform record monitoring plan on ICUEpisode",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "capture observations",
+      "purpose": "Perform capture observations on ICUEpisode",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "review trends",
+      "purpose": "Perform review trends on ICUEpisode",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "document interventions",
+      "purpose": "Perform document interventions on ICUEpisode",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "handover",
+      "purpose": "Perform handover on ICUEpisode",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "exception review",
+      "purpose": "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway.",
+      "fields": [
+        "admission_id",
+        "device_id",
+        "last_observation_time",
+        "backup_monitoring_plan"
+      ],
+      "actions": [
+        "monitoring_interruption",
+        "restore_monitoring"
+      ],
+      "states": [
+        "open",
+        "resolved",
+        "denied",
+        "conflict",
+        "offline"
+      ],
+      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+    }
+  ],
+  "responsive": [
+    "360px",
+    "768px",
+    "1024px",
+    "1440px"
+  ],
+  "requirements": [
+    "keyboard accessible",
+    "no horizontal page overflow",
+    "explicit loading and error states",
+    "no color-only status",
+    "preserve unsaved changes with appropriate privacy controls"
+  ],
+  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
+  "field_contract": [
+    {
+      "key": "admission_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "device_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "last_observation_time",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "backup_monitoring_plan",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    }
+  ]
+}

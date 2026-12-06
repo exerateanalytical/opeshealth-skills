@@ -1,0 +1,109 @@
+{
+  "version": "1.2.0",
+  "entity": "Dispense",
+  "required_context_keys": [
+    "prescription_id",
+    "medication_code",
+    "lot_id",
+    "expiry",
+    "dispensed_quantity"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "stock shortage or safety concern",
+    "review_owner": "pharmacist",
+    "recovery_checkpoint": "review_medication_safety",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "stock_shortage",
+    "resolution": "review_partial_dispense",
+    "reporter_role": "pharmacist",
+    "reviewer_role": "pharmacist",
+    "required_resolution_fields": [
+      "prescription_id",
+      "medication_code",
+      "ordered_quantity",
+      "dispensed_quantity",
+      "remaining_quantity",
+      "lot_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "receive_prescription",
+      "validate_identity_and_order",
+      "check_stock",
+      "review_medication_safety",
+      "dispense",
+      "reconcile_inventory"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Partial fills retain outstanding balance; never dispense expired or recalled stock; substitution requires authorized policy and prescriber involvement as applicable; stock and dispensing atomic."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "electronic-prescribing",
+    "hospital-inventory",
+    "hospital-billing"
+  ],
+  "integration_contract": {
+    "event_type": "pharmacy-management.exception_resolved",
+    "consumers": [
+      "electronic-prescribing",
+      "hospital-inventory",
+      "hospital-billing"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

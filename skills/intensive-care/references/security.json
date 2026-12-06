@@ -1,0 +1,92 @@
+{
+  "primary_role": "ICU clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "intensive-care.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "intensive-care.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "intensive-care.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "intensive-care.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "admit",
+      "permission": "intensive-care.t01",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "record monitoring plan",
+      "permission": "intensive-care.t02",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "capture observations",
+      "permission": "intensive-care.t03",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "review trends",
+      "permission": "intensive-care.t04",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "document interventions",
+      "permission": "intensive-care.t05",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "handover",
+      "permission": "intensive-care.t06",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "monitoring_interruption",
+      "permission": "intensive-care.report_exception",
+      "role": "ICU clinician"
+    },
+    {
+      "action": "restore_monitoring",
+      "permission": "intensive-care.resolve_exception",
+      "role": "icu clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

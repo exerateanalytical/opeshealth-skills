@@ -1,0 +1,92 @@
+{
+  "primary_role": "integration engineer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hl7-v2-integration.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hl7-v2-integration.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hl7-v2-integration.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hl7-v2-integration.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive message",
+      "permission": "hl7-v2-integration.t01",
+      "role": "integration engineer"
+    },
+    {
+      "action": "parse agreed version",
+      "permission": "hl7-v2-integration.t02",
+      "role": "integration engineer"
+    },
+    {
+      "action": "validate profile",
+      "permission": "hl7-v2-integration.t03",
+      "role": "integration engineer"
+    },
+    {
+      "action": "deduplicate",
+      "permission": "hl7-v2-integration.t04",
+      "role": "integration engineer"
+    },
+    {
+      "action": "process",
+      "permission": "hl7-v2-integration.t05",
+      "role": "integration engineer"
+    },
+    {
+      "action": "acknowledge",
+      "permission": "hl7-v2-integration.t06",
+      "role": "integration engineer"
+    },
+    {
+      "action": "negative_ack",
+      "permission": "hl7-v2-integration.report_exception",
+      "role": "integration engineer"
+    },
+    {
+      "action": "reconcile_message",
+      "permission": "hl7-v2-integration.resolve_exception",
+      "role": "integration operator"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

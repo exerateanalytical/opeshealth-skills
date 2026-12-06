@@ -1,0 +1,97 @@
+{
+  "primary_role": "lab technologist",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "laboratory-information-system.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "laboratory-information-system.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "laboratory-information-system.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "laboratory-information-system.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive order",
+      "permission": "laboratory-information-system.t01",
+      "role": "lab technologist"
+    },
+    {
+      "action": "collect specimen",
+      "permission": "laboratory-information-system.t02",
+      "role": "lab technologist"
+    },
+    {
+      "action": "accession",
+      "permission": "laboratory-information-system.t03",
+      "role": "lab technologist"
+    },
+    {
+      "action": "process",
+      "permission": "laboratory-information-system.t04",
+      "role": "lab technologist"
+    },
+    {
+      "action": "validate result",
+      "permission": "laboratory-information-system.t05",
+      "role": "lab technologist"
+    },
+    {
+      "action": "release",
+      "permission": "laboratory-information-system.t06",
+      "role": "lab technologist"
+    },
+    {
+      "action": "correct if needed",
+      "permission": "laboratory-information-system.t07",
+      "role": "lab technologist"
+    },
+    {
+      "action": "specimen_rejected",
+      "permission": "laboratory-information-system.report_exception",
+      "role": "lab technologist"
+    },
+    {
+      "action": "authorize_recollection",
+      "permission": "laboratory-information-system.resolve_exception",
+      "role": "laboratory scientist"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

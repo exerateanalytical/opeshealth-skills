@@ -1,0 +1,161 @@
+{
+  "screens": [
+    {
+      "name": "work queue",
+      "purpose": "security administrator sees authorized pending PermissionGrant records",
+      "fields": [
+        "identifier",
+        "status",
+        "assigned actor",
+        "last update",
+        "next action"
+      ]
+    },
+    {
+      "name": "detail",
+      "purpose": "review record and timeline",
+      "fields": [
+        "identifier",
+        "version",
+        "status",
+        "provenance",
+        "history"
+      ]
+    },
+    {
+      "name": "define role",
+      "purpose": "Perform define role on PermissionGrant",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "map permission",
+      "purpose": "Perform map permission on PermissionGrant",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "review scope",
+      "purpose": "Perform review scope on PermissionGrant",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "approve grant",
+      "purpose": "Perform approve grant on PermissionGrant",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "enforce",
+      "purpose": "Perform enforce on PermissionGrant",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "review access",
+      "purpose": "Perform review access on PermissionGrant",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "exception review",
+      "purpose": "Deny by default; no self-approval or implicit admin clinical privileges; revoke sessions/caches when authorization changes.",
+      "fields": [
+        "principal_id",
+        "role_id",
+        "permission_id",
+        "scope_id",
+        "grant_expiry"
+      ],
+      "actions": [
+        "scope_violation_or_expired_grant",
+        "review_access_grant"
+      ],
+      "states": [
+        "open",
+        "resolved",
+        "denied",
+        "conflict",
+        "offline"
+      ],
+      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+    }
+  ],
+  "responsive": [
+    "360px",
+    "768px",
+    "1024px",
+    "1440px"
+  ],
+  "requirements": [
+    "keyboard accessible",
+    "no horizontal page overflow",
+    "explicit loading and error states",
+    "no color-only status",
+    "preserve unsaved changes with appropriate privacy controls"
+  ],
+  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
+  "field_contract": [
+    {
+      "key": "principal_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "role_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "permission_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "scope_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "grant_expiry",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    }
+  ]
+}

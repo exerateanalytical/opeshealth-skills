@@ -1,0 +1,92 @@
+{
+  "primary_role": "QA engineer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-workflow-testing.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-workflow-testing.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-workflow-testing.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-workflow-testing.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "map requirements",
+      "permission": "clinical-workflow-testing.t01",
+      "role": "QA engineer"
+    },
+    {
+      "action": "seed synthetic cases",
+      "permission": "clinical-workflow-testing.t02",
+      "role": "QA engineer"
+    },
+    {
+      "action": "execute normal and exception paths",
+      "permission": "clinical-workflow-testing.t03",
+      "role": "QA engineer"
+    },
+    {
+      "action": "capture evidence",
+      "permission": "clinical-workflow-testing.t04",
+      "role": "QA engineer"
+    },
+    {
+      "action": "triage defects",
+      "permission": "clinical-workflow-testing.t05",
+      "role": "QA engineer"
+    },
+    {
+      "action": "retest",
+      "permission": "clinical-workflow-testing.t06",
+      "role": "QA engineer"
+    },
+    {
+      "action": "acceptance_failure",
+      "permission": "clinical-workflow-testing.report_exception",
+      "role": "QA engineer"
+    },
+    {
+      "action": "verify_defect_fix",
+      "permission": "clinical-workflow-testing.resolve_exception",
+      "role": "independent test reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": true,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

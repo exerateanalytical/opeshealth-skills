@@ -1,0 +1,87 @@
+{
+  "primary_role": "identity steward",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "master-patient-index.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "master-patient-index.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "master-patient-index.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "master-patient-index.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "normalize identifiers",
+      "permission": "master-patient-index.t01",
+      "role": "identity steward"
+    },
+    {
+      "action": "search candidates",
+      "permission": "master-patient-index.t02",
+      "role": "identity steward"
+    },
+    {
+      "action": "review evidence",
+      "permission": "master-patient-index.t03",
+      "role": "identity steward"
+    },
+    {
+      "action": "approve link",
+      "permission": "master-patient-index.t04",
+      "role": "identity steward"
+    },
+    {
+      "action": "publish mapping",
+      "permission": "master-patient-index.t05",
+      "role": "identity steward"
+    },
+    {
+      "action": "incorrect_merge",
+      "permission": "master-patient-index.report_exception",
+      "role": "identity steward"
+    },
+    {
+      "action": "review_unmerge",
+      "permission": "master-patient-index.resolve_exception",
+      "role": "identity steward"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

@@ -1,0 +1,205 @@
+{
+  "entity": "ImagingStudy",
+  "actor": "imaging administrator",
+  "states": [
+    "draft",
+    "resolve_order",
+    "create_worklist",
+    "receive_instances",
+    "validate_uids",
+    "store",
+    "retrieve",
+    "reconcile"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "resolve_order",
+      "action": "resolve order",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.resolve_order",
+      "permission": "dicom-pacs-integration.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "resolve_order",
+      "to_state": "create_worklist",
+      "action": "create worklist",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.create_worklist",
+      "permission": "dicom-pacs-integration.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "create_worklist",
+      "to_state": "receive_instances",
+      "action": "receive instances",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.receive_instances",
+      "permission": "dicom-pacs-integration.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "receive_instances",
+      "to_state": "validate_uids",
+      "action": "validate UIDs",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.validate_uids",
+      "permission": "dicom-pacs-integration.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "validate_uids",
+      "to_state": "store",
+      "action": "store",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.store",
+      "permission": "dicom-pacs-integration.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "store",
+      "to_state": "retrieve",
+      "action": "retrieve",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.retrieve",
+      "permission": "dicom-pacs-integration.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T07",
+      "from_state": "retrieve",
+      "to_state": "reconcile",
+      "action": "reconcile",
+      "actor": "imaging administrator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "dicom-pacs-integration.reconcile",
+      "permission": "dicom-pacs-integration.t07",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Never overwrite conflicting instance",
+    "access logged",
+    "preserve study identifiers",
+    "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "uid_content_conflict",
+    "resolution": "resolve_quarantine",
+    "reporter_role": "imaging administrator",
+    "reviewer_role": "imaging administrator",
+    "required_resolution_fields": [
+      "study_uid",
+      "series_uid",
+      "sop_instance_uid",
+      "content_hash"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "resolve_order",
+      "create_worklist",
+      "receive_instances",
+      "validate_uids",
+      "store",
+      "retrieve",
+      "reconcile"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

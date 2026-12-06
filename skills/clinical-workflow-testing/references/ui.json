@@ -1,0 +1,154 @@
+{
+  "screens": [
+    {
+      "name": "work queue",
+      "purpose": "QA engineer sees authorized pending TestScenario records",
+      "fields": [
+        "identifier",
+        "status",
+        "assigned actor",
+        "last update",
+        "next action"
+      ]
+    },
+    {
+      "name": "detail",
+      "purpose": "review record and timeline",
+      "fields": [
+        "identifier",
+        "version",
+        "status",
+        "provenance",
+        "history"
+      ]
+    },
+    {
+      "name": "map requirements",
+      "purpose": "Perform map requirements on TestScenario",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "seed synthetic cases",
+      "purpose": "Perform seed synthetic cases on TestScenario",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "execute normal and exception paths",
+      "purpose": "Perform execute normal and exception paths on TestScenario",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "capture evidence",
+      "purpose": "Perform capture evidence on TestScenario",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "triage defects",
+      "purpose": "Perform triage defects on TestScenario",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "retest",
+      "purpose": "Perform retest on TestScenario",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "exception review",
+      "purpose": "Do not mark unexecuted or failed test passed; reproduce defect, record build and evidence, rerun regression and require independent gate approval.",
+      "fields": [
+        "requirement_id",
+        "test_id",
+        "run_id",
+        "evidence_id"
+      ],
+      "actions": [
+        "acceptance_failure",
+        "verify_defect_fix"
+      ],
+      "states": [
+        "open",
+        "resolved",
+        "denied",
+        "conflict",
+        "offline"
+      ],
+      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+    }
+  ],
+  "responsive": [
+    "360px",
+    "768px",
+    "1024px",
+    "1440px"
+  ],
+  "requirements": [
+    "keyboard accessible",
+    "no horizontal page overflow",
+    "explicit loading and error states",
+    "no color-only status",
+    "preserve unsaved changes with appropriate privacy controls"
+  ],
+  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
+  "field_contract": [
+    {
+      "key": "requirement_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "test_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "run_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "evidence_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    }
+  ]
+}

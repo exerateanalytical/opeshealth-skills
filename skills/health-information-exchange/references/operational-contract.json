@@ -1,0 +1,106 @@
+{
+  "version": "1.2.0",
+  "entity": "ExchangeRequest",
+  "required_context_keys": [
+    "exchange_id",
+    "participant_id",
+    "patient_id",
+    "purpose",
+    "consent_version"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "consent revoked or identity uncertain",
+    "review_owner": "privacy officer",
+    "recovery_checkpoint": "evaluate_consent_and_legal_basis",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "consent_revoked_or_identity_uncertain",
+    "resolution": "review_exchange_hold",
+    "reporter_role": "HIE operator",
+    "reviewer_role": "privacy officer",
+    "required_resolution_fields": [
+      "exchange_id",
+      "participant_id",
+      "patient_id",
+      "purpose",
+      "consent_version"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "authenticate_participant",
+      "resolve_identity",
+      "evaluate_consent_and_legal_basis",
+      "exchange",
+      "acknowledge",
+      "audit"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Reevaluate authorization at access and release time; revocation stops future unauthorized disclosure, not historical audit; minimize disclosed fields."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "master-patient-index",
+    "fhir-interoperability"
+  ],
+  "integration_contract": {
+    "event_type": "health-information-exchange.exception_resolved",
+    "consumers": [
+      "master-patient-index",
+      "fhir-interoperability"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

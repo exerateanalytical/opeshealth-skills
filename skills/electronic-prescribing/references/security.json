@@ -1,0 +1,92 @@
+{
+  "primary_role": "prescriber",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "electronic-prescribing.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "electronic-prescribing.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "electronic-prescribing.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "electronic-prescribing.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "review allergies and current medicines",
+      "permission": "electronic-prescribing.t01",
+      "role": "prescriber"
+    },
+    {
+      "action": "select formulary item",
+      "permission": "electronic-prescribing.t02",
+      "role": "prescriber"
+    },
+    {
+      "action": "enter dose route frequency",
+      "permission": "electronic-prescribing.t03",
+      "role": "prescriber"
+    },
+    {
+      "action": "review alerts",
+      "permission": "electronic-prescribing.t04",
+      "role": "prescriber"
+    },
+    {
+      "action": "sign",
+      "permission": "electronic-prescribing.t05",
+      "role": "prescriber"
+    },
+    {
+      "action": "transmit",
+      "permission": "electronic-prescribing.t06",
+      "role": "prescriber"
+    },
+    {
+      "action": "safety_alert",
+      "permission": "electronic-prescribing.report_exception",
+      "role": "prescriber"
+    },
+    {
+      "action": "review_prescription_alert",
+      "permission": "electronic-prescribing.resolve_exception",
+      "role": "prescriber"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

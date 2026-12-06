@@ -1,0 +1,165 @@
+{
+  "screens": [
+    {
+      "name": "work queue",
+      "purpose": "radiographer sees authorized pending ImagingOrder records",
+      "fields": [
+        "identifier",
+        "status",
+        "assigned actor",
+        "last update",
+        "next action"
+      ]
+    },
+    {
+      "name": "detail",
+      "purpose": "review record and timeline",
+      "fields": [
+        "identifier",
+        "version",
+        "status",
+        "provenance",
+        "history"
+      ]
+    },
+    {
+      "name": "receive order",
+      "purpose": "Perform receive order on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "screen contraindications",
+      "purpose": "Perform screen contraindications on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "schedule",
+      "purpose": "Perform schedule on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "acquire images",
+      "purpose": "Perform acquire images on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "interpret",
+      "purpose": "Perform interpret on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "sign report",
+      "purpose": "Perform sign report on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "notify",
+      "purpose": "Perform notify on ImagingOrder",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "exception review",
+      "purpose": "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication.",
+      "fields": [
+        "order_id",
+        "study_uid",
+        "screening_id",
+        "resolution_reason"
+      ],
+      "actions": [
+        "identity_or_safety_mismatch",
+        "reverify_imaging_order"
+      ],
+      "states": [
+        "open",
+        "resolved",
+        "denied",
+        "conflict",
+        "offline"
+      ],
+      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+    }
+  ],
+  "responsive": [
+    "360px",
+    "768px",
+    "1024px",
+    "1440px"
+  ],
+  "requirements": [
+    "keyboard accessible",
+    "no horizontal page overflow",
+    "explicit loading and error states",
+    "no color-only status",
+    "preserve unsaved changes with appropriate privacy controls"
+  ],
+  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
+  "field_contract": [
+    {
+      "key": "order_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "study_uid",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "screening_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "resolution_reason",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    }
+  ]
+}

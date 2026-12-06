@@ -1,0 +1,206 @@
+{
+  "entity": "StockMovement",
+  "actor": "storekeeper",
+  "states": [
+    "draft",
+    "receive_goods",
+    "inspect",
+    "record_lot",
+    "store",
+    "issue",
+    "count",
+    "reconcile"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "receive_goods",
+      "action": "receive goods",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.receive_goods",
+      "permission": "hospital-inventory.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "receive_goods",
+      "to_state": "inspect",
+      "action": "inspect",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.inspect",
+      "permission": "hospital-inventory.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "inspect",
+      "to_state": "record_lot",
+      "action": "record lot",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.record_lot",
+      "permission": "hospital-inventory.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "record_lot",
+      "to_state": "store",
+      "action": "store",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.store",
+      "permission": "hospital-inventory.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "store",
+      "to_state": "issue",
+      "action": "issue",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.issue",
+      "permission": "hospital-inventory.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "issue",
+      "to_state": "count",
+      "action": "count",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.count",
+      "permission": "hospital-inventory.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T07",
+      "from_state": "count",
+      "to_state": "reconcile",
+      "action": "reconcile",
+      "actor": "storekeeper",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-inventory.reconcile",
+      "permission": "hospital-inventory.t07",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "No silent negative stock",
+    "expiry quarantine",
+    "adjustment approval",
+    "Quarantined lots cannot issue; reconcile counts through approved adjustments; prevent negative available stock and duplicate movements."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "expired_or_recalled_lot",
+    "resolution": "quarantine_lot",
+    "reporter_role": "storekeeper",
+    "reviewer_role": "inventory controller",
+    "required_resolution_fields": [
+      "item_id",
+      "lot_id",
+      "location_id",
+      "quantity",
+      "expiry"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "receive_goods",
+      "inspect",
+      "record_lot",
+      "store",
+      "issue",
+      "count",
+      "reconcile"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Quarantined lots cannot issue; reconcile counts through approved adjustments; prevent negative available stock and duplicate movements."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

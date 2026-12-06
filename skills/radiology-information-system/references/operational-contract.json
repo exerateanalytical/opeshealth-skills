@@ -1,0 +1,105 @@
+{
+  "version": "1.2.0",
+  "entity": "ImagingOrder",
+  "required_context_keys": [
+    "order_id",
+    "study_uid",
+    "screening_id",
+    "report_version"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "identity mismatch or safety concern",
+    "review_owner": "radiology clinician",
+    "recovery_checkpoint": "screen_contraindications",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "identity_or_safety_mismatch",
+    "resolution": "reverify_imaging_order",
+    "reporter_role": "radiographer",
+    "reviewer_role": "radiology clinician",
+    "required_resolution_fields": [
+      "order_id",
+      "study_uid",
+      "screening_id",
+      "resolution_reason"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "receive_order",
+      "screen_contraindications",
+      "schedule",
+      "acquire_images",
+      "interpret",
+      "sign_report",
+      "notify"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "dicom-pacs-integration",
+    "outpatient-encounter"
+  ],
+  "integration_contract": {
+    "event_type": "radiology-information-system.exception_resolved",
+    "consumers": [
+      "dicom-pacs-integration",
+      "outpatient-encounter"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

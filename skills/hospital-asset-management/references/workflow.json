@@ -1,0 +1,184 @@
+{
+  "entity": "Asset",
+  "actor": "asset manager",
+  "states": [
+    "draft",
+    "register_asset",
+    "assign_location",
+    "schedule_maintenance",
+    "record_service",
+    "review_condition",
+    "retire"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "register_asset",
+      "action": "register asset",
+      "actor": "asset manager",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-asset-management.register_asset",
+      "permission": "hospital-asset-management.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "register_asset",
+      "to_state": "assign_location",
+      "action": "assign location",
+      "actor": "asset manager",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-asset-management.assign_location",
+      "permission": "hospital-asset-management.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "assign_location",
+      "to_state": "schedule_maintenance",
+      "action": "schedule maintenance",
+      "actor": "asset manager",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-asset-management.schedule_maintenance",
+      "permission": "hospital-asset-management.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "schedule_maintenance",
+      "to_state": "record_service",
+      "action": "record service",
+      "actor": "asset manager",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-asset-management.record_service",
+      "permission": "hospital-asset-management.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "record_service",
+      "to_state": "review_condition",
+      "action": "review condition",
+      "actor": "asset manager",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-asset-management.review_condition",
+      "permission": "hospital-asset-management.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "review_condition",
+      "to_state": "retire",
+      "action": "retire",
+      "actor": "asset manager",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "hospital-asset-management.retire",
+      "permission": "hospital-asset-management.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Maintenance evidence retained",
+    "unsafe equipment flagged",
+    "disposal approved",
+    "Remove unsafe equipment from clinical availability; return only after documented inspection; retain maintenance history."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "unsafe_asset",
+    "resolution": "approve_return_to_service",
+    "reporter_role": "asset manager",
+    "reviewer_role": "biomedical engineer",
+    "required_resolution_fields": [
+      "asset_id",
+      "maintenance_order_id",
+      "safety_status",
+      "test_evidence_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "register_asset",
+      "assign_location",
+      "schedule_maintenance",
+      "record_service",
+      "review_condition",
+      "retire"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Remove unsafe equipment from clinical availability; return only after documented inspection; retain maintenance history."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

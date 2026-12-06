@@ -1,0 +1,161 @@
+{
+  "screens": [
+    {
+      "name": "work queue",
+      "purpose": "terminology steward sees authorized pending CodeSystemVersion records",
+      "fields": [
+        "identifier",
+        "status",
+        "assigned actor",
+        "last update",
+        "next action"
+      ]
+    },
+    {
+      "name": "detail",
+      "purpose": "review record and timeline",
+      "fields": [
+        "identifier",
+        "version",
+        "status",
+        "provenance",
+        "history"
+      ]
+    },
+    {
+      "name": "register source",
+      "purpose": "Perform register source on CodeSystemVersion",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "verify license",
+      "purpose": "Perform verify license on CodeSystemVersion",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "import version",
+      "purpose": "Perform import version on CodeSystemVersion",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "validate concepts",
+      "purpose": "Perform validate concepts on CodeSystemVersion",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "publish",
+      "purpose": "Perform publish on CodeSystemVersion",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "retire",
+      "purpose": "Perform retire on CodeSystemVersion",
+      "controls": [
+        "context",
+        "task-specific validated inputs",
+        "save or confirm",
+        "cancel",
+        "error feedback"
+      ]
+    },
+    {
+      "name": "exception review",
+      "purpose": "Never conflate WHO ICD-10 and ICD-10-CM; reject missing system; preserve inactive codes, designations and nested/paginated expansion provenance.",
+      "fields": [
+        "system_uri",
+        "version",
+        "code",
+        "license_id",
+        "expansion_id"
+      ],
+      "actions": [
+        "source_or_license_mismatch",
+        "review_import_quarantine"
+      ],
+      "states": [
+        "open",
+        "resolved",
+        "denied",
+        "conflict",
+        "offline"
+      ],
+      "access": "server-enforced action permission; explain unavailable action without exposing protected data"
+    }
+  ],
+  "responsive": [
+    "360px",
+    "768px",
+    "1024px",
+    "1440px"
+  ],
+  "requirements": [
+    "keyboard accessible",
+    "no horizontal page overflow",
+    "explicit loading and error states",
+    "no color-only status",
+    "preserve unsaved changes with appropriate privacy controls"
+  ],
+  "clinical_fields": "derive from approved data dictionary; do not invent clinical values",
+  "field_contract": [
+    {
+      "key": "system_uri",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "version",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "code",
+      "kind": "domain value",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "license_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    },
+    {
+      "key": "expansion_id",
+      "kind": "reference",
+      "required_for": "exception resolution in reference model; map locally",
+      "validation": "verify ownership, type and approved domain constraints; reject malformed or cross-scope references"
+    }
+  ]
+}

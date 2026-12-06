@@ -1,0 +1,92 @@
+{
+  "primary_role": "midwife",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "maternity-workflows.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "maternity-workflows.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "maternity-workflows.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "maternity-workflows.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "register pregnancy",
+      "permission": "maternity-workflows.t01",
+      "role": "midwife"
+    },
+    {
+      "action": "record antenatal assessment",
+      "permission": "maternity-workflows.t02",
+      "role": "midwife"
+    },
+    {
+      "action": "document birth plan",
+      "permission": "maternity-workflows.t03",
+      "role": "midwife"
+    },
+    {
+      "action": "record delivery",
+      "permission": "maternity-workflows.t04",
+      "role": "midwife"
+    },
+    {
+      "action": "link newborn",
+      "permission": "maternity-workflows.t05",
+      "role": "midwife"
+    },
+    {
+      "action": "postnatal follow-up",
+      "permission": "maternity-workflows.t06",
+      "role": "midwife"
+    },
+    {
+      "action": "newborn_identity_mismatch",
+      "permission": "maternity-workflows.report_exception",
+      "role": "midwife"
+    },
+    {
+      "action": "verify_maternal_link",
+      "permission": "maternity-workflows.resolve_exception",
+      "role": "midwife supervisor"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

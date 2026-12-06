@@ -1,0 +1,97 @@
+{
+  "primary_role": "clinical rule steward",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-decision-support.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-decision-support.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-decision-support.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-decision-support.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "register evidence",
+      "permission": "clinical-decision-support.t01",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "author rule",
+      "permission": "clinical-decision-support.t02",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "review",
+      "permission": "clinical-decision-support.t03",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "test",
+      "permission": "clinical-decision-support.t04",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "approve",
+      "permission": "clinical-decision-support.t05",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "activate",
+      "permission": "clinical-decision-support.t06",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "monitor",
+      "permission": "clinical-decision-support.t07",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "rule_validation_failed",
+      "permission": "clinical-decision-support.report_exception",
+      "role": "clinical rule steward"
+    },
+    {
+      "action": "review_rule_revision",
+      "permission": "clinical-decision-support.resolve_exception",
+      "role": "clinical safety reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": true,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

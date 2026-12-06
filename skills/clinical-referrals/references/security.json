@@ -1,0 +1,92 @@
+{
+  "primary_role": "referring clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-referrals.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-referrals.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-referrals.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-referrals.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "document reason",
+      "permission": "clinical-referrals.t01",
+      "role": "referring clinician"
+    },
+    {
+      "action": "select destination",
+      "permission": "clinical-referrals.t02",
+      "role": "referring clinician"
+    },
+    {
+      "action": "verify consent basis",
+      "permission": "clinical-referrals.t03",
+      "role": "referring clinician"
+    },
+    {
+      "action": "send",
+      "permission": "clinical-referrals.t04",
+      "role": "referring clinician"
+    },
+    {
+      "action": "acknowledge receipt",
+      "permission": "clinical-referrals.t05",
+      "role": "referring clinician"
+    },
+    {
+      "action": "record outcome",
+      "permission": "clinical-referrals.t06",
+      "role": "referring clinician"
+    },
+    {
+      "action": "referral_rejected",
+      "permission": "clinical-referrals.report_exception",
+      "role": "referring clinician"
+    },
+    {
+      "action": "reroute_referral",
+      "permission": "clinical-referrals.resolve_exception",
+      "role": "referring clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

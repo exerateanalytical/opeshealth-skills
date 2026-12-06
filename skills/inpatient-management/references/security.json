@@ -1,0 +1,92 @@
+{
+  "primary_role": "ward clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "inpatient-management.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "inpatient-management.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "inpatient-management.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "inpatient-management.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "review admission order",
+      "permission": "inpatient-management.t01",
+      "role": "ward clinician"
+    },
+    {
+      "action": "allocate bed",
+      "permission": "inpatient-management.t02",
+      "role": "ward clinician"
+    },
+    {
+      "action": "admit",
+      "permission": "inpatient-management.t03",
+      "role": "ward clinician"
+    },
+    {
+      "action": "record daily rounds",
+      "permission": "inpatient-management.t04",
+      "role": "ward clinician"
+    },
+    {
+      "action": "review care plan",
+      "permission": "inpatient-management.t05",
+      "role": "ward clinician"
+    },
+    {
+      "action": "prepare discharge",
+      "permission": "inpatient-management.t06",
+      "role": "ward clinician"
+    },
+    {
+      "action": "bed_conflict",
+      "permission": "inpatient-management.report_exception",
+      "role": "ward clinician"
+    },
+    {
+      "action": "allocate_alternative",
+      "permission": "inpatient-management.resolve_exception",
+      "role": "bed manager"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

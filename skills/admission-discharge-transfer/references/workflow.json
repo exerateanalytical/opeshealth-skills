@@ -1,0 +1,184 @@
+{
+  "entity": "ADTEvent",
+  "actor": "ADT clerk",
+  "states": [
+    "draft",
+    "verify_order",
+    "check_destination_capacity",
+    "reserve_location",
+    "confirm_movement",
+    "publish_event",
+    "reconcile_census"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "verify_order",
+      "action": "verify order",
+      "actor": "ADT clerk",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "admission-discharge-transfer.verify_order",
+      "permission": "admission-discharge-transfer.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "verify_order",
+      "to_state": "check_destination_capacity",
+      "action": "check destination capacity",
+      "actor": "ADT clerk",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "admission-discharge-transfer.check_destination_capacity",
+      "permission": "admission-discharge-transfer.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "check_destination_capacity",
+      "to_state": "reserve_location",
+      "action": "reserve location",
+      "actor": "ADT clerk",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "admission-discharge-transfer.reserve_location",
+      "permission": "admission-discharge-transfer.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "reserve_location",
+      "to_state": "confirm_movement",
+      "action": "confirm movement",
+      "actor": "ADT clerk",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "admission-discharge-transfer.confirm_movement",
+      "permission": "admission-discharge-transfer.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "confirm_movement",
+      "to_state": "publish_event",
+      "action": "publish event",
+      "actor": "ADT clerk",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "admission-discharge-transfer.publish_event",
+      "permission": "admission-discharge-transfer.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "publish_event",
+      "to_state": "reconcile_census",
+      "action": "reconcile census",
+      "actor": "ADT clerk",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "admission-discharge-transfer.reconcile_census",
+      "permission": "admission-discharge-transfer.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Atomic location transition",
+    "no overlapping active beds",
+    "cancel compensating event",
+    "Do not release source bed before actual movement; handle canceled transfer and census reconciliation."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "destination_unavailable",
+    "resolution": "confirm_alternative",
+    "reporter_role": "ADT clerk",
+    "reviewer_role": "bed manager",
+    "required_resolution_fields": [
+      "movement_id",
+      "source_location_id",
+      "destination_location_id",
+      "reservation_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "verify_order",
+      "check_destination_capacity",
+      "reserve_location",
+      "confirm_movement",
+      "publish_event",
+      "reconcile_census"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Do not release source bed before actual movement; handle canceled transfer and census reconciliation."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

@@ -1,0 +1,97 @@
+{
+  "primary_role": "platform engineer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "offline-hospital-deployment.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "offline-hospital-deployment.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "offline-hospital-deployment.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "offline-hospital-deployment.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "inventory environment",
+      "permission": "offline-hospital-deployment.t01",
+      "role": "platform engineer"
+    },
+    {
+      "action": "verify signed artifacts",
+      "permission": "offline-hospital-deployment.t02",
+      "role": "platform engineer"
+    },
+    {
+      "action": "backup",
+      "permission": "offline-hospital-deployment.t03",
+      "role": "platform engineer"
+    },
+    {
+      "action": "install",
+      "permission": "offline-hospital-deployment.t04",
+      "role": "platform engineer"
+    },
+    {
+      "action": "run migration",
+      "permission": "offline-hospital-deployment.t05",
+      "role": "platform engineer"
+    },
+    {
+      "action": "test restore",
+      "permission": "offline-hospital-deployment.t06",
+      "role": "platform engineer"
+    },
+    {
+      "action": "accept",
+      "permission": "offline-hospital-deployment.t07",
+      "role": "platform engineer"
+    },
+    {
+      "action": "migration_or_restore_failure",
+      "permission": "offline-hospital-deployment.report_exception",
+      "role": "platform engineer"
+    },
+    {
+      "action": "verify_recovery",
+      "permission": "offline-hospital-deployment.resolve_exception",
+      "role": "deployment reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

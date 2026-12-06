@@ -1,0 +1,184 @@
+{
+  "entity": "ProcedureCase",
+  "actor": "theatre coordinator",
+  "states": [
+    "draft",
+    "schedule_case",
+    "verify_consent",
+    "confirm_team_and_site",
+    "record_safety_checks",
+    "document_procedure",
+    "handover_recovery"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "schedule_case",
+      "action": "schedule case",
+      "actor": "theatre coordinator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "surgical-theatre.schedule_case",
+      "permission": "surgical-theatre.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "schedule_case",
+      "to_state": "verify_consent",
+      "action": "verify consent",
+      "actor": "theatre coordinator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "surgical-theatre.verify_consent",
+      "permission": "surgical-theatre.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "verify_consent",
+      "to_state": "confirm_team_and_site",
+      "action": "confirm team and site",
+      "actor": "theatre coordinator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "surgical-theatre.confirm_team_and_site",
+      "permission": "surgical-theatre.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "confirm_team_and_site",
+      "to_state": "record_safety_checks",
+      "action": "record safety checks",
+      "actor": "theatre coordinator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "surgical-theatre.record_safety_checks",
+      "permission": "surgical-theatre.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "record_safety_checks",
+      "to_state": "document_procedure",
+      "action": "document procedure",
+      "actor": "theatre coordinator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "surgical-theatre.document_procedure",
+      "permission": "surgical-theatre.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "document_procedure",
+      "to_state": "handover_recovery",
+      "action": "handover recovery",
+      "actor": "theatre coordinator",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "surgical-theatre.handover_recovery",
+      "permission": "surgical-theatre.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Approved surgical checklist",
+    "no false completion",
+    "site discrepancy blocks routine progression",
+    "Stop affected routine procedure until identity, site and consent discrepancy resolved; emergency policy requires documented authorized exception."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "site_or_consent_mismatch",
+    "resolution": "reverify_case",
+    "reporter_role": "theatre coordinator",
+    "reviewer_role": "surgeon",
+    "required_resolution_fields": [
+      "case_id",
+      "site",
+      "consent_id",
+      "checklist_version"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "schedule_case",
+      "verify_consent",
+      "confirm_team_and_site",
+      "record_safety_checks",
+      "document_procedure",
+      "handover_recovery"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Stop affected routine procedure until identity, site and consent discrepancy resolved; emergency policy requires documented authorized exception."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

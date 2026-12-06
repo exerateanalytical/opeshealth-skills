@@ -1,0 +1,92 @@
+{
+  "primary_role": "claims officer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-insurance.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-insurance.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-insurance.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-insurance.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "verify coverage",
+      "permission": "health-insurance.t01",
+      "role": "claims officer"
+    },
+    {
+      "action": "capture authorization",
+      "permission": "health-insurance.t02",
+      "role": "claims officer"
+    },
+    {
+      "action": "prepare claim",
+      "permission": "health-insurance.t03",
+      "role": "claims officer"
+    },
+    {
+      "action": "validate",
+      "permission": "health-insurance.t04",
+      "role": "claims officer"
+    },
+    {
+      "action": "submit",
+      "permission": "health-insurance.t05",
+      "role": "claims officer"
+    },
+    {
+      "action": "reconcile response",
+      "permission": "health-insurance.t06",
+      "role": "claims officer"
+    },
+    {
+      "action": "claim_denied",
+      "permission": "health-insurance.report_exception",
+      "role": "claims officer"
+    },
+    {
+      "action": "review_appeal",
+      "permission": "health-insurance.resolve_exception",
+      "role": "claims reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "primary_role": "nurse",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "medication-administration.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "medication-administration.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "medication-administration.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "medication-administration.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "review order",
+      "permission": "medication-administration.t01",
+      "role": "nurse"
+    },
+    {
+      "action": "verify patient and medicine",
+      "permission": "medication-administration.t02",
+      "role": "nurse"
+    },
+    {
+      "action": "check scheduled dose",
+      "permission": "medication-administration.t03",
+      "role": "nurse"
+    },
+    {
+      "action": "document administration",
+      "permission": "medication-administration.t04",
+      "role": "nurse"
+    },
+    {
+      "action": "record response",
+      "permission": "medication-administration.t05",
+      "role": "nurse"
+    },
+    {
+      "action": "escalate omission",
+      "permission": "medication-administration.t06",
+      "role": "nurse"
+    },
+    {
+      "action": "dose_refused_or_omitted",
+      "permission": "medication-administration.report_exception",
+      "role": "nurse"
+    },
+    {
+      "action": "review_omitted_dose",
+      "permission": "medication-administration.resolve_exception",
+      "role": "nurse supervisor"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

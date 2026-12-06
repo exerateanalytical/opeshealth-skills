@@ -1,0 +1,92 @@
+{
+  "primary_role": "discharging clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-discharge.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-discharge.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-discharge.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-discharge.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "review readiness",
+      "permission": "patient-discharge.t01",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "reconcile medicines",
+      "permission": "patient-discharge.t02",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "document summary",
+      "permission": "patient-discharge.t03",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "arrange follow-up",
+      "permission": "patient-discharge.t04",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "sign",
+      "permission": "patient-discharge.t05",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "release bed",
+      "permission": "patient-discharge.t06",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "readiness_withdrawn",
+      "permission": "patient-discharge.report_exception",
+      "role": "discharging clinician"
+    },
+    {
+      "action": "review_discharge",
+      "permission": "patient-discharge.resolve_exception",
+      "role": "responsible clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

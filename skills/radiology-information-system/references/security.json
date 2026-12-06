@@ -1,0 +1,97 @@
+{
+  "primary_role": "radiographer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "radiology-information-system.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "radiology-information-system.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "radiology-information-system.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "radiology-information-system.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive order",
+      "permission": "radiology-information-system.t01",
+      "role": "radiographer"
+    },
+    {
+      "action": "screen contraindications",
+      "permission": "radiology-information-system.t02",
+      "role": "radiographer"
+    },
+    {
+      "action": "schedule",
+      "permission": "radiology-information-system.t03",
+      "role": "radiographer"
+    },
+    {
+      "action": "acquire images",
+      "permission": "radiology-information-system.t04",
+      "role": "radiographer"
+    },
+    {
+      "action": "interpret",
+      "permission": "radiology-information-system.t05",
+      "role": "radiographer"
+    },
+    {
+      "action": "sign report",
+      "permission": "radiology-information-system.t06",
+      "role": "radiographer"
+    },
+    {
+      "action": "notify",
+      "permission": "radiology-information-system.t07",
+      "role": "radiographer"
+    },
+    {
+      "action": "identity_or_safety_mismatch",
+      "permission": "radiology-information-system.report_exception",
+      "role": "radiographer"
+    },
+    {
+      "action": "reverify_imaging_order",
+      "permission": "radiology-information-system.resolve_exception",
+      "role": "radiology clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

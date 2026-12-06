@@ -1,0 +1,131 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized ward clinician, valid synthetic Admission, state draft",
+      "when": "review admission order",
+      "then": "Persist review_admission_order; emit inpatient-management.review_admission_order; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized ward clinician, valid synthetic Admission, state review_admission_order",
+      "when": "allocate bed",
+      "then": "Persist allocate_bed; emit inpatient-management.allocate_bed; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized ward clinician, valid synthetic Admission, state allocate_bed",
+      "when": "admit",
+      "then": "Persist admit; emit inpatient-management.admit; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized ward clinician, valid synthetic Admission, state admit",
+      "when": "record daily rounds",
+      "then": "Persist record_daily_rounds; emit inpatient-management.record_daily_rounds; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized ward clinician, valid synthetic Admission, state record_daily_rounds",
+      "when": "review care plan",
+      "then": "Persist review_care_plan; emit inpatient-management.review_care_plan; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized ward clinician, valid synthetic Admission, state review_care_plan",
+      "when": "prepare discharge",
+      "then": "Persist prepare_discharge; emit inpatient-management.prepare_discharge; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: No double bed occupancy",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: handover required",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: track observation frequency per approved policy",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "bed_conflict",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "allocate_alternative",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "allocate_alternative",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "allocate_alternative",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "bed_conflict",
+      "then": "Reserve capacity atomically; no double occupancy; keep current placement until transfer is acknowledged."
+    }
+  ]
+}

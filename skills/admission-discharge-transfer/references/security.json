@@ -1,0 +1,92 @@
+{
+  "primary_role": "ADT clerk",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "admission-discharge-transfer.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "admission-discharge-transfer.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "admission-discharge-transfer.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "admission-discharge-transfer.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "verify order",
+      "permission": "admission-discharge-transfer.t01",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "check destination capacity",
+      "permission": "admission-discharge-transfer.t02",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "reserve location",
+      "permission": "admission-discharge-transfer.t03",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "confirm movement",
+      "permission": "admission-discharge-transfer.t04",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "publish event",
+      "permission": "admission-discharge-transfer.t05",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "reconcile census",
+      "permission": "admission-discharge-transfer.t06",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "destination_unavailable",
+      "permission": "admission-discharge-transfer.report_exception",
+      "role": "ADT clerk"
+    },
+    {
+      "action": "confirm_alternative",
+      "permission": "admission-discharge-transfer.resolve_exception",
+      "role": "bed manager"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

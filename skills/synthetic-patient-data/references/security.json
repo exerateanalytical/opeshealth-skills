@@ -1,0 +1,92 @@
+{
+  "primary_role": "test engineer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "synthetic-patient-data.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "synthetic-patient-data.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "synthetic-patient-data.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "synthetic-patient-data.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "define cohort",
+      "permission": "synthetic-patient-data.t01",
+      "role": "test engineer"
+    },
+    {
+      "action": "generate fictitious identity",
+      "permission": "synthetic-patient-data.t02",
+      "role": "test engineer"
+    },
+    {
+      "action": "generate coherent events",
+      "permission": "synthetic-patient-data.t03",
+      "role": "test engineer"
+    },
+    {
+      "action": "validate links",
+      "permission": "synthetic-patient-data.t04",
+      "role": "test engineer"
+    },
+    {
+      "action": "load isolated database",
+      "permission": "synthetic-patient-data.t05",
+      "role": "test engineer"
+    },
+    {
+      "action": "clean up",
+      "permission": "synthetic-patient-data.t06",
+      "role": "test engineer"
+    },
+    {
+      "action": "identity_or_chronology_failure",
+      "permission": "synthetic-patient-data.report_exception",
+      "role": "test engineer"
+    },
+    {
+      "action": "regenerate_invalid_cohort",
+      "permission": "synthetic-patient-data.resolve_exception",
+      "role": "test data reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

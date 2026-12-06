@@ -1,0 +1,106 @@
+{
+  "version": "1.2.0",
+  "entity": "FHIRExchange",
+  "required_context_keys": [
+    "resource_type",
+    "resource_id",
+    "profile_uri",
+    "version",
+    "correlation_id"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "profile validation or remote rejection",
+    "review_owner": "integration engineer",
+    "recovery_checkpoint": "validate_profile",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "remote_rejection",
+    "resolution": "reconcile_exchange",
+    "reporter_role": "integration engineer",
+    "reviewer_role": "integration operator",
+    "required_resolution_fields": [
+      "resource_type",
+      "resource_id",
+      "profile_uri",
+      "version",
+      "correlation_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "discover_capability",
+      "validate_profile",
+      "authorize",
+      "submit",
+      "handle_response",
+      "reconcile"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "clinical-terminology",
+    "health-information-exchange"
+  ],
+  "integration_contract": {
+    "event_type": "fhir-interoperability.exception_resolved",
+    "consumers": [
+      "clinical-terminology",
+      "health-information-exchange"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

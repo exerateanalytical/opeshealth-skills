@@ -1,0 +1,131 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized prescriber, valid synthetic Prescription, state draft",
+      "when": "review allergies and current medicines",
+      "then": "Persist review_allergies_and_current_medicines; emit electronic-prescribing.review_allergies_and_current_medicines; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized prescriber, valid synthetic Prescription, state review_allergies_and_current_medicines",
+      "when": "select formulary item",
+      "then": "Persist select_formulary_item; emit electronic-prescribing.select_formulary_item; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized prescriber, valid synthetic Prescription, state select_formulary_item",
+      "when": "enter dose route frequency",
+      "then": "Persist enter_dose_route_frequency; emit electronic-prescribing.enter_dose_route_frequency; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized prescriber, valid synthetic Prescription, state enter_dose_route_frequency",
+      "when": "review alerts",
+      "then": "Persist review_alerts; emit electronic-prescribing.review_alerts; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized prescriber, valid synthetic Prescription, state review_alerts",
+      "when": "sign",
+      "then": "Persist sign; emit electronic-prescribing.sign; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized prescriber, valid synthetic Prescription, state sign",
+      "when": "transmit",
+      "then": "Persist transmit; emit electronic-prescribing.transmit; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: No AI-generated dose defaults",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: units explicit",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: cancel and replace signed order",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "safety_alert",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "review_prescription_alert",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "review_prescription_alert",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "review_prescription_alert",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "safety_alert",
+      "then": "Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems."
+    }
+  ]
+}

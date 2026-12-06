@@ -1,0 +1,137 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized clinician, valid synthetic Encounter, state draft",
+      "when": "verify identity",
+      "then": "Persist verify_identity; emit outpatient-encounter.verify_identity; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized clinician, valid synthetic Encounter, state verify_identity",
+      "when": "review history",
+      "then": "Persist review_history; emit outpatient-encounter.review_history; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized clinician, valid synthetic Encounter, state review_history",
+      "when": "document assessment",
+      "then": "Persist document_assessment; emit outpatient-encounter.document_assessment; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized clinician, valid synthetic Encounter, state document_assessment",
+      "when": "record diagnosis",
+      "then": "Persist record_diagnosis; emit outpatient-encounter.record_diagnosis; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized clinician, valid synthetic Encounter, state record_diagnosis",
+      "when": "place orders",
+      "then": "Persist place_orders; emit outpatient-encounter.place_orders; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized clinician, valid synthetic Encounter, state place_orders",
+      "when": "sign plan",
+      "then": "Persist sign_plan; emit outpatient-encounter.sign_plan; return updated version"
+    },
+    {
+      "id": "WF-07",
+      "given": "Authorized clinician, valid synthetic Encounter, state sign_plan",
+      "when": "close encounter",
+      "then": "Persist close_encounter; emit outpatient-encounter.close_encounter; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: Unsigned notes not final",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: amendments preserve original",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: no autonomous diagnosis",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "patient_leaves",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "document_incomplete_encounter",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "document_incomplete_encounter",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "document_incomplete_encounter",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "patient_leaves",
+      "then": "Do not fabricate completed consultation or cancel independently valid orders; distinguish pending results and follow-up ownership."
+    }
+  ]
+}

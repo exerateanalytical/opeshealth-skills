@@ -1,0 +1,97 @@
+{
+  "primary_role": "storekeeper",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-inventory.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-inventory.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-inventory.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-inventory.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive goods",
+      "permission": "hospital-inventory.t01",
+      "role": "storekeeper"
+    },
+    {
+      "action": "inspect",
+      "permission": "hospital-inventory.t02",
+      "role": "storekeeper"
+    },
+    {
+      "action": "record lot",
+      "permission": "hospital-inventory.t03",
+      "role": "storekeeper"
+    },
+    {
+      "action": "store",
+      "permission": "hospital-inventory.t04",
+      "role": "storekeeper"
+    },
+    {
+      "action": "issue",
+      "permission": "hospital-inventory.t05",
+      "role": "storekeeper"
+    },
+    {
+      "action": "count",
+      "permission": "hospital-inventory.t06",
+      "role": "storekeeper"
+    },
+    {
+      "action": "reconcile",
+      "permission": "hospital-inventory.t07",
+      "role": "storekeeper"
+    },
+    {
+      "action": "expired_or_recalled_lot",
+      "permission": "hospital-inventory.report_exception",
+      "role": "storekeeper"
+    },
+    {
+      "action": "quarantine_lot",
+      "permission": "hospital-inventory.resolve_exception",
+      "role": "inventory controller"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "entity": "EmergencyVisit",
+  "actor": "emergency clinician",
+  "states": [
+    "draft",
+    "rapid_identification",
+    "assess_acuity",
+    "stabilization_documentation",
+    "order_care",
+    "reassess",
+    "disposition"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "rapid_identification",
+      "action": "rapid identification",
+      "actor": "emergency clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "emergency-department.rapid_identification",
+      "permission": "emergency-department.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": false
+    },
+    {
+      "id": "T02",
+      "from_state": "rapid_identification",
+      "to_state": "assess_acuity",
+      "action": "assess acuity",
+      "actor": "emergency clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "emergency-department.assess_acuity",
+      "permission": "emergency-department.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": false
+    },
+    {
+      "id": "T03",
+      "from_state": "assess_acuity",
+      "to_state": "stabilization_documentation",
+      "action": "stabilization documentation",
+      "actor": "emergency clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "emergency-department.stabilization_documentation",
+      "permission": "emergency-department.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": false
+    },
+    {
+      "id": "T04",
+      "from_state": "stabilization_documentation",
+      "to_state": "order_care",
+      "action": "order care",
+      "actor": "emergency clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "emergency-department.order_care",
+      "permission": "emergency-department.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": false
+    },
+    {
+      "id": "T05",
+      "from_state": "order_care",
+      "to_state": "reassess",
+      "action": "reassess",
+      "actor": "emergency clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "emergency-department.reassess",
+      "permission": "emergency-department.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": false
+    },
+    {
+      "id": "T06",
+      "from_state": "reassess",
+      "to_state": "disposition",
+      "action": "disposition",
+      "actor": "emergency clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "emergency-department.disposition",
+      "permission": "emergency-department.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": false
+    }
+  ],
+  "invariants": [
+    "Do not block emergency care for payment",
+    "unknown identity supported",
+    "handover explicit",
+    "Immediate escalation without payment or permanent identity; never delay urgent care for missing routine policy."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "deterioration",
+    "resolution": "acknowledge_escalation",
+    "reporter_role": "emergency clinician",
+    "reviewer_role": "emergency clinician",
+    "required_resolution_fields": [
+      "temporary_identity_id",
+      "encounter_id",
+      "escalation_time",
+      "receiving_team"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "rapid_identification",
+      "assess_acuity",
+      "stabilization_documentation",
+      "order_care",
+      "reassess",
+      "disposition"
+    ],
+    "blocking": false,
+    "emergency_bypass": true,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Immediate escalation without payment or permanent identity; never delay urgent care for missing routine policy."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

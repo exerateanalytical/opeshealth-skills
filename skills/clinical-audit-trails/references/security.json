@@ -1,0 +1,92 @@
+{
+  "primary_role": "audit officer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-audit-trails.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-audit-trails.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-audit-trails.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-audit-trails.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "capture action",
+      "permission": "clinical-audit-trails.t01",
+      "role": "audit officer"
+    },
+    {
+      "action": "attach actor and context",
+      "permission": "clinical-audit-trails.t02",
+      "role": "audit officer"
+    },
+    {
+      "action": "persist append-only",
+      "permission": "clinical-audit-trails.t03",
+      "role": "audit officer"
+    },
+    {
+      "action": "verify integrity",
+      "permission": "clinical-audit-trails.t04",
+      "role": "audit officer"
+    },
+    {
+      "action": "review",
+      "permission": "clinical-audit-trails.t05",
+      "role": "audit officer"
+    },
+    {
+      "action": "export authorized evidence",
+      "permission": "clinical-audit-trails.t06",
+      "role": "audit officer"
+    },
+    {
+      "action": "integrity_failure",
+      "permission": "clinical-audit-trails.report_exception",
+      "role": "audit officer"
+    },
+    {
+      "action": "review_integrity_incident",
+      "permission": "clinical-audit-trails.resolve_exception",
+      "role": "audit reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

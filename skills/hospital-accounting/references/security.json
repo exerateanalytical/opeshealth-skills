@@ -1,0 +1,87 @@
+{
+  "primary_role": "accountant",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-accounting.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-accounting.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-accounting.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-accounting.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive financial event",
+      "permission": "hospital-accounting.t01",
+      "role": "accountant"
+    },
+    {
+      "action": "validate accounts",
+      "permission": "hospital-accounting.t02",
+      "role": "accountant"
+    },
+    {
+      "action": "post balanced journal",
+      "permission": "hospital-accounting.t03",
+      "role": "accountant"
+    },
+    {
+      "action": "reconcile",
+      "permission": "hospital-accounting.t04",
+      "role": "accountant"
+    },
+    {
+      "action": "close period",
+      "permission": "hospital-accounting.t05",
+      "role": "accountant"
+    },
+    {
+      "action": "unbalanced_journal",
+      "permission": "hospital-accounting.report_exception",
+      "role": "accountant"
+    },
+    {
+      "action": "review_correcting_entry",
+      "permission": "hospital-accounting.resolve_exception",
+      "role": "finance approver"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": true,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

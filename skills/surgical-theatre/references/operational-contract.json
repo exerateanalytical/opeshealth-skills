@@ -1,0 +1,104 @@
+{
+  "version": "1.2.0",
+  "entity": "ProcedureCase",
+  "required_context_keys": [
+    "case_id",
+    "site",
+    "consent_id",
+    "checklist_version"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "site or consent discrepancy",
+    "review_owner": "surgical team lead",
+    "recovery_checkpoint": "verify_consent",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "site_or_consent_mismatch",
+    "resolution": "reverify_case",
+    "reporter_role": "theatre coordinator",
+    "reviewer_role": "surgeon",
+    "required_resolution_fields": [
+      "case_id",
+      "site",
+      "consent_id",
+      "checklist_version"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "schedule_case",
+      "verify_consent",
+      "confirm_team_and_site",
+      "record_safety_checks",
+      "document_procedure",
+      "handover_recovery"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Stop affected routine procedure until identity, site and consent discrepancy resolved; emergency policy requires documented authorized exception."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "nursing-workflows",
+    "medication-administration"
+  ],
+  "integration_contract": {
+    "event_type": "surgical-theatre.exception_resolved",
+    "consumers": [
+      "nursing-workflows",
+      "medication-administration"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

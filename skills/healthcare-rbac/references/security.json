@@ -1,0 +1,92 @@
+{
+  "primary_role": "security administrator",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-rbac.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-rbac.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-rbac.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-rbac.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "define role",
+      "permission": "healthcare-rbac.t01",
+      "role": "security administrator"
+    },
+    {
+      "action": "map permission",
+      "permission": "healthcare-rbac.t02",
+      "role": "security administrator"
+    },
+    {
+      "action": "review scope",
+      "permission": "healthcare-rbac.t03",
+      "role": "security administrator"
+    },
+    {
+      "action": "approve grant",
+      "permission": "healthcare-rbac.t04",
+      "role": "security administrator"
+    },
+    {
+      "action": "enforce",
+      "permission": "healthcare-rbac.t05",
+      "role": "security administrator"
+    },
+    {
+      "action": "review access",
+      "permission": "healthcare-rbac.t06",
+      "role": "security administrator"
+    },
+    {
+      "action": "scope_violation_or_expired_grant",
+      "permission": "healthcare-rbac.report_exception",
+      "role": "security administrator"
+    },
+    {
+      "action": "review_access_grant",
+      "permission": "healthcare-rbac.resolve_exception",
+      "role": "security approver"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": true,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "version": "1.2.0",
+  "entity": "MaternityEpisode",
+  "required_context_keys": [
+    "pregnancy_id",
+    "maternal_patient_id",
+    "newborn_patient_id",
+    "delivery_id"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "maternal or newborn identity discrepancy",
+    "review_owner": "maternity clinician",
+    "recovery_checkpoint": "register_pregnancy",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "newborn_identity_mismatch",
+    "resolution": "verify_maternal_link",
+    "reporter_role": "midwife",
+    "reviewer_role": "midwife supervisor",
+    "required_resolution_fields": [
+      "pregnancy_id",
+      "maternal_patient_id",
+      "newborn_patient_id",
+      "delivery_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "register_pregnancy",
+      "record_antenatal_assessment",
+      "document_birth_plan",
+      "record_delivery",
+      "link_newborn",
+      "postnatal_follow_up"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Newborn has independent identity and linked maternal record; preserve multiple births and distinguish stillbirth records per local policy."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "patient-registration",
+    "master-patient-index"
+  ],
+  "integration_contract": {
+    "event_type": "maternity-workflows.exception_resolved",
+    "consumers": [
+      "patient-registration",
+      "master-patient-index"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

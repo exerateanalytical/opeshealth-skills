@@ -1,0 +1,92 @@
+{
+  "primary_role": "clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-documentation.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-documentation.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-documentation.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-documentation.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "open encounter",
+      "permission": "clinical-documentation.t01",
+      "role": "clinician"
+    },
+    {
+      "action": "draft note",
+      "permission": "clinical-documentation.t02",
+      "role": "clinician"
+    },
+    {
+      "action": "validate required fields",
+      "permission": "clinical-documentation.t03",
+      "role": "clinician"
+    },
+    {
+      "action": "sign",
+      "permission": "clinical-documentation.t04",
+      "role": "clinician"
+    },
+    {
+      "action": "publish",
+      "permission": "clinical-documentation.t05",
+      "role": "clinician"
+    },
+    {
+      "action": "amend if needed",
+      "permission": "clinical-documentation.t06",
+      "role": "clinician"
+    },
+    {
+      "action": "signed_note_error",
+      "permission": "clinical-documentation.report_exception",
+      "role": "clinician"
+    },
+    {
+      "action": "sign_amendment",
+      "permission": "clinical-documentation.resolve_exception",
+      "role": "clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

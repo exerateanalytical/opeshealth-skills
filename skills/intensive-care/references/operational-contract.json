@@ -1,0 +1,104 @@
+{
+  "version": "1.2.0",
+  "entity": "ICUEpisode",
+  "required_context_keys": [
+    "admission_id",
+    "device_id",
+    "observation_time",
+    "monitoring_plan_id"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "monitoring interruption",
+    "review_owner": "ICU clinician",
+    "recovery_checkpoint": "record_monitoring_plan",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "monitoring_interruption",
+    "resolution": "restore_monitoring",
+    "reporter_role": "ICU clinician",
+    "reviewer_role": "icu clinician",
+    "required_resolution_fields": [
+      "admission_id",
+      "device_id",
+      "last_observation_time",
+      "backup_monitoring_plan"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "admit",
+      "record_monitoring_plan",
+      "capture_observations",
+      "review_trends",
+      "document_interventions",
+      "handover"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "nursing-workflows",
+    "clinical-decision-support"
+  ],
+  "integration_contract": {
+    "event_type": "intensive-care.exception_resolved",
+    "consumers": [
+      "nursing-workflows",
+      "clinical-decision-support"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

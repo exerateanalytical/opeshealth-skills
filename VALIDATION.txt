@@ -1,0 +1,2 @@
+PASS: 40 skills; 844 acceptance scenario specifications; structural checks only
+PASS: 40 cross-file exception, action-permission, dependency and field contracts

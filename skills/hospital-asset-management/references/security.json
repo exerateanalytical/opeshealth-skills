@@ -1,0 +1,92 @@
+{
+  "primary_role": "asset manager",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-asset-management.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-asset-management.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-asset-management.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-asset-management.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "register asset",
+      "permission": "hospital-asset-management.t01",
+      "role": "asset manager"
+    },
+    {
+      "action": "assign location",
+      "permission": "hospital-asset-management.t02",
+      "role": "asset manager"
+    },
+    {
+      "action": "schedule maintenance",
+      "permission": "hospital-asset-management.t03",
+      "role": "asset manager"
+    },
+    {
+      "action": "record service",
+      "permission": "hospital-asset-management.t04",
+      "role": "asset manager"
+    },
+    {
+      "action": "review condition",
+      "permission": "hospital-asset-management.t05",
+      "role": "asset manager"
+    },
+    {
+      "action": "retire",
+      "permission": "hospital-asset-management.t06",
+      "role": "asset manager"
+    },
+    {
+      "action": "unsafe_asset",
+      "permission": "hospital-asset-management.report_exception",
+      "role": "asset manager"
+    },
+    {
+      "action": "approve_return_to_service",
+      "permission": "hospital-asset-management.resolve_exception",
+      "role": "biomedical engineer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

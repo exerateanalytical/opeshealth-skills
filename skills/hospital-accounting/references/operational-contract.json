@@ -1,0 +1,106 @@
+{
+  "version": "1.2.0",
+  "entity": "Journal",
+  "required_context_keys": [
+    "journal_id",
+    "period_id",
+    "account_id",
+    "debit",
+    "credit",
+    "currency"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "unbalanced journal",
+    "review_owner": "accounting supervisor",
+    "recovery_checkpoint": "validate_accounts",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "unbalanced_journal",
+    "resolution": "review_correcting_entry",
+    "reporter_role": "accountant",
+    "reviewer_role": "finance approver",
+    "required_resolution_fields": [
+      "journal_id",
+      "period_id",
+      "debit",
+      "credit",
+      "currency"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "receive_financial_event",
+      "validate_accounts",
+      "post_balanced_journal",
+      "reconcile",
+      "close_period"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": true,
+    "invariant": "Exact decimal balanced entries; closed periods protected; reverse rather than mutate posted journals; segregate posting and approval."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "hospital-billing",
+    "hospital-inventory"
+  ],
+  "integration_contract": {
+    "event_type": "hospital-accounting.exception_resolved",
+    "consumers": [
+      "hospital-billing",
+      "hospital-inventory"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

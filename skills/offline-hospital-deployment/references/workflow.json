@@ -1,0 +1,205 @@
+{
+  "entity": "Deployment",
+  "actor": "platform engineer",
+  "states": [
+    "draft",
+    "inventory_environment",
+    "verify_signed_artifacts",
+    "backup",
+    "install",
+    "run_migration",
+    "test_restore",
+    "accept"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "inventory_environment",
+      "action": "inventory environment",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.inventory_environment",
+      "permission": "offline-hospital-deployment.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "inventory_environment",
+      "to_state": "verify_signed_artifacts",
+      "action": "verify signed artifacts",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.verify_signed_artifacts",
+      "permission": "offline-hospital-deployment.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "verify_signed_artifacts",
+      "to_state": "backup",
+      "action": "backup",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.backup",
+      "permission": "offline-hospital-deployment.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "backup",
+      "to_state": "install",
+      "action": "install",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.install",
+      "permission": "offline-hospital-deployment.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "install",
+      "to_state": "run_migration",
+      "action": "run migration",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.run_migration",
+      "permission": "offline-hospital-deployment.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "run_migration",
+      "to_state": "test_restore",
+      "action": "test restore",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.test_restore",
+      "permission": "offline-hospital-deployment.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T07",
+      "from_state": "test_restore",
+      "to_state": "accept",
+      "action": "accept",
+      "actor": "platform engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "offline-hospital-deployment.accept",
+      "permission": "offline-hospital-deployment.t07",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "No internet dependency for core care",
+    "rollback rehearsed",
+    "local time sync",
+    "Verify signed artifacts and tested backup before migration; rollback or forward fix per migration design; no production data in diagnostics; test offline operation."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "migration_or_restore_failure",
+    "resolution": "verify_recovery",
+    "reporter_role": "platform engineer",
+    "reviewer_role": "deployment reviewer",
+    "required_resolution_fields": [
+      "release_id",
+      "artifact_hash",
+      "backup_id",
+      "migration_version"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "inventory_environment",
+      "verify_signed_artifacts",
+      "backup",
+      "install",
+      "run_migration",
+      "test_restore",
+      "accept"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Verify signed artifacts and tested backup before migration; rollback or forward fix per migration design; no production data in diagnostics; test offline operation."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

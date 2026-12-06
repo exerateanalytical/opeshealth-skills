@@ -1,0 +1,184 @@
+{
+  "entity": "TestScenario",
+  "actor": "QA engineer",
+  "states": [
+    "draft",
+    "map_requirements",
+    "seed_synthetic_cases",
+    "execute_normal_and_exception_paths",
+    "capture_evidence",
+    "triage_defects",
+    "retest"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "map_requirements",
+      "action": "map requirements",
+      "actor": "QA engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-workflow-testing.map_requirements",
+      "permission": "clinical-workflow-testing.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "map_requirements",
+      "to_state": "seed_synthetic_cases",
+      "action": "seed synthetic cases",
+      "actor": "QA engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-workflow-testing.seed_synthetic_cases",
+      "permission": "clinical-workflow-testing.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "seed_synthetic_cases",
+      "to_state": "execute_normal_and_exception_paths",
+      "action": "execute normal and exception paths",
+      "actor": "QA engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-workflow-testing.execute_normal_and_exception_paths",
+      "permission": "clinical-workflow-testing.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "execute_normal_and_exception_paths",
+      "to_state": "capture_evidence",
+      "action": "capture evidence",
+      "actor": "QA engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-workflow-testing.capture_evidence",
+      "permission": "clinical-workflow-testing.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "capture_evidence",
+      "to_state": "triage_defects",
+      "action": "triage defects",
+      "actor": "QA engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-workflow-testing.triage_defects",
+      "permission": "clinical-workflow-testing.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "triage_defects",
+      "to_state": "retest",
+      "action": "retest",
+      "actor": "QA engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-workflow-testing.retest",
+      "permission": "clinical-workflow-testing.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "No live patient testing without authorization",
+    "negative tests mandatory",
+    "clinical approval separate",
+    "Do not mark unexecuted or failed test passed; reproduce defect, record build and evidence, rerun regression and require independent gate approval."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "acceptance_failure",
+    "resolution": "verify_defect_fix",
+    "reporter_role": "QA engineer",
+    "reviewer_role": "independent test reviewer",
+    "required_resolution_fields": [
+      "requirement_id",
+      "test_id",
+      "run_id",
+      "evidence_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "map_requirements",
+      "seed_synthetic_cases",
+      "execute_normal_and_exception_paths",
+      "capture_evidence",
+      "triage_defects",
+      "retest"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": true,
+    "invariant": "Do not mark unexecuted or failed test passed; reproduce defect, record build and evidence, rerun regression and require independent gate approval."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

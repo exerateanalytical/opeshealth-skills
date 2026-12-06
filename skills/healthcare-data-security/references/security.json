@@ -1,0 +1,92 @@
+{
+  "primary_role": "security engineer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-data-security.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-data-security.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-data-security.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "healthcare-data-security.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "classify data",
+      "permission": "healthcare-data-security.t01",
+      "role": "security engineer"
+    },
+    {
+      "action": "model threats",
+      "permission": "healthcare-data-security.t02",
+      "role": "security engineer"
+    },
+    {
+      "action": "implement controls",
+      "permission": "healthcare-data-security.t03",
+      "role": "security engineer"
+    },
+    {
+      "action": "test",
+      "permission": "healthcare-data-security.t04",
+      "role": "security engineer"
+    },
+    {
+      "action": "monitor",
+      "permission": "healthcare-data-security.t05",
+      "role": "security engineer"
+    },
+    {
+      "action": "respond",
+      "permission": "healthcare-data-security.t06",
+      "role": "security engineer"
+    },
+    {
+      "action": "security_incident",
+      "permission": "healthcare-data-security.report_exception",
+      "role": "security engineer"
+    },
+    {
+      "action": "verify_containment",
+      "permission": "healthcare-data-security.resolve_exception",
+      "role": "security reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

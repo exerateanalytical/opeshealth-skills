@@ -1,0 +1,92 @@
+{
+  "primary_role": "quality officer",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-quality-management.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-quality-management.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-quality-management.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-quality-management.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "report incident",
+      "permission": "hospital-quality-management.t01",
+      "role": "quality officer"
+    },
+    {
+      "action": "classify",
+      "permission": "hospital-quality-management.t02",
+      "role": "quality officer"
+    },
+    {
+      "action": "assign review",
+      "permission": "hospital-quality-management.t03",
+      "role": "quality officer"
+    },
+    {
+      "action": "investigate",
+      "permission": "hospital-quality-management.t04",
+      "role": "quality officer"
+    },
+    {
+      "action": "approve corrective action",
+      "permission": "hospital-quality-management.t05",
+      "role": "quality officer"
+    },
+    {
+      "action": "verify closure",
+      "permission": "hospital-quality-management.t06",
+      "role": "quality officer"
+    },
+    {
+      "action": "corrective_action_ineffective",
+      "permission": "hospital-quality-management.report_exception",
+      "role": "quality officer"
+    },
+    {
+      "action": "reopen_investigation",
+      "permission": "hospital-quality-management.resolve_exception",
+      "role": "quality reviewer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": true,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

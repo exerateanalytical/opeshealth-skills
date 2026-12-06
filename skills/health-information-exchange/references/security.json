@@ -1,0 +1,92 @@
+{
+  "primary_role": "HIE operator",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-information-exchange.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-information-exchange.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-information-exchange.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "health-information-exchange.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "authenticate participant",
+      "permission": "health-information-exchange.t01",
+      "role": "HIE operator"
+    },
+    {
+      "action": "resolve identity",
+      "permission": "health-information-exchange.t02",
+      "role": "HIE operator"
+    },
+    {
+      "action": "evaluate consent and legal basis",
+      "permission": "health-information-exchange.t03",
+      "role": "HIE operator"
+    },
+    {
+      "action": "exchange",
+      "permission": "health-information-exchange.t04",
+      "role": "HIE operator"
+    },
+    {
+      "action": "acknowledge",
+      "permission": "health-information-exchange.t05",
+      "role": "HIE operator"
+    },
+    {
+      "action": "audit",
+      "permission": "health-information-exchange.t06",
+      "role": "HIE operator"
+    },
+    {
+      "action": "consent_revoked_or_identity_uncertain",
+      "permission": "health-information-exchange.report_exception",
+      "role": "HIE operator"
+    },
+    {
+      "action": "review_exchange_hold",
+      "permission": "health-information-exchange.resolve_exception",
+      "role": "privacy officer"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

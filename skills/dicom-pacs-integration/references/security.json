@@ -1,0 +1,97 @@
+{
+  "primary_role": "imaging administrator",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "dicom-pacs-integration.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "dicom-pacs-integration.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "dicom-pacs-integration.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "dicom-pacs-integration.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "resolve order",
+      "permission": "dicom-pacs-integration.t01",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "create worklist",
+      "permission": "dicom-pacs-integration.t02",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "receive instances",
+      "permission": "dicom-pacs-integration.t03",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "validate UIDs",
+      "permission": "dicom-pacs-integration.t04",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "store",
+      "permission": "dicom-pacs-integration.t05",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "retrieve",
+      "permission": "dicom-pacs-integration.t06",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "reconcile",
+      "permission": "dicom-pacs-integration.t07",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "uid_content_conflict",
+      "permission": "dicom-pacs-integration.report_exception",
+      "role": "imaging administrator"
+    },
+    {
+      "action": "resolve_quarantine",
+      "permission": "dicom-pacs-integration.resolve_exception",
+      "role": "imaging administrator"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

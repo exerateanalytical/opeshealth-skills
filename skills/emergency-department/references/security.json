@@ -1,0 +1,92 @@
+{
+  "primary_role": "emergency clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "emergency-department.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "emergency-department.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "emergency-department.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "emergency-department.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "rapid identification",
+      "permission": "emergency-department.t01",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "assess acuity",
+      "permission": "emergency-department.t02",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "stabilization documentation",
+      "permission": "emergency-department.t03",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "order care",
+      "permission": "emergency-department.t04",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "reassess",
+      "permission": "emergency-department.t05",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "disposition",
+      "permission": "emergency-department.t06",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "deterioration",
+      "permission": "emergency-department.report_exception",
+      "role": "emergency clinician"
+    },
+    {
+      "action": "acknowledge_escalation",
+      "permission": "emergency-department.resolve_exception",
+      "role": "emergency clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

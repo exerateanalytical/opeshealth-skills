@@ -1,0 +1,103 @@
+{
+  "version": "1.2.0",
+  "entity": "ImagingStudy",
+  "required_context_keys": [
+    "study_uid",
+    "series_uid",
+    "sop_instance_uid",
+    "content_hash"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "conflicting SOP instance UID",
+    "review_owner": "PACS administrator",
+    "recovery_checkpoint": "validate_uids",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "uid_content_conflict",
+    "resolution": "resolve_quarantine",
+    "reporter_role": "imaging administrator",
+    "reviewer_role": "imaging administrator",
+    "required_resolution_fields": [
+      "study_uid",
+      "series_uid",
+      "sop_instance_uid",
+      "content_hash"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "resolve_order",
+      "create_worklist",
+      "receive_instances",
+      "validate_uids",
+      "store",
+      "retrieve",
+      "reconcile"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Same SOP UID and same bytes may deduplicate; different content must quarantine; do not overwrite; reconcile storage confirmation separately."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "radiology-information-system"
+  ],
+  "integration_contract": {
+    "event_type": "dicom-pacs-integration.exception_resolved",
+    "consumers": [
+      "radiology-information-system"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

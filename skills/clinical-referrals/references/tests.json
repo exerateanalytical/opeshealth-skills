@@ -1,0 +1,131 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized referring clinician, valid synthetic Referral, state draft",
+      "when": "document reason",
+      "then": "Persist document_reason; emit clinical-referrals.document_reason; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized referring clinician, valid synthetic Referral, state document_reason",
+      "when": "select destination",
+      "then": "Persist select_destination; emit clinical-referrals.select_destination; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized referring clinician, valid synthetic Referral, state select_destination",
+      "when": "verify consent basis",
+      "then": "Persist verify_consent_basis; emit clinical-referrals.verify_consent_basis; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized referring clinician, valid synthetic Referral, state verify_consent_basis",
+      "when": "send",
+      "then": "Persist send; emit clinical-referrals.send; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized referring clinician, valid synthetic Referral, state send",
+      "when": "acknowledge receipt",
+      "then": "Persist acknowledge_receipt; emit clinical-referrals.acknowledge_receipt; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized referring clinician, valid synthetic Referral, state acknowledge_receipt",
+      "when": "record outcome",
+      "then": "Persist record_outcome; emit clinical-referrals.record_outcome; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: Track nonattendance and rejection",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: minimum data",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: receipt not treatment",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "referral_rejected",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "reroute_referral",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "reroute_referral",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "reroute_referral",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "referral_rejected",
+      "then": "Track sent, received, accepted, declined, attended and outcome separately; acknowledgment is not proof of treatment."
+    }
+  ]
+}

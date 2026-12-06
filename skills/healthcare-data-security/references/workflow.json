@@ -1,0 +1,184 @@
+{
+  "entity": "SecurityControl",
+  "actor": "security engineer",
+  "states": [
+    "draft",
+    "classify_data",
+    "model_threats",
+    "implement_controls",
+    "test",
+    "monitor",
+    "respond"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "classify_data",
+      "action": "classify data",
+      "actor": "security engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "healthcare-data-security.classify_data",
+      "permission": "healthcare-data-security.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "classify_data",
+      "to_state": "model_threats",
+      "action": "model threats",
+      "actor": "security engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "healthcare-data-security.model_threats",
+      "permission": "healthcare-data-security.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "model_threats",
+      "to_state": "implement_controls",
+      "action": "implement controls",
+      "actor": "security engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "healthcare-data-security.implement_controls",
+      "permission": "healthcare-data-security.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "implement_controls",
+      "to_state": "test",
+      "action": "test",
+      "actor": "security engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "healthcare-data-security.test",
+      "permission": "healthcare-data-security.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "test",
+      "to_state": "monitor",
+      "action": "monitor",
+      "actor": "security engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "healthcare-data-security.monitor",
+      "permission": "healthcare-data-security.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "monitor",
+      "to_state": "respond",
+      "action": "respond",
+      "actor": "security engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "healthcare-data-security.respond",
+      "permission": "healthcare-data-security.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "No PHI in logs or test fixtures",
+    "encrypt and manage keys",
+    "verify restore",
+    "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "security_incident",
+    "resolution": "verify_containment",
+    "reporter_role": "security engineer",
+    "reviewer_role": "security reviewer",
+    "required_resolution_fields": [
+      "incident_id",
+      "asset_id",
+      "control_id",
+      "evidence_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "classify_data",
+      "model_threats",
+      "implement_controls",
+      "test",
+      "monitor",
+      "respond"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Contain and preserve evidence; minimize PHI; document breach assessment and locally applicable notification decision; verify recovery before release."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

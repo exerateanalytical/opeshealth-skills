@@ -1,0 +1,184 @@
+{
+  "entity": "DischargeSummary",
+  "actor": "discharging clinician",
+  "states": [
+    "draft",
+    "review_readiness",
+    "reconcile_medicines",
+    "document_summary",
+    "arrange_follow_up",
+    "sign",
+    "release_bed"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "review_readiness",
+      "action": "review readiness",
+      "actor": "discharging clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "patient-discharge.review_readiness",
+      "permission": "patient-discharge.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "review_readiness",
+      "to_state": "reconcile_medicines",
+      "action": "reconcile medicines",
+      "actor": "discharging clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "patient-discharge.reconcile_medicines",
+      "permission": "patient-discharge.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "reconcile_medicines",
+      "to_state": "document_summary",
+      "action": "document summary",
+      "actor": "discharging clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "patient-discharge.document_summary",
+      "permission": "patient-discharge.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "document_summary",
+      "to_state": "arrange_follow_up",
+      "action": "arrange follow-up",
+      "actor": "discharging clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "patient-discharge.arrange_follow_up",
+      "permission": "patient-discharge.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "arrange_follow_up",
+      "to_state": "sign",
+      "action": "sign",
+      "actor": "discharging clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "patient-discharge.sign",
+      "permission": "patient-discharge.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "sign",
+      "to_state": "release_bed",
+      "action": "release bed",
+      "actor": "discharging clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "patient-discharge.release_bed",
+      "permission": "patient-discharge.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Clinical authorization required",
+    "financial dispute separate",
+    "patient instructions recorded",
+    "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "readiness_withdrawn",
+    "resolution": "review_discharge",
+    "reporter_role": "discharging clinician",
+    "reviewer_role": "responsible clinician",
+    "required_resolution_fields": [
+      "admission_id",
+      "summary_id",
+      "reason",
+      "followup_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "review_readiness",
+      "reconcile_medicines",
+      "document_summary",
+      "arrange_follow_up",
+      "sign",
+      "release_bed"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

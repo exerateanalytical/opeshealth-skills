@@ -1,0 +1,402 @@
+[
+  {
+    "name": "patient-registration",
+    "description": "Implement, audit and test patient registration workflows for healthcare software; use when designing Patient lifecycle, permissions, screens or integration.",
+    "role": "registrar",
+    "entity": "Patient",
+    "workflow_steps": 5,
+    "acceptance_scenarios": 20,
+    "standards": "FHIR Patient,Identifier",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "master-patient-index",
+    "description": "Implement, audit and test master patient index workflows for healthcare software; use when designing IdentityLink lifecycle, permissions, screens or integration.",
+    "role": "identity steward",
+    "entity": "IdentityLink",
+    "workflow_steps": 5,
+    "acceptance_scenarios": 20,
+    "standards": "IHE PIXm,PDQm;FHIR Patient",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-triage",
+    "description": "Implement, audit and test clinical triage workflows for healthcare software; use when designing TriageAssessment lifecycle, permissions, screens or integration.",
+    "role": "triage nurse",
+    "entity": "TriageAssessment",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "WHO IITT;FHIR Observation,Encounter",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "outpatient-encounter",
+    "description": "Implement, audit and test outpatient encounter workflows for healthcare software; use when designing Encounter lifecycle, permissions, screens or integration.",
+    "role": "clinician",
+    "entity": "Encounter",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 22,
+    "standards": "FHIR Encounter,Condition,ServiceRequest",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "emergency-department",
+    "description": "Implement, audit and test emergency department workflows for healthcare software; use when designing EmergencyVisit lifecycle, permissions, screens or integration.",
+    "role": "emergency clinician",
+    "entity": "EmergencyVisit",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "WHO IITT;FHIR Encounter",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "inpatient-management",
+    "description": "Implement, audit and test inpatient management workflows for healthcare software; use when designing Admission lifecycle, permissions, screens or integration.",
+    "role": "ward clinician",
+    "entity": "Admission",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Encounter,Location,CarePlan",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "nursing-workflows",
+    "description": "Implement, audit and test nursing workflows workflows for healthcare software; use when designing NursingTask lifecycle, permissions, screens or integration.",
+    "role": "nurse",
+    "entity": "NursingTask",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Task,Observation,CarePlan",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "admission-discharge-transfer",
+    "description": "Implement, audit and test admission discharge transfer workflows for healthcare software; use when designing ADTEvent lifecycle, permissions, screens or integration.",
+    "role": "ADT clerk",
+    "entity": "ADTEvent",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "HL7 v2 ADT;FHIR Encounter,Location",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-documentation",
+    "description": "Implement, audit and test clinical documentation workflows for healthcare software; use when designing ClinicalNote lifecycle, permissions, screens or integration.",
+    "role": "clinician",
+    "entity": "ClinicalNote",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Composition,DocumentReference,Provenance",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "surgical-theatre",
+    "description": "Implement, audit and test surgical theatre workflows for healthcare software; use when designing ProcedureCase lifecycle, permissions, screens or integration.",
+    "role": "theatre coordinator",
+    "entity": "ProcedureCase",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "WHO Surgical Safety Checklist;FHIR Procedure",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "intensive-care",
+    "description": "Implement, audit and test intensive care workflows for healthcare software; use when designing ICUEpisode lifecycle, permissions, screens or integration.",
+    "role": "ICU clinician",
+    "entity": "ICUEpisode",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Observation,Device,CarePlan",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "maternity-workflows",
+    "description": "Implement, audit and test maternity workflows workflows for healthcare software; use when designing MaternityEpisode lifecycle, permissions, screens or integration.",
+    "role": "midwife",
+    "entity": "MaternityEpisode",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "WHO SMART Guidelines;FHIR Patient,Encounter",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-referrals",
+    "description": "Implement, audit and test clinical referrals workflows for healthcare software; use when designing Referral lifecycle, permissions, screens or integration.",
+    "role": "referring clinician",
+    "entity": "Referral",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR ServiceRequest,Task;IHE XDR",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "patient-discharge",
+    "description": "Implement, audit and test patient discharge workflows for healthcare software; use when designing DischargeSummary lifecycle, permissions, screens or integration.",
+    "role": "discharging clinician",
+    "entity": "DischargeSummary",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Composition,Encounter,MedicationRequest",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "laboratory-information-system",
+    "description": "Implement, audit and test laboratory information system workflows for healthcare software; use when designing LabOrder lifecycle, permissions, screens or integration.",
+    "role": "lab technologist",
+    "entity": "LabOrder",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 22,
+    "standards": "FHIR Specimen,Observation,DiagnosticReport;LOINC",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "radiology-information-system",
+    "description": "Implement, audit and test radiology information system workflows for healthcare software; use when designing ImagingOrder lifecycle, permissions, screens or integration.",
+    "role": "radiographer",
+    "entity": "ImagingOrder",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 22,
+    "standards": "FHIR ImagingStudy,DiagnosticReport;DICOM",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "dicom-pacs-integration",
+    "description": "Implement, audit and test dicom pacs integration workflows for healthcare software; use when designing ImagingStudy lifecycle, permissions, screens or integration.",
+    "role": "imaging administrator",
+    "entity": "ImagingStudy",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 22,
+    "standards": "DICOM PS3;DICOMweb",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "pharmacy-management",
+    "description": "Implement, audit and test pharmacy management workflows for healthcare software; use when designing Dispense lifecycle, permissions, screens or integration.",
+    "role": "pharmacist",
+    "entity": "Dispense",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR MedicationDispense;GS1",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "medication-administration",
+    "description": "Implement, audit and test medication administration workflows for healthcare software; use when designing Administration lifecycle, permissions, screens or integration.",
+    "role": "nurse",
+    "entity": "Administration",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR MedicationAdministration",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "electronic-prescribing",
+    "description": "Implement, audit and test electronic prescribing workflows for healthcare software; use when designing Prescription lifecycle, permissions, screens or integration.",
+    "role": "prescriber",
+    "entity": "Prescription",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR MedicationRequest;UCUM",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "blood-bank-management",
+    "description": "Implement, audit and test blood bank management workflows for healthcare software; use when designing BloodUnit lifecycle, permissions, screens or integration.",
+    "role": "blood bank technologist",
+    "entity": "BloodUnit",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 20,
+    "standards": "ISBT 128;FHIR BiologicallyDerivedProduct",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-decision-support",
+    "description": "Implement, audit and test clinical decision support workflows for healthcare software; use when designing ClinicalRule lifecycle, permissions, screens or integration.",
+    "role": "clinical rule steward",
+    "entity": "ClinicalRule",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 23,
+    "standards": "CQL;FHIR PlanDefinition;CDS Hooks",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-terminology",
+    "description": "Implement, audit and test clinical terminology workflows for healthcare software; use when designing CodeSystemVersion lifecycle, permissions, screens or integration.",
+    "role": "terminology steward",
+    "entity": "CodeSystemVersion",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR CodeSystem,ValueSet,ConceptMap;SNOMED CT;LOINC",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hospital-billing",
+    "description": "Implement, audit and test hospital billing workflows for healthcare software; use when designing Invoice lifecycle, permissions, screens or integration.",
+    "role": "billing clerk",
+    "entity": "Invoice",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR ChargeItem,Invoice;local approved tariffs",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "health-insurance",
+    "description": "Implement, audit and test health insurance workflows for healthcare software; use when designing Claim lifecycle, permissions, screens or integration.",
+    "role": "claims officer",
+    "entity": "Claim",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Coverage,Claim,ClaimResponse",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hospital-accounting",
+    "description": "Implement, audit and test hospital accounting workflows for healthcare software; use when designing Journal lifecycle, permissions, screens or integration.",
+    "role": "accountant",
+    "entity": "Journal",
+    "workflow_steps": 5,
+    "acceptance_scenarios": 20,
+    "standards": "OHADA SYSCOHADA;local review",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hospital-inventory",
+    "description": "Implement, audit and test hospital inventory workflows for healthcare software; use when designing StockMovement lifecycle, permissions, screens or integration.",
+    "role": "storekeeper",
+    "entity": "StockMovement",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 22,
+    "standards": "GS1;FEFO policy",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hospital-asset-management",
+    "description": "Implement, audit and test hospital asset management workflows for healthcare software; use when designing Asset lifecycle, permissions, screens or integration.",
+    "role": "asset manager",
+    "entity": "Asset",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "ISO 55001 reference;manufacturer instructions",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hospital-workforce",
+    "description": "Implement, audit and test hospital workforce workflows for healthcare software; use when designing StaffAssignment lifecycle, permissions, screens or integration.",
+    "role": "HR officer",
+    "entity": "StaffAssignment",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "Local labor and professional rules",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hospital-quality-management",
+    "description": "Implement, audit and test hospital quality management workflows for healthcare software; use when designing Incident lifecycle, permissions, screens or integration.",
+    "role": "quality officer",
+    "entity": "Incident",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "WHO patient safety guidance;ISO 7101 reference",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "fhir-interoperability",
+    "description": "Implement, audit and test fhir interoperability workflows for healthcare software; use when designing FHIRExchange lifecycle, permissions, screens or integration.",
+    "role": "integration engineer",
+    "entity": "FHIRExchange",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "HL7 FHIR R4;SMART App Launch",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "hl7-v2-integration",
+    "description": "Implement, audit and test hl7 v2 integration workflows for healthcare software; use when designing HL7Message lifecycle, permissions, screens or integration.",
+    "role": "integration engineer",
+    "entity": "HL7Message",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "HL7 v2;IHE profiles",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "health-information-exchange",
+    "description": "Implement, audit and test health information exchange workflows for healthcare software; use when designing ExchangeRequest lifecycle, permissions, screens or integration.",
+    "role": "HIE operator",
+    "entity": "ExchangeRequest",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR Consent,AuditEvent;IHE XDS/MHD",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-ui-ux",
+    "description": "Implement, audit and test clinical ui ux workflows for healthcare software; use when designing ClinicalScreen lifecycle, permissions, screens or integration.",
+    "role": "frontend engineer",
+    "entity": "ClinicalScreen",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "WCAG 2.2 AA;IEC 62366-1 reference",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "healthcare-rbac",
+    "description": "Implement, audit and test healthcare rbac workflows for healthcare software; use when designing PermissionGrant lifecycle, permissions, screens or integration.",
+    "role": "security administrator",
+    "entity": "PermissionGrant",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "NIST RBAC;OWASP ASVS",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "healthcare-data-security",
+    "description": "Implement, audit and test healthcare data security workflows for healthcare software; use when designing SecurityControl lifecycle, permissions, screens or integration.",
+    "role": "security engineer",
+    "entity": "SecurityControl",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "OWASP ASVS;ISO 27001 reference;local law",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-audit-trails",
+    "description": "Implement, audit and test clinical audit trails workflows for healthcare software; use when designing AuditRecord lifecycle, permissions, screens or integration.",
+    "role": "audit officer",
+    "entity": "AuditRecord",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR AuditEvent,Provenance;IHE ATNA",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "offline-hospital-deployment",
+    "description": "Implement, audit and test offline hospital deployment workflows for healthcare software; use when designing Deployment lifecycle, permissions, screens or integration.",
+    "role": "platform engineer",
+    "entity": "Deployment",
+    "workflow_steps": 7,
+    "acceptance_scenarios": 22,
+    "standards": "NIST contingency guidance;vendor documentation",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "synthetic-patient-data",
+    "description": "Implement, audit and test synthetic patient data workflows for healthcare software; use when designing SyntheticScenario lifecycle, permissions, screens or integration.",
+    "role": "test engineer",
+    "entity": "SyntheticScenario",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "FHIR examples;privacy by design",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  },
+  {
+    "name": "clinical-workflow-testing",
+    "description": "Implement, audit and test clinical workflow testing workflows for healthcare software; use when designing TestScenario lifecycle, permissions, screens or integration.",
+    "role": "QA engineer",
+    "entity": "TestScenario",
+    "workflow_steps": 6,
+    "acceptance_scenarios": 21,
+    "standards": "IEC 62304 reference;Playwright documentation",
+    "status": "audited engineering draft; clinical and integration validation pending"
+  }
+]

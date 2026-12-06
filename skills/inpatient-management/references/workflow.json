@@ -1,0 +1,184 @@
+{
+  "entity": "Admission",
+  "actor": "ward clinician",
+  "states": [
+    "draft",
+    "review_admission_order",
+    "allocate_bed",
+    "admit",
+    "record_daily_rounds",
+    "review_care_plan",
+    "prepare_discharge"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "review_admission_order",
+      "action": "review admission order",
+      "actor": "ward clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "inpatient-management.review_admission_order",
+      "permission": "inpatient-management.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "review_admission_order",
+      "to_state": "allocate_bed",
+      "action": "allocate bed",
+      "actor": "ward clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "inpatient-management.allocate_bed",
+      "permission": "inpatient-management.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "allocate_bed",
+      "to_state": "admit",
+      "action": "admit",
+      "actor": "ward clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "inpatient-management.admit",
+      "permission": "inpatient-management.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "admit",
+      "to_state": "record_daily_rounds",
+      "action": "record daily rounds",
+      "actor": "ward clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "inpatient-management.record_daily_rounds",
+      "permission": "inpatient-management.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "record_daily_rounds",
+      "to_state": "review_care_plan",
+      "action": "review care plan",
+      "actor": "ward clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "inpatient-management.review_care_plan",
+      "permission": "inpatient-management.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "review_care_plan",
+      "to_state": "prepare_discharge",
+      "action": "prepare discharge",
+      "actor": "ward clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "inpatient-management.prepare_discharge",
+      "permission": "inpatient-management.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "No double bed occupancy",
+    "handover required",
+    "track observation frequency per approved policy",
+    "Reserve capacity atomically; no double occupancy; keep current placement until transfer is acknowledged."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "bed_conflict",
+    "resolution": "allocate_alternative",
+    "reporter_role": "ward clinician",
+    "reviewer_role": "bed manager",
+    "required_resolution_fields": [
+      "admission_id",
+      "bed_id",
+      "reservation_id",
+      "version"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "review_admission_order",
+      "allocate_bed",
+      "admit",
+      "record_daily_rounds",
+      "review_care_plan",
+      "prepare_discharge"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Reserve capacity atomically; no double occupancy; keep current placement until transfer is acknowledged."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

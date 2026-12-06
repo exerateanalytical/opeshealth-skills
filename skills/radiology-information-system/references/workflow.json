@@ -1,0 +1,205 @@
+{
+  "entity": "ImagingOrder",
+  "actor": "radiographer",
+  "states": [
+    "draft",
+    "receive_order",
+    "screen_contraindications",
+    "schedule",
+    "acquire_images",
+    "interpret",
+    "sign_report",
+    "notify"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "receive_order",
+      "action": "receive order",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.receive_order",
+      "permission": "radiology-information-system.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "receive_order",
+      "to_state": "screen_contraindications",
+      "action": "screen contraindications",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.screen_contraindications",
+      "permission": "radiology-information-system.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "screen_contraindications",
+      "to_state": "schedule",
+      "action": "schedule",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.schedule",
+      "permission": "radiology-information-system.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "schedule",
+      "to_state": "acquire_images",
+      "action": "acquire images",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.acquire_images",
+      "permission": "radiology-information-system.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "acquire_images",
+      "to_state": "interpret",
+      "action": "interpret",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.interpret",
+      "permission": "radiology-information-system.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "interpret",
+      "to_state": "sign_report",
+      "action": "sign report",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.sign_report",
+      "permission": "radiology-information-system.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T07",
+      "from_state": "sign_report",
+      "to_state": "notify",
+      "action": "notify",
+      "actor": "radiographer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "radiology-information-system.notify",
+      "permission": "radiology-information-system.t07",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Patient and study identity match",
+    "approved safety screening",
+    "amended report retained",
+    "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "identity_or_safety_mismatch",
+    "resolution": "reverify_imaging_order",
+    "reporter_role": "radiographer",
+    "reviewer_role": "radiology clinician",
+    "required_resolution_fields": [
+      "order_id",
+      "study_uid",
+      "screening_id",
+      "resolution_reason"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "receive_order",
+      "screen_contraindications",
+      "schedule",
+      "acquire_images",
+      "interpret",
+      "sign_report",
+      "notify"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Keep study quarantined until mismatch resolved; signed reports amended not overwritten; track urgent result communication."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

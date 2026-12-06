@@ -1,0 +1,104 @@
+{
+  "version": "1.2.0",
+  "entity": "DischargeSummary",
+  "required_context_keys": [
+    "admission_id",
+    "summary_id",
+    "medication_reconciliation_id",
+    "followup_id"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "clinical readiness withdrawn",
+    "review_owner": "treating clinician",
+    "recovery_checkpoint": "review_readiness",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "readiness_withdrawn",
+    "resolution": "review_discharge",
+    "reporter_role": "discharging clinician",
+    "reviewer_role": "responsible clinician",
+    "required_resolution_fields": [
+      "admission_id",
+      "summary_id",
+      "reason",
+      "followup_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "review_readiness",
+      "reconcile_medicines",
+      "document_summary",
+      "arrange_follow_up",
+      "sign",
+      "release_bed"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Separate clinical discharge readiness, physical departure and financial reconciliation; do not release occupied bed on summary signature."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "inpatient-management",
+    "admission-discharge-transfer"
+  ],
+  "integration_contract": {
+    "event_type": "patient-discharge.exception_resolved",
+    "consumers": [
+      "inpatient-management",
+      "admission-discharge-transfer"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

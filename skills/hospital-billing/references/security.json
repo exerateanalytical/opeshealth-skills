@@ -1,0 +1,92 @@
+{
+  "primary_role": "billing clerk",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-billing.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-billing.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-billing.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "hospital-billing.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "capture charge",
+      "permission": "hospital-billing.t01",
+      "role": "billing clerk"
+    },
+    {
+      "action": "validate tariff",
+      "permission": "hospital-billing.t02",
+      "role": "billing clerk"
+    },
+    {
+      "action": "allocate payer",
+      "permission": "hospital-billing.t03",
+      "role": "billing clerk"
+    },
+    {
+      "action": "issue invoice",
+      "permission": "hospital-billing.t04",
+      "role": "billing clerk"
+    },
+    {
+      "action": "receive payment",
+      "permission": "hospital-billing.t05",
+      "role": "billing clerk"
+    },
+    {
+      "action": "reconcile",
+      "permission": "hospital-billing.t06",
+      "role": "billing clerk"
+    },
+    {
+      "action": "refund_or_payment_dispute",
+      "permission": "hospital-billing.report_exception",
+      "role": "billing clerk"
+    },
+    {
+      "action": "approve_adjustment",
+      "permission": "hospital-billing.resolve_exception",
+      "role": "finance approver"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": true,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

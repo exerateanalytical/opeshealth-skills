@@ -1,0 +1,184 @@
+{
+  "entity": "ICUEpisode",
+  "actor": "ICU clinician",
+  "states": [
+    "draft",
+    "admit",
+    "record_monitoring_plan",
+    "capture_observations",
+    "review_trends",
+    "document_interventions",
+    "handover"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "admit",
+      "action": "admit",
+      "actor": "ICU clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "intensive-care.admit",
+      "permission": "intensive-care.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "admit",
+      "to_state": "record_monitoring_plan",
+      "action": "record monitoring plan",
+      "actor": "ICU clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "intensive-care.record_monitoring_plan",
+      "permission": "intensive-care.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "record_monitoring_plan",
+      "to_state": "capture_observations",
+      "action": "capture observations",
+      "actor": "ICU clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "intensive-care.capture_observations",
+      "permission": "intensive-care.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "capture_observations",
+      "to_state": "review_trends",
+      "action": "review trends",
+      "actor": "ICU clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "intensive-care.review_trends",
+      "permission": "intensive-care.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "review_trends",
+      "to_state": "document_interventions",
+      "action": "document interventions",
+      "actor": "ICU clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "intensive-care.document_interventions",
+      "permission": "intensive-care.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "document_interventions",
+      "to_state": "handover",
+      "action": "handover",
+      "actor": "ICU clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "intensive-care.handover",
+      "permission": "intensive-care.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Alarm rules clinically approved",
+    "device timestamps preserved",
+    "no autonomous treatment",
+    "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "monitoring_interruption",
+    "resolution": "restore_monitoring",
+    "reporter_role": "ICU clinician",
+    "reviewer_role": "icu clinician",
+    "required_resolution_fields": [
+      "admission_id",
+      "device_id",
+      "last_observation_time",
+      "backup_monitoring_plan"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "admit",
+      "record_monitoring_plan",
+      "capture_observations",
+      "review_trends",
+      "document_interventions",
+      "handover"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Mark missing or stale observations; do not interpolate clinical values; use approved backup and escalation pathway."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

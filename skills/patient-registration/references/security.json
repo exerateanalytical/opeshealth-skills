@@ -1,0 +1,87 @@
+{
+  "primary_role": "registrar",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-registration.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-registration.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-registration.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "patient-registration.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "search identity",
+      "permission": "patient-registration.t01",
+      "role": "registrar"
+    },
+    {
+      "action": "verify demographics",
+      "permission": "patient-registration.t02",
+      "role": "registrar"
+    },
+    {
+      "action": "check duplicates",
+      "permission": "patient-registration.t03",
+      "role": "registrar"
+    },
+    {
+      "action": "register",
+      "permission": "patient-registration.t04",
+      "role": "registrar"
+    },
+    {
+      "action": "issue identifier",
+      "permission": "patient-registration.t05",
+      "role": "registrar"
+    },
+    {
+      "action": "suspected_duplicate",
+      "permission": "patient-registration.report_exception",
+      "role": "registrar"
+    },
+    {
+      "action": "resolve_identity",
+      "permission": "patient-registration.resolve_exception",
+      "role": "identity steward"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "version": "1.2.0",
+  "entity": "IdentityLink",
+  "required_context_keys": [
+    "candidate_ids",
+    "match_evidence",
+    "link_id",
+    "merge_version"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "ambiguous match",
+    "review_owner": "identity steward",
+    "recovery_checkpoint": "review_evidence",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "incorrect_merge",
+    "resolution": "review_unmerge",
+    "reporter_role": "identity steward",
+    "reviewer_role": "identity steward",
+    "required_resolution_fields": [
+      "link_id",
+      "source_patient_ids",
+      "merge_version",
+      "decision_reason"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "normalize_identifiers",
+      "search_candidates",
+      "review_evidence",
+      "approve_link",
+      "publish_mapping"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Preserve source identifiers and provenance; never auto-merge ambiguous records; notify affected systems of correction."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "patient-registration",
+    "health-information-exchange"
+  ],
+  "integration_contract": {
+    "event_type": "master-patient-index.exception_resolved",
+    "consumers": [
+      "patient-registration",
+      "health-information-exchange"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

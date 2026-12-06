@@ -1,0 +1,92 @@
+{
+  "primary_role": "pharmacist",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "pharmacy-management.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "pharmacy-management.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "pharmacy-management.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "pharmacy-management.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive prescription",
+      "permission": "pharmacy-management.t01",
+      "role": "pharmacist"
+    },
+    {
+      "action": "validate identity and order",
+      "permission": "pharmacy-management.t02",
+      "role": "pharmacist"
+    },
+    {
+      "action": "check stock",
+      "permission": "pharmacy-management.t03",
+      "role": "pharmacist"
+    },
+    {
+      "action": "review medication safety",
+      "permission": "pharmacy-management.t04",
+      "role": "pharmacist"
+    },
+    {
+      "action": "dispense",
+      "permission": "pharmacy-management.t05",
+      "role": "pharmacist"
+    },
+    {
+      "action": "reconcile inventory",
+      "permission": "pharmacy-management.t06",
+      "role": "pharmacist"
+    },
+    {
+      "action": "stock_shortage",
+      "permission": "pharmacy-management.report_exception",
+      "role": "pharmacist"
+    },
+    {
+      "action": "review_partial_dispense",
+      "permission": "pharmacy-management.resolve_exception",
+      "role": "pharmacist"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

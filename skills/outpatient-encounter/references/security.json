@@ -1,0 +1,97 @@
+{
+  "primary_role": "clinician",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "outpatient-encounter.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "outpatient-encounter.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "outpatient-encounter.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "outpatient-encounter.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "verify identity",
+      "permission": "outpatient-encounter.t01",
+      "role": "clinician"
+    },
+    {
+      "action": "review history",
+      "permission": "outpatient-encounter.t02",
+      "role": "clinician"
+    },
+    {
+      "action": "document assessment",
+      "permission": "outpatient-encounter.t03",
+      "role": "clinician"
+    },
+    {
+      "action": "record diagnosis",
+      "permission": "outpatient-encounter.t04",
+      "role": "clinician"
+    },
+    {
+      "action": "place orders",
+      "permission": "outpatient-encounter.t05",
+      "role": "clinician"
+    },
+    {
+      "action": "sign plan",
+      "permission": "outpatient-encounter.t06",
+      "role": "clinician"
+    },
+    {
+      "action": "close encounter",
+      "permission": "outpatient-encounter.t07",
+      "role": "clinician"
+    },
+    {
+      "action": "patient_leaves",
+      "permission": "outpatient-encounter.report_exception",
+      "role": "clinician"
+    },
+    {
+      "action": "document_incomplete_encounter",
+      "permission": "outpatient-encounter.resolve_exception",
+      "role": "clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

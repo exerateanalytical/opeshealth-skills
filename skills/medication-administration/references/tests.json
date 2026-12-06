@@ -1,0 +1,131 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized nurse, valid synthetic Administration, state draft",
+      "when": "review order",
+      "then": "Persist review_order; emit medication-administration.review_order; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized nurse, valid synthetic Administration, state review_order",
+      "when": "verify patient and medicine",
+      "then": "Persist verify_patient_and_medicine; emit medication-administration.verify_patient_and_medicine; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized nurse, valid synthetic Administration, state verify_patient_and_medicine",
+      "when": "check scheduled dose",
+      "then": "Persist check_scheduled_dose; emit medication-administration.check_scheduled_dose; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized nurse, valid synthetic Administration, state check_scheduled_dose",
+      "when": "document administration",
+      "then": "Persist document_administration; emit medication-administration.document_administration; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized nurse, valid synthetic Administration, state document_administration",
+      "when": "record response",
+      "then": "Persist record_response; emit medication-administration.record_response; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized nurse, valid synthetic Administration, state record_response",
+      "when": "escalate omission",
+      "then": "Persist escalate_omission; emit medication-administration.escalate_omission; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: Do not infer administration",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: record refusal and omission",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: approved dose checks",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "dose_refused_or_omitted",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "review_omitted_dose",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "review_omitted_dose",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "review_omitted_dose",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "dose_refused_or_omitted",
+      "then": "Distinguish administered, refused, held, omitted and unknown; never record an unadministered dose as given; prevent duplicate occurrence administration."
+    }
+  ]
+}

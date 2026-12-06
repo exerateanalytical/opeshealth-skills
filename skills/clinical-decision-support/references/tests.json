@@ -1,0 +1,143 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state draft",
+      "when": "register evidence",
+      "then": "Persist register_evidence; emit clinical-decision-support.register_evidence; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state register_evidence",
+      "when": "author rule",
+      "then": "Persist author_rule; emit clinical-decision-support.author_rule; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state author_rule",
+      "when": "review",
+      "then": "Persist review; emit clinical-decision-support.review; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state review",
+      "when": "test",
+      "then": "Persist test; emit clinical-decision-support.test; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state test",
+      "when": "approve",
+      "then": "Persist approve; emit clinical-decision-support.approve; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state approve",
+      "when": "activate",
+      "then": "Persist activate; emit clinical-decision-support.activate; return updated version"
+    },
+    {
+      "id": "WF-07",
+      "given": "Authorized clinical rule steward, valid synthetic ClinicalRule, state activate",
+      "when": "monitor",
+      "then": "Persist monitor; emit clinical-decision-support.monitor; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: No unapproved rule activation",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: version evidence",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: record override",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-04",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: fail visibly",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "rule_validation_failed",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "review_rule_revision",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "review_rule_revision",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "review_rule_revision",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "rule_validation_failed",
+      "then": "No self-approval of authored rule; version and test before activation; deactivate unsafe version; track alert overrides and missing-data behavior."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "primary_role": "terminology steward",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-terminology.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-terminology.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-terminology.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-terminology.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "register source",
+      "permission": "clinical-terminology.t01",
+      "role": "terminology steward"
+    },
+    {
+      "action": "verify license",
+      "permission": "clinical-terminology.t02",
+      "role": "terminology steward"
+    },
+    {
+      "action": "import version",
+      "permission": "clinical-terminology.t03",
+      "role": "terminology steward"
+    },
+    {
+      "action": "validate concepts",
+      "permission": "clinical-terminology.t04",
+      "role": "terminology steward"
+    },
+    {
+      "action": "publish",
+      "permission": "clinical-terminology.t05",
+      "role": "terminology steward"
+    },
+    {
+      "action": "retire",
+      "permission": "clinical-terminology.t06",
+      "role": "terminology steward"
+    },
+    {
+      "action": "source_or_license_mismatch",
+      "permission": "clinical-terminology.report_exception",
+      "role": "terminology steward"
+    },
+    {
+      "action": "review_import_quarantine",
+      "permission": "clinical-terminology.resolve_exception",
+      "role": "terminology steward"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

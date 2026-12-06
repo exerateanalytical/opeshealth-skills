@@ -1,0 +1,184 @@
+{
+  "entity": "Referral",
+  "actor": "referring clinician",
+  "states": [
+    "draft",
+    "document_reason",
+    "select_destination",
+    "verify_consent_basis",
+    "send",
+    "acknowledge_receipt",
+    "record_outcome"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "document_reason",
+      "action": "document reason",
+      "actor": "referring clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-referrals.document_reason",
+      "permission": "clinical-referrals.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "document_reason",
+      "to_state": "select_destination",
+      "action": "select destination",
+      "actor": "referring clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-referrals.select_destination",
+      "permission": "clinical-referrals.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "select_destination",
+      "to_state": "verify_consent_basis",
+      "action": "verify consent basis",
+      "actor": "referring clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-referrals.verify_consent_basis",
+      "permission": "clinical-referrals.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "verify_consent_basis",
+      "to_state": "send",
+      "action": "send",
+      "actor": "referring clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-referrals.send",
+      "permission": "clinical-referrals.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "send",
+      "to_state": "acknowledge_receipt",
+      "action": "acknowledge receipt",
+      "actor": "referring clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-referrals.acknowledge_receipt",
+      "permission": "clinical-referrals.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "acknowledge_receipt",
+      "to_state": "record_outcome",
+      "action": "record outcome",
+      "actor": "referring clinician",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-referrals.record_outcome",
+      "permission": "clinical-referrals.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Track nonattendance and rejection",
+    "minimum data",
+    "receipt not treatment",
+    "Track sent, received, accepted, declined, attended and outcome separately; acknowledgment is not proof of treatment."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "referral_rejected",
+    "resolution": "reroute_referral",
+    "reporter_role": "referring clinician",
+    "reviewer_role": "referring clinician",
+    "required_resolution_fields": [
+      "referral_id",
+      "destination_id",
+      "rejection_reason",
+      "followup_owner"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "document_reason",
+      "select_destination",
+      "verify_consent_basis",
+      "send",
+      "acknowledge_receipt",
+      "record_outcome"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Track sent, received, accepted, declined, attended and outcome separately; acknowledgment is not proof of treatment."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

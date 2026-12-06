@@ -1,0 +1,184 @@
+{
+  "entity": "MaternityEpisode",
+  "actor": "midwife",
+  "states": [
+    "draft",
+    "register_pregnancy",
+    "record_antenatal_assessment",
+    "document_birth_plan",
+    "record_delivery",
+    "link_newborn",
+    "postnatal_follow_up"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "register_pregnancy",
+      "action": "register pregnancy",
+      "actor": "midwife",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "maternity-workflows.register_pregnancy",
+      "permission": "maternity-workflows.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "register_pregnancy",
+      "to_state": "record_antenatal_assessment",
+      "action": "record antenatal assessment",
+      "actor": "midwife",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "maternity-workflows.record_antenatal_assessment",
+      "permission": "maternity-workflows.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "record_antenatal_assessment",
+      "to_state": "document_birth_plan",
+      "action": "document birth plan",
+      "actor": "midwife",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "maternity-workflows.document_birth_plan",
+      "permission": "maternity-workflows.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "document_birth_plan",
+      "to_state": "record_delivery",
+      "action": "record delivery",
+      "actor": "midwife",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "maternity-workflows.record_delivery",
+      "permission": "maternity-workflows.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "record_delivery",
+      "to_state": "link_newborn",
+      "action": "link newborn",
+      "actor": "midwife",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "maternity-workflows.link_newborn",
+      "permission": "maternity-workflows.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "link_newborn",
+      "to_state": "postnatal_follow_up",
+      "action": "postnatal follow-up",
+      "actor": "midwife",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "maternity-workflows.postnatal_follow_up",
+      "permission": "maternity-workflows.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Separate maternal/newborn identities",
+    "urgent escalation",
+    "approved obstetric pathways",
+    "Newborn has independent identity and linked maternal record; preserve multiple births and distinguish stillbirth records per local policy."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "newborn_identity_mismatch",
+    "resolution": "verify_maternal_link",
+    "reporter_role": "midwife",
+    "reviewer_role": "midwife supervisor",
+    "required_resolution_fields": [
+      "pregnancy_id",
+      "maternal_patient_id",
+      "newborn_patient_id",
+      "delivery_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "register_pregnancy",
+      "record_antenatal_assessment",
+      "document_birth_plan",
+      "record_delivery",
+      "link_newborn",
+      "postnatal_follow_up"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Newborn has independent identity and linked maternal record; preserve multiple births and distinguish stillbirth records per local policy."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

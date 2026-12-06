@@ -1,0 +1,92 @@
+{
+  "primary_role": "blood bank technologist",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "blood-bank-management.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "blood-bank-management.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "blood-bank-management.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "blood-bank-management.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "receive request",
+      "permission": "blood-bank-management.t01",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "verify specimen",
+      "permission": "blood-bank-management.t02",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "record compatibility testing",
+      "permission": "blood-bank-management.t03",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "reserve unit",
+      "permission": "blood-bank-management.t04",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "issue",
+      "permission": "blood-bank-management.t05",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "trace outcome",
+      "permission": "blood-bank-management.t06",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "compatibility_mismatch",
+      "permission": "blood-bank-management.report_exception",
+      "role": "blood bank technologist"
+    },
+    {
+      "action": "resolve_compatibility_hold",
+      "permission": "blood-bank-management.resolve_exception",
+      "role": "transfusion specialist"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

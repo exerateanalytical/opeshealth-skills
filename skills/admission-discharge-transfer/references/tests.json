@@ -1,0 +1,131 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized ADT clerk, valid synthetic ADTEvent, state draft",
+      "when": "verify order",
+      "then": "Persist verify_order; emit admission-discharge-transfer.verify_order; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized ADT clerk, valid synthetic ADTEvent, state verify_order",
+      "when": "check destination capacity",
+      "then": "Persist check_destination_capacity; emit admission-discharge-transfer.check_destination_capacity; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized ADT clerk, valid synthetic ADTEvent, state check_destination_capacity",
+      "when": "reserve location",
+      "then": "Persist reserve_location; emit admission-discharge-transfer.reserve_location; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized ADT clerk, valid synthetic ADTEvent, state reserve_location",
+      "when": "confirm movement",
+      "then": "Persist confirm_movement; emit admission-discharge-transfer.confirm_movement; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized ADT clerk, valid synthetic ADTEvent, state confirm_movement",
+      "when": "publish event",
+      "then": "Persist publish_event; emit admission-discharge-transfer.publish_event; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized ADT clerk, valid synthetic ADTEvent, state publish_event",
+      "when": "reconcile census",
+      "then": "Persist reconcile_census; emit admission-discharge-transfer.reconcile_census; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: Atomic location transition",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: no overlapping active beds",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: cancel compensating event",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "destination_unavailable",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "confirm_alternative",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "confirm_alternative",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "confirm_alternative",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "destination_unavailable",
+      "then": "Do not release source bed before actual movement; handle canceled transfer and census reconciliation."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "primary_role": "theatre coordinator",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "surgical-theatre.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "surgical-theatre.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "surgical-theatre.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "surgical-theatre.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "schedule case",
+      "permission": "surgical-theatre.t01",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "verify consent",
+      "permission": "surgical-theatre.t02",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "confirm team and site",
+      "permission": "surgical-theatre.t03",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "record safety checks",
+      "permission": "surgical-theatre.t04",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "document procedure",
+      "permission": "surgical-theatre.t05",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "handover recovery",
+      "permission": "surgical-theatre.t06",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "site_or_consent_mismatch",
+      "permission": "surgical-theatre.report_exception",
+      "role": "theatre coordinator"
+    },
+    {
+      "action": "reverify_case",
+      "permission": "surgical-theatre.resolve_exception",
+      "role": "surgeon"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

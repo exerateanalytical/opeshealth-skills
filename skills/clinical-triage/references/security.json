@@ -1,0 +1,92 @@
+{
+  "primary_role": "triage nurse",
+  "permissions": [
+    {
+      "action": "read",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-triage.read"
+    },
+    {
+      "action": "create",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-triage.create"
+    },
+    {
+      "action": "transition",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-triage.transition"
+    },
+    {
+      "action": "request_correction",
+      "scope": "authorized facility, assigned record and purpose",
+      "permission": "clinical-triage.request_correction"
+    }
+  ],
+  "privileged_actions": {
+    "approve": "separately authorized reviewer where required",
+    "export": "explicit permission and purpose",
+    "delete": "deny for committed clinical/audit records"
+  },
+  "audit": [
+    "actor",
+    "role",
+    "facility",
+    "record_id",
+    "action",
+    "outcome",
+    "timestamp",
+    "correlation_id",
+    "reason_if_required"
+  ],
+  "action_permissions": [
+    {
+      "action": "identify patient",
+      "permission": "clinical-triage.t01",
+      "role": "triage nurse"
+    },
+    {
+      "action": "screen emergency",
+      "permission": "clinical-triage.t02",
+      "role": "triage nurse"
+    },
+    {
+      "action": "record vitals",
+      "permission": "clinical-triage.t03",
+      "role": "triage nurse"
+    },
+    {
+      "action": "assign approved acuity",
+      "permission": "clinical-triage.t04",
+      "role": "triage nurse"
+    },
+    {
+      "action": "route queue",
+      "permission": "clinical-triage.t05",
+      "role": "triage nurse"
+    },
+    {
+      "action": "reassess",
+      "permission": "clinical-triage.t06",
+      "role": "triage nurse"
+    },
+    {
+      "action": "emergency_detected",
+      "permission": "clinical-triage.report_exception",
+      "role": "triage nurse"
+    },
+    {
+      "action": "handover_emergency",
+      "permission": "clinical-triage.resolve_exception",
+      "role": "emergency clinician"
+    }
+  ],
+  "default_deny": true,
+  "exception_separation_of_duties": false,
+  "scope_checks": [
+    "tenant",
+    "facility",
+    "record",
+    "purpose",
+    "active credential where applicable"
+  ]
+}

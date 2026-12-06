@@ -1,0 +1,108 @@
+{
+  "version": "1.2.0",
+  "entity": "Prescription",
+  "required_context_keys": [
+    "order_id",
+    "medication_code",
+    "dose",
+    "unit",
+    "route",
+    "frequency",
+    "formulary_version"
+  ],
+  "field_note": "Logical mapping keys, not universally mandatory input fields. Determine requiredness per action and approved policy.",
+  "exception": {
+    "trigger": "allergy alert or order change",
+    "review_owner": "prescriber",
+    "recovery_checkpoint": "review_allergies_and_current_medicines",
+    "handling": "Preserve committed history; record exception separately. Block only affected unsafe routine actions, never unrelated urgent care. Use approved emergency pathways. Resolve through the named reviewer without rewinding committed state."
+  },
+  "command_envelope": [
+    "command_id",
+    "actor_id",
+    "facility_id",
+    "record_id",
+    "expected_version",
+    "correlation_id",
+    "policy_version",
+    "tenant_id",
+    "action",
+    "payload",
+    "purpose"
+  ],
+  "event_envelope": [
+    "event_id",
+    "event_type",
+    "record_id",
+    "record_version",
+    "facility_id",
+    "occurred_at",
+    "correlation_id",
+    "tenant_id",
+    "schema_version",
+    "causation_id"
+  ],
+  "integration_rules": [
+    "Transactional outbox for committed changes",
+    "Deduplicate by facility and command ID; reject conflicting payload reuse",
+    "No PHI in transport diagnostics",
+    "Reconcile failed delivery without repeating committed action"
+  ],
+  "release_evidence": [
+    "mapped fields and permissions",
+    "exception simulation",
+    "duplicate and stale command tests",
+    "review owner approval where applicable"
+  ],
+  "exception_lifecycle": {
+    "trigger": "safety_alert",
+    "resolution": "review_prescription_alert",
+    "reporter_role": "prescriber",
+    "reviewer_role": "prescriber",
+    "required_resolution_fields": [
+      "order_id",
+      "medication_code",
+      "alert_id",
+      "review_reason",
+      "formulary_version"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "review_allergies_and_current_medicines",
+      "select_formulary_item",
+      "enter_dose_route_frequency",
+      "review_alerts",
+      "sign",
+      "transmit"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Do not invent dose rules; document allergy status including unknown; new version or cancellation communicated to downstream systems."
+  },
+  "deduplication_scope": [
+    "tenant_id",
+    "facility_id",
+    "actor_id",
+    "record_id",
+    "command_id"
+  ],
+  "dependent_skills": [
+    "clinical-decision-support",
+    "pharmacy-management"
+  ],
+  "integration_contract": {
+    "event_type": "electronic-prescribing.exception_resolved",
+    "consumers": [
+      "clinical-decision-support",
+      "pharmacy-management"
+    ],
+    "delivery": "at least once; consumer inbox deduplication; explicit acknowledgment distinct from business completion",
+    "payload": "minimum necessary logical IDs and version; no clinical free text by default",
+    "failure": "retain pending delivery and escalate; do not reexecute committed command"
+  }
+}

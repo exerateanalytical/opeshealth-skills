@@ -1,0 +1,184 @@
+{
+  "entity": "ClinicalScreen",
+  "actor": "frontend engineer",
+  "states": [
+    "draft",
+    "identify_task_and_role",
+    "design_screen",
+    "implement_tokens",
+    "test_responsive_layout",
+    "test_accessibility",
+    "review_clinical_usability"
+  ],
+  "transitions": [
+    {
+      "id": "T01",
+      "from_state": "draft",
+      "to_state": "identify_task_and_role",
+      "action": "identify task and role",
+      "actor": "frontend engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-ui-ux.identify_task_and_role",
+      "permission": "clinical-ui-ux.t01",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T02",
+      "from_state": "identify_task_and_role",
+      "to_state": "design_screen",
+      "action": "design screen",
+      "actor": "frontend engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-ui-ux.design_screen",
+      "permission": "clinical-ui-ux.t02",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T03",
+      "from_state": "design_screen",
+      "to_state": "implement_tokens",
+      "action": "implement tokens",
+      "actor": "frontend engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-ui-ux.implement_tokens",
+      "permission": "clinical-ui-ux.t03",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T04",
+      "from_state": "implement_tokens",
+      "to_state": "test_responsive_layout",
+      "action": "test responsive layout",
+      "actor": "frontend engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-ui-ux.test_responsive_layout",
+      "permission": "clinical-ui-ux.t04",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T05",
+      "from_state": "test_responsive_layout",
+      "to_state": "test_accessibility",
+      "action": "test accessibility",
+      "actor": "frontend engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-ui-ux.test_accessibility",
+      "permission": "clinical-ui-ux.t05",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    },
+    {
+      "id": "T06",
+      "from_state": "test_accessibility",
+      "to_state": "review_clinical_usability",
+      "action": "review clinical usability",
+      "actor": "frontend engineer",
+      "guard": "authorized actor, current version, valid inputs, applicable approved policy",
+      "audit_event": "clinical-ui-ux.review_clinical_usability",
+      "permission": "clinical-ui-ux.t06",
+      "guard_keys": [
+        "authorized",
+        "scope",
+        "current_version",
+        "valid_input",
+        "approved_policy_if_required",
+        "no_blocking_issue"
+      ],
+      "policy_required": true
+    }
+  ],
+  "invariants": [
+    "Persistent patient context",
+    "no glow or color collision",
+    "critical states not color only",
+    "Keep patient context visible and distinguish same-name patients; keyboard and focus tests; no color-only meaning, clipping, glow or page overflow."
+  ],
+  "exceptions": [
+    {
+      "event": "cancel",
+      "behavior": "authorized cancellation with reason; preserve history; compensate side effects where applicable"
+    },
+    {
+      "event": "correction",
+      "behavior": "new version linked to original; signed records never overwritten"
+    },
+    {
+      "event": "dependency_failure",
+      "behavior": "retain pending work, retry safely, show status and escalate"
+    },
+    {
+      "event": "emergency",
+      "behavior": "use locally approved emergency pathway; no payment gate"
+    }
+  ],
+  "status": "proposed logical model; requires mapping and review",
+  "exception_lifecycle": {
+    "trigger": "patient_context_or_accessibility_failure",
+    "resolution": "verify_remediation",
+    "reporter_role": "frontend engineer",
+    "reviewer_role": "clinical usability reviewer",
+    "required_resolution_fields": [
+      "screen_id",
+      "role_id",
+      "viewport",
+      "test_evidence_id"
+    ],
+    "allowed_from_states": [
+      "draft",
+      "identify_task_and_role",
+      "design_screen",
+      "implement_tokens",
+      "test_responsive_layout",
+      "test_accessibility",
+      "review_clinical_usability"
+    ],
+    "blocking": true,
+    "emergency_bypass": false,
+    "states": [
+      "open",
+      "resolved"
+    ],
+    "separation_of_duties": false,
+    "invariant": "Keep patient context visible and distinguish same-name patients; keyboard and focus tests; no color-only meaning, clipping, glow or page overflow."
+  },
+  "happy_path_note": "Illustrative normal path only; clinical work may be parallel. Do not enforce this as a universal linear hospital state machine."
+}

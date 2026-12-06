@@ -1,0 +1,131 @@
+{
+  "status": "acceptance specifications, not executed integration tests",
+  "scenarios": [
+    {
+      "id": "WF-01",
+      "given": "Authorized integration engineer, valid synthetic FHIRExchange, state draft",
+      "when": "discover capability",
+      "then": "Persist discover_capability; emit fhir-interoperability.discover_capability; return updated version"
+    },
+    {
+      "id": "WF-02",
+      "given": "Authorized integration engineer, valid synthetic FHIRExchange, state discover_capability",
+      "when": "validate profile",
+      "then": "Persist validate_profile; emit fhir-interoperability.validate_profile; return updated version"
+    },
+    {
+      "id": "WF-03",
+      "given": "Authorized integration engineer, valid synthetic FHIRExchange, state validate_profile",
+      "when": "authorize",
+      "then": "Persist authorize; emit fhir-interoperability.authorize; return updated version"
+    },
+    {
+      "id": "WF-04",
+      "given": "Authorized integration engineer, valid synthetic FHIRExchange, state authorize",
+      "when": "submit",
+      "then": "Persist submit; emit fhir-interoperability.submit; return updated version"
+    },
+    {
+      "id": "WF-05",
+      "given": "Authorized integration engineer, valid synthetic FHIRExchange, state submit",
+      "when": "handle response",
+      "then": "Persist handle_response; emit fhir-interoperability.handle_response; return updated version"
+    },
+    {
+      "id": "WF-06",
+      "given": "Authorized integration engineer, valid synthetic FHIRExchange, state handle_response",
+      "when": "reconcile",
+      "then": "Persist reconcile; emit fhir-interoperability.reconcile; return updated version"
+    },
+    {
+      "id": "INV-01",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: Version pinned",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-02",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: OperationOutcome retained",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "INV-03",
+      "given": "Synthetic record and applicable approved policy",
+      "when": "Attempt to violate invariant: no silent data loss",
+      "then": "Prevent or explicitly escalate violation; retain auditable evidence; no silent success"
+    },
+    {
+      "id": "NEG-1",
+      "given": "wrong facility or unauthorized role",
+      "when": "Attempt protected operation",
+      "then": "deny without disclosure"
+    },
+    {
+      "id": "NEG-2",
+      "given": "stale record version",
+      "when": "Attempt protected operation",
+      "then": "reject conflict and preserve newer state"
+    },
+    {
+      "id": "NEG-3",
+      "given": "duplicate request",
+      "when": "Attempt protected operation",
+      "then": "return original outcome without duplicate side effects"
+    },
+    {
+      "id": "NEG-4",
+      "given": "database or integration unavailable",
+      "when": "Attempt protected operation",
+      "then": "preserve consistency and show recoverable error"
+    },
+    {
+      "id": "NEG-5",
+      "given": "missing required approved clinical policy",
+      "when": "Attempt protected operation",
+      "then": "block policy-dependent action or route approved emergency fallback"
+    },
+    {
+      "id": "EX-01",
+      "given": "Authorized reporter and active record",
+      "when": "remote_rejection",
+      "then": "Create separate open issue; preserve record state"
+    },
+    {
+      "id": "EX-02",
+      "given": "Open issue and authorized reviewer",
+      "when": "reconcile_exchange",
+      "then": "Require all resolution fields; retain issue history and emit resolution event"
+    },
+    {
+      "id": "EX-03",
+      "given": "Open issue and wrong role",
+      "when": "reconcile_exchange",
+      "then": "Deny without changing issue or record"
+    },
+    {
+      "id": "EX-04",
+      "given": "Open issue and missing resolution field",
+      "when": "reconcile_exchange",
+      "then": "Reject without changing state"
+    },
+    {
+      "id": "EX-05",
+      "given": "Open issue and routine action",
+      "when": "Execute routine action",
+      "then": "Reject if blocking; emergency path remains available"
+    },
+    {
+      "id": "EX-06",
+      "given": "Previously resolved issue",
+      "when": "Replay same command",
+      "then": "Return original outcome without new event"
+    },
+    {
+      "id": "EX-07",
+      "given": "Domain-specific scenario",
+      "when": "remote_rejection",
+      "then": "Check CapabilityStatement and profile versions; retain OperationOutcome; use conditional/version-aware writes where supported; no blind duplicate retry."
+    }
+  ]
+}
