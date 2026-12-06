@@ -37,7 +37,7 @@ Application revision `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. The 103 cases b
 | [Survivor-centred clinical care, optional forensic services and safe follow-up](#sexual-violence-care-and-forensic-continuity) | 0 | 0 | 0 | 3 |
 | **All pathways** | 2 | 56 | 1 | 44 |
 
-Verified denotes a complete replay of the stated synthetic case at its recorded boundary. Partial denotes observed component behavior. A failed subcheck records a specific discrepancy. Awaiting replay identifies cases for which the target scenario still needs execution. The source register lists the evidence artifacts and proposed clinical reviewers. [Machine-readable register](clinical-acceptance-register.json) · [Application repairs and reproduction instructions](README.md)
+Verified denotes a complete replay of the stated synthetic case at its recorded boundary. Partial denotes observed component behavior. A failed subcheck records a specific discrepancy. Awaiting replay identifies cases for which the target scenario still needs execution. The source register lists the evidence artifacts and proposed clinical reviewers. [Next evidence for the cases awaiting replay](remaining-evidence.md) · [Machine-readable register](clinical-acceptance-register.json) · [Application repairs and reproduction instructions](README.md)
 
 <a id="medication-reconciliation-at-transitions"></a>
 

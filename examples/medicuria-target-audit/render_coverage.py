@@ -3,6 +3,7 @@ import argparse
 from collections import Counter, defaultdict
 import json
 from pathlib import Path
+import re
 
 HERE = Path(__file__).resolve().parent
 REFERENCE = HERE.parents[1] / "skills/clinical-workflow-testing/references"
@@ -40,6 +41,7 @@ def render(register):
                   "Partial denotes observed component behavior. A failed subcheck records a specific discrepancy. "
                   "Awaiting replay identifies cases for which the target scenario still needs execution. "
                   "The source register lists the evidence artifacts and proposed clinical reviewers. "
+                  "[Next evidence for the cases awaiting replay](remaining-evidence.md) · "
                   "[Machine-readable register](clinical-acceptance-register.json) · [Application repairs and reproduction instructions](README.md)", ""])
     for identifier, cases in grouped.items():
         lines.extend([f'<a id="{identifier}"></a>', "", f"## {titles[identifier]}", ""])
@@ -49,6 +51,22 @@ def render(register):
                           f"**Expected outcome.** {case['then']}", "",
                           f"**Target evidence.** {case['boundary']}", ""])
     return "\n".join(lines)
+
+
+def check_evidence_index(register):
+    expected = Counter((item["pathway"], item["ordinal"]) for item in register["cases"]
+                       if item["disposition"] == "not_replayed")
+    index = (HERE / "remaining-evidence.md").read_text(encoding="utf-8")
+    indexed = Counter()
+    for line in index.splitlines():
+        if line.startswith("| ["):
+            match = re.match(r"\| \[[^\]]+\]\(coverage\.md#([a-z0-9-]+)\) \| ([0-9, ]+) \|", line)
+            if not match:
+                raise SystemExit(f"Unrecognized next-evidence index row: {line}")
+            pathway, numbers = match.groups()
+            indexed.update((pathway, int(number.strip())) for number in numbers.split(","))
+    if indexed != expected:
+        raise SystemExit(f"Next-evidence index differs. Missing {dict(expected - indexed)}, extra {dict(indexed - expected)}")
 
 
 def main():
@@ -61,6 +79,7 @@ def main():
     if options.check:
         if not target.is_file() or target.read_text(encoding="utf-8") != report:
             raise SystemExit("Coverage report differs. Rerun render_coverage.py after changing the register.")
+        check_evidence_index(register)
     else:
         target.write_text(report, encoding="utf-8")
 
