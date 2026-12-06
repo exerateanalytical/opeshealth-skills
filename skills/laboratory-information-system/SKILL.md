@@ -25,6 +25,16 @@ Inspect the existing LabOrder model, its users and downstream systems. Map the a
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Expected diagnostic result through clinical follow-up across a change of care](references/pathways/diagnostic-order-to-followup.json)
+- [Transmission-based precautions through transport, transfer and discontinuation](references/pathways/transmission-precautions-and-transfer.json)
+- [Healthcare-associated infection surveillance, validation and feedback](references/pathways/healthcare-associated-infection-surveillance.json)
+- [Inpatient antibiotic review through orders, administration and transfer](references/pathways/inpatient-antibiotic-stewardship-review.json)
+- [Organised screening from offer to diagnostic or programme disposition](references/pathways/preventive-screening-resolution.json)
+
 ## Example work
 
 - **Routine result to ordering team.** collect → accession → record observations → release routine → close. Expected outcome: `closed`.

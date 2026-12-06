@@ -25,6 +25,13 @@ Inspect the existing Admission model, its users and downstream systems. Map the 
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Acute deterioration, rapid response and reassessment on the ward](references/pathways/ward-deterioration-and-rapid-response.json)
+- [Healthcare-associated infection surveillance, validation and feedback](references/pathways/healthcare-associated-infection-surveillance.json)
+
 ## Example work
 
 - **Ward discharge.** accept admission → record capacity delay → confirm placement → receive patient → review round → start discharge plan → confirm departure. Expected outcome: `departed`.

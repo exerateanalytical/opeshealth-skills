@@ -1,0 +1,11 @@
+{
+  "synthetic": true, "revision": "training-before", "policy": "synthetic-lab-policy-v1",
+  "as_of": "2026-01-03T09:00:00Z",
+  "complete": {"expected": true, "reports": true, "cancellations": true, "worklist": true},
+  "expected": [
+    {"facility":"site-A","patient":"sim-01","item":"item-1","ordered_at":"2026-01-01T09:00:00Z","due":"2026-01-02T09:00:00Z"},
+    {"facility":"site-A","patient":"sim-01","item":"item-2","ordered_at":"2026-01-01T09:00:00Z","due":"2026-01-02T09:00:00Z"}
+  ],
+  "reports":[{"facility":"site-A","patient":"sim-01","item":"item-1","at":"2026-01-01T20:00:00Z","evidence":"result-fixture-1","status":"final"}],
+  "cancellations":[], "worklist":[]
+}

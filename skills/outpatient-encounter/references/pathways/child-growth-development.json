@@ -1,0 +1,183 @@
+{
+  "id": "child-growth-development",
+  "title": "Child well-care, growth and developmental follow-up",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "maternity-workflows",
+      "outpatient-encounter",
+      "clinical-referrals"
+    ],
+    "gap": "The maternity and mobile-clinic community assessments record discrete observations. They do not test a child’s longitudinal growth record, caregiver concern, age-appropriate developmental assessment or returned intervention/referral disposition."
+  },
+  "sources": [
+    {
+      "title": "WHO and UNICEF guidance on scheduled child and adolescent well-care visits (2024)",
+      "url": "https://www.who.int/publications/i/item/9789240085336",
+      "application": "Child-centred preventive contacts, growth, development and caregiver support across age bands; use locally adopted visit and assessment protocols."
+    },
+    {
+      "title": "WHO child growth standards: training course on child growth assessment",
+      "url": "https://www.who.int/publications/i/item/9789241595070",
+      "application": "Measurement technique, charting, interpretation and caregiver counselling. Choose the approved reference and age range for each child; a plotted value is one observation."
+    }
+  ],
+  "initial": "child-visit",
+  "outcomes": [
+    "next-visit-owned",
+    "remeasure-due",
+    "support-pending"
+  ],
+  "steps": [
+    {
+      "action": "verify-context",
+      "from": [
+        "child-visit"
+      ],
+      "to": "assessment-open",
+      "role": "child-health-worker",
+      "check": "Verify the child’s own identity, date of birth or recorded uncertainty, caregiver relationship, language needs and privacy permissions. Link birth/newborn and later visits to the same child identity."
+    },
+    {
+      "action": "record-findings",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "review-due",
+      "role": "qualified-assessor",
+      "check": "Record dated observations with units, method and applicable growth/development reference or instrument version. Record caregiver concerns and accessibility needs, including concerns despite a reassuring routine screen."
+    },
+    {
+      "action": "flag-measurement-error",
+      "from": [
+        "review-due"
+      ],
+      "to": "remeasure-due",
+      "role": "responsible-clinician",
+      "check": "Annotate disputed measurement, units or age, assign an owner and keep interpretation pending. Retain original entry without silently redrawing the trend as fact."
+    },
+    {
+      "action": "correct-and-remeasure",
+      "from": [
+        "remeasure-due"
+      ],
+      "to": "review-due",
+      "role": "qualified-assessor",
+      "check": "Link the repeat/correction, source and reason. Recalculate derived displays using the current valid observations while preserving historical versions."
+    },
+    {
+      "action": "plan-routine-review",
+      "from": [
+        "review-due"
+      ],
+      "to": "next-visit-owned",
+      "role": "child-health-clinician",
+      "check": "Document clinician interpretation, caregiver discussion and next well-care contact with an assigned service/date."
+    },
+    {
+      "action": "open-support-plan",
+      "from": [
+        "review-due"
+      ],
+      "to": "support-pending",
+      "role": "child-health-clinician",
+      "check": "Record concern or family priority, offered support, agreed plan, receiver and expected response. Distinguish a referral, counselling delivered and a clinical diagnosis."
+    },
+    {
+      "action": "record-barrier",
+      "from": [
+        "support-pending"
+      ],
+      "to": "support-pending",
+      "role": "child-health-coordinator",
+      "check": "Record family choice, access barrier or unavailable service; preserve an accountable alternative and family communication. A missed visit does not resolve a concern."
+    },
+    {
+      "action": "receive-assessment",
+      "from": [
+        "support-pending"
+      ],
+      "to": "feedback-due",
+      "role": "receiving-service",
+      "check": "Match returned professional assessment or service delivered to the child and concern. Record findings and recommended follow-up."
+    },
+    {
+      "action": "agree-followup",
+      "from": [
+        "feedback-due"
+      ],
+      "to": "next-visit-owned",
+      "role": "responsible-clinician",
+      "check": "Review returned assessment with the child/caregiver as appropriate and agree the named team and next support or monitoring date."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "routine",
+      "actions": [
+        "verify-context",
+        "record-findings",
+        "plan-routine-review"
+      ],
+      "outcome": "next-visit-owned"
+    },
+    {
+      "name": "measurement-in-question",
+      "actions": [
+        "verify-context",
+        "record-findings",
+        "flag-measurement-error"
+      ],
+      "outcome": "remeasure-due"
+    },
+    {
+      "name": "corrected-measure",
+      "actions": [
+        "verify-context",
+        "record-findings",
+        "flag-measurement-error",
+        "correct-and-remeasure",
+        "plan-routine-review"
+      ],
+      "outcome": "next-visit-owned"
+    },
+    {
+      "name": "waitlisted-family",
+      "actions": [
+        "verify-context",
+        "record-findings",
+        "open-support-plan",
+        "record-barrier"
+      ],
+      "outcome": "support-pending"
+    },
+    {
+      "name": "family-followup",
+      "actions": [
+        "verify-context",
+        "record-findings",
+        "open-support-plan",
+        "receive-assessment",
+        "agree-followup"
+      ],
+      "outcome": "next-visit-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two siblings have visits on the same day and one has a corrected measurement.",
+      "when": "Reload both charts and review the raw observation history and trend.",
+      "then": "Only the intended child has the amended observation. Original method, units and provenance remain traceable and the sibling’s chart is unaffected."
+    },
+    {
+      "given": "Caregiver concern is recorded despite a reassuring structured screen.",
+      "when": "Review the record using the responsible clinician role.",
+      "then": "The concern remains visible with an explicit disposition. The routine score cannot automatically reject a referral or record a diagnosis."
+    },
+    {
+      "given": "A child is referred to a waitlisted service.",
+      "when": "The referral receipt arrives without an assessment.",
+      "then": "The team can show an owner, expected response and next contact; the child cannot appear as having received an intervention."
+    }
+  ]
+}

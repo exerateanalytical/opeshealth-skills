@@ -11,6 +11,7 @@ from jsonschema import Draft202012Validator
 
 from quality.contracts import ROOT, SLUG, VERSION, field_schema, load_json, modules, value_valid
 from quality.publish import render
+from quality.clinical_pathways import collections
 from quality.product_workflows import validate_profile
 
 def require(ok, message):
@@ -115,10 +116,14 @@ def validate():
     names=set(catalog)
     dirs={p.name for p in (ROOT/"skills").iterdir() if p.is_dir()}
     require(len(names)==40 and names==dirs=={x["name"] for x in inventory} and len(inventory)==40,"skill catalog mismatch")
-    for path, expected in render(catalog).items():
+    generated = render(catalog)
+    expected_pathways = {path for path in generated if "/references/pathways/" in path}
+    installed_pathways = {p.relative_to(ROOT).as_posix() for p in (ROOT/"skills").glob("*/references/pathways/*.json")}
+    require(installed_pathways == expected_pathways, "missing or obsolete domain pathway copies")
+    for path, expected in generated.items():
         target=ROOT/path
         require(target.is_file() and target.read_bytes()==expected.encode(),"Regenerate drifted output: "+path)
-    totals=Counter()
+    _, totals = collections(catalog)
     for name,m in catalog.items():
         totals.update(check_module(name,m,catalog))
         folder=ROOT/"skills"/name

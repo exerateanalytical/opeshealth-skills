@@ -29,3 +29,11 @@ Create a coverage register with one row per journey or handoff: initiating role 
 ## An example task
 
 Audit the referral journey in this checkout. Follow a lost reply after submission, a receiving facility that declines, and a patient who never attends. Show which side owns each next action, when the referring clinician sees it, and which evidence closes the loop. Produce one finding per independent cause and a coverage register for the checks that could actually run.
+
+## Find the workflow the product forgot
+
+Start at the facility's service inventory, then read the [clinical coverage assessment](clinical-coverage.md). For each applicable service, ask who is still waiting if no next event occurs. Include patients who never return, a report that never arrives, a receiving team that never accepts, a changed medication list that never reaches the next clinician, and a restricted contact route. Give each unresolved path a named owner. Apply the [hospital safety pathways](hospital-safety-pathways.json) and [continuity pathways](continuity-pathways.json) even when the application has no menu for the service. An omitted service discovered this way is an audit question until the target's responsibilities and available evidence are established.
+
+Work outward from a failing outcome. Compare the current path with the official source and the facility's signed policy. Consult the [OPES repository evidence](repository-evidence.md) for a tested way to implement the needed behavior. State which part can transfer, what assumptions break in the new setting, and the smallest experiment that could disprove it. If the target falls short, specify an improved path including pending work, responsible role, accepted receipt and a patient-visible outcome where appropriate. Re-run the same interrupted journey before and after repair, including an unrelated patient or order as a control.
+
+For a missing diagnostic result use the [portable order surveillance check](expected-results-check.md) with a complete synthetic target extract. Queue receipts prove only the work they actually represent. Follow onward clinical decisions to their appropriate endpoint in the full journey.

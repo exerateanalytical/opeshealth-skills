@@ -1,0 +1,216 @@
+{
+  "id": "rehabilitation-functional-review",
+  "title": "Rehabilitation goals, delivered interventions and functional reassessment",
+  "baseline": {
+    "status": "missing",
+    "existing": [],
+    "gap": "A discharge plan can mention onward care, but the package lacks a rehabilitation episode with baseline function, person-agreed goals, intervention delivery, reassessed outcomes and onward ownership."
+  },
+  "sources": [
+    {
+      "title": "WHO Package of interventions for rehabilitation, module 1 (2023)",
+      "url": "https://www.who.int/publications/i/item/9789240067097",
+      "application": "Rehabilitation service planning and the multidisciplinary workforce and resources required. Select applicable discipline-specific and national guidance."
+    },
+    {
+      "title": "NICE NG252, Assessing rehabilitation needs and goal setting (2025)",
+      "url": "https://www.nice.org.uk/guidance/ng252/chapter/assessing-rehabilitation-needs-and-goal-setting",
+      "application": "Worked example for chronic neurological disorders. Adapt person-led goals and review to the local population and scope; no blanket application of UK pathways."
+    }
+  ],
+  "initial": "referral-received",
+  "outcomes": [
+    "access-pending",
+    "plan-active",
+    "onward-care-owned",
+    "transition-pending",
+    "episode-complete"
+  ],
+  "steps": [
+    {
+      "action": "assess-function",
+      "from": [
+        "referral-received"
+      ],
+      "to": "baseline-assessed",
+      "role": "rehabilitation-clinician",
+      "check": "Confirm referral and record patient priorities, baseline function, participation, environment, accessibility, assessment tool/version and any assistive device needs."
+    },
+    {
+      "action": "agree-goals",
+      "from": [
+        "baseline-assessed"
+      ],
+      "to": "plan-active",
+      "role": "rehabilitation-team",
+      "check": "Record person-agreed goals, measures and review time, responsible disciplines and access requirements; document informed preferences and feasible alternatives."
+    },
+    {
+      "action": "record-access-barrier",
+      "from": [
+        "plan-active"
+      ],
+      "to": "access-pending",
+      "role": "rehabilitation-coordinator",
+      "check": "Record inaccessible transport, unavailable staff/device, refusal or missed appointment with a next contact owner. Do not count an intervention as delivered."
+    },
+    {
+      "action": "adapt-plan",
+      "from": [
+        "access-pending"
+      ],
+      "to": "plan-active",
+      "role": "rehabilitation-team",
+      "check": "Agree a safe accessible service/setting or revised goals, document the accommodation and communicate the current plan to the team."
+    },
+    {
+      "action": "deliver-intervention",
+      "from": [
+        "plan-active"
+      ],
+      "to": "intervention-recorded",
+      "role": "treating-professional",
+      "check": "Record actual intervention, person, professional, delivery date, setting and outcome observations; retain individual task/discipline identity."
+    },
+    {
+      "action": "transfer-for-deterioration",
+      "from": [
+        "intervention-recorded"
+      ],
+      "to": "transition-pending",
+      "role": "treating-professional",
+      "check": "Activate local urgent care and record observed change, actions, current clinical owner and destination. Unassessed functional goals remain unknown and emergency transfer does not require routine reassessment."
+    },
+    {
+      "action": "reassess-goals",
+      "from": [
+        "intervention-recorded"
+      ],
+      "to": "outcome-reviewed",
+      "role": "rehabilitation-clinician",
+      "check": "Record repeat function or documented reason measurement is unavailable, person’s perspective and separate achieved, partially met, unmet or unknown goal dispositions."
+    },
+    {
+      "action": "revise-plan",
+      "from": [
+        "outcome-reviewed"
+      ],
+      "to": "plan-active",
+      "role": "rehabilitation-team",
+      "check": "Review unmet or changed goals, barriers, person preferences and resources. Assign new actions and expected functional review."
+    },
+    {
+      "action": "request-onward-handover",
+      "from": [
+        "outcome-reviewed"
+      ],
+      "to": "transition-pending",
+      "role": "rehabilitation-team",
+      "check": "Record current function, equipment, self-management supports, unresolved goals and named destination. The responsible team owns the transition until accepted."
+    },
+    {
+      "action": "accept-onward-plan",
+      "from": [
+        "transition-pending"
+      ],
+      "to": "onward-care-owned",
+      "role": "receiving-professional",
+      "check": "Verify acknowledged responsibility for the remaining actions and how the person can return if needs change."
+    },
+    {
+      "action": "complete-episode",
+      "from": [
+        "outcome-reviewed"
+      ],
+      "to": "episode-complete",
+      "role": "responsible-clinician",
+      "check": "Record agreed end reason, observed or unknown outcome of each goal, ongoing supports and re-entry/contact arrangements, including participant preferences and any declined services."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "access-unresolved",
+      "actions": [
+        "assess-function",
+        "agree-goals",
+        "record-access-barrier"
+      ],
+      "outcome": "access-pending"
+    },
+    {
+      "name": "accessible-intervention",
+      "actions": [
+        "assess-function",
+        "agree-goals",
+        "record-access-barrier",
+        "adapt-plan",
+        "deliver-intervention",
+        "reassess-goals",
+        "revise-plan"
+      ],
+      "outcome": "plan-active"
+    },
+    {
+      "name": "urgent-transfer-during-rehabilitation",
+      "actions": [
+        "assess-function",
+        "agree-goals",
+        "deliver-intervention",
+        "transfer-for-deterioration",
+        "accept-onward-plan"
+      ],
+      "outcome": "onward-care-owned"
+    },
+    {
+      "name": "handover-awaiting-owner",
+      "actions": [
+        "assess-function",
+        "agree-goals",
+        "deliver-intervention",
+        "reassess-goals",
+        "request-onward-handover"
+      ],
+      "outcome": "transition-pending"
+    },
+    {
+      "name": "community-handover-accepted",
+      "actions": [
+        "assess-function",
+        "agree-goals",
+        "deliver-intervention",
+        "reassess-goals",
+        "request-onward-handover",
+        "accept-onward-plan"
+      ],
+      "outcome": "onward-care-owned"
+    },
+    {
+      "name": "agreed-completion",
+      "actions": [
+        "assess-function",
+        "agree-goals",
+        "deliver-intervention",
+        "reassess-goals",
+        "complete-episode"
+      ],
+      "outcome": "episode-complete"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Every scheduled therapy session is administratively complete but no repeat functional observation exists.",
+      "when": "Review outcomes.",
+      "then": "The record preserves missing or unknown outcomes and an attributable clinical disposition. Session count cannot set a goal to achieved."
+    },
+    {
+      "given": "A person requires an accessible delivery arrangement.",
+      "when": "Record a missed appointment and then the agreed alternative.",
+      "then": "The missed session never counts as therapy delivered. The accommodation, revised owner and future review can be recovered after reload."
+    },
+    {
+      "given": "An outgoing referral includes an assistive-device or community support need.",
+      "when": "Try to close the handover without receiver confirmation.",
+      "then": "The outgoing team retains an owned pending task and deadline; the record identifies any outstanding equipment and the incoming service once it accepts."
+    }
+  ]
+}

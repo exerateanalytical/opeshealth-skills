@@ -1,13 +1,22 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.1.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.2.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+
+## Clinical coverage
+
+Start with the services a facility delivers and the clinical outcome each one owes the patient. The library includes 15 proposed pathways for previously missing or fragmented journeys. They cover transitions of medication care, allergies, diagnostic follow-up, ward deterioration, infection prevention, antibiotic stewardship, child safeguarding, chronic care, screening, immunization, child development, mental-health crisis continuity, palliative home care and rehabilitation. Each path links its authority, local decisions, accountable roles, failure cases and observable acceptance criteria. The coverage assessment identifies specialty services still awaiting dedicated treatment.
+
+- [Clinical coverage and outstanding gaps](skills/clinical-workflow-testing/references/clinical-coverage.md)
+- [Hospital safety pathways](skills/clinical-workflow-testing/references/hospital-safety-pathways.json) and [continuity of care pathways](skills/clinical-workflow-testing/references/continuity-pathways.json)
+- [Working patterns and counterexamples from health repositories](skills/clinical-workflow-testing/references/repository-evidence.md)
+- [Runnable audit for overdue diagnostic orders](skills/clinical-workflow-testing/references/expected-results-check.md)
 
 ## Audit MEDICURIA or another hospital product
 
 Open the target checkout and give Claude the following prompt.
 
 ```text
-/opes-health:clinical-workflow-testing Audit this checkout at its current commit. Start with registration, triage and consultation, then follow a lab order and an interfacility referral through receiver acknowledgment and clinical follow-up. Inspect both sides of each handoff. List confirmed defects, evidence gaps and applicable passing checks. For every defect give the corrected workflow, accountable roles, exception paths, migration implications and an acceptance test. Return the coverage register and a JSON audit report.
+/opes-health:clinical-workflow-testing Audit this checkout at its current commit. Build a service coverage register. Show any service we deliver for which the software has no safe journey. Trace a test order that never produces a report after transfer, and a chronic care plan whose tasks are finished but whose patient goal is unassessed. Inspect both teams’ worklists and durable outcomes. Compare each failure with local policy and an independent clinical source. List confirmed defects, evidence gaps and applicable passing checks. For every defect give the corrected workflow, accountable roles, exception paths, migration implications and an acceptance test. Return the coverage register and a JSON audit report.
 ```
 
 For a narrower review, start with the matching domain skill. Every skill includes the audit procedure and JSON report schema. The command below validates the structure and consistency of a report using the skills repository and its QA dependencies.
@@ -30,10 +39,10 @@ For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES 
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. The commands pin the audited 3.1.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
+Run these commands in the application repository where you use Claude Code. These commands install the default branch. For a reproducible installation, append # followed by the full reviewed commit to the marketplace source. Git commit pins require Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#13f1968abf1df3721465ee0b8818c54cddcedcad' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -118,7 +127,7 @@ python validate.py
 python quality/check_openapi.py
 python model_tests.py
 python -m quality.test_product_workflows
-python -m unittest quality.test_audit_guide
+python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results
 python -m quality.test_wire
 claude plugin validate . --strict
 ```

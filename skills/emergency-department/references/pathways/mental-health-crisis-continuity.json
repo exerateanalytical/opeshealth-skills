@@ -1,0 +1,237 @@
+{
+  "id": "mental-health-crisis-continuity",
+  "title": "Mental-health crisis handover and continuity after the encounter",
+  "baseline": {
+    "status": "missing",
+    "existing": [],
+    "gap": "The generic emergency, referral and discharge flows have no dedicated path for private contact preferences, an immediately accountable crisis response, a patient-involved safety plan and failed post-crisis contact."
+  },
+  "sources": [
+    {
+      "title": "WHO mhGAP, Safety planning interventions (2023)",
+      "url": "https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/self-harm-and-suicide/safety-planning-interventions",
+      "application": "Safety planning can be considered in the specified context. Preserve clinician judgement and voluntary participation. This pathway specifies accountability and access controls."
+    },
+    {
+      "title": "WHO mhGAP, Usefulness of regular contact",
+      "url": "https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/self-harm-and-suicide/usefulness-of-regular-contact",
+      "application": "Follow-up contact after self-harm is one example of crisis continuity. Clinicians and local emergency services determine urgency and the appropriate pathway."
+    }
+  ],
+  "initial": "concern-raised",
+  "outcomes": [
+    "receiver-accountable",
+    "handover-pending",
+    "continuing-care-owned",
+    "followup-overdue",
+    "responding"
+  ],
+  "steps": [
+    {
+      "action": "activate-crisis-response",
+      "from": [
+        "concern-raised"
+      ],
+      "to": "responding",
+      "role": "first-contact-clinician",
+      "check": "Record how the concern was raised and the responsible human responder under the facility emergency pathway. Urgent real-world care can proceed before a form or identity reconciliation is complete."
+    },
+    {
+      "action": "handover-before-assessment",
+      "from": [
+        "responding"
+      ],
+      "to": "handover-pending",
+      "role": "responsible-clinician",
+      "check": "If immediate transfer is required before direct assessment is possible, record urgency, known information and what remains unknown. Initiate real-world response without a form, score, confirmed identity or routine consent step delaying it; record the local emergency authority and retain responsibility through acceptance."
+    },
+    {
+      "action": "confirm-assessment",
+      "from": [
+        "responding"
+      ],
+      "to": "assessed",
+      "role": "responsible-clinician",
+      "check": "Document direct assessment, clinical judgement, patient preferences and privacy-safe contacts under applicable consent and emergency authorities. A screening score cannot choose disposition alone."
+    },
+    {
+      "action": "initiate-urgent-handover",
+      "from": [
+        "assessed"
+      ],
+      "to": "handover-pending",
+      "role": "responsible-clinician",
+      "check": "Record clinical reason, destination, named sender and ongoing supervision/ownership under local procedure until handover."
+    },
+    {
+      "action": "report-no-receiver",
+      "from": [
+        "handover-pending"
+      ],
+      "to": "handover-pending",
+      "role": "crisis-coordinator",
+      "check": "Escalate to an available clinical responder or alternate service within the approved time; record actual attempts and maintain immediate human responsibility."
+    },
+    {
+      "action": "accept-handover",
+      "from": [
+        "handover-pending"
+      ],
+      "to": "receiver-accountable",
+      "role": "receiving-clinician",
+      "check": "Confirm direct handover with receiving person, time, patient match and relevant risk/plan information. A transport order or electronic delivery receipt is insufficient."
+    },
+    {
+      "action": "agree-community-plan",
+      "from": [
+        "assessed"
+      ],
+      "to": "followup-due",
+      "role": "responsible-clinician",
+      "check": "Record clinician-approved disposition and personalised plan, safety planning offered when indicated, patient preferences, safe contact method, named follow-up team, deadline and contingency. Respect refusal and document alternatives."
+    },
+    {
+      "action": "arrange-continuity",
+      "from": [
+        "receiver-accountable"
+      ],
+      "to": "followup-due",
+      "role": "receiving-clinician",
+      "check": "When clinically appropriate, agree transition and follow-up with the person; record service ownership, safe channel, due time and contingency plan."
+    },
+    {
+      "action": "record-failed-contact",
+      "from": [
+        "followup-due"
+      ],
+      "to": "followup-overdue",
+      "role": "followup-team",
+      "check": "Document contact result and privacy-safe alternative, responsible clinician and time for escalation. Keep disclosure restricted to an authorised recipient."
+    },
+    {
+      "action": "escalate-clinically",
+      "from": [
+        "followup-overdue"
+      ],
+      "to": "responding",
+      "role": "responsible-clinician",
+      "check": "Re-evaluate unresolved concern under the locally approved crisis procedure and assign a real responder. No unattended automatic resolution."
+    },
+    {
+      "action": "reconnect",
+      "from": [
+        "followup-overdue"
+      ],
+      "to": "followup-due",
+      "role": "followup-team",
+      "check": "Record verified safe patient contact and arrange the clinical follow-up. A message delivered or appointment booked does not establish a completed clinical encounter."
+    },
+    {
+      "action": "complete-clinical-contact",
+      "from": [
+        "followup-due"
+      ],
+      "to": "continuing-care-owned",
+      "role": "responsible-clinician",
+      "check": "Record actual two-way clinical reassessment, agreed plan, named ongoing owner and next contact. Track any ongoing urgent response independently."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "urgent-transfer-assessment-unavailable",
+      "actions": [
+        "activate-crisis-response",
+        "handover-before-assessment",
+        "accept-handover"
+      ],
+      "outcome": "receiver-accountable"
+    },
+    {
+      "name": "unaccepted-urgent-transfer",
+      "actions": [
+        "activate-crisis-response",
+        "confirm-assessment",
+        "initiate-urgent-handover",
+        "report-no-receiver"
+      ],
+      "outcome": "handover-pending"
+    },
+    {
+      "name": "received-urgent-transfer",
+      "actions": [
+        "activate-crisis-response",
+        "confirm-assessment",
+        "initiate-urgent-handover",
+        "accept-handover"
+      ],
+      "outcome": "receiver-accountable"
+    },
+    {
+      "name": "continuity-after-transfer",
+      "actions": [
+        "activate-crisis-response",
+        "confirm-assessment",
+        "initiate-urgent-handover",
+        "accept-handover",
+        "arrange-continuity",
+        "complete-clinical-contact"
+      ],
+      "outcome": "continuing-care-owned"
+    },
+    {
+      "name": "unsafe-to-leave-message",
+      "actions": [
+        "activate-crisis-response",
+        "confirm-assessment",
+        "agree-community-plan",
+        "record-failed-contact"
+      ],
+      "outcome": "followup-overdue"
+    },
+    {
+      "name": "reconnected",
+      "actions": [
+        "activate-crisis-response",
+        "confirm-assessment",
+        "agree-community-plan",
+        "record-failed-contact",
+        "reconnect",
+        "complete-clinical-contact"
+      ],
+      "outcome": "continuing-care-owned"
+    },
+    {
+      "name": "unresolved-concern-escalated",
+      "actions": [
+        "activate-crisis-response",
+        "confirm-assessment",
+        "agree-community-plan",
+        "record-failed-contact",
+        "escalate-clinically"
+      ],
+      "outcome": "responding"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "An urgent handover request reaches a queue but no clinician accepts.",
+      "when": "Advance to the locally approved deadline.",
+      "then": "The sending team retains active responsibility and an escalation event identifies who is acting now. The discharge view cannot show an accepted handover."
+    },
+    {
+      "given": "A remote responder cannot complete a direct assessment before emergency handover.",
+      "when": "Record an urgent handover using locally authorised emergency procedures.",
+      "then": "The receiver sees the known concern and explicit assessment limits; no synthetic clinical score or completed assessment appears and transfer is not delayed for a form."
+    },
+    {
+      "given": "The patient designates a private contact channel and a proxy also has portal access.",
+      "when": "Attempt a missed-contact notification and inspect the proxy-visible view and notification metadata.",
+      "then": "Only policy-authorised contacts and fields are exposed; the clinician can see a safe retry or escalation task with its clock."
+    },
+    {
+      "given": "A message has a delivery receipt but the patient has not been assessed again.",
+      "when": "Calculate follow-up completion.",
+      "then": "Zero completed clinical follow-ups are attributed to the message and a responsible team owns the unresolved case."
+    }
+  ]
+}

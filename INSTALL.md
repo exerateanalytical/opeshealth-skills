@@ -4,10 +4,10 @@ The repository provides one plugin called `opes-health`. Its marketplace is `ope
 
 ## Install in an application project
 
-Open a terminal at the application repository root. The commands below work in Bash and PowerShell. The commands pin the audited 3.1.0 release. This Git commit pin requires Claude Code 2.1.324 or later.
+Open a terminal at the application repository root. The commands below work in Bash and PowerShell. These commands install the default branch. For a reproducible installation, append # followed by the full reviewed commit to the marketplace source. Git commit pins require Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#13f1968abf1df3721465ee0b8818c54cddcedcad' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```
@@ -32,7 +32,7 @@ The package checks use Python 3.11 or later, jsonschema 4.25.1, PyYAML 6.0.3 and
 python validate.py
 python model_tests.py
 python -m quality.test_product_workflows
-python -m unittest quality.test_audit_guide
+python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results
 python -m quality.test_wire
 python quality/check_openapi.py
 claude plugin validate . --strict
@@ -46,7 +46,7 @@ Use `python3` where that is the installed executable. The inventory command load
 To upgrade an existing project pinned to an earlier release, run these commands from the project root. The first changes the marketplace revision and the second upgrades the installed plugin. Start a new Claude Code session to load the new version.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#13f1968abf1df3721465ee0b8818c54cddcedcad' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin update opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```

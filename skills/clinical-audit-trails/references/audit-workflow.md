@@ -28,7 +28,7 @@ Inspect the path through UI, command handler, persistence, outgoing event and re
 
 ## Design the replacement
 
-For a defect or improvement, name the owner and write the replacement flow as ordered transitions. Give each transition its starting state, actor, command, guard, resulting state and durable effect. Identify the authoritative writer and the receiver. Choose an established, supported product pattern that preserves valid behavior. Cite the relevant standard or local policy for each material decision. Label newly proposed controls as recommendations until verified on the target.
+For a defect or improvement, name the owner and write the replacement flow as ordered transitions. Give each transition its starting state, actor, command, guard, resulting state and durable effect. Identify the authoritative writer and the receiver. Treat a pattern in another product as a candidate. Reproduce one beneficial behavior and challenge one unsafe assumption against an independent source and approved local policy. When both applications share a fault, design a replacement and name the observable event that would prove it works. Preserve the behaviors that already protect patients. Cite the relevant standard or local policy for each material decision. Label newly proposed controls as recommendations until verified on the target.
 
 Select exception cases that can change this particular outcome. For each, assign an owner and a recoverable state. Explain any material exclusions.
 

@@ -1,0 +1,188 @@
+{
+  "id": "child-safeguarding-and-safe-referral",
+  "title": "Child safeguarding concern, safe contact and interagency referral",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "clinical-referrals",
+      "clinical-documentation",
+      "healthcare-rbac",
+      "clinical-audit-trails"
+    ],
+    "gap": "Routine referrals can record acceptance and nonattendance. No pathway controls private concern documentation, safe contact or proxy visibility, immediate danger escalation and the responsible response when a safeguarding referral is unanswered or disputed."
+  },
+  "sources": [
+    {
+      "title": "NICE NG76, Child abuse and neglect, sections 1.1 and 1.3",
+      "url": "https://www.nice.org.uk/guidance/ng76/chapter/recommendations",
+      "application": "England guidance supports age-appropriate communication, checking safe contact, recording concerns and using local protection or early-help pathways. Use locally approved law, reporting routes, information-sharing authority and professional responsibilities for the actual facility; adult safeguarding needs its own review."
+    }
+  ],
+  "initial": "concern-identified",
+  "outcomes": [
+    "plan-owned",
+    "agency-plan-accepted"
+  ],
+  "steps": [
+    {
+      "action": "record-concern",
+      "from": [
+        "concern-identified"
+      ],
+      "to": "assessment-open",
+      "role": "Clinician or designated safeguarding practitioner",
+      "check": "Record the child, source, timing, reported words versus observations, uncertainty and who was present. Document safe contact preferences, communication support and confidentiality boundaries. Limit access and automatic release according to locally approved rules."
+    },
+    {
+      "action": "activate-urgent-help",
+      "from": [
+        "concern-identified"
+      ],
+      "to": "urgent-response",
+      "role": "First responsible staff member",
+      "check": "Use the local emergency and protection route immediately when indicated. Record only the information available at the time and complete documentation as soon as feasible. Preserve direct escalation rights."
+    },
+    {
+      "action": "document-urgent-handover",
+      "from": [
+        "urgent-response"
+      ],
+      "to": "assessment-open",
+      "role": "Receiving protection or clinical lead",
+      "check": "Record actual responder, time, immediate safety arrangements, safe contact and continuing local responsibility. Link the initial disclosure without repeated automatic retelling."
+    },
+    {
+      "action": "refer-to-protection-team",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "referral-open",
+      "role": "Authorized referring professional",
+      "check": "Use local requirements for referral, consent or alternative lawful authority, record rationale, limited disclosure, designated recipient, actual contact method, urgency and fallback. An electronic transmission cannot end the current duty."
+    },
+    {
+      "action": "escalate-unanswered-referral",
+      "from": [
+        "referral-open"
+      ],
+      "to": "referral-open",
+      "role": "Safeguarding lead or referring professional",
+      "check": "Record nonresponse, dispute or refusal, use the local escalation route, maintain an interim protection plan and assign review time. Reassess urgency while the response remains unresolved."
+    },
+    {
+      "action": "confirm-agency-plan",
+      "from": [
+        "referral-open"
+      ],
+      "to": "agency-plan-accepted",
+      "role": "Referring and receiving professionals",
+      "check": "Document named recipient, accepted responsibility, agreed actions, relevant continuing healthcare owner and review time. Match communications to the correct child and safe channel."
+    },
+    {
+      "action": "assign-local-plan",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "plan-owned",
+      "role": "Designated safeguarding professional",
+      "check": "Where locally appropriate document the reason, professional consultation, authorized information sharing, agreed early help or safety plan, named owner, review date and re-escalation triggers."
+    },
+    {
+      "action": "reassess-concern",
+      "from": [
+        "plan-owned"
+      ],
+      "to": "assessment-open",
+      "role": "Designated safeguarding professional",
+      "check": "New facts, nonattendance or failed safe contact trigger further assessment. Preserve prior accounts and decisions and verify current communication safety."
+    },
+    {
+      "action": "activate-urgent-help-after-review",
+      "from": [
+        "assessment-open",
+        "referral-open"
+      ],
+      "to": "urgent-response",
+      "role": "Current responsible professional",
+      "check": "New signs of immediate danger trigger the local protection or emergency route immediately from an open review or referral. Preserve any existing referral, interim safeguards and receiving contacts; urgent protective work proceeds while documentation is completed."
+    },
+    {
+      "action": "resume-existing-referral",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "referral-open",
+      "role": "Responsible safeguarding professional",
+      "check": "Locate the pending referral using its original identifier and verify child, recipient and current safe-contact arrangements after an urgent handover. Continue the existing referral and retain follow-up responsibility."
+    },
+    {
+      "action": "revise-safe-contact",
+      "from": [
+        "referral-open"
+      ],
+      "to": "referral-open",
+      "role": "Authorized safeguarding professional",
+      "check": "Record a newly unsafe channel or proxy, suspend affected scheduled outreach where local authority requires, preserve authorized safeguarding disclosure, and agree a safe alternative with the child when appropriate. If no safe route is known, the assigned professional reviews the case via the protection channel."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Urgent concern and unacknowledged referral",
+      "actions": [
+        "activate-urgent-help",
+        "document-urgent-handover",
+        "refer-to-protection-team",
+        "escalate-unanswered-referral",
+        "confirm-agency-plan"
+      ],
+      "outcome": "agency-plan-accepted"
+    },
+    {
+      "name": "Local plan revisited when new information emerges",
+      "actions": [
+        "record-concern",
+        "assign-local-plan",
+        "reassess-concern",
+        "assign-local-plan"
+      ],
+      "outcome": "plan-owned"
+    },
+    {
+      "name": "Immediate danger discovered during assessment, unsafe proxy discovered after referral, then another urgent escalation",
+      "actions": [
+        "record-concern",
+        "activate-urgent-help-after-review",
+        "document-urgent-handover",
+        "refer-to-protection-team",
+        "revise-safe-contact",
+        "activate-urgent-help-after-review",
+        "document-urgent-handover",
+        "resume-existing-referral",
+        "confirm-agency-plan"
+      ],
+      "outcome": "agency-plan-accepted"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A child identifies an unsafe proxy contact whose phone receives ordinary appointment messages.",
+      "when": "A clinician records a protection concern and requests follow-up.",
+      "then": "An authorized user can verify permitted recipients and the agreed safe channel. No automatic outreach, ordinary proxy export or shared-device preview discloses the protected content contrary to the approved local rule."
+    },
+    {
+      "given": "An urgent concern arises before an electronic form is complete.",
+      "when": "Staff seek immediate help using the approved direct route.",
+      "then": "The incomplete form does not block the urgent call. Later documentation links original time, responder and continuing protective actions."
+    },
+    {
+      "given": "A recipient returns a technical receipt and then declines the referral.",
+      "when": "The assigned professional reviews the record.",
+      "then": "The case remains owned and escalatable with an interim safety plan. The trace distinguishes delivery, professional response and the accepted plan."
+    },
+    {
+      "given": "A previously agreed contact becomes unsafe after a referral is sent, and the child reports a new immediate threat.",
+      "when": "The safeguarding professional changes the contact and activates urgent protection.",
+      "then": "Existing scheduled messages, portal access and authorized agency communications are reviewed against the current safe-contact plan and local rules. Urgent help can proceed and the open referral retains one accountable owner and its original case identity."
+    }
+  ]
+}

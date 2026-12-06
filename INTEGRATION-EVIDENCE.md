@@ -1,5 +1,11 @@
 # Product workflow evidence
 
+## Rechecking source patterns for 3.2.0
+
+The [repository evidence guide](skills/clinical-workflow-testing/references/repository-evidence.md) contains transfer tests for scoped medicine recalls, clinical result provenance, offline conflict recovery, payer decisions and community referrals. It also documents counterexamples for care goals and vaccine forecasts. Test design and CI evidence are labeled separately.
+
+The existing referral retry regression was replayed against the unmodified MEDICURIA client from `7318e87a70b958aef6c0b5c2ebc947f5987ce04c`. Two submissions of one synthetic clinical intent produced two command keys after simulated loss of the first reply. The test exercised actual client code and an in-memory transport. It produced no database records. The application finding stays open. [Application revision](https://github.com/opeshealth/medicuria/tree/7318e87a70b958aef6c0b5c2ebc947f5987ce04c) · [Runnable check](examples/medicuria-referral-retry/check.mjs)
+
 ## Auditing MEDICURIA, MEDICABRIA and OHN with release 3.1.0
 
 Claude Code 2.1.332 installed the pinned 3.1.0 GitHub package in a fresh project-scoped client profile against the MEDICURIA checkout reviewed below. Its inventory found all 40 skills. All 485 files under the installed skill directories matched the source byte for byte. A second isolated project upgraded from 3.0.0 to 3.1.0 and recorded the same commit. [Pinned package](https://github.com/exerateanalytical/opeshealth-skills/tree/13f1968abf1df3721465ee0b8818c54cddcedcad) · [Installation and upgrade commands](INSTALL.md)

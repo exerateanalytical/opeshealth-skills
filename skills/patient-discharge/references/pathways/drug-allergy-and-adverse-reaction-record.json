@@ -1,0 +1,179 @@
+{
+  "id": "drug-allergy-and-adverse-reaction-record",
+  "title": "Longitudinal drug allergy and adverse reaction record",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "electronic-prescribing",
+      "medication-administration",
+      "pharmacy-management",
+      "patient-discharge"
+    ],
+    "gap": "The prescribing skill captures allergies, unknown status and stale safety reviews. No owned pathway captures a new suspected reaction, preserves non-allergic adverse reactions distinctly, documents specialist reassessment and distributes revisions to all medication-use views."
+  },
+  "sources": [
+    {
+      "title": "NICE CG183, Drug allergy: diagnosis and management, sections 1.2 to 1.4",
+      "url": "https://www.nice.org.uk/guidance/cg183/chapter/recommendations",
+      "application": "UK guidance informs recording, checking, communicating and updating allergy status, including specialist findings. Decision support, adverse-event reporting and emergency care follow locally approved policy."
+    }
+  ],
+  "initial": "status-due",
+  "outcomes": [
+    "verified",
+    "assessment-owned"
+  ],
+  "steps": [
+    {
+      "action": "record-unascertained",
+      "from": [
+        "status-due"
+      ],
+      "to": "history-pending",
+      "role": "Assessing clinician",
+      "check": "Record explicitly that status could not be ascertained, including the information source sought and who will retry. Keep this distinct from a verified report of no known drug allergies. Urgent care proceeds under local policy."
+    },
+    {
+      "action": "confirm-none-known",
+      "from": [
+        "status-due"
+      ],
+      "to": "revision-drafted",
+      "role": "Assessing clinician",
+      "check": "Record no known drug allergies only after an actual assessment with the documented informant or evidence, author and time. Keep non-allergic adverse reactions available."
+    },
+    {
+      "action": "capture-reaction",
+      "from": [
+        "status-due"
+      ],
+      "to": "revision-drafted",
+      "role": "Assessing clinician",
+      "check": "Use the immediate clinical response route if indicated. Capture the suspected agent, formulation or route when known, date or approximate time, observed signs, severity and provenance. Preserve uncertainty; record suspected allergy separately from an identified non-allergic reaction."
+    },
+    {
+      "action": "obtain-history",
+      "from": [
+        "history-pending"
+      ],
+      "to": "revision-drafted",
+      "role": "Assigned clinician",
+      "check": "Retrieve the outstanding history, resolve uncertainty where feasible and distinguish unknown fields from an explicit negative finding."
+    },
+    {
+      "action": "assign-reassessment",
+      "from": [
+        "history-pending"
+      ],
+      "to": "assessment-owned",
+      "role": "Receiving clinician",
+      "check": "Accept the unresolved history and review time. Expose the unknown status in prescribing, dispensing and administration views."
+    },
+    {
+      "action": "publish-revision",
+      "from": [
+        "revision-drafted"
+      ],
+      "to": "propagation-pending",
+      "role": "Authorized clinician",
+      "check": "Commit the patient-specific revision and verification status. Invalidate affected safety reviews and deliver the update to active medication workflows and authorized transition recipients. Preserve previous assertions."
+    },
+    {
+      "action": "verify-visible",
+      "from": [
+        "propagation-pending"
+      ],
+      "to": "verified",
+      "role": "Medication safety reviewer",
+      "check": "Verify the recorded status in prescribing, pharmacy and administration contexts, the current transition document and patient instructions where applicable. Track failed deliveries by revision and owner."
+    },
+    {
+      "action": "review-new-evidence",
+      "from": [
+        "verified"
+      ],
+      "to": "revision-drafted",
+      "role": "Authorized reviewing clinician",
+      "check": "Record later clinical assessment, newly elicited symptoms, or specialist exclusion or confirmation, source, rationale and author. Link to the earlier assertion and reissue corrected information."
+    },
+    {
+      "action": "resume-assigned-assessment",
+      "from": [
+        "assessment-owned"
+      ],
+      "to": "history-pending",
+      "role": "Receiving clinician",
+      "check": "At the assigned review or on new information, open the linked assessment against the current patient identity. Keep unknown status visible until a source-supported update is reviewed and published."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Reported suspected allergy later excluded by specialist review",
+      "actions": [
+        "capture-reaction",
+        "publish-revision",
+        "verify-visible",
+        "review-new-evidence",
+        "publish-revision",
+        "verify-visible"
+      ],
+      "outcome": "verified"
+    },
+    {
+      "name": "Directly verified negative history",
+      "actions": [
+        "confirm-none-known",
+        "publish-revision",
+        "verify-visible"
+      ],
+      "outcome": "verified"
+    },
+    {
+      "name": "History initially unobtainable then received",
+      "actions": [
+        "record-unascertained",
+        "obtain-history",
+        "publish-revision",
+        "verify-visible"
+      ],
+      "outcome": "verified"
+    },
+    {
+      "name": "Unobtained history has an accepting owner",
+      "actions": [
+        "record-unascertained",
+        "assign-reassessment"
+      ],
+      "outcome": "assessment-owned"
+    },
+    {
+      "name": "Unknown status verified after responsibility changes",
+      "actions": [
+        "record-unascertained",
+        "assign-reassessment",
+        "resume-assigned-assessment",
+        "obtain-history",
+        "publish-revision",
+        "verify-visible"
+      ],
+      "outcome": "verified"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two patients share a last name and one has a documented intolerance.",
+      "when": "A suspected allergy is recorded for the other patient.",
+      "then": "Only that patient’s profile and linked current tasks change. The intolerance remains separately visible in its original record and an unverified allergy is labelled accordingly."
+    },
+    {
+      "given": "A prescribing safety review used an older allergy revision.",
+      "when": "A relevant new reaction is entered before signing or administration.",
+      "then": "The affected screen surfaces the new revision and approved review route. A stale acknowledgment cannot silently discharge the review obligation."
+    },
+    {
+      "given": "An authorized specialist reassessment excludes a prior suspected allergy and a receiving pharmacy is offline.",
+      "when": "The amended record is delivered after reconnection.",
+      "then": "The prior assertion and exclusion rationale remain traceable, a retry is recorded and the pharmacy displays the latest status without duplicating the reaction."
+    }
+  ]
+}

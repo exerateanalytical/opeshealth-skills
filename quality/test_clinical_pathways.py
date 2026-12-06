@@ -1,0 +1,65 @@
+"""Catch routing, false coverage and source-mapping regressions in the prescriptive inventory."""
+from copy import deepcopy
+import unittest
+
+from .clinical_pathways import collections, entry_points, validate_pathway
+from .contracts import modules
+
+
+class ClinicalPathwaysTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.skills = set(modules())
+        cls.paths, cls.totals = collections(cls.skills)
+        cls.lookup = {path["id"]: path for path in cls.paths}
+
+    def test_new_service_paths_are_reachable_from_individual_skills(self):
+        for name, entry in [
+            ("immunization-delivery-recall","medication-administration"),
+            ("mental-health-crisis-continuity","emergency-department"),
+            ("rehabilitation-functional-review","patient-discharge"),
+            ("inpatient-antibiotic-stewardship-review","electronic-prescribing"),
+        ]:
+            self.assertIn(entry, entry_points(self.lookup[name]))
+
+    def test_reference_path_needs_an_exception_scenario(self):
+        p = deepcopy(self.lookup["medication-reconciliation-at-transitions"])
+        p["scenarios"] = p["scenarios"][:1]
+        with self.assertRaisesRegex(ValueError, "untested edges"):
+            validate_pathway(p, self.skills)
+
+    def test_detects_an_invalid_state_jump(self):
+        p = deepcopy(self.lookup["diagnostic-order-to-followup"])
+        p["scenarios"][0]["actions"] = [p["steps"][-1]["action"]]
+        with self.assertRaisesRegex(ValueError, "invalid replay edge"):
+            validate_pathway(p, self.skills)
+
+    def test_rejects_a_duplicate_action_from_the_same_state(self):
+        p = deepcopy(self.paths[0])
+        p["steps"].append(p["steps"][0])
+        with self.assertRaisesRegex(ValueError, "ambiguous transition"):
+            validate_pathway(p, self.skills)
+
+    def test_rejects_unknown_domain(self):
+        p = deepcopy(self.paths[0])
+        p["baseline"]["existing"].append("unknown-service")
+        with self.assertRaisesRegex(ValueError, "unknown entry point"):
+            validate_pathway(p, self.skills)
+
+    def test_fragmented_claim_requires_predecessor(self):
+        p = deepcopy(self.lookup["immunization-delivery-recall"])
+        p["baseline"]["status"] = "fragmented"
+        with self.assertRaisesRegex(ValueError, "expected text entries"):
+            validate_pathway(p, self.skills)
+
+    def test_empty_applicability_or_missing_source_is_rejected(self):
+        p = deepcopy(self.paths[0])
+        p["sources"][0]["application"] = ""
+        with self.assertRaisesRegex(ValueError, "incomplete source mapping"):
+            validate_pathway(p, self.skills)
+
+    def test_claimed_outcome_has_a_replay(self):
+        p = deepcopy(self.paths[0])
+        p["outcomes"].append("unobserved")
+        with self.assertRaisesRegex(ValueError, "untested outcome"):
+            validate_pathway(p, self.skills)

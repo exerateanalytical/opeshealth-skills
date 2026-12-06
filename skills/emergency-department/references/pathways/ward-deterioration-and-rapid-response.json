@@ -1,0 +1,165 @@
+{
+  "id": "ward-deterioration-and-rapid-response",
+  "title": "Acute deterioration, rapid response and reassessment on the ward",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "nursing-workflows",
+      "clinical-triage",
+      "intensive-care",
+      "emergency-department",
+      "inpatient-management"
+    ],
+    "gap": "The queue can escalate, the nurse can hand over a concern and ICU has a monitored episode. There is no single ward response trace from a patient, family or staff concern through responder attendance, failed escalation, bedside reassessment and transfer or continued ward care."
+  },
+  "sources": [
+    {
+      "title": "Australian Commission on Safety and Quality in Health Care, Recognising and Responding to Acute Deterioration Standard, actions 8.04–8.13",
+      "url": "https://www.safetyandquality.gov.au/national-standards/nsqhs-standards/recognising-and-responding-acute-deterioration-standard",
+      "application": "Australian hospital standard supports recognising physiological, cognitive or mental state changes, escalation by staff or patients and families, and timely response. Facilities approve their response teams, activation criteria, age-specific pathways and response times."
+    }
+  ],
+  "initial": "concern-raised",
+  "outcomes": [
+    "ward-plan-owned",
+    "transfer-accepted"
+  ],
+  "steps": [
+    {
+      "action": "activate-response",
+      "from": [
+        "concern-raised"
+      ],
+      "to": "response-requested",
+      "role": "Bedside staff, patient, carer or emergency operator",
+      "check": "Capture time, actual patient and location, stated concern, reporter and available observations. Support direct urgent activation and the approved telephone or in-person route when the EHR is unavailable. Reconcile documentation after emergency care."
+    },
+    {
+      "action": "escalate-no-response",
+      "from": [
+        "response-requested"
+      ],
+      "to": "response-requested",
+      "role": "Bedside clinician or response coordinator",
+      "check": "On nonresponse or worsening concern use the facility backup route; record time, intended recipient and revised urgency. A family-originated call remains traceable even without a score."
+    },
+    {
+      "action": "confirm-attendance",
+      "from": [
+        "response-requested"
+      ],
+      "to": "bedside-review",
+      "role": "Responding clinician",
+      "check": "Identify the responder, patient and actual bedside assessment time and distinguish arrival from paging or remote acknowledgment. Verify current goals of care and communicate clinical decisions under local policy."
+    },
+    {
+      "action": "set-reassessment",
+      "from": [
+        "bedside-review"
+      ],
+      "to": "reassessment-due",
+      "role": "Responsible clinician",
+      "check": "Record the assessment, actions, monitoring plan, named observer, due time and re-escalation criteria. Clinical judgment and approved local protocols determine the plan."
+    },
+    {
+      "action": "reactivate-response",
+      "from": [
+        "reassessment-due"
+      ],
+      "to": "response-requested",
+      "role": "Bedside team or response coordinator",
+      "check": "Log worsening, missed reassessment or persistent concern. Re-activate the designated team, keep the previous response in the record and maintain immediate bedside care."
+    },
+    {
+      "action": "accept-ward-plan",
+      "from": [
+        "reassessment-due"
+      ],
+      "to": "ward-plan-owned",
+      "role": "Ward clinician accepting ongoing care",
+      "check": "Document actual reassessment, stability or revised plan, responsible team, ongoing observations and the next review. Mark this response episode disposed while preserving future care tasks."
+    },
+    {
+      "action": "request-higher-care",
+      "from": [
+        "bedside-review"
+      ],
+      "to": "transfer-pending",
+      "role": "Responding clinician",
+      "check": "Document the reason, receiving service, patient location and interim observer while requesting escalation in level of care."
+    },
+    {
+      "action": "record-transfer-delay",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "transfer-pending",
+      "role": "Current responsible clinician",
+      "check": "Document inability to accept, maintain care in the current location, confirm interim team and time of next reassessment and use the escalation route."
+    },
+    {
+      "action": "reassess-while-waiting",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "bedside-review",
+      "role": "Current responsible clinician",
+      "check": "Record an actual reassessment before or during transfer delay. Re-evaluate the disposition with the receiving service and preserve any parallel transfer request."
+    },
+    {
+      "action": "accept-higher-care",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "transfer-accepted",
+      "role": "Receiving clinician",
+      "check": "Confirm actual handover at the appropriate location, recipient, time and open monitoring or treatment tasks. A bed reservation or transport departure alone cannot transfer responsibility."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Family concern re-escalated and ward team accepts ongoing monitoring",
+      "actions": [
+        "activate-response",
+        "escalate-no-response",
+        "confirm-attendance",
+        "set-reassessment",
+        "reactivate-response",
+        "confirm-attendance",
+        "set-reassessment",
+        "accept-ward-plan"
+      ],
+      "outcome": "ward-plan-owned"
+    },
+    {
+      "name": "Critical care bed delayed with interim clinical reassessment",
+      "actions": [
+        "activate-response",
+        "confirm-attendance",
+        "request-higher-care",
+        "record-transfer-delay",
+        "reassess-while-waiting",
+        "request-higher-care",
+        "accept-higher-care"
+      ],
+      "outcome": "transfer-accepted"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A family reports an acute change and no complete observation set exists.",
+      "when": "The bedside or family route is used during a network outage.",
+      "then": "The urgent call can proceed immediately. On recovery a single response episode retains the original call time and reporter, actual response and later entry time."
+    },
+    {
+      "given": "The first responder acknowledges remotely but does not attend.",
+      "when": "The local response interval expires or the patient worsens.",
+      "then": "An unresolved response remains visible to the current care team; the alternate team and contact channel are recorded. Acknowledgment produces no fabricated examination."
+    },
+    {
+      "given": "A transfer request is declined or delayed because there is no staffed bed.",
+      "when": "The ward clinician continues care and the next assessment falls due.",
+      "then": "A named team and recorded interim plan remain active. The receiving unit acquires responsibility only with verified handover."
+    }
+  ]
+}

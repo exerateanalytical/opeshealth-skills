@@ -1,0 +1,258 @@
+{
+  "id": "immunization-delivery-recall",
+  "title": "Immunization eligibility, delivery, recall and adverse-event reporting",
+  "baseline": {
+    "status": "missing",
+    "existing": [],
+    "gap": "No immunization visit graph distinguishes prior history, doses given, deferrals, disputed records and adverse-event reporting. Medication administration and inventory contracts alone cannot close a vaccination episode."
+  },
+  "sources": [
+    {
+      "title": "WHO Digital adaptation kit for immunizations (2025)",
+      "url": "https://www.who.int/publications/i/item/9789240099456",
+      "application": "Software-neutral immunization workflows and data requirements. Bind decision support to the locally adopted schedule, product and date of service."
+    },
+    {
+      "title": "WHO Global manual on surveillance of adverse events following immunization (2016 update)",
+      "url": "https://www.who.int/publications/i/item/9789241507769",
+      "application": "AEFI case reporting, investigation and causality assessment are separate responsibilities. Use the national reporting destination and requirements."
+    }
+  ],
+  "initial": "visit-open",
+  "outcomes": [
+    "deferred",
+    "declined",
+    "supply-hold",
+    "schedule-reviewed",
+    "eligibility-review",
+    "report-pending",
+    "report-received"
+  ],
+  "steps": [
+    {
+      "action": "reconcile-history",
+      "from": [
+        "visit-open"
+      ],
+      "to": "eligibility-review",
+      "role": "immunization-clinician",
+      "check": "Match the person and source of previous doses. Label reported or imported history, date uncertainty and identity conflicts separately from new administration."
+    },
+    {
+      "action": "approve-offer",
+      "from": [
+        "eligibility-review"
+      ],
+      "to": "eligible",
+      "role": "immunization-clinician",
+      "check": "Review history against the approved schedule, product and date; document applicable consent, eligibility checks and clinician disposition."
+    },
+    {
+      "action": "defer-dose",
+      "from": [
+        "eligibility-review"
+      ],
+      "to": "deferred",
+      "role": "immunization-clinician",
+      "check": "Record reason, next review owner/date and patient contact preference. A temporary deferral produces no administered dose."
+    },
+    {
+      "action": "record-decline",
+      "from": [
+        "eligible"
+      ],
+      "to": "declined",
+      "role": "vaccinator",
+      "check": "Record informed refusal, date and reoffer terms where appropriate. Preserve eligibility review without a dose event or inventory usage."
+    },
+    {
+      "action": "block-unusable-lot",
+      "from": [
+        "eligible"
+      ],
+      "to": "supply-hold",
+      "role": "vaccinator",
+      "check": "Check product, lot, expiry and applicable release or quarantine status. Preserve an owned supply-resolution task; log actual administration separately if later discovered."
+    },
+    {
+      "action": "select-released-lot",
+      "from": [
+        "supply-hold"
+      ],
+      "to": "eligible",
+      "role": "vaccinator",
+      "check": "Record verified replacement lot and repeat the preadministration checks before recording delivery."
+    },
+    {
+      "action": "record-administration",
+      "from": [
+        "eligible"
+      ],
+      "to": "dose-recorded",
+      "role": "vaccinator",
+      "check": "After actual delivery, record person, facility, vaccinator, time of administration, vaccine/product, dose and lot, with source and durable event identity."
+    },
+    {
+      "action": "set-next-disposition",
+      "from": [
+        "dose-recorded"
+      ],
+      "to": "schedule-reviewed",
+      "role": "immunization-clinician",
+      "check": "Use the actual administration date, prior valid doses and approved product-specific national schedule version; store the next due date or documented course disposition and communication."
+    },
+    {
+      "action": "correct-dose-record",
+      "from": [
+        "schedule-reviewed"
+      ],
+      "to": "eligibility-review",
+      "role": "immunization-clinician",
+      "check": "Preserve the original and correction reason. Re-evaluate dependent forecast, registry and issued record using the corrected date, product or status."
+    },
+    {
+      "action": "record-immediate-event",
+      "from": [
+        "dose-recorded"
+      ],
+      "to": "report-pending",
+      "role": "clinical-reporter",
+      "check": "Create a linked case and clinical response immediately; the separate open vaccination recall task keeps its owner. Reporting need not wait for forecasting."
+    },
+    {
+      "action": "record-external-event",
+      "from": [
+        "visit-open"
+      ],
+      "to": "report-pending",
+      "role": "clinical-reporter",
+      "check": "Accept a report for a historical or externally given vaccine. Record product, lot or timing as unknown where necessary and preserve provenance without attributing a local administration."
+    },
+    {
+      "action": "record-suspected-event",
+      "from": [
+        "schedule-reviewed"
+      ],
+      "to": "report-pending",
+      "role": "clinical-reporter",
+      "check": "Link the suspected event, timing, affected product and lot; route urgent care through the clinical service and track national reporting independently of causality."
+    },
+    {
+      "action": "record-submission-failure",
+      "from": [
+        "report-pending"
+      ],
+      "to": "report-pending",
+      "role": "safety-officer",
+      "check": "Record failed delivery, due time and assigned reporting officer. Retry with the same case/message identifier."
+    },
+    {
+      "action": "confirm-receipt",
+      "from": [
+        "report-pending"
+      ],
+      "to": "report-received",
+      "role": "safety-officer",
+      "check": "Capture receiving authority, timestamp and case reference. Keep clinical follow-up and any causality investigation independently assigned."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "deferred",
+      "actions": [
+        "reconcile-history",
+        "defer-dose"
+      ],
+      "outcome": "deferred"
+    },
+    {
+      "name": "declined",
+      "actions": [
+        "reconcile-history",
+        "approve-offer",
+        "record-decline"
+      ],
+      "outcome": "declined"
+    },
+    {
+      "name": "quarantined-supply",
+      "actions": [
+        "reconcile-history",
+        "approve-offer",
+        "block-unusable-lot"
+      ],
+      "outcome": "supply-hold"
+    },
+    {
+      "name": "released-replacement-administered",
+      "actions": [
+        "reconcile-history",
+        "approve-offer",
+        "block-unusable-lot",
+        "select-released-lot",
+        "record-administration",
+        "set-next-disposition"
+      ],
+      "outcome": "schedule-reviewed"
+    },
+    {
+      "name": "late-correction",
+      "actions": [
+        "reconcile-history",
+        "approve-offer",
+        "record-administration",
+        "set-next-disposition",
+        "correct-dose-record"
+      ],
+      "outcome": "eligibility-review"
+    },
+    {
+      "name": "report-before-forecast",
+      "actions": [
+        "reconcile-history",
+        "approve-offer",
+        "record-administration",
+        "record-immediate-event"
+      ],
+      "outcome": "report-pending"
+    },
+    {
+      "name": "external-dose-event",
+      "actions": [
+        "record-external-event",
+        "confirm-receipt"
+      ],
+      "outcome": "report-received"
+    },
+    {
+      "name": "report-failure-and-retry",
+      "actions": [
+        "reconcile-history",
+        "approve-offer",
+        "record-administration",
+        "set-next-disposition",
+        "record-suspected-event",
+        "record-submission-failure",
+        "confirm-receipt"
+      ],
+      "outcome": "report-received"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "An old card is imported, a second person declines and a third has a dose deferred.",
+      "when": "Inspect facility administration, stock usage and coverage tallies.",
+      "then": "The events are classified by provenance. Zero newly administered doses or new stock issues are attributed to those three events."
+    },
+    {
+      "given": "A prior administration is entered days later.",
+      "when": "Forecast the next due item for two different products and schedule versions using synthetic approved fixtures.",
+      "then": "The derived disposition identifies the applicable rule and actual dose date. It cannot silently substitute the entry date or a universal interval."
+    },
+    {
+      "given": "The same offline administration is delivered twice; an AEFI submission subsequently times out.",
+      "when": "Reconnect and retry both records using their original identities.",
+      "then": "Exactly one dose and one linked report case exist. The reporting owner retains work until acknowledged, and the case records suspected association without asserting causality."
+    }
+  ]
+}

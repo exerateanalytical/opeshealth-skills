@@ -1,0 +1,143 @@
+{
+  "id": "healthcare-associated-infection-surveillance",
+  "title": "Healthcare-associated infection surveillance, validation and feedback",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "laboratory-information-system",
+      "hospital-quality-management",
+      "inpatient-management"
+    ],
+    "gap": "A quality incident and a released microbiology result are available inputs. No pathway selects an eligible surveillance population, applies a versioned definition, reconciles denominators, corrects case counts and returns actionable findings to an accountable team."
+  },
+  "sources": [
+    {
+      "title": "WHO, Surveillance of health care-associated infections at national and facility levels: practical handbook",
+      "url": "https://www.who.int/publications/i/item/9789240101456",
+      "application": "Supports facility surveillance design and use of defined case criteria. Infection prevention staff select the applicable definition, reporting population, denominator, surveillance period and reporting obligations."
+    }
+  ],
+  "initial": "signal-open",
+  "outcomes": [
+    "excluded",
+    "feedback-reviewed"
+  ],
+  "steps": [
+    {
+      "action": "assess-eligibility",
+      "from": [
+        "signal-open"
+      ],
+      "to": "case-review",
+      "role": "Infection prevention practitioner",
+      "check": "Capture the episode, source signal, ward and time window. Record a versioned surveillance definition, population at risk, exposure evidence and case investigator. Preserve clinical care decisions separately."
+    },
+    {
+      "action": "request-missing-evidence",
+      "from": [
+        "case-review"
+      ],
+      "to": "case-review",
+      "role": "Infection prevention practitioner",
+      "check": "Record missing clinical or denominator data, assign the source and due time, and mark the classification uncertain. Incomplete surveillance remains visible in reporting completeness."
+    },
+    {
+      "action": "exclude-case",
+      "from": [
+        "case-review"
+      ],
+      "to": "excluded",
+      "role": "Authorized surveillance reviewer",
+      "check": "Record the applicable exclusion or duplicate episode, with evidence and any canonical record. Preserve the referral and decision provenance for re-review. For an earlier included case, post an attributable correction to released counts and track corrected feedback to the affected recipients."
+    },
+    {
+      "action": "register-case",
+      "from": [
+        "case-review"
+      ],
+      "to": "analysis-pending",
+      "role": "Authorized surveillance reviewer",
+      "check": "Apply the chosen criteria and approved episode attribution and deduplication rules. Record inclusion and the reporting period. Record denominator source, unit, scope and completeness."
+    },
+    {
+      "action": "issue-feedback",
+      "from": [
+        "analysis-pending"
+      ],
+      "to": "feedback-open",
+      "role": "IPC surveillance lead",
+      "check": "Reconcile counts with eligible population and period. Label incomplete or zero denominator rates unavailable. Deliver the approved aggregate or appropriately limited alert to the accountable unit and document any separately required notification."
+    },
+    {
+      "action": "review-response",
+      "from": [
+        "feedback-open"
+      ],
+      "to": "feedback-reviewed",
+      "role": "Accountable unit and IPC lead",
+      "check": "Record received feedback, investigation or decision, owner, due action and review of the response. Keep outstanding corrective action linked to the quality worklist."
+    },
+    {
+      "action": "reopen-classification",
+      "from": [
+        "feedback-reviewed"
+      ],
+      "to": "case-review",
+      "role": "IPC surveillance lead",
+      "check": "Version the case when review changes its attribution or identification. Track required corrections to released counts, affected facility feedback and any authorized reports."
+    },
+    {
+      "action": "reopen-exclusion",
+      "from": [
+        "excluded"
+      ],
+      "to": "case-review",
+      "role": "IPC surveillance lead",
+      "check": "New evidence reopens the same surveillance episode and links the prior exclusion. Validate the applicable definition and period again."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Incomplete signal excluded, new evidence supports case, later reassessed",
+      "actions": [
+        "assess-eligibility",
+        "request-missing-evidence",
+        "exclude-case",
+        "reopen-exclusion",
+        "register-case",
+        "issue-feedback",
+        "review-response",
+        "reopen-classification",
+        "exclude-case"
+      ],
+      "outcome": "excluded"
+    },
+    {
+      "name": "Validated case feeds back to the unit",
+      "actions": [
+        "assess-eligibility",
+        "register-case",
+        "issue-feedback",
+        "review-response"
+      ],
+      "outcome": "feedback-reviewed"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two laboratory messages reflect the same episode.",
+      "when": "They enter the surveillance review queue with a positive result.",
+      "then": "Reviewers can trace both signals to one episode. Positivity alone does not determine case status or clinician diagnosis."
+    },
+    {
+      "given": "A numerator is available but the denominator is zero or missing for the reporting period.",
+      "when": "The IPC lead prepares a surveillance rate.",
+      "then": "The output identifies denominator quality and scope and does not emit a misleading zero or numeric rate."
+    },
+    {
+      "given": "An included case is excluded after the unit has received a report.",
+      "when": "The correction is approved.",
+      "then": "The earlier classification and report are retained. Released counts and any affected recipients get a linked correction; a second transmission makes no extra count."
+    }
+  ]
+}

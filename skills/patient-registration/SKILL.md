@@ -24,6 +24,12 @@ Inspect the existing Patient model, its users and downstream systems. Map the ac
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Transmission-based precautions through transport, transfer and discontinuation](references/pathways/transmission-precautions-and-transfer.json)
+
 ## Example work
 
 - **Known patient.** search directory → select verified existing. Expected outcome: `existing_selected`.

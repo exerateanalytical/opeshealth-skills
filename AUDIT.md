@@ -2,7 +2,17 @@
 
 Reviewed on 6 December 2026. This release qualifies the published engineering library within the scope below. The evidence includes independent specification validation, a clean native Claude Code installation, database and wire-level execution, and selected upstream MEDICURIA tests with synthetic records.
 
-## Results
+## Clinical scope in 3.2.0
+
+The 3.1.0 package checks proved properties of the modeled workflows. They could all pass while an applicable clinical service had no model. A review of the actual actions, product profiles and independent clinical sources identified six missing end-to-end models and nine fragmented ones. The 15 new reference pathways carry explicit baseline findings, source applicability, expected owners and clinical exceptions. A replay checks that the scenarios can follow their declared transitions. Each acceptance probe names an observation to collect on the application. The [coverage assessment](skills/clinical-workflow-testing/references/clinical-coverage.md) records additional services still awaiting dedicated pathways and how to decide local applicability.
+
+The repository scan surveyed 73 distinct accessible repositories across three connected accounts. Eight were empty. The nonempty trees were screened for health-related services and workflows, and selected implementations, tests and CI runs received a closer review. The [reusable controls and counterexamples](skills/clinical-workflow-testing/references/repository-evidence.md) distinguish evidence from source, archived CI, synthetic execution and proposed repairs. This review supplies engineering guidance. Formal conformance, clinical validation at a hospital and measured patient outcomes each require their own evidence.
+
+On the actual HealthCore care-plan service, four of six synthetic goal assertions passed. The service reached an unsupported achieved status both for an unassessed goal and an explicitly unmet goal. A temporary candidate removing the automatic goal change passed all six with the same test inputs. Both versions correctly removed the completed tasks from the overdue list. The [service probe](examples/healthcore-care-goals/README.md) records the dependency substitutes and the application boundaries still to verify.
+
+The [overdue-order check](skills/clinical-workflow-testing/references/expected-results-check.md) can detect a silently dropped synthetic order even when all delivered reports appear normal. The tool tests a specific assertion about a complete target evidence extract. Follow-up clinical action and the accuracy of the extraction require independent observation.
+
+## Prior results
 
 In 3.1.0 the library includes a target-product audit procedure, a report checker and a worked finding from a pinned application. Each recommendation records who owns the change, a sequence of guarded steps, exception recovery and what evidence would verify closure. Regression checks cover unrelated evidence, mismatched revisions, delivery and referral record identity, and current product behavior versus a proposed correction. [Target evidence](INTEGRATION-EVIDENCE.md) · [Audit report checks](quality/test_audit_guide.py) · [Reference adapter regressions](quality/test_workflow_evidence.py)
 

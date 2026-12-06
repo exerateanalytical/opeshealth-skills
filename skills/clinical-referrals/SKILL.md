@@ -25,6 +25,19 @@ Inspect the existing Referral model, its users and downstream systems. Map the a
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Expected diagnostic result through clinical follow-up across a change of care](references/pathways/diagnostic-order-to-followup.json)
+- [Child safeguarding concern, safe contact and interagency referral](references/pathways/child-safeguarding-and-safe-referral.json)
+- [Chronic care from recall through an assessed outcome](references/pathways/chronic-care-recall.json)
+- [Organised screening from offer to diagnostic or programme disposition](references/pathways/preventive-screening-resolution.json)
+- [Child well-care, growth and developmental follow-up](references/pathways/child-growth-development.json)
+- [Mental-health crisis handover and continuity after the encounter](references/pathways/mental-health-crisis-continuity.json)
+- [Palliative and home-care plan through delivered care and escalation](references/pathways/home-palliative-continuity.json)
+- [Rehabilitation goals, delivered interventions and functional reassessment](references/pathways/rehabilitation-functional-review.json)
+
 ## Example work
 
 - **Nonattendance rebooked and outcome reviewed.** authorize request → dispatch → confirm receipt → accept request → book visit → record no show → book visit → record attendance → send outcome → close loop. Expected outcome: `completed`.

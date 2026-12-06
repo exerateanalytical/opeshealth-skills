@@ -30,10 +30,22 @@ jobs:
           python validate.py
           python model_tests.py
           python -m quality.test_product_workflows
-          python -m unittest quality.test_audit_guide
+          python -m unittest quality.test_audit_guide quality.test_clinical_pathways quality.test_expected_results
           python -m quality.audit_guide examples/medicuria-referral-retry/report.json
           python -m quality.test_wire
           python quality/check_openapi.py
+      - name: Reproduce the HealthCore care-goal regression and compare the candidate
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PATH="$JAVA_HOME_21_X64/bin:$PATH"
+          source_path=healthcore-quickstart-host/src/main/java/com/opeshealth/healthcore/quickstart/service/CarePlanPathwayService.java
+          source_repo=https://raw.githubusercontent.com/exerateanalytical/resuseable-emr-ehr-hie-features
+          source_revision=399ab037a13deb11d11707111b8b98a3578bbcdb
+          checkout="$RUNNER_TEMP/healthcore-input"
+          mkdir -p "$checkout/$(dirname "$source_path")"
+          curl --fail --silent --show-error --retry 3 "$source_repo/$source_revision/$source_path" -o "$checkout/$source_path"
+          python3 examples/healthcore-care-goals/probe.py "$checkout"
       - name: Install the published Claude Code CLI in the runner
         shell: bash
         run: |

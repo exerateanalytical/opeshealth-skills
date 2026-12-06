@@ -1,0 +1,220 @@
+{
+  "id": "medication-reconciliation-at-transitions",
+  "title": "Medication reconciliation at admission, transfer and discharge",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "patient-discharge",
+      "electronic-prescribing",
+      "pharmacy-management",
+      "medication-administration"
+    ],
+    "gap": "The discharge model records a reconciliation and prescribing checks the current regimen. No single trace verifies actual home use on admission, adjudicates individual discrepancies against intended orders, or hands a versioned list and outstanding changes across successive settings."
+  },
+  "sources": [
+    {
+      "title": "WHO, Medication safety in transitions of care, section 1.2",
+      "url": "https://www.who.int/publications/i/item/WHO-UHC-SDS-2019.9",
+      "application": "Basis for a best possible medication history, comparison to intended orders and communication of changes. Staff scope, discrepancy urgency and local timings require facility approval."
+    }
+  ],
+  "initial": "transition-open",
+  "outcomes": [
+    "reconciled",
+    "followup-owned"
+  ],
+  "steps": [
+    {
+      "action": "assemble-history",
+      "from": [
+        "transition-open"
+      ],
+      "to": "history-available",
+      "role": "Trained reconciliation clinician",
+      "check": "Bind patient, transition type, facility and record time. Record actual reported use, non-prescription products, last use if available, source and uncertainty per item. Seek patient or carer input and corroboration from another reliable source. Carry prior versions forward as evidence."
+    },
+    {
+      "action": "record-source-gap",
+      "from": [
+        "transition-open"
+      ],
+      "to": "verification-due",
+      "role": "Receiving clinician",
+      "check": "Record unavailable sources, critical uncertainties, present owner, next attempt and due time. Make partial information usable for urgent care without marking the history verified."
+    },
+    {
+      "action": "complete-history",
+      "from": [
+        "verification-due"
+      ],
+      "to": "history-available",
+      "role": "Assigned reconciliation clinician",
+      "check": "Link independently obtained information to the existing task and retain original uncertainties. Identify the actual participant and source for each correction."
+    },
+    {
+      "action": "handover-outstanding-work",
+      "from": [
+        "verification-due"
+      ],
+      "to": "followup-owned",
+      "role": "Accepting clinician",
+      "check": "Record acceptance of each outstanding item, interim plan, contact and deadline. Display incomplete reconciliation to all downstream care teams until a linked verification task is actually completed."
+    },
+    {
+      "action": "resume-owned-review",
+      "from": [
+        "followup-owned"
+      ],
+      "to": "verification-due",
+      "role": "Receiving reconciliation clinician",
+      "check": "Reopen the linked verification task on arrival of the missing source or when review is due. Preserve the transition time, interim plan and agreed owner."
+    },
+    {
+      "action": "compare-to-orders",
+      "from": [
+        "history-available"
+      ],
+      "to": "comparison-open",
+      "role": "Reconciliation clinician",
+      "check": "Compare current use against actual admission, transfer or discharge orders line by line. Include omissions, additions, duplications and changes. Record deliberate decisions and link unexplained differences to a prescriber."
+    },
+    {
+      "action": "authorize-list",
+      "from": [
+        "comparison-open"
+      ],
+      "to": "ready-to-share",
+      "role": "Authorized prescriber",
+      "check": "Resolve each difference with rationale and signed order disposition, including a hold or planned restart when locally ordered. Verify the active list, intended orders and prior versions. Preserve the evidence of a comparison with no differences."
+    },
+    {
+      "action": "communicate-list",
+      "from": [
+        "ready-to-share"
+      ],
+      "to": "delivery-tracked",
+      "role": "Transition coordinator",
+      "check": "Document the version explained to the patient or authorized carer, accessibility needs and actual outcome. Deliver the signed version and change reasons to appropriate receiving staff. Record failed contact with owner and follow-up task."
+    },
+    {
+      "action": "confirm-handoff",
+      "from": [
+        "delivery-tracked"
+      ],
+      "to": "reconciled",
+      "role": "Receiving reconciliation clinician",
+      "check": "Verify receipt of this version and matching receiving orders or explicit reconciliation plan. Trace every failed or deferred patient communication to its own accepted follow-up."
+    },
+    {
+      "action": "reopen-for-late-history",
+      "from": [
+        "reconciled"
+      ],
+      "to": "comparison-open",
+      "role": "Responsible prescriber",
+      "check": "Link new information to the completed transition, preserve the signed list and reopen the affected medication comparison. Identify previous recipients for the amended version."
+    },
+    {
+      "action": "defer-discrepancies-at-urgent-move",
+      "from": [
+        "comparison-open"
+      ],
+      "to": "verification-due",
+      "role": "Current responsible prescriber",
+      "check": "Record each unresolved difference, affected orders, interim decision, risk, source to contact, deadline and current owner. Send the incomplete list with the patient. An urgent physical transfer may proceed while the clinical reconciliation remains open."
+    },
+    {
+      "action": "recover-handoff",
+      "from": [
+        "verification-due"
+      ],
+      "to": "verification-due",
+      "role": "Sending or covering clinician",
+      "check": "If the intended recipient declines or cannot be reached, record the attempt, retain an accountable current clinician and use the alternate contact route. Record transport or departure separately. A version sent to an inbox cannot confirm transfer of unfinished work."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Admission with conflicting lists, followed by a late correction",
+      "actions": [
+        "assemble-history",
+        "compare-to-orders",
+        "authorize-list",
+        "communicate-list",
+        "confirm-handoff",
+        "reopen-for-late-history",
+        "authorize-list",
+        "communicate-list",
+        "confirm-handoff"
+      ],
+      "outcome": "reconciled"
+    },
+    {
+      "name": "Incomplete history recovered before transfer",
+      "actions": [
+        "record-source-gap",
+        "complete-history",
+        "compare-to-orders",
+        "authorize-list",
+        "communicate-list",
+        "confirm-handoff"
+      ],
+      "outcome": "reconciled"
+    },
+    {
+      "name": "Receiving clinician completes the deferred history after arrival",
+      "actions": [
+        "record-source-gap",
+        "handover-outstanding-work",
+        "resume-owned-review",
+        "complete-history",
+        "compare-to-orders",
+        "authorize-list",
+        "communicate-list",
+        "confirm-handoff"
+      ],
+      "outcome": "reconciled"
+    },
+    {
+      "name": "Urgent transfer while an outside source is unavailable",
+      "actions": [
+        "record-source-gap",
+        "handover-outstanding-work"
+      ],
+      "outcome": "followup-owned"
+    },
+    {
+      "name": "Urgent move with complete history but unresolved order discrepancy and initial refusal of handover",
+      "actions": [
+        "assemble-history",
+        "compare-to-orders",
+        "defer-discrepancies-at-urgent-move",
+        "recover-handoff",
+        "handover-outstanding-work"
+      ],
+      "outcome": "followup-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A reported home medication is absent from the receiving orders.",
+      "when": "The reviewer attempts to sign the comparison without a disposition.",
+      "then": "The discrepancy stays visible against both records. After prescriber review the retained action, reason and source are independently retrievable."
+    },
+    {
+      "given": "No reliable history is available when care transfers.",
+      "when": "The source is marked unavailable and the sender ends the encounter.",
+      "then": "The receiving queue shows the unresolved items, interim plan, accepting person and follow-up due time. The history still reads incomplete."
+    },
+    {
+      "given": "A late correction arrives after a signed discharge list was delivered.",
+      "when": "The new version is signed and synchronisation replays twice.",
+      "then": "Old and new lists remain accessible, affected recipients see the amendment once, and no extra order or dose is created."
+    },
+    {
+      "given": "History is available, but one intended change remains unexplained and transfer is clinically urgent.",
+      "when": "The patient departs before the new team accepts the task.",
+      "then": "The comparison records the interim prescriber decision and current owner. A failed handoff stays open with a recovery route. Only explicit acceptance transfers responsibility, and the item stays unresolved until reviewed."
+    }
+  ]
+}

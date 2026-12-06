@@ -1,0 +1,193 @@
+{
+  "id": "inpatient-antibiotic-stewardship-review",
+  "title": "Inpatient antibiotic review through orders, administration and transfer",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "electronic-prescribing",
+      "pharmacy-management",
+      "medication-administration",
+      "laboratory-information-system",
+      "patient-discharge"
+    ],
+    "gap": "Prescribing review and medication delivery existed as individual workflows. No programme-level path tracked an active antibiotic course through an independent stewardship review, authorized clinical decision and downstream order reconciliation after transfer."
+  },
+  "sources": [
+    {
+      "title": "WHO antimicrobial stewardship practical toolkit for health-care facilities in low- and middle-income countries",
+      "url": "https://www.who.int/publications/i/item/9789241515481",
+      "application": "Supports a facility stewardship programme and locally selected interventions. The approved team selects medicines, indications, review criteria and timing."
+    },
+    {
+      "title": "CDC Core Elements of Hospital Antibiotic Stewardship Programs",
+      "url": "https://www.cdc.gov/antibiotic-use/media/pdfs/hospital-core-elements-508.pdf",
+      "application": "Prospective audit and feedback are one recognized intervention. The states below illustrate a post-prescription review. Other facility-approved strategies have different entry points."
+    }
+  ],
+  "initial": "course-active",
+  "outcomes": [
+    "review-reconciled",
+    "receiving-review-owned"
+  ],
+  "steps": [
+    {
+      "action": "schedule-review",
+      "from": [
+        "course-active"
+      ],
+      "to": "review-due",
+      "role": "Prescribing team",
+      "check": "Link indication and current order version to actual course, accountable reviewer, available evidence and review window under the local policy. Preserve access to authorized urgent treatment."
+    },
+    {
+      "action": "inspect-course",
+      "from": [
+        "review-due"
+      ],
+      "to": "feedback-ready",
+      "role": "Stewardship clinician",
+      "check": "Review order, current indication, relevant clinical and microbiology evidence including pending tests, allergy information and administration record. Keep missing data explicit."
+    },
+    {
+      "action": "communicate-feedback",
+      "from": [
+        "feedback-ready"
+      ],
+      "to": "decision-due",
+      "role": "Stewardship clinician",
+      "check": "Send attributed feedback or a documented no-change assessment to the authorized prescriber. Store reviewer identity and receipt linked to the reviewed version."
+    },
+    {
+      "action": "record-decision",
+      "from": [
+        "decision-due"
+      ],
+      "to": "orders-to-reconcile",
+      "role": "Authorized prescriber",
+      "check": "Document the clinical decision and reason, effective time, continued or changed orders and review or stop date where applicable. A recommendation alone cannot modify orders."
+    },
+    {
+      "action": "resolve-stale-order",
+      "from": [
+        "orders-to-reconcile"
+      ],
+      "to": "review-due",
+      "role": "Responsible prescriber",
+      "check": "When a concurrent change invalidates the reviewed version, retain the prior decision and reassign review against the active order. Avoid overwriting another clinician’s change."
+    },
+    {
+      "action": "verify-downstream",
+      "from": [
+        "orders-to-reconcile"
+      ],
+      "to": "review-reconciled",
+      "role": "Responsible ward or receiving clinician",
+      "check": "Check dispensing and administration schedules against the authorized order and effective time, with ownership for pending results and next review. Record discrepancies for resolution."
+    },
+    {
+      "action": "assign-transfer",
+      "from": [
+        "review-due"
+      ],
+      "to": "handoff-due",
+      "role": "Transferring clinician",
+      "check": "Send the current indication, treatment decisions, active orders, pending evidence and next stewardship review to the named receiving team. Sender retains coverage until accepted."
+    },
+    {
+      "action": "retry-transfer",
+      "from": [
+        "handoff-due"
+      ],
+      "to": "handoff-due",
+      "role": "Transferring clinician",
+      "check": "If the first recipient is unavailable, retain the open obligation; follow the approved alternate route and preserve prior attempts."
+    },
+    {
+      "action": "accept-review",
+      "from": [
+        "handoff-due"
+      ],
+      "to": "receiving-review-owned",
+      "role": "Receiving clinician",
+      "check": "Confirm the correct course version and evidence in the receiving queue; accept responsibility and review due time."
+    },
+    {
+      "action": "resume-review",
+      "from": [
+        "receiving-review-owned"
+      ],
+      "to": "review-due",
+      "role": "Receiving clinician",
+      "check": "When the review falls due, reconstruct the active course and new evidence in the receiving setting."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Changed orders reach pharmacy and the administration schedule",
+      "actions": [
+        "schedule-review",
+        "inspect-course",
+        "communicate-feedback",
+        "record-decision",
+        "verify-downstream"
+      ],
+      "outcome": "review-reconciled"
+    },
+    {
+      "name": "A concurrent change requires a fresh clinical decision",
+      "actions": [
+        "schedule-review",
+        "inspect-course",
+        "communicate-feedback",
+        "record-decision",
+        "resolve-stale-order",
+        "inspect-course",
+        "communicate-feedback",
+        "record-decision",
+        "verify-downstream"
+      ],
+      "outcome": "review-reconciled"
+    },
+    {
+      "name": "Missed receiver during transfer followed by documented acceptance",
+      "actions": [
+        "schedule-review",
+        "assign-transfer",
+        "retry-transfer",
+        "accept-review"
+      ],
+      "outcome": "receiving-review-owned"
+    },
+    {
+      "name": "Receiving team performs the outstanding review",
+      "actions": [
+        "schedule-review",
+        "assign-transfer",
+        "accept-review",
+        "resume-review",
+        "inspect-course",
+        "communicate-feedback",
+        "record-decision",
+        "verify-downstream"
+      ],
+      "outcome": "review-reconciled"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A stewardship recommendation exists and its recipient is offline.",
+      "when": "The reviewer submits the recommendation a second time.",
+      "then": "There is one open decision for the current order and no unapproved change to pharmacy or administration records."
+    },
+    {
+      "given": "A prescriber changes an order while feedback is in transit.",
+      "when": "The receiving team opens the earlier review.",
+      "then": "The earlier version remains visible with its timestamp; the active order requires an explicit review and the stale action cannot silently replace it."
+    },
+    {
+      "given": "A transfer occurs with relevant results pending.",
+      "when": "The sender records departure before the receiver accepts.",
+      "then": "The sender can see and escalate the pending handoff. After acceptance the receiving queue shows the correct course, result obligation and review window."
+    }
+  ]
+}

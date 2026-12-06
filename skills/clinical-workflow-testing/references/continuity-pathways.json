@@ -1,0 +1,1644 @@
+{
+  "pathways": [
+    {
+      "id": "chronic-care-recall",
+      "title": "Chronic care from recall through an assessed outcome",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "outpatient-encounter",
+          "clinical-referrals"
+        ],
+        "gap": "The Medicabria profile covers enrollment, missed visits and a signed review. It stops without verifying the outcome of recall, transfer of responsibility, or whether a clinical goal was actually assessed."
+      },
+      "sources": [
+        {
+          "title": "WHO package of essential noncommunicable disease interventions for primary health care (2020)",
+          "url": "https://www.who.int/publications/i/item/9789240009226",
+          "application": "Integrated primary-care NCD assessment and longitudinal management. The service chooses applicable national protocols, recall intervals and clinical outcomes."
+        }
+      ],
+      "initial": "registered",
+      "outcomes": [
+        "next-review-owned",
+        "recall-open",
+        "transfer-accepted",
+        "transfer-pending"
+      ],
+      "steps": [
+        {
+          "action": "publish-review-due",
+          "from": [
+            "registered"
+          ],
+          "to": "review-due",
+          "role": "care-coordinator",
+          "check": "Resolve patient and programme, current clinician, agreed goals, review date and local pathway version. Keep parallel conditions and goals distinguishable."
+        },
+        {
+          "action": "record-missed-contact",
+          "from": [
+            "review-due"
+          ],
+          "to": "recall-open",
+          "role": "care-coordinator",
+          "check": "Keep the original due date and named owner. Save the attempted contact, privacy-safe channel, result and agreed retry or escalation deadline."
+        },
+        {
+          "action": "record-unreached",
+          "from": [
+            "recall-open"
+          ],
+          "to": "recall-open",
+          "role": "outreach-worker",
+          "check": "Record a distinct attempt and barriers. Retried delivery of the same event cannot increment the attempts or restart the clinical review clock."
+        },
+        {
+          "action": "recover-contact",
+          "from": [
+            "recall-open"
+          ],
+          "to": "review-due",
+          "role": "care-coordinator",
+          "check": "Confirm contact and arrange an accessible review. The overdue item stays open until an actual review or accepted transfer."
+        },
+        {
+          "action": "conduct-review",
+          "from": [
+            "review-due"
+          ],
+          "to": "reviewed",
+          "role": "responsible-clinician",
+          "check": "Reconcile current problems, medicines, relevant observations, patient priorities and pending results. Attribute signed decisions and independently record each goal as met, unmet, or unknown with supporting evidence."
+        },
+        {
+          "action": "assign-next-review",
+          "from": [
+            "reviewed"
+          ],
+          "to": "next-review-owned",
+          "role": "care-coordinator",
+          "check": "Create an identified next owner and due date or documented clinician-authorised alternative. Retain independent pending result or referral tasks."
+        },
+        {
+          "action": "request-planned-transfer",
+          "from": [
+            "review-due"
+          ],
+          "to": "transfer-pending",
+          "role": "care-coordinator",
+          "check": "A patient moving to a new clinic can transfer before a review or missed visit. Record the receiving service and outstanding actions; the sending team remains responsible pending acceptance."
+        },
+        {
+          "action": "request-transfer",
+          "from": [
+            "recall-open"
+          ],
+          "to": "transfer-pending",
+          "role": "care-coordinator",
+          "check": "Document patient preference and authorised destination. Retain sending-team ownership and outstanding work until receiver acceptance."
+        },
+        {
+          "action": "record-transfer-declined",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "recall-open",
+          "role": "sending-coordinator",
+          "check": "A declined or unanswered request restores the recall work with a next action and original due history."
+        },
+        {
+          "action": "accept-transfer",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "transfer-accepted",
+          "role": "receiving-clinician",
+          "check": "Match patient, plan version, active risks and pending tasks. Capture receiving team, timestamp and agreed next contact."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "routine-review",
+          "actions": [
+            "publish-review-due",
+            "conduct-review",
+            "assign-next-review"
+          ],
+          "outcome": "next-review-owned"
+        },
+        {
+          "name": "unsuccessful-outreach",
+          "actions": [
+            "publish-review-due",
+            "record-missed-contact",
+            "record-unreached"
+          ],
+          "outcome": "recall-open"
+        },
+        {
+          "name": "return-after-missed-visit",
+          "actions": [
+            "publish-review-due",
+            "record-missed-contact",
+            "recover-contact",
+            "conduct-review",
+            "assign-next-review"
+          ],
+          "outcome": "next-review-owned"
+        },
+        {
+          "name": "relocating-before-review",
+          "actions": [
+            "publish-review-due",
+            "request-planned-transfer",
+            "accept-transfer"
+          ],
+          "outcome": "transfer-accepted"
+        },
+        {
+          "name": "awaiting-receiver",
+          "actions": [
+            "publish-review-due",
+            "record-missed-contact",
+            "request-transfer"
+          ],
+          "outcome": "transfer-pending"
+        },
+        {
+          "name": "transfer-declined",
+          "actions": [
+            "publish-review-due",
+            "record-missed-contact",
+            "request-transfer",
+            "record-transfer-declined"
+          ],
+          "outcome": "recall-open"
+        },
+        {
+          "name": "transfer-accepted",
+          "actions": [
+            "publish-review-due",
+            "record-missed-contact",
+            "request-transfer",
+            "accept-transfer"
+          ],
+          "outcome": "transfer-accepted"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A person has two active goals and all administrative tasks are complete.",
+          "when": "Submit the last task while one clinical goal has no measurement and the other is explicitly unmet.",
+          "then": "The audit shows separate unknown and unmet outcomes. No success measure or goal is marked achieved by task completion."
+        },
+        {
+          "given": "An overdue patient has only a refill, portal login or scheduling action.",
+          "when": "Rebuild the register after that event and after a service restart.",
+          "then": "Exactly one overdue review remains with its original date, owner and next action."
+        },
+        {
+          "given": "A patient transfers with a pending result.",
+          "when": "Replay a transfer request and then deliver one authenticated acceptance.",
+          "then": "One transfer exists. The result and its due date have an accountable named receiver or stay explicitly with the sender."
+        },
+        {
+          "given": "Two care workers attempt to update the same signed review.",
+          "when": "Submit the stale update after a newer version is saved.",
+          "then": "The conflict reaches a reviewer and the register retains the current clinical disposition and both version histories."
+        }
+      ]
+    },
+    {
+      "id": "preventive-screening-resolution",
+      "title": "Organised screening from offer to diagnostic or programme disposition",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "outpatient-encounter",
+          "laboratory-information-system",
+          "radiology-information-system",
+          "clinical-referrals"
+        ],
+        "gap": "Referral and result modules cover parts of a work-up. No linked programme episode follows an eligible invitation through informed refusal, inadequate sampling, communicated disposition and recall."
+      },
+      "sources": [
+        {
+          "title": "WHO Europe, Screening programmes: a short guide (2020)",
+          "url": "https://www.who.int/publications/i/item/9789289054782",
+          "application": "Organised population screening, informed choice and quality assurance across the entire pathway. Programme eligibility and intervals need country approval."
+        },
+        {
+          "title": "WHO guideline for screening and treatment of cervical pre-cancer lesions, second edition (2021)",
+          "url": "https://www.who.int/publications/i/item/9789240030824",
+          "application": "Cervical screening is an example. Preserve the nationally adopted screening, triage and screen-and-treat pathways, including those that do not require a specimen or biopsy at every step."
+        }
+      ],
+      "initial": "eligible",
+      "outcomes": [
+        "declined",
+        "repeat-due",
+        "plan-owned",
+        "evaluation-pending",
+        "communication-due",
+        "followup-declined",
+        "amendment-review"
+      ],
+      "steps": [
+        {
+          "action": "offer-screen",
+          "from": [
+            "eligible"
+          ],
+          "to": "offered",
+          "role": "programme-coordinator",
+          "check": "Use a dated programme and eligibility determination, prior screening, contact permissions and any documented exclusions. Route symptomatic presentations for clinical evaluation."
+        },
+        {
+          "action": "record-decline",
+          "from": [
+            "offered"
+          ],
+          "to": "declined",
+          "role": "screening-team",
+          "check": "Record informed choice, date, preferred reoffer/contact terms and responsible clinician if further discussion is requested. Exclude from completed-screen counts."
+        },
+        {
+          "action": "perform-screen",
+          "from": [
+            "offered"
+          ],
+          "to": "awaiting-result",
+          "role": "screening-clinician",
+          "check": "Record actual procedure, date and episode; link the specimen and laboratory request when applicable. Booking alone cannot advance the episode."
+        },
+        {
+          "action": "report-inadequate",
+          "from": [
+            "awaiting-result"
+          ],
+          "to": "repeat-due",
+          "role": "result-reviewer",
+          "check": "Record the non-evaluable result, patient communication plan, named owner and repeat or alternative assessment due date."
+        },
+        {
+          "action": "repeat-screen",
+          "from": [
+            "repeat-due"
+          ],
+          "to": "awaiting-result",
+          "role": "screening-clinician",
+          "check": "Link the repeat to the original invalid episode with collection or procedure evidence. Retain the original result and reason."
+        },
+        {
+          "action": "review-routine",
+          "from": [
+            "awaiting-result"
+          ],
+          "to": "communication-due",
+          "role": "responsible-clinician",
+          "check": "Record current authorised interpretation and proposed routine recall under the applicable programme."
+        },
+        {
+          "action": "open-actionable-followup",
+          "from": [
+            "awaiting-result"
+          ],
+          "to": "evaluation-pending",
+          "role": "responsible-clinician",
+          "check": "Assign clinically appropriate diagnostic, triage or same-visit treatment step under the local programme, responsible service, due date and patient communication."
+        },
+        {
+          "action": "record-missed-workup",
+          "from": [
+            "evaluation-pending"
+          ],
+          "to": "evaluation-pending",
+          "role": "programme-navigator",
+          "check": "Keep overdue work open, document contact outcome and access barriers, and assign another attempt or clinical escalation."
+        },
+        {
+          "action": "document-disposition",
+          "from": [
+            "evaluation-pending"
+          ],
+          "to": "communication-due",
+          "role": "responsible-clinician",
+          "check": "Record performed evaluation or treatment with supporting evidence, interpreted findings, further management and owner. A referral sent or appointment made is insufficient."
+        },
+        {
+          "action": "record-unreached",
+          "from": [
+            "communication-due"
+          ],
+          "to": "communication-due",
+          "role": "programme-navigator",
+          "check": "Retain a communication owner and next attempt with privacy-safe contact details."
+        },
+        {
+          "action": "communicate-plan",
+          "from": [
+            "communication-due"
+          ],
+          "to": "plan-owned",
+          "role": "responsible-team",
+          "check": "Record recipient and means and verify that the next recall or surveillance, treatment or diagnostic referral has a responsible service and date."
+        },
+        {
+          "action": "record-workup-declined",
+          "from": [
+            "evaluation-pending"
+          ],
+          "to": "followup-declined",
+          "role": "responsible-clinician",
+          "check": "Distinguish an informed decision from failed contact. Record discussion, alternatives, agreed safety-net or re-entry terms and owner of remaining clinical work. Preserve the unresolved screening finding."
+        },
+        {
+          "action": "reopen-workup",
+          "from": [
+            "followup-declined"
+          ],
+          "to": "evaluation-pending",
+          "role": "responsible-clinician",
+          "check": "Link renewed consent and an agreed receiving service to the original actionable finding. Do not count it as a newly detected case."
+        },
+        {
+          "action": "receive-material-amendment",
+          "from": [
+            "plan-owned"
+          ],
+          "to": "amendment-review",
+          "role": "result-reviewer",
+          "check": "Preserve prior report and communication. Re-open interpretation with a named reviewer and create a corrective notification task for each affected recipient. The amendment direction is unknown until review."
+        },
+        {
+          "action": "confirm-routine-amendment",
+          "from": [
+            "amendment-review"
+          ],
+          "to": "communication-due",
+          "role": "responsible-clinician",
+          "check": "Record revised interpretation and how the earlier advice changes. Track corrective communication and recall."
+        },
+        {
+          "action": "confirm-actionable-amendment",
+          "from": [
+            "amendment-review"
+          ],
+          "to": "evaluation-pending",
+          "role": "responsible-clinician",
+          "check": "Record verified need for additional action, named destination and due time; link it to the revision and supersede prior routine recall where appropriate."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "informed-refusal",
+          "actions": [
+            "offer-screen",
+            "record-decline"
+          ],
+          "outcome": "declined"
+        },
+        {
+          "name": "sample-rejected",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "report-inadequate"
+          ],
+          "outcome": "repeat-due"
+        },
+        {
+          "name": "repeat-and-routine-recall",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "report-inadequate",
+            "repeat-screen",
+            "review-routine",
+            "communicate-plan"
+          ],
+          "outcome": "plan-owned"
+        },
+        {
+          "name": "absent-from-workup",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "open-actionable-followup",
+            "record-missed-workup"
+          ],
+          "outcome": "evaluation-pending"
+        },
+        {
+          "name": "actionable-result-contact-pending",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "open-actionable-followup",
+            "document-disposition",
+            "record-unreached"
+          ],
+          "outcome": "communication-due"
+        },
+        {
+          "name": "workup-declined",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "open-actionable-followup",
+            "record-workup-declined"
+          ],
+          "outcome": "followup-declined"
+        },
+        {
+          "name": "reentry-after-declined-workup",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "open-actionable-followup",
+            "record-workup-declined",
+            "reopen-workup"
+          ],
+          "outcome": "evaluation-pending"
+        },
+        {
+          "name": "amended-report-pending-interpretation",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "review-routine",
+            "communicate-plan",
+            "receive-material-amendment"
+          ],
+          "outcome": "amendment-review"
+        },
+        {
+          "name": "amendment-requires-workup",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "review-routine",
+            "communicate-plan",
+            "receive-material-amendment",
+            "confirm-actionable-amendment"
+          ],
+          "outcome": "evaluation-pending"
+        },
+        {
+          "name": "amendment-requires-corrective-communication",
+          "actions": [
+            "offer-screen",
+            "perform-screen",
+            "review-routine",
+            "communicate-plan",
+            "receive-material-amendment",
+            "confirm-routine-amendment"
+          ],
+          "outcome": "communication-due"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "An invited patient declines and a second patient has an inadequate sample.",
+          "when": "Count completed screening dispositions and inspect their records.",
+          "then": "Neither is counted as a valid completed screen. The refusal retains the documented preference and the inadequate episode has an owned repeat."
+        },
+        {
+          "given": "An actionable screen leads to a scheduled appointment.",
+          "when": "Let its due time pass without proof of the clinical disposition.",
+          "then": "The case remains visible to a named coordinator and the overdue work-up count includes it."
+        },
+        {
+          "given": "A routine report was communicated before a material amendment arrived.",
+          "when": "Deliver the same amendment twice and inspect clinical and patient worklists.",
+          "then": "One new versioned review opens with corrective communication tracked. The previous report and communication remain attributable."
+        }
+      ]
+    },
+    {
+      "id": "immunization-delivery-recall",
+      "title": "Immunization eligibility, delivery, recall and adverse-event reporting",
+      "baseline": {
+        "status": "missing",
+        "existing": [],
+        "gap": "No immunization visit graph distinguishes prior history, doses given, deferrals, disputed records and adverse-event reporting. Medication administration and inventory contracts alone cannot close a vaccination episode."
+      },
+      "sources": [
+        {
+          "title": "WHO Digital adaptation kit for immunizations (2025)",
+          "url": "https://www.who.int/publications/i/item/9789240099456",
+          "application": "Software-neutral immunization workflows and data requirements. Bind decision support to the locally adopted schedule, product and date of service."
+        },
+        {
+          "title": "WHO Global manual on surveillance of adverse events following immunization (2016 update)",
+          "url": "https://www.who.int/publications/i/item/9789241507769",
+          "application": "AEFI case reporting, investigation and causality assessment are separate responsibilities. Use the national reporting destination and requirements."
+        }
+      ],
+      "initial": "visit-open",
+      "outcomes": [
+        "deferred",
+        "declined",
+        "supply-hold",
+        "schedule-reviewed",
+        "eligibility-review",
+        "report-pending",
+        "report-received"
+      ],
+      "steps": [
+        {
+          "action": "reconcile-history",
+          "from": [
+            "visit-open"
+          ],
+          "to": "eligibility-review",
+          "role": "immunization-clinician",
+          "check": "Match the person and source of previous doses. Label reported or imported history, date uncertainty and identity conflicts separately from new administration."
+        },
+        {
+          "action": "approve-offer",
+          "from": [
+            "eligibility-review"
+          ],
+          "to": "eligible",
+          "role": "immunization-clinician",
+          "check": "Review history against the approved schedule, product and date; document applicable consent, eligibility checks and clinician disposition."
+        },
+        {
+          "action": "defer-dose",
+          "from": [
+            "eligibility-review"
+          ],
+          "to": "deferred",
+          "role": "immunization-clinician",
+          "check": "Record reason, next review owner/date and patient contact preference. A temporary deferral produces no administered dose."
+        },
+        {
+          "action": "record-decline",
+          "from": [
+            "eligible"
+          ],
+          "to": "declined",
+          "role": "vaccinator",
+          "check": "Record informed refusal, date and reoffer terms where appropriate. Preserve eligibility review without a dose event or inventory usage."
+        },
+        {
+          "action": "block-unusable-lot",
+          "from": [
+            "eligible"
+          ],
+          "to": "supply-hold",
+          "role": "vaccinator",
+          "check": "Check product, lot, expiry and applicable release or quarantine status. Preserve an owned supply-resolution task; log actual administration separately if later discovered."
+        },
+        {
+          "action": "select-released-lot",
+          "from": [
+            "supply-hold"
+          ],
+          "to": "eligible",
+          "role": "vaccinator",
+          "check": "Record verified replacement lot and repeat the preadministration checks before recording delivery."
+        },
+        {
+          "action": "record-administration",
+          "from": [
+            "eligible"
+          ],
+          "to": "dose-recorded",
+          "role": "vaccinator",
+          "check": "After actual delivery, record person, facility, vaccinator, time of administration, vaccine/product, dose and lot, with source and durable event identity."
+        },
+        {
+          "action": "set-next-disposition",
+          "from": [
+            "dose-recorded"
+          ],
+          "to": "schedule-reviewed",
+          "role": "immunization-clinician",
+          "check": "Use the actual administration date, prior valid doses and approved product-specific national schedule version; store the next due date or documented course disposition and communication."
+        },
+        {
+          "action": "correct-dose-record",
+          "from": [
+            "schedule-reviewed"
+          ],
+          "to": "eligibility-review",
+          "role": "immunization-clinician",
+          "check": "Preserve the original and correction reason. Re-evaluate dependent forecast, registry and issued record using the corrected date, product or status."
+        },
+        {
+          "action": "record-immediate-event",
+          "from": [
+            "dose-recorded"
+          ],
+          "to": "report-pending",
+          "role": "clinical-reporter",
+          "check": "Create a linked case and clinical response immediately; the separate open vaccination recall task keeps its owner. Reporting need not wait for forecasting."
+        },
+        {
+          "action": "record-external-event",
+          "from": [
+            "visit-open"
+          ],
+          "to": "report-pending",
+          "role": "clinical-reporter",
+          "check": "Accept a report for a historical or externally given vaccine. Record product, lot or timing as unknown where necessary and preserve provenance without attributing a local administration."
+        },
+        {
+          "action": "record-suspected-event",
+          "from": [
+            "schedule-reviewed"
+          ],
+          "to": "report-pending",
+          "role": "clinical-reporter",
+          "check": "Link the suspected event, timing, affected product and lot; route urgent care through the clinical service and track national reporting independently of causality."
+        },
+        {
+          "action": "record-submission-failure",
+          "from": [
+            "report-pending"
+          ],
+          "to": "report-pending",
+          "role": "safety-officer",
+          "check": "Record failed delivery, due time and assigned reporting officer. Retry with the same case/message identifier."
+        },
+        {
+          "action": "confirm-receipt",
+          "from": [
+            "report-pending"
+          ],
+          "to": "report-received",
+          "role": "safety-officer",
+          "check": "Capture receiving authority, timestamp and case reference. Keep clinical follow-up and any causality investigation independently assigned."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "deferred",
+          "actions": [
+            "reconcile-history",
+            "defer-dose"
+          ],
+          "outcome": "deferred"
+        },
+        {
+          "name": "declined",
+          "actions": [
+            "reconcile-history",
+            "approve-offer",
+            "record-decline"
+          ],
+          "outcome": "declined"
+        },
+        {
+          "name": "quarantined-supply",
+          "actions": [
+            "reconcile-history",
+            "approve-offer",
+            "block-unusable-lot"
+          ],
+          "outcome": "supply-hold"
+        },
+        {
+          "name": "released-replacement-administered",
+          "actions": [
+            "reconcile-history",
+            "approve-offer",
+            "block-unusable-lot",
+            "select-released-lot",
+            "record-administration",
+            "set-next-disposition"
+          ],
+          "outcome": "schedule-reviewed"
+        },
+        {
+          "name": "late-correction",
+          "actions": [
+            "reconcile-history",
+            "approve-offer",
+            "record-administration",
+            "set-next-disposition",
+            "correct-dose-record"
+          ],
+          "outcome": "eligibility-review"
+        },
+        {
+          "name": "report-before-forecast",
+          "actions": [
+            "reconcile-history",
+            "approve-offer",
+            "record-administration",
+            "record-immediate-event"
+          ],
+          "outcome": "report-pending"
+        },
+        {
+          "name": "external-dose-event",
+          "actions": [
+            "record-external-event",
+            "confirm-receipt"
+          ],
+          "outcome": "report-received"
+        },
+        {
+          "name": "report-failure-and-retry",
+          "actions": [
+            "reconcile-history",
+            "approve-offer",
+            "record-administration",
+            "set-next-disposition",
+            "record-suspected-event",
+            "record-submission-failure",
+            "confirm-receipt"
+          ],
+          "outcome": "report-received"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "An old card is imported, a second person declines and a third has a dose deferred.",
+          "when": "Inspect facility administration, stock usage and coverage tallies.",
+          "then": "The events are classified by provenance. Zero newly administered doses or new stock issues are attributed to those three events."
+        },
+        {
+          "given": "A prior administration is entered days later.",
+          "when": "Forecast the next due item for two different products and schedule versions using synthetic approved fixtures.",
+          "then": "The derived disposition identifies the applicable rule and actual dose date. It cannot silently substitute the entry date or a universal interval."
+        },
+        {
+          "given": "The same offline administration is delivered twice; an AEFI submission subsequently times out.",
+          "when": "Reconnect and retry both records using their original identities.",
+          "then": "Exactly one dose and one linked report case exist. The reporting owner retains work until acknowledged, and the case records suspected association without asserting causality."
+        }
+      ]
+    },
+    {
+      "id": "child-growth-development",
+      "title": "Child well-care, growth and developmental follow-up",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "maternity-workflows",
+          "outpatient-encounter",
+          "clinical-referrals"
+        ],
+        "gap": "The maternity and mobile-clinic community assessments record discrete observations. They do not test a child’s longitudinal growth record, caregiver concern, age-appropriate developmental assessment or returned intervention/referral disposition."
+      },
+      "sources": [
+        {
+          "title": "WHO and UNICEF guidance on scheduled child and adolescent well-care visits (2024)",
+          "url": "https://www.who.int/publications/i/item/9789240085336",
+          "application": "Child-centred preventive contacts, growth, development and caregiver support across age bands; use locally adopted visit and assessment protocols."
+        },
+        {
+          "title": "WHO child growth standards: training course on child growth assessment",
+          "url": "https://www.who.int/publications/i/item/9789241595070",
+          "application": "Measurement technique, charting, interpretation and caregiver counselling. Choose the approved reference and age range for each child; a plotted value is one observation."
+        }
+      ],
+      "initial": "child-visit",
+      "outcomes": [
+        "next-visit-owned",
+        "remeasure-due",
+        "support-pending"
+      ],
+      "steps": [
+        {
+          "action": "verify-context",
+          "from": [
+            "child-visit"
+          ],
+          "to": "assessment-open",
+          "role": "child-health-worker",
+          "check": "Verify the child’s own identity, date of birth or recorded uncertainty, caregiver relationship, language needs and privacy permissions. Link birth/newborn and later visits to the same child identity."
+        },
+        {
+          "action": "record-findings",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "review-due",
+          "role": "qualified-assessor",
+          "check": "Record dated observations with units, method and applicable growth/development reference or instrument version. Record caregiver concerns and accessibility needs, including concerns despite a reassuring routine screen."
+        },
+        {
+          "action": "flag-measurement-error",
+          "from": [
+            "review-due"
+          ],
+          "to": "remeasure-due",
+          "role": "responsible-clinician",
+          "check": "Annotate disputed measurement, units or age, assign an owner and keep interpretation pending. Retain original entry without silently redrawing the trend as fact."
+        },
+        {
+          "action": "correct-and-remeasure",
+          "from": [
+            "remeasure-due"
+          ],
+          "to": "review-due",
+          "role": "qualified-assessor",
+          "check": "Link the repeat/correction, source and reason. Recalculate derived displays using the current valid observations while preserving historical versions."
+        },
+        {
+          "action": "plan-routine-review",
+          "from": [
+            "review-due"
+          ],
+          "to": "next-visit-owned",
+          "role": "child-health-clinician",
+          "check": "Document clinician interpretation, caregiver discussion and next well-care contact with an assigned service/date."
+        },
+        {
+          "action": "open-support-plan",
+          "from": [
+            "review-due"
+          ],
+          "to": "support-pending",
+          "role": "child-health-clinician",
+          "check": "Record concern or family priority, offered support, agreed plan, receiver and expected response. Distinguish a referral, counselling delivered and a clinical diagnosis."
+        },
+        {
+          "action": "record-barrier",
+          "from": [
+            "support-pending"
+          ],
+          "to": "support-pending",
+          "role": "child-health-coordinator",
+          "check": "Record family choice, access barrier or unavailable service; preserve an accountable alternative and family communication. A missed visit does not resolve a concern."
+        },
+        {
+          "action": "receive-assessment",
+          "from": [
+            "support-pending"
+          ],
+          "to": "feedback-due",
+          "role": "receiving-service",
+          "check": "Match returned professional assessment or service delivered to the child and concern. Record findings and recommended follow-up."
+        },
+        {
+          "action": "agree-followup",
+          "from": [
+            "feedback-due"
+          ],
+          "to": "next-visit-owned",
+          "role": "responsible-clinician",
+          "check": "Review returned assessment with the child/caregiver as appropriate and agree the named team and next support or monitoring date."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "routine",
+          "actions": [
+            "verify-context",
+            "record-findings",
+            "plan-routine-review"
+          ],
+          "outcome": "next-visit-owned"
+        },
+        {
+          "name": "measurement-in-question",
+          "actions": [
+            "verify-context",
+            "record-findings",
+            "flag-measurement-error"
+          ],
+          "outcome": "remeasure-due"
+        },
+        {
+          "name": "corrected-measure",
+          "actions": [
+            "verify-context",
+            "record-findings",
+            "flag-measurement-error",
+            "correct-and-remeasure",
+            "plan-routine-review"
+          ],
+          "outcome": "next-visit-owned"
+        },
+        {
+          "name": "waitlisted-family",
+          "actions": [
+            "verify-context",
+            "record-findings",
+            "open-support-plan",
+            "record-barrier"
+          ],
+          "outcome": "support-pending"
+        },
+        {
+          "name": "family-followup",
+          "actions": [
+            "verify-context",
+            "record-findings",
+            "open-support-plan",
+            "receive-assessment",
+            "agree-followup"
+          ],
+          "outcome": "next-visit-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "Two siblings have visits on the same day and one has a corrected measurement.",
+          "when": "Reload both charts and review the raw observation history and trend.",
+          "then": "Only the intended child has the amended observation. Original method, units and provenance remain traceable and the sibling’s chart is unaffected."
+        },
+        {
+          "given": "Caregiver concern is recorded despite a reassuring structured screen.",
+          "when": "Review the record using the responsible clinician role.",
+          "then": "The concern remains visible with an explicit disposition. The routine score cannot automatically reject a referral or record a diagnosis."
+        },
+        {
+          "given": "A child is referred to a waitlisted service.",
+          "when": "The referral receipt arrives without an assessment.",
+          "then": "The team can show an owner, expected response and next contact; the child cannot appear as having received an intervention."
+        }
+      ]
+    },
+    {
+      "id": "mental-health-crisis-continuity",
+      "title": "Mental-health crisis handover and continuity after the encounter",
+      "baseline": {
+        "status": "missing",
+        "existing": [],
+        "gap": "The generic emergency, referral and discharge flows have no dedicated path for private contact preferences, an immediately accountable crisis response, a patient-involved safety plan and failed post-crisis contact."
+      },
+      "sources": [
+        {
+          "title": "WHO mhGAP, Safety planning interventions (2023)",
+          "url": "https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/self-harm-and-suicide/safety-planning-interventions",
+          "application": "Safety planning can be considered in the specified context. Preserve clinician judgement and voluntary participation. This pathway specifies accountability and access controls."
+        },
+        {
+          "title": "WHO mhGAP, Usefulness of regular contact",
+          "url": "https://www.who.int/teams/mental-health-and-substance-use/treatment-care/mental-health-gap-action-programme/evidence-centre/self-harm-and-suicide/usefulness-of-regular-contact",
+          "application": "Follow-up contact after self-harm is one example of crisis continuity. Clinicians and local emergency services determine urgency and the appropriate pathway."
+        }
+      ],
+      "initial": "concern-raised",
+      "outcomes": [
+        "receiver-accountable",
+        "handover-pending",
+        "continuing-care-owned",
+        "followup-overdue",
+        "responding"
+      ],
+      "steps": [
+        {
+          "action": "activate-crisis-response",
+          "from": [
+            "concern-raised"
+          ],
+          "to": "responding",
+          "role": "first-contact-clinician",
+          "check": "Record how the concern was raised and the responsible human responder under the facility emergency pathway. Urgent real-world care can proceed before a form or identity reconciliation is complete."
+        },
+        {
+          "action": "handover-before-assessment",
+          "from": [
+            "responding"
+          ],
+          "to": "handover-pending",
+          "role": "responsible-clinician",
+          "check": "If immediate transfer is required before direct assessment is possible, record urgency, known information and what remains unknown. Initiate real-world response without a form, score, confirmed identity or routine consent step delaying it; record the local emergency authority and retain responsibility through acceptance."
+        },
+        {
+          "action": "confirm-assessment",
+          "from": [
+            "responding"
+          ],
+          "to": "assessed",
+          "role": "responsible-clinician",
+          "check": "Document direct assessment, clinical judgement, patient preferences and privacy-safe contacts under applicable consent and emergency authorities. A screening score cannot choose disposition alone."
+        },
+        {
+          "action": "initiate-urgent-handover",
+          "from": [
+            "assessed"
+          ],
+          "to": "handover-pending",
+          "role": "responsible-clinician",
+          "check": "Record clinical reason, destination, named sender and ongoing supervision/ownership under local procedure until handover."
+        },
+        {
+          "action": "report-no-receiver",
+          "from": [
+            "handover-pending"
+          ],
+          "to": "handover-pending",
+          "role": "crisis-coordinator",
+          "check": "Escalate to an available clinical responder or alternate service within the approved time; record actual attempts and maintain immediate human responsibility."
+        },
+        {
+          "action": "accept-handover",
+          "from": [
+            "handover-pending"
+          ],
+          "to": "receiver-accountable",
+          "role": "receiving-clinician",
+          "check": "Confirm direct handover with receiving person, time, patient match and relevant risk/plan information. A transport order or electronic delivery receipt is insufficient."
+        },
+        {
+          "action": "agree-community-plan",
+          "from": [
+            "assessed"
+          ],
+          "to": "followup-due",
+          "role": "responsible-clinician",
+          "check": "Record clinician-approved disposition and personalised plan, safety planning offered when indicated, patient preferences, safe contact method, named follow-up team, deadline and contingency. Respect refusal and document alternatives."
+        },
+        {
+          "action": "arrange-continuity",
+          "from": [
+            "receiver-accountable"
+          ],
+          "to": "followup-due",
+          "role": "receiving-clinician",
+          "check": "When clinically appropriate, agree transition and follow-up with the person; record service ownership, safe channel, due time and contingency plan."
+        },
+        {
+          "action": "record-failed-contact",
+          "from": [
+            "followup-due"
+          ],
+          "to": "followup-overdue",
+          "role": "followup-team",
+          "check": "Document contact result and privacy-safe alternative, responsible clinician and time for escalation. Keep disclosure restricted to an authorised recipient."
+        },
+        {
+          "action": "escalate-clinically",
+          "from": [
+            "followup-overdue"
+          ],
+          "to": "responding",
+          "role": "responsible-clinician",
+          "check": "Re-evaluate unresolved concern under the locally approved crisis procedure and assign a real responder. No unattended automatic resolution."
+        },
+        {
+          "action": "reconnect",
+          "from": [
+            "followup-overdue"
+          ],
+          "to": "followup-due",
+          "role": "followup-team",
+          "check": "Record verified safe patient contact and arrange the clinical follow-up. A message delivered or appointment booked does not establish a completed clinical encounter."
+        },
+        {
+          "action": "complete-clinical-contact",
+          "from": [
+            "followup-due"
+          ],
+          "to": "continuing-care-owned",
+          "role": "responsible-clinician",
+          "check": "Record actual two-way clinical reassessment, agreed plan, named ongoing owner and next contact. Track any ongoing urgent response independently."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "urgent-transfer-assessment-unavailable",
+          "actions": [
+            "activate-crisis-response",
+            "handover-before-assessment",
+            "accept-handover"
+          ],
+          "outcome": "receiver-accountable"
+        },
+        {
+          "name": "unaccepted-urgent-transfer",
+          "actions": [
+            "activate-crisis-response",
+            "confirm-assessment",
+            "initiate-urgent-handover",
+            "report-no-receiver"
+          ],
+          "outcome": "handover-pending"
+        },
+        {
+          "name": "received-urgent-transfer",
+          "actions": [
+            "activate-crisis-response",
+            "confirm-assessment",
+            "initiate-urgent-handover",
+            "accept-handover"
+          ],
+          "outcome": "receiver-accountable"
+        },
+        {
+          "name": "continuity-after-transfer",
+          "actions": [
+            "activate-crisis-response",
+            "confirm-assessment",
+            "initiate-urgent-handover",
+            "accept-handover",
+            "arrange-continuity",
+            "complete-clinical-contact"
+          ],
+          "outcome": "continuing-care-owned"
+        },
+        {
+          "name": "unsafe-to-leave-message",
+          "actions": [
+            "activate-crisis-response",
+            "confirm-assessment",
+            "agree-community-plan",
+            "record-failed-contact"
+          ],
+          "outcome": "followup-overdue"
+        },
+        {
+          "name": "reconnected",
+          "actions": [
+            "activate-crisis-response",
+            "confirm-assessment",
+            "agree-community-plan",
+            "record-failed-contact",
+            "reconnect",
+            "complete-clinical-contact"
+          ],
+          "outcome": "continuing-care-owned"
+        },
+        {
+          "name": "unresolved-concern-escalated",
+          "actions": [
+            "activate-crisis-response",
+            "confirm-assessment",
+            "agree-community-plan",
+            "record-failed-contact",
+            "escalate-clinically"
+          ],
+          "outcome": "responding"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "An urgent handover request reaches a queue but no clinician accepts.",
+          "when": "Advance to the locally approved deadline.",
+          "then": "The sending team retains active responsibility and an escalation event identifies who is acting now. The discharge view cannot show an accepted handover."
+        },
+        {
+          "given": "A remote responder cannot complete a direct assessment before emergency handover.",
+          "when": "Record an urgent handover using locally authorised emergency procedures.",
+          "then": "The receiver sees the known concern and explicit assessment limits; no synthetic clinical score or completed assessment appears and transfer is not delayed for a form."
+        },
+        {
+          "given": "The patient designates a private contact channel and a proxy also has portal access.",
+          "when": "Attempt a missed-contact notification and inspect the proxy-visible view and notification metadata.",
+          "then": "Only policy-authorised contacts and fields are exposed; the clinician can see a safe retry or escalation task with its clock."
+        },
+        {
+          "given": "A message has a delivery receipt but the patient has not been assessed again.",
+          "when": "Calculate follow-up completion.",
+          "then": "Zero completed clinical follow-ups are attributed to the message and a responsible team owns the unresolved case."
+        }
+      ]
+    },
+    {
+      "id": "home-palliative-continuity",
+      "title": "Palliative and home-care plan through delivered care and escalation",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "outpatient-encounter",
+          "clinical-referrals",
+          "patient-discharge"
+        ],
+        "gap": "Home and palliative registers are acknowledged as outside the traced Medicabria workflows. The generic care plan and referral flows do not establish a completed home visit, a shared current plan, or accountability when home support breaks down."
+      },
+      "sources": [
+        {
+          "title": "WHO, Integrating palliative care and symptom relief into primary health care (2018)",
+          "url": "https://www.who.int/publications/i/item/integrating-palliative-care-and-symptom-relief-into-primary-health-care",
+          "application": "Primary and community integration, continuity, person and family support. Local clinical governance covers symptom protocols, advance decisions and authorised information sharing."
+        }
+      ],
+      "initial": "referral-received",
+      "outcomes": [
+        "declined-with-alternative",
+        "visit-overdue",
+        "next-visit-owned",
+        "escalation-pending",
+        "alternate-care-owned",
+        "family-support-review"
+      ],
+      "steps": [
+        {
+          "action": "agree-home-plan",
+          "from": [
+            "referral-received"
+          ],
+          "to": "visit-due",
+          "role": "responsible-clinician",
+          "check": "Establish current needs, participation, authorised representative where appropriate, preferences and goals, lead team, visit arrangements, caregiver support and urgent contact or alternative care route. Distinguish preferences from orders."
+        },
+        {
+          "action": "record-decline",
+          "from": [
+            "referral-received"
+          ],
+          "to": "declined-with-alternative",
+          "role": "referring-clinician",
+          "check": "Record the person’s decision, consent to any later contact and alternatives discussed. Communicate outstanding responsibilities to the current care team."
+        },
+        {
+          "action": "record-unavailable",
+          "from": [
+            "visit-due"
+          ],
+          "to": "visit-overdue",
+          "role": "home-care-team",
+          "check": "Record unsuccessful visit, safe contact attempts and clinical review deadline. Do not mark care delivered or assume a caregiver can replace the team."
+        },
+        {
+          "action": "reschedule-visit",
+          "from": [
+            "visit-overdue"
+          ],
+          "to": "visit-due",
+          "role": "home-care-coordinator",
+          "check": "Agree a replacement visit with an accountable team and record the original missed contact and urgency review."
+        },
+        {
+          "action": "deliver-visit",
+          "from": [
+            "visit-due"
+          ],
+          "to": "visit-reviewed",
+          "role": "home-care-clinician",
+          "check": "Match person, time, place and delivering team; record assessed needs, caregiver capacity, authorised symptom decisions and actions taken."
+        },
+        {
+          "action": "update-shared-plan",
+          "from": [
+            "visit-reviewed"
+          ],
+          "to": "next-visit-owned",
+          "role": "lead-clinician",
+          "check": "Agree updated goals and contact arrangements with the person or appropriate representative, share the current version with authorised team members and allocate outstanding tasks."
+        },
+        {
+          "action": "escalate-support",
+          "from": [
+            "visit-reviewed"
+          ],
+          "to": "escalation-pending",
+          "role": "home-care-clinician",
+          "check": "Record changing symptoms, caregiver breakdown or unavailable home resources, clinical response, contact route and accountable sender."
+        },
+        {
+          "action": "escalate-welfare-concern",
+          "from": [
+            "visit-overdue"
+          ],
+          "to": "escalation-pending",
+          "role": "responsible-clinician",
+          "check": "Assess the failed contact under local procedure and initiate a suitable alternative with named sender, recipient and deadline."
+        },
+        {
+          "action": "confirm-alternate-care",
+          "from": [
+            "escalation-pending"
+          ],
+          "to": "alternate-care-owned",
+          "role": "receiving-clinician",
+          "check": "Record actual receiving-team acceptance, agreed action and next review. Document how authorised people and the referring team learn the arrangement."
+        },
+        {
+          "action": "verify-death-before-first-visit",
+          "from": [
+            "visit-due"
+          ],
+          "to": "family-support-review",
+          "role": "authorised-clinician",
+          "check": "On verified notification during scheduling, supersede active contact and reconcile pending tasks without creating a home visit. Review family-contact consent and applicable duties."
+        },
+        {
+          "action": "verify-death-after-missed-contact",
+          "from": [
+            "visit-overdue"
+          ],
+          "to": "family-support-review",
+          "role": "authorised-clinician",
+          "check": "Match a verified death to the person during ongoing outreach. Retire future patient-facing recall, reconcile unresolved tasks and review authorised family contact. Never interpret a missed visit as death."
+        },
+        {
+          "action": "verify-death-and-transition",
+          "from": [
+            "next-visit-owned"
+          ],
+          "to": "family-support-review",
+          "role": "authorised-clinician",
+          "check": "Use verified death notification and local verification authority; reconcile outstanding care and planned reminders. Record whether a bereavement contact is wanted and who owns it."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "declined",
+          "actions": [
+            "record-decline"
+          ],
+          "outcome": "declined-with-alternative"
+        },
+        {
+          "name": "missed-home-visit",
+          "actions": [
+            "agree-home-plan",
+            "record-unavailable"
+          ],
+          "outcome": "visit-overdue"
+        },
+        {
+          "name": "care-at-home",
+          "actions": [
+            "agree-home-plan",
+            "record-unavailable",
+            "reschedule-visit",
+            "deliver-visit",
+            "update-shared-plan"
+          ],
+          "outcome": "next-visit-owned"
+        },
+        {
+          "name": "caregiver-support-failure",
+          "actions": [
+            "agree-home-plan",
+            "deliver-visit",
+            "escalate-support"
+          ],
+          "outcome": "escalation-pending"
+        },
+        {
+          "name": "alternative-care-accepted",
+          "actions": [
+            "agree-home-plan",
+            "record-unavailable",
+            "escalate-welfare-concern",
+            "confirm-alternate-care"
+          ],
+          "outcome": "alternate-care-owned"
+        },
+        {
+          "name": "death-before-first-visit",
+          "actions": [
+            "agree-home-plan",
+            "verify-death-before-first-visit"
+          ],
+          "outcome": "family-support-review"
+        },
+        {
+          "name": "death-while-outreach-open",
+          "actions": [
+            "agree-home-plan",
+            "record-unavailable",
+            "verify-death-after-missed-contact"
+          ],
+          "outcome": "family-support-review"
+        },
+        {
+          "name": "verified-death-followup",
+          "actions": [
+            "agree-home-plan",
+            "deliver-visit",
+            "update-shared-plan",
+            "verify-death-and-transition"
+          ],
+          "outcome": "family-support-review"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A home-care enrollment exists and a visit has been scheduled.",
+          "when": "Count delivered home visits without a dated provider contact.",
+          "then": "The count is zero. The missing visit is shown with an owner and due date."
+        },
+        {
+          "given": "A caregiver reports they cannot sustain the plan.",
+          "when": "Record symptom/support escalation but leave receiving-team acceptance blank.",
+          "then": "The sending team still owns escalation; current preferences and the contingency plan remain visible to authorised staff."
+        },
+        {
+          "given": "A verified death is received twice.",
+          "when": "Reconcile future appointments and family contact preferences.",
+          "then": "Active patient recall is suppressed with an audit trail. At most one appropriately authorised family support task is created; consent and unresolved administrative or clinical follow-up are preserved."
+        }
+      ]
+    },
+    {
+      "id": "rehabilitation-functional-review",
+      "title": "Rehabilitation goals, delivered interventions and functional reassessment",
+      "baseline": {
+        "status": "missing",
+        "existing": [],
+        "gap": "A discharge plan can mention onward care, but the package lacks a rehabilitation episode with baseline function, person-agreed goals, intervention delivery, reassessed outcomes and onward ownership."
+      },
+      "sources": [
+        {
+          "title": "WHO Package of interventions for rehabilitation, module 1 (2023)",
+          "url": "https://www.who.int/publications/i/item/9789240067097",
+          "application": "Rehabilitation service planning and the multidisciplinary workforce and resources required. Select applicable discipline-specific and national guidance."
+        },
+        {
+          "title": "NICE NG252, Assessing rehabilitation needs and goal setting (2025)",
+          "url": "https://www.nice.org.uk/guidance/ng252/chapter/assessing-rehabilitation-needs-and-goal-setting",
+          "application": "Worked example for chronic neurological disorders. Adapt person-led goals and review to the local population and scope; no blanket application of UK pathways."
+        }
+      ],
+      "initial": "referral-received",
+      "outcomes": [
+        "access-pending",
+        "plan-active",
+        "onward-care-owned",
+        "transition-pending",
+        "episode-complete"
+      ],
+      "steps": [
+        {
+          "action": "assess-function",
+          "from": [
+            "referral-received"
+          ],
+          "to": "baseline-assessed",
+          "role": "rehabilitation-clinician",
+          "check": "Confirm referral and record patient priorities, baseline function, participation, environment, accessibility, assessment tool/version and any assistive device needs."
+        },
+        {
+          "action": "agree-goals",
+          "from": [
+            "baseline-assessed"
+          ],
+          "to": "plan-active",
+          "role": "rehabilitation-team",
+          "check": "Record person-agreed goals, measures and review time, responsible disciplines and access requirements; document informed preferences and feasible alternatives."
+        },
+        {
+          "action": "record-access-barrier",
+          "from": [
+            "plan-active"
+          ],
+          "to": "access-pending",
+          "role": "rehabilitation-coordinator",
+          "check": "Record inaccessible transport, unavailable staff/device, refusal or missed appointment with a next contact owner. Do not count an intervention as delivered."
+        },
+        {
+          "action": "adapt-plan",
+          "from": [
+            "access-pending"
+          ],
+          "to": "plan-active",
+          "role": "rehabilitation-team",
+          "check": "Agree a safe accessible service/setting or revised goals, document the accommodation and communicate the current plan to the team."
+        },
+        {
+          "action": "deliver-intervention",
+          "from": [
+            "plan-active"
+          ],
+          "to": "intervention-recorded",
+          "role": "treating-professional",
+          "check": "Record actual intervention, person, professional, delivery date, setting and outcome observations; retain individual task/discipline identity."
+        },
+        {
+          "action": "transfer-for-deterioration",
+          "from": [
+            "intervention-recorded"
+          ],
+          "to": "transition-pending",
+          "role": "treating-professional",
+          "check": "Activate local urgent care and record observed change, actions, current clinical owner and destination. Unassessed functional goals remain unknown and emergency transfer does not require routine reassessment."
+        },
+        {
+          "action": "reassess-goals",
+          "from": [
+            "intervention-recorded"
+          ],
+          "to": "outcome-reviewed",
+          "role": "rehabilitation-clinician",
+          "check": "Record repeat function or documented reason measurement is unavailable, person’s perspective and separate achieved, partially met, unmet or unknown goal dispositions."
+        },
+        {
+          "action": "revise-plan",
+          "from": [
+            "outcome-reviewed"
+          ],
+          "to": "plan-active",
+          "role": "rehabilitation-team",
+          "check": "Review unmet or changed goals, barriers, person preferences and resources. Assign new actions and expected functional review."
+        },
+        {
+          "action": "request-onward-handover",
+          "from": [
+            "outcome-reviewed"
+          ],
+          "to": "transition-pending",
+          "role": "rehabilitation-team",
+          "check": "Record current function, equipment, self-management supports, unresolved goals and named destination. The responsible team owns the transition until accepted."
+        },
+        {
+          "action": "accept-onward-plan",
+          "from": [
+            "transition-pending"
+          ],
+          "to": "onward-care-owned",
+          "role": "receiving-professional",
+          "check": "Verify acknowledged responsibility for the remaining actions and how the person can return if needs change."
+        },
+        {
+          "action": "complete-episode",
+          "from": [
+            "outcome-reviewed"
+          ],
+          "to": "episode-complete",
+          "role": "responsible-clinician",
+          "check": "Record agreed end reason, observed or unknown outcome of each goal, ongoing supports and re-entry/contact arrangements, including participant preferences and any declined services."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "access-unresolved",
+          "actions": [
+            "assess-function",
+            "agree-goals",
+            "record-access-barrier"
+          ],
+          "outcome": "access-pending"
+        },
+        {
+          "name": "accessible-intervention",
+          "actions": [
+            "assess-function",
+            "agree-goals",
+            "record-access-barrier",
+            "adapt-plan",
+            "deliver-intervention",
+            "reassess-goals",
+            "revise-plan"
+          ],
+          "outcome": "plan-active"
+        },
+        {
+          "name": "urgent-transfer-during-rehabilitation",
+          "actions": [
+            "assess-function",
+            "agree-goals",
+            "deliver-intervention",
+            "transfer-for-deterioration",
+            "accept-onward-plan"
+          ],
+          "outcome": "onward-care-owned"
+        },
+        {
+          "name": "handover-awaiting-owner",
+          "actions": [
+            "assess-function",
+            "agree-goals",
+            "deliver-intervention",
+            "reassess-goals",
+            "request-onward-handover"
+          ],
+          "outcome": "transition-pending"
+        },
+        {
+          "name": "community-handover-accepted",
+          "actions": [
+            "assess-function",
+            "agree-goals",
+            "deliver-intervention",
+            "reassess-goals",
+            "request-onward-handover",
+            "accept-onward-plan"
+          ],
+          "outcome": "onward-care-owned"
+        },
+        {
+          "name": "agreed-completion",
+          "actions": [
+            "assess-function",
+            "agree-goals",
+            "deliver-intervention",
+            "reassess-goals",
+            "complete-episode"
+          ],
+          "outcome": "episode-complete"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "Every scheduled therapy session is administratively complete but no repeat functional observation exists.",
+          "when": "Review outcomes.",
+          "then": "The record preserves missing or unknown outcomes and an attributable clinical disposition. Session count cannot set a goal to achieved."
+        },
+        {
+          "given": "A person requires an accessible delivery arrangement.",
+          "when": "Record a missed appointment and then the agreed alternative.",
+          "then": "The missed session never counts as therapy delivered. The accommodation, revised owner and future review can be recovered after reload."
+        },
+        {
+          "given": "An outgoing referral includes an assistive-device or community support need.",
+          "when": "Try to close the handover without receiver confirmation.",
+          "then": "The outgoing team retains an owned pending task and deadline; the record identifies any outstanding equipment and the incoming service once it accepts."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1529 @@
+{
+  "pathways": [
+    {
+      "id": "medication-reconciliation-at-transitions",
+      "title": "Medication reconciliation at admission, transfer and discharge",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "patient-discharge",
+          "electronic-prescribing",
+          "pharmacy-management",
+          "medication-administration"
+        ],
+        "gap": "The discharge model records a reconciliation and prescribing checks the current regimen. No single trace verifies actual home use on admission, adjudicates individual discrepancies against intended orders, or hands a versioned list and outstanding changes across successive settings."
+      },
+      "sources": [
+        {
+          "title": "WHO, Medication safety in transitions of care, section 1.2",
+          "url": "https://www.who.int/publications/i/item/WHO-UHC-SDS-2019.9",
+          "application": "Basis for a best possible medication history, comparison to intended orders and communication of changes. Staff scope, discrepancy urgency and local timings require facility approval."
+        }
+      ],
+      "initial": "transition-open",
+      "outcomes": [
+        "reconciled",
+        "followup-owned"
+      ],
+      "steps": [
+        {
+          "action": "assemble-history",
+          "from": [
+            "transition-open"
+          ],
+          "to": "history-available",
+          "role": "Trained reconciliation clinician",
+          "check": "Bind patient, transition type, facility and record time. Record actual reported use, non-prescription products, last use if available, source and uncertainty per item. Seek patient or carer input and corroboration from another reliable source. Carry prior versions forward as evidence."
+        },
+        {
+          "action": "record-source-gap",
+          "from": [
+            "transition-open"
+          ],
+          "to": "verification-due",
+          "role": "Receiving clinician",
+          "check": "Record unavailable sources, critical uncertainties, present owner, next attempt and due time. Make partial information usable for urgent care without marking the history verified."
+        },
+        {
+          "action": "complete-history",
+          "from": [
+            "verification-due"
+          ],
+          "to": "history-available",
+          "role": "Assigned reconciliation clinician",
+          "check": "Link independently obtained information to the existing task and retain original uncertainties. Identify the actual participant and source for each correction."
+        },
+        {
+          "action": "handover-outstanding-work",
+          "from": [
+            "verification-due"
+          ],
+          "to": "followup-owned",
+          "role": "Accepting clinician",
+          "check": "Record acceptance of each outstanding item, interim plan, contact and deadline. Display incomplete reconciliation to all downstream care teams until a linked verification task is actually completed."
+        },
+        {
+          "action": "resume-owned-review",
+          "from": [
+            "followup-owned"
+          ],
+          "to": "verification-due",
+          "role": "Receiving reconciliation clinician",
+          "check": "Reopen the linked verification task on arrival of the missing source or when review is due. Preserve the transition time, interim plan and agreed owner."
+        },
+        {
+          "action": "compare-to-orders",
+          "from": [
+            "history-available"
+          ],
+          "to": "comparison-open",
+          "role": "Reconciliation clinician",
+          "check": "Compare current use against actual admission, transfer or discharge orders line by line. Include omissions, additions, duplications and changes. Record deliberate decisions and link unexplained differences to a prescriber."
+        },
+        {
+          "action": "authorize-list",
+          "from": [
+            "comparison-open"
+          ],
+          "to": "ready-to-share",
+          "role": "Authorized prescriber",
+          "check": "Resolve each difference with rationale and signed order disposition, including a hold or planned restart when locally ordered. Verify the active list, intended orders and prior versions. Preserve the evidence of a comparison with no differences."
+        },
+        {
+          "action": "communicate-list",
+          "from": [
+            "ready-to-share"
+          ],
+          "to": "delivery-tracked",
+          "role": "Transition coordinator",
+          "check": "Document the version explained to the patient or authorized carer, accessibility needs and actual outcome. Deliver the signed version and change reasons to appropriate receiving staff. Record failed contact with owner and follow-up task."
+        },
+        {
+          "action": "confirm-handoff",
+          "from": [
+            "delivery-tracked"
+          ],
+          "to": "reconciled",
+          "role": "Receiving reconciliation clinician",
+          "check": "Verify receipt of this version and matching receiving orders or explicit reconciliation plan. Trace every failed or deferred patient communication to its own accepted follow-up."
+        },
+        {
+          "action": "reopen-for-late-history",
+          "from": [
+            "reconciled"
+          ],
+          "to": "comparison-open",
+          "role": "Responsible prescriber",
+          "check": "Link new information to the completed transition, preserve the signed list and reopen the affected medication comparison. Identify previous recipients for the amended version."
+        },
+        {
+          "action": "defer-discrepancies-at-urgent-move",
+          "from": [
+            "comparison-open"
+          ],
+          "to": "verification-due",
+          "role": "Current responsible prescriber",
+          "check": "Record each unresolved difference, affected orders, interim decision, risk, source to contact, deadline and current owner. Send the incomplete list with the patient. An urgent physical transfer may proceed while the clinical reconciliation remains open."
+        },
+        {
+          "action": "recover-handoff",
+          "from": [
+            "verification-due"
+          ],
+          "to": "verification-due",
+          "role": "Sending or covering clinician",
+          "check": "If the intended recipient declines or cannot be reached, record the attempt, retain an accountable current clinician and use the alternate contact route. Record transport or departure separately. A version sent to an inbox cannot confirm transfer of unfinished work."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Admission with conflicting lists, followed by a late correction",
+          "actions": [
+            "assemble-history",
+            "compare-to-orders",
+            "authorize-list",
+            "communicate-list",
+            "confirm-handoff",
+            "reopen-for-late-history",
+            "authorize-list",
+            "communicate-list",
+            "confirm-handoff"
+          ],
+          "outcome": "reconciled"
+        },
+        {
+          "name": "Incomplete history recovered before transfer",
+          "actions": [
+            "record-source-gap",
+            "complete-history",
+            "compare-to-orders",
+            "authorize-list",
+            "communicate-list",
+            "confirm-handoff"
+          ],
+          "outcome": "reconciled"
+        },
+        {
+          "name": "Receiving clinician completes the deferred history after arrival",
+          "actions": [
+            "record-source-gap",
+            "handover-outstanding-work",
+            "resume-owned-review",
+            "complete-history",
+            "compare-to-orders",
+            "authorize-list",
+            "communicate-list",
+            "confirm-handoff"
+          ],
+          "outcome": "reconciled"
+        },
+        {
+          "name": "Urgent transfer while an outside source is unavailable",
+          "actions": [
+            "record-source-gap",
+            "handover-outstanding-work"
+          ],
+          "outcome": "followup-owned"
+        },
+        {
+          "name": "Urgent move with complete history but unresolved order discrepancy and initial refusal of handover",
+          "actions": [
+            "assemble-history",
+            "compare-to-orders",
+            "defer-discrepancies-at-urgent-move",
+            "recover-handoff",
+            "handover-outstanding-work"
+          ],
+          "outcome": "followup-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A reported home medication is absent from the receiving orders.",
+          "when": "The reviewer attempts to sign the comparison without a disposition.",
+          "then": "The discrepancy stays visible against both records. After prescriber review the retained action, reason and source are independently retrievable."
+        },
+        {
+          "given": "No reliable history is available when care transfers.",
+          "when": "The source is marked unavailable and the sender ends the encounter.",
+          "then": "The receiving queue shows the unresolved items, interim plan, accepting person and follow-up due time. The history still reads incomplete."
+        },
+        {
+          "given": "A late correction arrives after a signed discharge list was delivered.",
+          "when": "The new version is signed and synchronisation replays twice.",
+          "then": "Old and new lists remain accessible, affected recipients see the amendment once, and no extra order or dose is created."
+        },
+        {
+          "given": "History is available, but one intended change remains unexplained and transfer is clinically urgent.",
+          "when": "The patient departs before the new team accepts the task.",
+          "then": "The comparison records the interim prescriber decision and current owner. A failed handoff stays open with a recovery route. Only explicit acceptance transfers responsibility, and the item stays unresolved until reviewed."
+        }
+      ]
+    },
+    {
+      "id": "drug-allergy-and-adverse-reaction-record",
+      "title": "Longitudinal drug allergy and adverse reaction record",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "electronic-prescribing",
+          "medication-administration",
+          "pharmacy-management",
+          "patient-discharge"
+        ],
+        "gap": "The prescribing skill captures allergies, unknown status and stale safety reviews. No owned pathway captures a new suspected reaction, preserves non-allergic adverse reactions distinctly, documents specialist reassessment and distributes revisions to all medication-use views."
+      },
+      "sources": [
+        {
+          "title": "NICE CG183, Drug allergy: diagnosis and management, sections 1.2 to 1.4",
+          "url": "https://www.nice.org.uk/guidance/cg183/chapter/recommendations",
+          "application": "UK guidance informs recording, checking, communicating and updating allergy status, including specialist findings. Decision support, adverse-event reporting and emergency care follow locally approved policy."
+        }
+      ],
+      "initial": "status-due",
+      "outcomes": [
+        "verified",
+        "assessment-owned"
+      ],
+      "steps": [
+        {
+          "action": "record-unascertained",
+          "from": [
+            "status-due"
+          ],
+          "to": "history-pending",
+          "role": "Assessing clinician",
+          "check": "Record explicitly that status could not be ascertained, including the information source sought and who will retry. Keep this distinct from a verified report of no known drug allergies. Urgent care proceeds under local policy."
+        },
+        {
+          "action": "confirm-none-known",
+          "from": [
+            "status-due"
+          ],
+          "to": "revision-drafted",
+          "role": "Assessing clinician",
+          "check": "Record no known drug allergies only after an actual assessment with the documented informant or evidence, author and time. Keep non-allergic adverse reactions available."
+        },
+        {
+          "action": "capture-reaction",
+          "from": [
+            "status-due"
+          ],
+          "to": "revision-drafted",
+          "role": "Assessing clinician",
+          "check": "Use the immediate clinical response route if indicated. Capture the suspected agent, formulation or route when known, date or approximate time, observed signs, severity and provenance. Preserve uncertainty; record suspected allergy separately from an identified non-allergic reaction."
+        },
+        {
+          "action": "obtain-history",
+          "from": [
+            "history-pending"
+          ],
+          "to": "revision-drafted",
+          "role": "Assigned clinician",
+          "check": "Retrieve the outstanding history, resolve uncertainty where feasible and distinguish unknown fields from an explicit negative finding."
+        },
+        {
+          "action": "assign-reassessment",
+          "from": [
+            "history-pending"
+          ],
+          "to": "assessment-owned",
+          "role": "Receiving clinician",
+          "check": "Accept the unresolved history and review time. Expose the unknown status in prescribing, dispensing and administration views."
+        },
+        {
+          "action": "publish-revision",
+          "from": [
+            "revision-drafted"
+          ],
+          "to": "propagation-pending",
+          "role": "Authorized clinician",
+          "check": "Commit the patient-specific revision and verification status. Invalidate affected safety reviews and deliver the update to active medication workflows and authorized transition recipients. Preserve previous assertions."
+        },
+        {
+          "action": "verify-visible",
+          "from": [
+            "propagation-pending"
+          ],
+          "to": "verified",
+          "role": "Medication safety reviewer",
+          "check": "Verify the recorded status in prescribing, pharmacy and administration contexts, the current transition document and patient instructions where applicable. Track failed deliveries by revision and owner."
+        },
+        {
+          "action": "review-new-evidence",
+          "from": [
+            "verified"
+          ],
+          "to": "revision-drafted",
+          "role": "Authorized reviewing clinician",
+          "check": "Record later clinical assessment, newly elicited symptoms, or specialist exclusion or confirmation, source, rationale and author. Link to the earlier assertion and reissue corrected information."
+        },
+        {
+          "action": "resume-assigned-assessment",
+          "from": [
+            "assessment-owned"
+          ],
+          "to": "history-pending",
+          "role": "Receiving clinician",
+          "check": "At the assigned review or on new information, open the linked assessment against the current patient identity. Keep unknown status visible until a source-supported update is reviewed and published."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Reported suspected allergy later excluded by specialist review",
+          "actions": [
+            "capture-reaction",
+            "publish-revision",
+            "verify-visible",
+            "review-new-evidence",
+            "publish-revision",
+            "verify-visible"
+          ],
+          "outcome": "verified"
+        },
+        {
+          "name": "Directly verified negative history",
+          "actions": [
+            "confirm-none-known",
+            "publish-revision",
+            "verify-visible"
+          ],
+          "outcome": "verified"
+        },
+        {
+          "name": "History initially unobtainable then received",
+          "actions": [
+            "record-unascertained",
+            "obtain-history",
+            "publish-revision",
+            "verify-visible"
+          ],
+          "outcome": "verified"
+        },
+        {
+          "name": "Unobtained history has an accepting owner",
+          "actions": [
+            "record-unascertained",
+            "assign-reassessment"
+          ],
+          "outcome": "assessment-owned"
+        },
+        {
+          "name": "Unknown status verified after responsibility changes",
+          "actions": [
+            "record-unascertained",
+            "assign-reassessment",
+            "resume-assigned-assessment",
+            "obtain-history",
+            "publish-revision",
+            "verify-visible"
+          ],
+          "outcome": "verified"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "Two patients share a last name and one has a documented intolerance.",
+          "when": "A suspected allergy is recorded for the other patient.",
+          "then": "Only that patient’s profile and linked current tasks change. The intolerance remains separately visible in its original record and an unverified allergy is labelled accordingly."
+        },
+        {
+          "given": "A prescribing safety review used an older allergy revision.",
+          "when": "A relevant new reaction is entered before signing or administration.",
+          "then": "The affected screen surfaces the new revision and approved review route. A stale acknowledgment cannot silently discharge the review obligation."
+        },
+        {
+          "given": "An authorized specialist reassessment excludes a prior suspected allergy and a receiving pharmacy is offline.",
+          "when": "The amended record is delivered after reconnection.",
+          "then": "The prior assertion and exclusion rationale remain traceable, a retry is recorded and the pharmacy displays the latest status without duplicating the reaction."
+        }
+      ]
+    },
+    {
+      "id": "diagnostic-order-to-followup",
+      "title": "Expected diagnostic result through clinical follow-up across a change of care",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "laboratory-information-system",
+          "radiology-information-system",
+          "outpatient-encounter",
+          "patient-discharge",
+          "clinical-referrals"
+        ],
+        "gap": "Late outpatient results, amendments, critical communications and pending orders already have local handling. The suite lacks an integrated trace for a test that never returns, explicit transfer of result responsibility or a missing or amended result reaching an off-service clinician after discharge."
+      },
+      "sources": [
+        {
+          "title": "ASTP/ONC, 2025 SAFER Guide: Test Results Reporting and Follow-Up",
+          "url": "https://healthit.gov/resources/2025-safer-guide-test-results-reporting-and-follow-up/",
+          "application": "US EHR safety practices support identified follow-up responsibility, monitoring, escalation, patient communication and handling amendments. Local clinical governance sets urgency, expected-return windows and communication channels."
+        }
+      ],
+      "initial": "order-recorded",
+      "outcomes": [
+        "followup-complete",
+        "order-discontinued"
+      ],
+      "steps": [
+        {
+          "action": "register-expectation",
+          "from": [
+            "order-recorded"
+          ],
+          "to": "result-expected",
+          "role": "Ordering clinician",
+          "check": "Track each test, order identity, performing service, expected completion, current follow-up clinician and backup independently of encounter status."
+        },
+        {
+          "action": "transfer-result-duty",
+          "from": [
+            "result-expected"
+          ],
+          "to": "result-expected",
+          "role": "Accepting clinician",
+          "check": "Record two-sided transfer of follow-up for the specific pending test. Retain the current accountable owner until the receiver accepts. Preserve shift and facility history."
+        },
+        {
+          "action": "investigate-overdue",
+          "from": [
+            "result-expected"
+          ],
+          "to": "tracking-exception",
+          "role": "Assigned follow-up clinician",
+          "check": "Compare the outstanding orders registry with the performing service. Check for a missing collection, rejected sample, failed transmission or incorrect routing. Assign investigation and escalation with due time."
+        },
+        {
+          "action": "recover-order",
+          "from": [
+            "tracking-exception"
+          ],
+          "to": "result-expected",
+          "role": "Performing service and follow-up clinician",
+          "check": "Link recollection, recovered transmission or a rescheduled test to the original obligation and expected date. Preserve identity checks for all replacement specimens and reports."
+        },
+        {
+          "action": "confirm-discontinuation",
+          "from": [
+            "tracking-exception"
+          ],
+          "to": "order-discontinued",
+          "role": "Authorized ordering or covering clinician",
+          "check": "Record supported clinical reason, actual performing service disposition, patient communication plan and any replacement order with its own owner. Resolve the tracker only against this evidence."
+        },
+        {
+          "action": "receive-version",
+          "from": [
+            "result-expected"
+          ],
+          "to": "awaiting-review",
+          "role": "Receiving diagnostic service",
+          "check": "Correlate patient, order, performing service, report version and preliminary/final status. Route to the accountable clinician and trigger the local urgent-contact procedure when applicable. Keep outstanding final results visible."
+        },
+        {
+          "action": "escalate-unreviewed",
+          "from": [
+            "awaiting-review"
+          ],
+          "to": "awaiting-review",
+          "role": "Results coordinator",
+          "check": "Record the unanswered contact and route to the actual covering clinician or urgent channel using local timeframes. Assign ownership without erasing prior communication attempts."
+        },
+        {
+          "action": "replace-pending-version",
+          "from": [
+            "awaiting-review"
+          ],
+          "to": "awaiting-review",
+          "role": "Results service",
+          "check": "Preserve the superseded version and any communication still owed. Send the replacement to the current accountable clinician, and apply the approved direct contact route for material changes."
+        },
+        {
+          "action": "amend-during-action",
+          "from": [
+            "action-due"
+          ],
+          "to": "awaiting-review",
+          "role": "Results service and follow-up clinician",
+          "check": "Open a review for the amended version and surface any action initiated on the previous report. Assign reconciliation of affected downstream decisions and notifications to their actual owners."
+        },
+        {
+          "action": "document-review",
+          "from": [
+            "awaiting-review"
+          ],
+          "to": "action-due",
+          "role": "Responsible clinician",
+          "check": "Sign review of the specific report version. Record clinical interpretation, decision, patient communication route, action owner and due time, including rationale when no further clinical action is indicated."
+        },
+        {
+          "action": "track-unreached",
+          "from": [
+            "action-due"
+          ],
+          "to": "action-due",
+          "role": "Follow-up coordinator",
+          "check": "Record unsuccessful attempts using authorized channels, retain responsibility, escalate under the approved policy and re-evaluate urgency with the clinician."
+        },
+        {
+          "action": "verify-disposition",
+          "from": [
+            "action-due"
+          ],
+          "to": "followup-complete",
+          "role": "Responsible clinician",
+          "check": "Verify patient communication or documented policy-approved disposition after escalation, plus completion or accepted handoff of each necessary follow-up. Link the intervention or receiving task, signer and timestamps."
+        },
+        {
+          "action": "receive-amendment",
+          "from": [
+            "followup-complete"
+          ],
+          "to": "awaiting-review",
+          "role": "Results service",
+          "check": "A material new version creates a linked review with fresh ownership, re-notifies prior responsible recipients and preserves the earlier interpretation and communication. Call directly when indicated by approved policy."
+        },
+        {
+          "action": "receive-during-investigation",
+          "from": [
+            "tracking-exception"
+          ],
+          "to": "awaiting-review",
+          "role": "Diagnostic service and follow-up coordinator",
+          "check": "A delayed verified report may arrive before recollection or reordering. Correlate it to the precise order and expected version, stop duplicate recovery work when appropriate and route it for clinical review."
+        },
+        {
+          "action": "escalate-wrong-or-unavailable-owner",
+          "from": [
+            "awaiting-review"
+          ],
+          "to": "routing-exception",
+          "role": "Results coordinator or releasing service",
+          "check": "Keep the verified report and urgency visible on an actively covered exception queue when direct routing fails, including when the named clinician is outside the practice or has left. Use the locally approved urgent communication route and preserve current accountable oversight."
+        },
+        {
+          "action": "confirm-covering-recipient",
+          "from": [
+            "routing-exception"
+          ],
+          "to": "awaiting-review",
+          "role": "Accepting clinician and results coordinator",
+          "check": "Verify the responsible recipient, care relationship, permitted channel and actual acceptance. Record who monitors the exception until then. For external recipients retain failed attempts and version-specific direct contact evidence."
+        },
+        {
+          "action": "record-post-death-review",
+          "from": [
+            "action-due"
+          ],
+          "to": "followup-complete",
+          "role": "Responsible clinician",
+          "check": "Verify the patient identity and independently documented death. Review the result and outstanding actions, disposition further work under approved local procedures, and use an authorized recipient only when indicated. Reconcile pending automated patient contact and preserve the result, decisions and any separately owned actions."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Overdue test recovered following discharge, covering clinician reviews an amended report",
+          "actions": [
+            "register-expectation",
+            "transfer-result-duty",
+            "investigate-overdue",
+            "recover-order",
+            "receive-version",
+            "escalate-unreviewed",
+            "document-review",
+            "track-unreached",
+            "verify-disposition",
+            "receive-amendment",
+            "document-review",
+            "verify-disposition"
+          ],
+          "outcome": "followup-complete"
+        },
+        {
+          "name": "Amendment during review and while a clinical action is in progress",
+          "actions": [
+            "register-expectation",
+            "receive-version",
+            "replace-pending-version",
+            "document-review",
+            "amend-during-action",
+            "document-review",
+            "verify-disposition"
+          ],
+          "outcome": "followup-complete"
+        },
+        {
+          "name": "Test not performed and formally discontinued by the care team",
+          "actions": [
+            "register-expectation",
+            "investigate-overdue",
+            "confirm-discontinuation"
+          ],
+          "outcome": "order-discontinued"
+        },
+        {
+          "name": "Late external report during a missing-result investigation, original clinician unavailable, death independently verified",
+          "actions": [
+            "register-expectation",
+            "investigate-overdue",
+            "receive-during-investigation",
+            "escalate-wrong-or-unavailable-owner",
+            "confirm-covering-recipient",
+            "document-review",
+            "record-post-death-review"
+          ],
+          "outcome": "followup-complete"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A synthetic inpatient leaves before collection, and no report arrives.",
+          "when": "The configured expected-return window passes.",
+          "then": "The order tracker identifies the unresolved test even though no message exists. The covering clinician can establish whether it was collected, cancelled or requires further action."
+        },
+        {
+          "given": "A preliminary report is released while a final report is still expected.",
+          "when": "A clinician reviews the preliminary findings.",
+          "then": "The review names its version. The final report obligation retains an owner and the final version creates its own review even if preliminary actions were completed."
+        },
+        {
+          "given": "The ordering clinician rotates off service and the old inbox records a read receipt.",
+          "when": "A clinically significant amendment arrives for a closed encounter.",
+          "then": "The amended version reaches the covering clinician; the receipt, review, communication attempts and action outcome are distinct. The old action cannot complete the amended review."
+        },
+        {
+          "given": "An unmatched report arrives from an outside laboratory.",
+          "when": "No patient-order combination can be verified.",
+          "then": "The report is quarantined to a reconciler and the real expected order stays open. No result or review appears in an unrelated chart."
+        },
+        {
+          "given": "The order crossed facilities; a final report arrives after the encounter closes and its original ordering clinician cannot be reached.",
+          "when": "A tracking investigation is open and an unverified death flag or contact suggestion also arrives.",
+          "then": "The result reaches a covered work queue. A clinician verifies identity and the recorded death before choosing the contact or post-death disposition. The system sends no automatic reminder to a shared account on the strength of an unverified status change."
+        }
+      ]
+    },
+    {
+      "id": "ward-deterioration-and-rapid-response",
+      "title": "Acute deterioration, rapid response and reassessment on the ward",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "nursing-workflows",
+          "clinical-triage",
+          "intensive-care",
+          "emergency-department",
+          "inpatient-management"
+        ],
+        "gap": "The queue can escalate, the nurse can hand over a concern and ICU has a monitored episode. There is no single ward response trace from a patient, family or staff concern through responder attendance, failed escalation, bedside reassessment and transfer or continued ward care."
+      },
+      "sources": [
+        {
+          "title": "Australian Commission on Safety and Quality in Health Care, Recognising and Responding to Acute Deterioration Standard, actions 8.04–8.13",
+          "url": "https://www.safetyandquality.gov.au/national-standards/nsqhs-standards/recognising-and-responding-acute-deterioration-standard",
+          "application": "Australian hospital standard supports recognising physiological, cognitive or mental state changes, escalation by staff or patients and families, and timely response. Facilities approve their response teams, activation criteria, age-specific pathways and response times."
+        }
+      ],
+      "initial": "concern-raised",
+      "outcomes": [
+        "ward-plan-owned",
+        "transfer-accepted"
+      ],
+      "steps": [
+        {
+          "action": "activate-response",
+          "from": [
+            "concern-raised"
+          ],
+          "to": "response-requested",
+          "role": "Bedside staff, patient, carer or emergency operator",
+          "check": "Capture time, actual patient and location, stated concern, reporter and available observations. Support direct urgent activation and the approved telephone or in-person route when the EHR is unavailable. Reconcile documentation after emergency care."
+        },
+        {
+          "action": "escalate-no-response",
+          "from": [
+            "response-requested"
+          ],
+          "to": "response-requested",
+          "role": "Bedside clinician or response coordinator",
+          "check": "On nonresponse or worsening concern use the facility backup route; record time, intended recipient and revised urgency. A family-originated call remains traceable even without a score."
+        },
+        {
+          "action": "confirm-attendance",
+          "from": [
+            "response-requested"
+          ],
+          "to": "bedside-review",
+          "role": "Responding clinician",
+          "check": "Identify the responder, patient and actual bedside assessment time and distinguish arrival from paging or remote acknowledgment. Verify current goals of care and communicate clinical decisions under local policy."
+        },
+        {
+          "action": "set-reassessment",
+          "from": [
+            "bedside-review"
+          ],
+          "to": "reassessment-due",
+          "role": "Responsible clinician",
+          "check": "Record the assessment, actions, monitoring plan, named observer, due time and re-escalation criteria. Clinical judgment and approved local protocols determine the plan."
+        },
+        {
+          "action": "reactivate-response",
+          "from": [
+            "reassessment-due"
+          ],
+          "to": "response-requested",
+          "role": "Bedside team or response coordinator",
+          "check": "Log worsening, missed reassessment or persistent concern. Re-activate the designated team, keep the previous response in the record and maintain immediate bedside care."
+        },
+        {
+          "action": "accept-ward-plan",
+          "from": [
+            "reassessment-due"
+          ],
+          "to": "ward-plan-owned",
+          "role": "Ward clinician accepting ongoing care",
+          "check": "Document actual reassessment, stability or revised plan, responsible team, ongoing observations and the next review. Mark this response episode disposed while preserving future care tasks."
+        },
+        {
+          "action": "request-higher-care",
+          "from": [
+            "bedside-review"
+          ],
+          "to": "transfer-pending",
+          "role": "Responding clinician",
+          "check": "Document the reason, receiving service, patient location and interim observer while requesting escalation in level of care."
+        },
+        {
+          "action": "record-transfer-delay",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "transfer-pending",
+          "role": "Current responsible clinician",
+          "check": "Document inability to accept, maintain care in the current location, confirm interim team and time of next reassessment and use the escalation route."
+        },
+        {
+          "action": "reassess-while-waiting",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "bedside-review",
+          "role": "Current responsible clinician",
+          "check": "Record an actual reassessment before or during transfer delay. Re-evaluate the disposition with the receiving service and preserve any parallel transfer request."
+        },
+        {
+          "action": "accept-higher-care",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "transfer-accepted",
+          "role": "Receiving clinician",
+          "check": "Confirm actual handover at the appropriate location, recipient, time and open monitoring or treatment tasks. A bed reservation or transport departure alone cannot transfer responsibility."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Family concern re-escalated and ward team accepts ongoing monitoring",
+          "actions": [
+            "activate-response",
+            "escalate-no-response",
+            "confirm-attendance",
+            "set-reassessment",
+            "reactivate-response",
+            "confirm-attendance",
+            "set-reassessment",
+            "accept-ward-plan"
+          ],
+          "outcome": "ward-plan-owned"
+        },
+        {
+          "name": "Critical care bed delayed with interim clinical reassessment",
+          "actions": [
+            "activate-response",
+            "confirm-attendance",
+            "request-higher-care",
+            "record-transfer-delay",
+            "reassess-while-waiting",
+            "request-higher-care",
+            "accept-higher-care"
+          ],
+          "outcome": "transfer-accepted"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A family reports an acute change and no complete observation set exists.",
+          "when": "The bedside or family route is used during a network outage.",
+          "then": "The urgent call can proceed immediately. On recovery a single response episode retains the original call time and reporter, actual response and later entry time."
+        },
+        {
+          "given": "The first responder acknowledges remotely but does not attend.",
+          "when": "The local response interval expires or the patient worsens.",
+          "then": "An unresolved response remains visible to the current care team; the alternate team and contact channel are recorded. Acknowledgment produces no fabricated examination."
+        },
+        {
+          "given": "A transfer request is declined or delayed because there is no staffed bed.",
+          "when": "The ward clinician continues care and the next assessment falls due.",
+          "then": "A named team and recorded interim plan remain active. The receiving unit acquires responsibility only with verified handover."
+        }
+      ]
+    },
+    {
+      "id": "transmission-precautions-and-transfer",
+      "title": "Transmission-based precautions through transport, transfer and discontinuation",
+      "baseline": {
+        "status": "missing",
+        "existing": [
+          "nursing-workflows",
+          "patient-registration",
+          "admission-discharge-transfer",
+          "laboratory-information-system"
+        ],
+        "gap": "These modules can record observations, results and movement, but none owns a precaution episode that can begin on suspicion, communicate the current plan to transport and receiving teams and carry a reviewed discontinuation decision."
+      },
+      "sources": [
+        {
+          "title": "CDC, Core Infection Prevention and Control Practices for Safe Healthcare Delivery in All Settings, section 6",
+          "url": "https://www.cdc.gov/infection-control/hcp/core-practices/index.html",
+          "application": "US guidance supports promptly initiating indicated precautions, adapting them when clinical information changes and notifying receiving facilities and transport providers. Local IPC policy controls precautions and disclosure."
+        },
+        {
+          "title": "CDC, Isolation Precautions, part III: Precautions to Prevent Transmission of Infectious Agents",
+          "url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/precautions.html",
+          "application": "Guidance distinguishes standard and transmission-based precautions and describes discontinuation. The skill tests approved decision ownership and continuity; clinical precaution type and release criteria require the local IPC team."
+        }
+      ],
+      "initial": "signal-reported",
+      "outcomes": [
+        "discontinued",
+        "receiving-team-owns"
+      ],
+      "steps": [
+        {
+          "action": "activate-precautions",
+          "from": [
+            "signal-reported"
+          ],
+          "to": "precautions-active",
+          "role": "Authorized clinician or IPC practitioner",
+          "check": "Record patient, reason including clinical suspicion, source, location, effective time and selected locally approved precautions. Notify bedside staff immediately. Record current placement, or a supervised interim plan and owner if the required space is unavailable."
+        },
+        {
+          "action": "review-new-information",
+          "from": [
+            "precautions-active"
+          ],
+          "to": "precautions-active",
+          "role": "Responsible clinician or IPC practitioner",
+          "check": "Review results and clinical information against the active local policy. Version any revision and convey it to affected staff. A laboratory interface cannot independently remove precautions."
+        },
+        {
+          "action": "notify-before-transfer",
+          "from": [
+            "precautions-active"
+          ],
+          "to": "handoff-open",
+          "role": "Sending team",
+          "check": "Send the minimum necessary current requirements to the identified receiving unit or facility and transport service before planned movement. Record per-recipient delivery and interim owner, and provide an emergency communication route."
+        },
+        {
+          "action": "recover-notification",
+          "from": [
+            "handoff-open"
+          ],
+          "to": "handoff-open",
+          "role": "Transfer coordinator",
+          "check": "Reconcile a failed or outdated notification, use the approved direct channel, and record actual communication time and person. Under urgent transfer policy document the exception and interim precautions."
+        },
+        {
+          "action": "cancel-move",
+          "from": [
+            "handoff-open"
+          ],
+          "to": "precautions-active",
+          "role": "Sending clinician",
+          "check": "Document a cancelled transfer, withdraw the intended handoff and notify affected parties. Verify active precautions and ownership at the current location."
+        },
+        {
+          "action": "accept-precautions",
+          "from": [
+            "handoff-open"
+          ],
+          "to": "receiving-team-owns",
+          "role": "Receiving clinician or IPC practitioner",
+          "check": "Confirm transport and clinical handover, current version, patient location and accepting team. The receiving setting retains an open precaution plan and review date. Confirm that both teams received the applicable revision or that the transport interval and any exceptional communication were reconciled by an identified reviewer. Keep unresolved exposure or notification concerns owned separately."
+        },
+        {
+          "action": "resume-receiving-review",
+          "from": [
+            "receiving-team-owns"
+          ],
+          "to": "precautions-active",
+          "role": "Receiving clinician or IPC practitioner",
+          "check": "Open the linked review in the new facility with the applicable local authority, preserved source decision and a named reviewer."
+        },
+        {
+          "action": "authorize-discontinuation",
+          "from": [
+            "precautions-active"
+          ],
+          "to": "discontinued",
+          "role": "Authorized clinician or IPC practitioner",
+          "check": "Record clinical authority, policy version, rationale, effective time and recipients. Confirm bedside and placement views reflect the signed decision. Standard precautions continue; incomplete cleaning or bed turnover remains a separate task."
+        },
+        {
+          "action": "revise-plan-in-transit",
+          "from": [
+            "handoff-open"
+          ],
+          "to": "handoff-open",
+          "role": "Current responsible clinician or IPC practitioner",
+          "check": "If new evidence changes requirements after notification, issue a new effective version under local IPC authority. Contact the transport and receiving teams via available channels, invalidate stale handoff receipts and record interim ownership and coverage. Necessary urgent care and safe transport can proceed under the facility contingency procedure."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Suspected infection, revised precautions, failed notification then receiving review",
+          "actions": [
+            "activate-precautions",
+            "review-new-information",
+            "notify-before-transfer",
+            "recover-notification",
+            "accept-precautions",
+            "resume-receiving-review",
+            "authorize-discontinuation"
+          ],
+          "outcome": "discontinued"
+        },
+        {
+          "name": "Cancelled move followed by an accepted handoff",
+          "actions": [
+            "activate-precautions",
+            "notify-before-transfer",
+            "cancel-move",
+            "notify-before-transfer",
+            "accept-precautions"
+          ],
+          "outcome": "receiving-team-owns"
+        },
+        {
+          "name": "Changed requirements after transport starts, prior receipt no longer current",
+          "actions": [
+            "activate-precautions",
+            "notify-before-transfer",
+            "revise-plan-in-transit",
+            "recover-notification",
+            "accept-precautions"
+          ],
+          "outcome": "receiving-team-owns"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A patient requires precautions on clinical suspicion while testing is pending and isolation capacity is constrained.",
+          "when": "The assigned clinician records the plan.",
+          "then": "The bedside team can see active requirements, the placement exception, interim measures and a responsible reviewer without waiting for a positive test."
+        },
+        {
+          "given": "The ADT feed arrives before the receiving team acknowledges the precaution plan.",
+          "when": "A transfer and a duplicate movement message are processed.",
+          "then": "The handoff remains outstanding, a fallback notifies the correct recipient and only one effective plan is active for the patient."
+        },
+        {
+          "given": "A new result is negative or attributed to the wrong encounter.",
+          "when": "The interface delivers it to the IPC view.",
+          "then": "The current plan remains active pending authorized reassessment. The scoped team can retrieve the signed discontinuation and the precise notifications after an approved review."
+        },
+        {
+          "given": "Transport acknowledged an earlier plan while the receiving unit is temporarily unreachable.",
+          "when": "An authorized reviewer changes the active precautions during the journey.",
+          "then": "The receiving team sees the latest version, fallback contact has an owner and the old receipt cannot complete the revised handoff. Clinical movement and notification evidence have distinct timestamps."
+        }
+      ]
+    },
+    {
+      "id": "healthcare-associated-infection-surveillance",
+      "title": "Healthcare-associated infection surveillance, validation and feedback",
+      "baseline": {
+        "status": "missing",
+        "existing": [
+          "laboratory-information-system",
+          "hospital-quality-management",
+          "inpatient-management"
+        ],
+        "gap": "A quality incident and a released microbiology result are available inputs. No pathway selects an eligible surveillance population, applies a versioned definition, reconciles denominators, corrects case counts and returns actionable findings to an accountable team."
+      },
+      "sources": [
+        {
+          "title": "WHO, Surveillance of health care-associated infections at national and facility levels: practical handbook",
+          "url": "https://www.who.int/publications/i/item/9789240101456",
+          "application": "Supports facility surveillance design and use of defined case criteria. Infection prevention staff select the applicable definition, reporting population, denominator, surveillance period and reporting obligations."
+        }
+      ],
+      "initial": "signal-open",
+      "outcomes": [
+        "excluded",
+        "feedback-reviewed"
+      ],
+      "steps": [
+        {
+          "action": "assess-eligibility",
+          "from": [
+            "signal-open"
+          ],
+          "to": "case-review",
+          "role": "Infection prevention practitioner",
+          "check": "Capture the episode, source signal, ward and time window. Record a versioned surveillance definition, population at risk, exposure evidence and case investigator. Preserve clinical care decisions separately."
+        },
+        {
+          "action": "request-missing-evidence",
+          "from": [
+            "case-review"
+          ],
+          "to": "case-review",
+          "role": "Infection prevention practitioner",
+          "check": "Record missing clinical or denominator data, assign the source and due time, and mark the classification uncertain. Incomplete surveillance remains visible in reporting completeness."
+        },
+        {
+          "action": "exclude-case",
+          "from": [
+            "case-review"
+          ],
+          "to": "excluded",
+          "role": "Authorized surveillance reviewer",
+          "check": "Record the applicable exclusion or duplicate episode, with evidence and any canonical record. Preserve the referral and decision provenance for re-review. For an earlier included case, post an attributable correction to released counts and track corrected feedback to the affected recipients."
+        },
+        {
+          "action": "register-case",
+          "from": [
+            "case-review"
+          ],
+          "to": "analysis-pending",
+          "role": "Authorized surveillance reviewer",
+          "check": "Apply the chosen criteria and approved episode attribution and deduplication rules. Record inclusion and the reporting period. Record denominator source, unit, scope and completeness."
+        },
+        {
+          "action": "issue-feedback",
+          "from": [
+            "analysis-pending"
+          ],
+          "to": "feedback-open",
+          "role": "IPC surveillance lead",
+          "check": "Reconcile counts with eligible population and period. Label incomplete or zero denominator rates unavailable. Deliver the approved aggregate or appropriately limited alert to the accountable unit and document any separately required notification."
+        },
+        {
+          "action": "review-response",
+          "from": [
+            "feedback-open"
+          ],
+          "to": "feedback-reviewed",
+          "role": "Accountable unit and IPC lead",
+          "check": "Record received feedback, investigation or decision, owner, due action and review of the response. Keep outstanding corrective action linked to the quality worklist."
+        },
+        {
+          "action": "reopen-classification",
+          "from": [
+            "feedback-reviewed"
+          ],
+          "to": "case-review",
+          "role": "IPC surveillance lead",
+          "check": "Version the case when review changes its attribution or identification. Track required corrections to released counts, affected facility feedback and any authorized reports."
+        },
+        {
+          "action": "reopen-exclusion",
+          "from": [
+            "excluded"
+          ],
+          "to": "case-review",
+          "role": "IPC surveillance lead",
+          "check": "New evidence reopens the same surveillance episode and links the prior exclusion. Validate the applicable definition and period again."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Incomplete signal excluded, new evidence supports case, later reassessed",
+          "actions": [
+            "assess-eligibility",
+            "request-missing-evidence",
+            "exclude-case",
+            "reopen-exclusion",
+            "register-case",
+            "issue-feedback",
+            "review-response",
+            "reopen-classification",
+            "exclude-case"
+          ],
+          "outcome": "excluded"
+        },
+        {
+          "name": "Validated case feeds back to the unit",
+          "actions": [
+            "assess-eligibility",
+            "register-case",
+            "issue-feedback",
+            "review-response"
+          ],
+          "outcome": "feedback-reviewed"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "Two laboratory messages reflect the same episode.",
+          "when": "They enter the surveillance review queue with a positive result.",
+          "then": "Reviewers can trace both signals to one episode. Positivity alone does not determine case status or clinician diagnosis."
+        },
+        {
+          "given": "A numerator is available but the denominator is zero or missing for the reporting period.",
+          "when": "The IPC lead prepares a surveillance rate.",
+          "then": "The output identifies denominator quality and scope and does not emit a misleading zero or numeric rate."
+        },
+        {
+          "given": "An included case is excluded after the unit has received a report.",
+          "when": "The correction is approved.",
+          "then": "The earlier classification and report are retained. Released counts and any affected recipients get a linked correction; a second transmission makes no extra count."
+        }
+      ]
+    },
+    {
+      "id": "child-safeguarding-and-safe-referral",
+      "title": "Child safeguarding concern, safe contact and interagency referral",
+      "baseline": {
+        "status": "missing",
+        "existing": [
+          "clinical-referrals",
+          "clinical-documentation",
+          "healthcare-rbac",
+          "clinical-audit-trails"
+        ],
+        "gap": "Routine referrals can record acceptance and nonattendance. No pathway controls private concern documentation, safe contact or proxy visibility, immediate danger escalation and the responsible response when a safeguarding referral is unanswered or disputed."
+      },
+      "sources": [
+        {
+          "title": "NICE NG76, Child abuse and neglect, sections 1.1 and 1.3",
+          "url": "https://www.nice.org.uk/guidance/ng76/chapter/recommendations",
+          "application": "England guidance supports age-appropriate communication, checking safe contact, recording concerns and using local protection or early-help pathways. Use locally approved law, reporting routes, information-sharing authority and professional responsibilities for the actual facility; adult safeguarding needs its own review."
+        }
+      ],
+      "initial": "concern-identified",
+      "outcomes": [
+        "plan-owned",
+        "agency-plan-accepted"
+      ],
+      "steps": [
+        {
+          "action": "record-concern",
+          "from": [
+            "concern-identified"
+          ],
+          "to": "assessment-open",
+          "role": "Clinician or designated safeguarding practitioner",
+          "check": "Record the child, source, timing, reported words versus observations, uncertainty and who was present. Document safe contact preferences, communication support and confidentiality boundaries. Limit access and automatic release according to locally approved rules."
+        },
+        {
+          "action": "activate-urgent-help",
+          "from": [
+            "concern-identified"
+          ],
+          "to": "urgent-response",
+          "role": "First responsible staff member",
+          "check": "Use the local emergency and protection route immediately when indicated. Record only the information available at the time and complete documentation as soon as feasible. Preserve direct escalation rights."
+        },
+        {
+          "action": "document-urgent-handover",
+          "from": [
+            "urgent-response"
+          ],
+          "to": "assessment-open",
+          "role": "Receiving protection or clinical lead",
+          "check": "Record actual responder, time, immediate safety arrangements, safe contact and continuing local responsibility. Link the initial disclosure without repeated automatic retelling."
+        },
+        {
+          "action": "refer-to-protection-team",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "referral-open",
+          "role": "Authorized referring professional",
+          "check": "Use local requirements for referral, consent or alternative lawful authority, record rationale, limited disclosure, designated recipient, actual contact method, urgency and fallback. An electronic transmission cannot end the current duty."
+        },
+        {
+          "action": "escalate-unanswered-referral",
+          "from": [
+            "referral-open"
+          ],
+          "to": "referral-open",
+          "role": "Safeguarding lead or referring professional",
+          "check": "Record nonresponse, dispute or refusal, use the local escalation route, maintain an interim protection plan and assign review time. Reassess urgency while the response remains unresolved."
+        },
+        {
+          "action": "confirm-agency-plan",
+          "from": [
+            "referral-open"
+          ],
+          "to": "agency-plan-accepted",
+          "role": "Referring and receiving professionals",
+          "check": "Document named recipient, accepted responsibility, agreed actions, relevant continuing healthcare owner and review time. Match communications to the correct child and safe channel."
+        },
+        {
+          "action": "assign-local-plan",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "plan-owned",
+          "role": "Designated safeguarding professional",
+          "check": "Where locally appropriate document the reason, professional consultation, authorized information sharing, agreed early help or safety plan, named owner, review date and re-escalation triggers."
+        },
+        {
+          "action": "reassess-concern",
+          "from": [
+            "plan-owned"
+          ],
+          "to": "assessment-open",
+          "role": "Designated safeguarding professional",
+          "check": "New facts, nonattendance or failed safe contact trigger further assessment. Preserve prior accounts and decisions and verify current communication safety."
+        },
+        {
+          "action": "activate-urgent-help-after-review",
+          "from": [
+            "assessment-open",
+            "referral-open"
+          ],
+          "to": "urgent-response",
+          "role": "Current responsible professional",
+          "check": "New signs of immediate danger trigger the local protection or emergency route immediately from an open review or referral. Preserve any existing referral, interim safeguards and receiving contacts; urgent protective work proceeds while documentation is completed."
+        },
+        {
+          "action": "resume-existing-referral",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "referral-open",
+          "role": "Responsible safeguarding professional",
+          "check": "Locate the pending referral using its original identifier and verify child, recipient and current safe-contact arrangements after an urgent handover. Continue the existing referral and retain follow-up responsibility."
+        },
+        {
+          "action": "revise-safe-contact",
+          "from": [
+            "referral-open"
+          ],
+          "to": "referral-open",
+          "role": "Authorized safeguarding professional",
+          "check": "Record a newly unsafe channel or proxy, suspend affected scheduled outreach where local authority requires, preserve authorized safeguarding disclosure, and agree a safe alternative with the child when appropriate. If no safe route is known, the assigned professional reviews the case via the protection channel."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Urgent concern and unacknowledged referral",
+          "actions": [
+            "activate-urgent-help",
+            "document-urgent-handover",
+            "refer-to-protection-team",
+            "escalate-unanswered-referral",
+            "confirm-agency-plan"
+          ],
+          "outcome": "agency-plan-accepted"
+        },
+        {
+          "name": "Local plan revisited when new information emerges",
+          "actions": [
+            "record-concern",
+            "assign-local-plan",
+            "reassess-concern",
+            "assign-local-plan"
+          ],
+          "outcome": "plan-owned"
+        },
+        {
+          "name": "Immediate danger discovered during assessment, unsafe proxy discovered after referral, then another urgent escalation",
+          "actions": [
+            "record-concern",
+            "activate-urgent-help-after-review",
+            "document-urgent-handover",
+            "refer-to-protection-team",
+            "revise-safe-contact",
+            "activate-urgent-help-after-review",
+            "document-urgent-handover",
+            "resume-existing-referral",
+            "confirm-agency-plan"
+          ],
+          "outcome": "agency-plan-accepted"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A child identifies an unsafe proxy contact whose phone receives ordinary appointment messages.",
+          "when": "A clinician records a protection concern and requests follow-up.",
+          "then": "An authorized user can verify permitted recipients and the agreed safe channel. No automatic outreach, ordinary proxy export or shared-device preview discloses the protected content contrary to the approved local rule."
+        },
+        {
+          "given": "An urgent concern arises before an electronic form is complete.",
+          "when": "Staff seek immediate help using the approved direct route.",
+          "then": "The incomplete form does not block the urgent call. Later documentation links original time, responder and continuing protective actions."
+        },
+        {
+          "given": "A recipient returns a technical receipt and then declines the referral.",
+          "when": "The assigned professional reviews the record.",
+          "then": "The case remains owned and escalatable with an interim safety plan. The trace distinguishes delivery, professional response and the accepted plan."
+        },
+        {
+          "given": "A previously agreed contact becomes unsafe after a referral is sent, and the child reports a new immediate threat.",
+          "when": "The safeguarding professional changes the contact and activates urgent protection.",
+          "then": "Existing scheduled messages, portal access and authorized agency communications are reviewed against the current safe-contact plan and local rules. Urgent help can proceed and the open referral retains one accountable owner and its original case identity."
+        }
+      ]
+    },
+    {
+      "id": "inpatient-antibiotic-stewardship-review",
+      "title": "Inpatient antibiotic review through orders, administration and transfer",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "electronic-prescribing",
+          "pharmacy-management",
+          "medication-administration",
+          "laboratory-information-system",
+          "patient-discharge"
+        ],
+        "gap": "Prescribing review and medication delivery existed as individual workflows. No programme-level path tracked an active antibiotic course through an independent stewardship review, authorized clinical decision and downstream order reconciliation after transfer."
+      },
+      "sources": [
+        {
+          "title": "WHO antimicrobial stewardship practical toolkit for health-care facilities in low- and middle-income countries",
+          "url": "https://www.who.int/publications/i/item/9789241515481",
+          "application": "Supports a facility stewardship programme and locally selected interventions. The approved team selects medicines, indications, review criteria and timing."
+        },
+        {
+          "title": "CDC Core Elements of Hospital Antibiotic Stewardship Programs",
+          "url": "https://www.cdc.gov/antibiotic-use/media/pdfs/hospital-core-elements-508.pdf",
+          "application": "Prospective audit and feedback are one recognized intervention. The states below illustrate a post-prescription review. Other facility-approved strategies have different entry points."
+        }
+      ],
+      "initial": "course-active",
+      "outcomes": [
+        "review-reconciled",
+        "receiving-review-owned"
+      ],
+      "steps": [
+        {
+          "action": "schedule-review",
+          "from": [
+            "course-active"
+          ],
+          "to": "review-due",
+          "role": "Prescribing team",
+          "check": "Link indication and current order version to actual course, accountable reviewer, available evidence and review window under the local policy. Preserve access to authorized urgent treatment."
+        },
+        {
+          "action": "inspect-course",
+          "from": [
+            "review-due"
+          ],
+          "to": "feedback-ready",
+          "role": "Stewardship clinician",
+          "check": "Review order, current indication, relevant clinical and microbiology evidence including pending tests, allergy information and administration record. Keep missing data explicit."
+        },
+        {
+          "action": "communicate-feedback",
+          "from": [
+            "feedback-ready"
+          ],
+          "to": "decision-due",
+          "role": "Stewardship clinician",
+          "check": "Send attributed feedback or a documented no-change assessment to the authorized prescriber. Store reviewer identity and receipt linked to the reviewed version."
+        },
+        {
+          "action": "record-decision",
+          "from": [
+            "decision-due"
+          ],
+          "to": "orders-to-reconcile",
+          "role": "Authorized prescriber",
+          "check": "Document the clinical decision and reason, effective time, continued or changed orders and review or stop date where applicable. A recommendation alone cannot modify orders."
+        },
+        {
+          "action": "resolve-stale-order",
+          "from": [
+            "orders-to-reconcile"
+          ],
+          "to": "review-due",
+          "role": "Responsible prescriber",
+          "check": "When a concurrent change invalidates the reviewed version, retain the prior decision and reassign review against the active order. Avoid overwriting another clinician’s change."
+        },
+        {
+          "action": "verify-downstream",
+          "from": [
+            "orders-to-reconcile"
+          ],
+          "to": "review-reconciled",
+          "role": "Responsible ward or receiving clinician",
+          "check": "Check dispensing and administration schedules against the authorized order and effective time, with ownership for pending results and next review. Record discrepancies for resolution."
+        },
+        {
+          "action": "assign-transfer",
+          "from": [
+            "review-due"
+          ],
+          "to": "handoff-due",
+          "role": "Transferring clinician",
+          "check": "Send the current indication, treatment decisions, active orders, pending evidence and next stewardship review to the named receiving team. Sender retains coverage until accepted."
+        },
+        {
+          "action": "retry-transfer",
+          "from": [
+            "handoff-due"
+          ],
+          "to": "handoff-due",
+          "role": "Transferring clinician",
+          "check": "If the first recipient is unavailable, retain the open obligation; follow the approved alternate route and preserve prior attempts."
+        },
+        {
+          "action": "accept-review",
+          "from": [
+            "handoff-due"
+          ],
+          "to": "receiving-review-owned",
+          "role": "Receiving clinician",
+          "check": "Confirm the correct course version and evidence in the receiving queue; accept responsibility and review due time."
+        },
+        {
+          "action": "resume-review",
+          "from": [
+            "receiving-review-owned"
+          ],
+          "to": "review-due",
+          "role": "Receiving clinician",
+          "check": "When the review falls due, reconstruct the active course and new evidence in the receiving setting."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Changed orders reach pharmacy and the administration schedule",
+          "actions": [
+            "schedule-review",
+            "inspect-course",
+            "communicate-feedback",
+            "record-decision",
+            "verify-downstream"
+          ],
+          "outcome": "review-reconciled"
+        },
+        {
+          "name": "A concurrent change requires a fresh clinical decision",
+          "actions": [
+            "schedule-review",
+            "inspect-course",
+            "communicate-feedback",
+            "record-decision",
+            "resolve-stale-order",
+            "inspect-course",
+            "communicate-feedback",
+            "record-decision",
+            "verify-downstream"
+          ],
+          "outcome": "review-reconciled"
+        },
+        {
+          "name": "Missed receiver during transfer followed by documented acceptance",
+          "actions": [
+            "schedule-review",
+            "assign-transfer",
+            "retry-transfer",
+            "accept-review"
+          ],
+          "outcome": "receiving-review-owned"
+        },
+        {
+          "name": "Receiving team performs the outstanding review",
+          "actions": [
+            "schedule-review",
+            "assign-transfer",
+            "accept-review",
+            "resume-review",
+            "inspect-course",
+            "communicate-feedback",
+            "record-decision",
+            "verify-downstream"
+          ],
+          "outcome": "review-reconciled"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A stewardship recommendation exists and its recipient is offline.",
+          "when": "The reviewer submits the recommendation a second time.",
+          "then": "There is one open decision for the current order and no unapproved change to pharmacy or administration records."
+        },
+        {
+          "given": "A prescriber changes an order while feedback is in transit.",
+          "when": "The receiving team opens the earlier review.",
+          "then": "The earlier version remains visible with its timestamp; the active order requires an explicit review and the stale action cannot silently replace it."
+        },
+        {
+          "given": "A transfer occurs with relevant results pending.",
+          "when": "The sender records departure before the receiver accepts.",
+          "then": "The sender can see and escalate the pending handoff. After acceptance the receiving queue shows the correct course, result obligation and review window."
+        }
+      ]
+    }
+  ]
+}

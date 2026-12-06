@@ -1,5 +1,12 @@
 # Changes
 
+## 3.2.0
+
+- Added 15 source-mapped clinical reference pathways with baseline gaps, alternative routes, named owners and target acceptance probes. The central audit skill and relevant individual domain skills include the designs.
+- Added a service coverage assessment and a repository evidence guide. The guides distinguish working patterns from implementation errors, identify remaining specialty gaps and describe how to establish local acceptance.
+- Added a portable synthetic expected-result surveillance check. It distinguishes an unowned overdue order from a currently owned follow-up, a legitimately settled item and inconclusive evidence. Transfer checks require the current receiving assignment.
+- Existing domain command and event versions remain compatible. The added pathways describe proposed care processes. Adopting facilities choose and validate their implementations and clinical policies.
+
 ## 3.1.0
 
 All 40 skills include a workflow audit procedure and a structured report format. Clinical Workflow Testing adds a cross-module audit procedure. Auditors can record the current behavior, its source, a corrected end-to-end flow, recovery, ownership, acceptance tests and the evidence still needed. The report checker tests the consistency of the submitted evidence references. [Audit guide](skills/clinical-workflow-testing/references/audit-workflow.md) · [Worked MEDICURIA finding](examples/medicuria-referral-retry/report.json)

@@ -1,0 +1,307 @@
+{
+  "id": "preventive-screening-resolution",
+  "title": "Organised screening from offer to diagnostic or programme disposition",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "outpatient-encounter",
+      "laboratory-information-system",
+      "radiology-information-system",
+      "clinical-referrals"
+    ],
+    "gap": "Referral and result modules cover parts of a work-up. No linked programme episode follows an eligible invitation through informed refusal, inadequate sampling, communicated disposition and recall."
+  },
+  "sources": [
+    {
+      "title": "WHO Europe, Screening programmes: a short guide (2020)",
+      "url": "https://www.who.int/publications/i/item/9789289054782",
+      "application": "Organised population screening, informed choice and quality assurance across the entire pathway. Programme eligibility and intervals need country approval."
+    },
+    {
+      "title": "WHO guideline for screening and treatment of cervical pre-cancer lesions, second edition (2021)",
+      "url": "https://www.who.int/publications/i/item/9789240030824",
+      "application": "Cervical screening is an example. Preserve the nationally adopted screening, triage and screen-and-treat pathways, including those that do not require a specimen or biopsy at every step."
+    }
+  ],
+  "initial": "eligible",
+  "outcomes": [
+    "declined",
+    "repeat-due",
+    "plan-owned",
+    "evaluation-pending",
+    "communication-due",
+    "followup-declined",
+    "amendment-review"
+  ],
+  "steps": [
+    {
+      "action": "offer-screen",
+      "from": [
+        "eligible"
+      ],
+      "to": "offered",
+      "role": "programme-coordinator",
+      "check": "Use a dated programme and eligibility determination, prior screening, contact permissions and any documented exclusions. Route symptomatic presentations for clinical evaluation."
+    },
+    {
+      "action": "record-decline",
+      "from": [
+        "offered"
+      ],
+      "to": "declined",
+      "role": "screening-team",
+      "check": "Record informed choice, date, preferred reoffer/contact terms and responsible clinician if further discussion is requested. Exclude from completed-screen counts."
+    },
+    {
+      "action": "perform-screen",
+      "from": [
+        "offered"
+      ],
+      "to": "awaiting-result",
+      "role": "screening-clinician",
+      "check": "Record actual procedure, date and episode; link the specimen and laboratory request when applicable. Booking alone cannot advance the episode."
+    },
+    {
+      "action": "report-inadequate",
+      "from": [
+        "awaiting-result"
+      ],
+      "to": "repeat-due",
+      "role": "result-reviewer",
+      "check": "Record the non-evaluable result, patient communication plan, named owner and repeat or alternative assessment due date."
+    },
+    {
+      "action": "repeat-screen",
+      "from": [
+        "repeat-due"
+      ],
+      "to": "awaiting-result",
+      "role": "screening-clinician",
+      "check": "Link the repeat to the original invalid episode with collection or procedure evidence. Retain the original result and reason."
+    },
+    {
+      "action": "review-routine",
+      "from": [
+        "awaiting-result"
+      ],
+      "to": "communication-due",
+      "role": "responsible-clinician",
+      "check": "Record current authorised interpretation and proposed routine recall under the applicable programme."
+    },
+    {
+      "action": "open-actionable-followup",
+      "from": [
+        "awaiting-result"
+      ],
+      "to": "evaluation-pending",
+      "role": "responsible-clinician",
+      "check": "Assign clinically appropriate diagnostic, triage or same-visit treatment step under the local programme, responsible service, due date and patient communication."
+    },
+    {
+      "action": "record-missed-workup",
+      "from": [
+        "evaluation-pending"
+      ],
+      "to": "evaluation-pending",
+      "role": "programme-navigator",
+      "check": "Keep overdue work open, document contact outcome and access barriers, and assign another attempt or clinical escalation."
+    },
+    {
+      "action": "document-disposition",
+      "from": [
+        "evaluation-pending"
+      ],
+      "to": "communication-due",
+      "role": "responsible-clinician",
+      "check": "Record performed evaluation or treatment with supporting evidence, interpreted findings, further management and owner. A referral sent or appointment made is insufficient."
+    },
+    {
+      "action": "record-unreached",
+      "from": [
+        "communication-due"
+      ],
+      "to": "communication-due",
+      "role": "programme-navigator",
+      "check": "Retain a communication owner and next attempt with privacy-safe contact details."
+    },
+    {
+      "action": "communicate-plan",
+      "from": [
+        "communication-due"
+      ],
+      "to": "plan-owned",
+      "role": "responsible-team",
+      "check": "Record recipient and means and verify that the next recall or surveillance, treatment or diagnostic referral has a responsible service and date."
+    },
+    {
+      "action": "record-workup-declined",
+      "from": [
+        "evaluation-pending"
+      ],
+      "to": "followup-declined",
+      "role": "responsible-clinician",
+      "check": "Distinguish an informed decision from failed contact. Record discussion, alternatives, agreed safety-net or re-entry terms and owner of remaining clinical work. Preserve the unresolved screening finding."
+    },
+    {
+      "action": "reopen-workup",
+      "from": [
+        "followup-declined"
+      ],
+      "to": "evaluation-pending",
+      "role": "responsible-clinician",
+      "check": "Link renewed consent and an agreed receiving service to the original actionable finding. Do not count it as a newly detected case."
+    },
+    {
+      "action": "receive-material-amendment",
+      "from": [
+        "plan-owned"
+      ],
+      "to": "amendment-review",
+      "role": "result-reviewer",
+      "check": "Preserve prior report and communication. Re-open interpretation with a named reviewer and create a corrective notification task for each affected recipient. The amendment direction is unknown until review."
+    },
+    {
+      "action": "confirm-routine-amendment",
+      "from": [
+        "amendment-review"
+      ],
+      "to": "communication-due",
+      "role": "responsible-clinician",
+      "check": "Record revised interpretation and how the earlier advice changes. Track corrective communication and recall."
+    },
+    {
+      "action": "confirm-actionable-amendment",
+      "from": [
+        "amendment-review"
+      ],
+      "to": "evaluation-pending",
+      "role": "responsible-clinician",
+      "check": "Record verified need for additional action, named destination and due time; link it to the revision and supersede prior routine recall where appropriate."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "informed-refusal",
+      "actions": [
+        "offer-screen",
+        "record-decline"
+      ],
+      "outcome": "declined"
+    },
+    {
+      "name": "sample-rejected",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "report-inadequate"
+      ],
+      "outcome": "repeat-due"
+    },
+    {
+      "name": "repeat-and-routine-recall",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "report-inadequate",
+        "repeat-screen",
+        "review-routine",
+        "communicate-plan"
+      ],
+      "outcome": "plan-owned"
+    },
+    {
+      "name": "absent-from-workup",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "open-actionable-followup",
+        "record-missed-workup"
+      ],
+      "outcome": "evaluation-pending"
+    },
+    {
+      "name": "actionable-result-contact-pending",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "open-actionable-followup",
+        "document-disposition",
+        "record-unreached"
+      ],
+      "outcome": "communication-due"
+    },
+    {
+      "name": "workup-declined",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "open-actionable-followup",
+        "record-workup-declined"
+      ],
+      "outcome": "followup-declined"
+    },
+    {
+      "name": "reentry-after-declined-workup",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "open-actionable-followup",
+        "record-workup-declined",
+        "reopen-workup"
+      ],
+      "outcome": "evaluation-pending"
+    },
+    {
+      "name": "amended-report-pending-interpretation",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "review-routine",
+        "communicate-plan",
+        "receive-material-amendment"
+      ],
+      "outcome": "amendment-review"
+    },
+    {
+      "name": "amendment-requires-workup",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "review-routine",
+        "communicate-plan",
+        "receive-material-amendment",
+        "confirm-actionable-amendment"
+      ],
+      "outcome": "evaluation-pending"
+    },
+    {
+      "name": "amendment-requires-corrective-communication",
+      "actions": [
+        "offer-screen",
+        "perform-screen",
+        "review-routine",
+        "communicate-plan",
+        "receive-material-amendment",
+        "confirm-routine-amendment"
+      ],
+      "outcome": "communication-due"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "An invited patient declines and a second patient has an inadequate sample.",
+      "when": "Count completed screening dispositions and inspect their records.",
+      "then": "Neither is counted as a valid completed screen. The refusal retains the documented preference and the inadequate episode has an owned repeat."
+    },
+    {
+      "given": "An actionable screen leads to a scheduled appointment.",
+      "when": "Let its due time pass without proof of the clinical disposition.",
+      "then": "The case remains visible to a named coordinator and the overdue work-up count includes it."
+    },
+    {
+      "given": "A routine report was communicated before a material amendment arrived.",
+      "when": "Deliver the same amendment twice and inspect clinical and patient worklists.",
+      "then": "One new versioned review opens with corrective communication tracked. The previous report and communication remain attributable."
+    }
+  ]
+}

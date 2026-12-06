@@ -25,6 +25,14 @@ Inspect the existing Prescription model, its users and downstream systems. Map t
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Medication reconciliation at admission, transfer and discharge](references/pathways/medication-reconciliation-at-transitions.json)
+- [Longitudinal drug allergy and adverse reaction record](references/pathways/drug-allergy-and-adverse-reaction-record.json)
+- [Inpatient antibiotic review through orders, administration and transfer](references/pathways/inpatient-antibiotic-stewardship-review.json)
+
 ## Example work
 
 - **Review then full supply.** draft regimen → clear review → sign → transmit → confirm delivery → reconcile completed. Expected outcome: `fulfilled`.

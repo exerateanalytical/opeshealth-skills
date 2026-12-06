@@ -2,6 +2,7 @@
 import argparse
 import json
 from .audit_guide import audit_files
+from .clinical_pathways import collections, entry_points
 from .contracts import ROOT, VERSION, DEFAULT_EVENT_VERSION, actions_schema, event_schema, field_schema, load_json, modules, openapi_path
 
 def as_json(value):
@@ -20,7 +21,7 @@ def pointers(module):
         "module.json":"The authoritative authoring record and implementation constraints."
     }
 
-def skill_files(name, m):
+def skill_files(name, m, clinical_paths=()):
     contract_version = m.get("contract_version", DEFAULT_EVENT_VERSION)
     actions = m["actions"]
     roles = sorted({a[3] for a in actions})
@@ -32,7 +33,7 @@ def skill_files(name, m):
     description = f"Design, implement or audit {m['title'].lower()} in hospital software. Use for {m['entity']} records, {landing.lower()}, or tasks such as {sample}."
     profile = m.get("product_profile")
     if name == "clinical-workflow-testing":
-        description += " Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, diagnose defects, design corrections and verify repairs."
+        description += " Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention and diagnostic follow-up."
     if profile:
         description += f" Use for {profile['name']} workflows covering {profile['topics']}."
     cmd = actions_schema(m)
@@ -109,6 +110,15 @@ def skill_files(name, m):
     body+="\n## Audit and improve a workflow\n\nUse the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.\n"
     if name == "clinical-workflow-testing":
         body+="\nFor a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.\n"
+    if name == "clinical-workflow-testing":
+        body+="\nStart at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select the [hospital](references/hospital-safety-pathways.json) or [continuity](references/continuity-pathways.json) reference for the service, and run the [expected-result check](references/expected-results-check.md) when a diagnostic order can disappear.\n"
+    local_paths = [p for p in clinical_paths if name in entry_points(p)]
+    if local_paths:
+        body+="\n## Additional clinical pathways to audit\n\nUse these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.\n\n"
+        for path in local_paths:
+            relative = "references/pathways/" + path["id"] + ".json"
+            files[relative] = as_json(path)
+            body+=f"- [{path['title']}]({relative})\n"
     if profile:
         body+=f"\n## {profile['name']}\n\nUse the [product workflow profile](references/{profile['file']}) for {profile['topics']}. "
         body+="Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.\n\n"
@@ -128,8 +138,9 @@ def render(catalog):
     outputs = {}
     manifest = []
     paths = {}
+    clinical_paths, _ = collections(catalog)
     for name,m in sorted(catalog.items()):
-        files,desc = skill_files(name,m)
+        files,desc = skill_files(name,m,clinical_paths)
         outputs.update({f"skills/{name}/{k}":v for k,v in files.items()})
         paths[f"/modules/{name}/records/{{recordId}}/commands"]=openapi_path(name)
         manifest.append({"name":name,"description":desc,"version":VERSION,"entity":m["entity"],

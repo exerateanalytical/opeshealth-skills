@@ -1,0 +1,230 @@
+{
+  "id": "home-palliative-continuity",
+  "title": "Palliative and home-care plan through delivered care and escalation",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "outpatient-encounter",
+      "clinical-referrals",
+      "patient-discharge"
+    ],
+    "gap": "Home and palliative registers are acknowledged as outside the traced Medicabria workflows. The generic care plan and referral flows do not establish a completed home visit, a shared current plan, or accountability when home support breaks down."
+  },
+  "sources": [
+    {
+      "title": "WHO, Integrating palliative care and symptom relief into primary health care (2018)",
+      "url": "https://www.who.int/publications/i/item/integrating-palliative-care-and-symptom-relief-into-primary-health-care",
+      "application": "Primary and community integration, continuity, person and family support. Local clinical governance covers symptom protocols, advance decisions and authorised information sharing."
+    }
+  ],
+  "initial": "referral-received",
+  "outcomes": [
+    "declined-with-alternative",
+    "visit-overdue",
+    "next-visit-owned",
+    "escalation-pending",
+    "alternate-care-owned",
+    "family-support-review"
+  ],
+  "steps": [
+    {
+      "action": "agree-home-plan",
+      "from": [
+        "referral-received"
+      ],
+      "to": "visit-due",
+      "role": "responsible-clinician",
+      "check": "Establish current needs, participation, authorised representative where appropriate, preferences and goals, lead team, visit arrangements, caregiver support and urgent contact or alternative care route. Distinguish preferences from orders."
+    },
+    {
+      "action": "record-decline",
+      "from": [
+        "referral-received"
+      ],
+      "to": "declined-with-alternative",
+      "role": "referring-clinician",
+      "check": "Record the person’s decision, consent to any later contact and alternatives discussed. Communicate outstanding responsibilities to the current care team."
+    },
+    {
+      "action": "record-unavailable",
+      "from": [
+        "visit-due"
+      ],
+      "to": "visit-overdue",
+      "role": "home-care-team",
+      "check": "Record unsuccessful visit, safe contact attempts and clinical review deadline. Do not mark care delivered or assume a caregiver can replace the team."
+    },
+    {
+      "action": "reschedule-visit",
+      "from": [
+        "visit-overdue"
+      ],
+      "to": "visit-due",
+      "role": "home-care-coordinator",
+      "check": "Agree a replacement visit with an accountable team and record the original missed contact and urgency review."
+    },
+    {
+      "action": "deliver-visit",
+      "from": [
+        "visit-due"
+      ],
+      "to": "visit-reviewed",
+      "role": "home-care-clinician",
+      "check": "Match person, time, place and delivering team; record assessed needs, caregiver capacity, authorised symptom decisions and actions taken."
+    },
+    {
+      "action": "update-shared-plan",
+      "from": [
+        "visit-reviewed"
+      ],
+      "to": "next-visit-owned",
+      "role": "lead-clinician",
+      "check": "Agree updated goals and contact arrangements with the person or appropriate representative, share the current version with authorised team members and allocate outstanding tasks."
+    },
+    {
+      "action": "escalate-support",
+      "from": [
+        "visit-reviewed"
+      ],
+      "to": "escalation-pending",
+      "role": "home-care-clinician",
+      "check": "Record changing symptoms, caregiver breakdown or unavailable home resources, clinical response, contact route and accountable sender."
+    },
+    {
+      "action": "escalate-welfare-concern",
+      "from": [
+        "visit-overdue"
+      ],
+      "to": "escalation-pending",
+      "role": "responsible-clinician",
+      "check": "Assess the failed contact under local procedure and initiate a suitable alternative with named sender, recipient and deadline."
+    },
+    {
+      "action": "confirm-alternate-care",
+      "from": [
+        "escalation-pending"
+      ],
+      "to": "alternate-care-owned",
+      "role": "receiving-clinician",
+      "check": "Record actual receiving-team acceptance, agreed action and next review. Document how authorised people and the referring team learn the arrangement."
+    },
+    {
+      "action": "verify-death-before-first-visit",
+      "from": [
+        "visit-due"
+      ],
+      "to": "family-support-review",
+      "role": "authorised-clinician",
+      "check": "On verified notification during scheduling, supersede active contact and reconcile pending tasks without creating a home visit. Review family-contact consent and applicable duties."
+    },
+    {
+      "action": "verify-death-after-missed-contact",
+      "from": [
+        "visit-overdue"
+      ],
+      "to": "family-support-review",
+      "role": "authorised-clinician",
+      "check": "Match a verified death to the person during ongoing outreach. Retire future patient-facing recall, reconcile unresolved tasks and review authorised family contact. Never interpret a missed visit as death."
+    },
+    {
+      "action": "verify-death-and-transition",
+      "from": [
+        "next-visit-owned"
+      ],
+      "to": "family-support-review",
+      "role": "authorised-clinician",
+      "check": "Use verified death notification and local verification authority; reconcile outstanding care and planned reminders. Record whether a bereavement contact is wanted and who owns it."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "declined",
+      "actions": [
+        "record-decline"
+      ],
+      "outcome": "declined-with-alternative"
+    },
+    {
+      "name": "missed-home-visit",
+      "actions": [
+        "agree-home-plan",
+        "record-unavailable"
+      ],
+      "outcome": "visit-overdue"
+    },
+    {
+      "name": "care-at-home",
+      "actions": [
+        "agree-home-plan",
+        "record-unavailable",
+        "reschedule-visit",
+        "deliver-visit",
+        "update-shared-plan"
+      ],
+      "outcome": "next-visit-owned"
+    },
+    {
+      "name": "caregiver-support-failure",
+      "actions": [
+        "agree-home-plan",
+        "deliver-visit",
+        "escalate-support"
+      ],
+      "outcome": "escalation-pending"
+    },
+    {
+      "name": "alternative-care-accepted",
+      "actions": [
+        "agree-home-plan",
+        "record-unavailable",
+        "escalate-welfare-concern",
+        "confirm-alternate-care"
+      ],
+      "outcome": "alternate-care-owned"
+    },
+    {
+      "name": "death-before-first-visit",
+      "actions": [
+        "agree-home-plan",
+        "verify-death-before-first-visit"
+      ],
+      "outcome": "family-support-review"
+    },
+    {
+      "name": "death-while-outreach-open",
+      "actions": [
+        "agree-home-plan",
+        "record-unavailable",
+        "verify-death-after-missed-contact"
+      ],
+      "outcome": "family-support-review"
+    },
+    {
+      "name": "verified-death-followup",
+      "actions": [
+        "agree-home-plan",
+        "deliver-visit",
+        "update-shared-plan",
+        "verify-death-and-transition"
+      ],
+      "outcome": "family-support-review"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A home-care enrollment exists and a visit has been scheduled.",
+      "when": "Count delivered home visits without a dated provider contact.",
+      "then": "The count is zero. The missing visit is shown with an owner and due date."
+    },
+    {
+      "given": "A caregiver reports they cannot sustain the plan.",
+      "when": "Record symptom/support escalation but leave receiving-team acceptance blank.",
+      "then": "The sending team still owns escalation; current preferences and the contingency plan remain visible to authorised staff."
+    },
+    {
+      "given": "A verified death is received twice.",
+      "when": "Reconcile future appointments and family contact preferences.",
+      "then": "Active patient recall is suppressed with an audit trail. At most one appropriately authorised family support task is created; consent and unresolved administrative or clinical follow-up are preserved."
+    }
+  ]
+}

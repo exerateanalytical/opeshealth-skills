@@ -24,6 +24,12 @@ Inspect the existing MaternityEpisode model, its users and downstream systems. M
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Child well-care, growth and developmental follow-up](references/pathways/child-growth-development.json)
+
 ## Example work
 
 - **Repeated antenatal encounters and birth.** register episode → record antenatal visit → record antenatal visit → enter delivery → record delivery → link newborn → record outcome → complete followup plan. Expected outcome: `completed`.

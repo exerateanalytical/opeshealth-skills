@@ -1,6 +1,6 @@
 ---
 name: clinical-workflow-testing
-description: "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass. Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, diagnose defects, design corrections and verify repairs."
+description: "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass. Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention and diagnostic follow-up."
 ---
 
 # Clinical Workflow Testing
@@ -27,6 +27,8 @@ Inspect the existing TestScenario model, its users and downstream systems. Map t
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
 For a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.
+
+Start at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select the [hospital](references/hospital-safety-pathways.json) or [continuity](references/continuity-pathways.json) reference for the service, and run the [expected-result check](references/expected-results-check.md) when a diagnostic order can disappear.
 
 ## Example work
 

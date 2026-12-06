@@ -1,0 +1,173 @@
+{
+  "id": "transmission-precautions-and-transfer",
+  "title": "Transmission-based precautions through transport, transfer and discontinuation",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "nursing-workflows",
+      "patient-registration",
+      "admission-discharge-transfer",
+      "laboratory-information-system"
+    ],
+    "gap": "These modules can record observations, results and movement, but none owns a precaution episode that can begin on suspicion, communicate the current plan to transport and receiving teams and carry a reviewed discontinuation decision."
+  },
+  "sources": [
+    {
+      "title": "CDC, Core Infection Prevention and Control Practices for Safe Healthcare Delivery in All Settings, section 6",
+      "url": "https://www.cdc.gov/infection-control/hcp/core-practices/index.html",
+      "application": "US guidance supports promptly initiating indicated precautions, adapting them when clinical information changes and notifying receiving facilities and transport providers. Local IPC policy controls precautions and disclosure."
+    },
+    {
+      "title": "CDC, Isolation Precautions, part III: Precautions to Prevent Transmission of Infectious Agents",
+      "url": "https://www.cdc.gov/infection-control/hcp/isolation-precautions/precautions.html",
+      "application": "Guidance distinguishes standard and transmission-based precautions and describes discontinuation. The skill tests approved decision ownership and continuity; clinical precaution type and release criteria require the local IPC team."
+    }
+  ],
+  "initial": "signal-reported",
+  "outcomes": [
+    "discontinued",
+    "receiving-team-owns"
+  ],
+  "steps": [
+    {
+      "action": "activate-precautions",
+      "from": [
+        "signal-reported"
+      ],
+      "to": "precautions-active",
+      "role": "Authorized clinician or IPC practitioner",
+      "check": "Record patient, reason including clinical suspicion, source, location, effective time and selected locally approved precautions. Notify bedside staff immediately. Record current placement, or a supervised interim plan and owner if the required space is unavailable."
+    },
+    {
+      "action": "review-new-information",
+      "from": [
+        "precautions-active"
+      ],
+      "to": "precautions-active",
+      "role": "Responsible clinician or IPC practitioner",
+      "check": "Review results and clinical information against the active local policy. Version any revision and convey it to affected staff. A laboratory interface cannot independently remove precautions."
+    },
+    {
+      "action": "notify-before-transfer",
+      "from": [
+        "precautions-active"
+      ],
+      "to": "handoff-open",
+      "role": "Sending team",
+      "check": "Send the minimum necessary current requirements to the identified receiving unit or facility and transport service before planned movement. Record per-recipient delivery and interim owner, and provide an emergency communication route."
+    },
+    {
+      "action": "recover-notification",
+      "from": [
+        "handoff-open"
+      ],
+      "to": "handoff-open",
+      "role": "Transfer coordinator",
+      "check": "Reconcile a failed or outdated notification, use the approved direct channel, and record actual communication time and person. Under urgent transfer policy document the exception and interim precautions."
+    },
+    {
+      "action": "cancel-move",
+      "from": [
+        "handoff-open"
+      ],
+      "to": "precautions-active",
+      "role": "Sending clinician",
+      "check": "Document a cancelled transfer, withdraw the intended handoff and notify affected parties. Verify active precautions and ownership at the current location."
+    },
+    {
+      "action": "accept-precautions",
+      "from": [
+        "handoff-open"
+      ],
+      "to": "receiving-team-owns",
+      "role": "Receiving clinician or IPC practitioner",
+      "check": "Confirm transport and clinical handover, current version, patient location and accepting team. The receiving setting retains an open precaution plan and review date. Confirm that both teams received the applicable revision or that the transport interval and any exceptional communication were reconciled by an identified reviewer. Keep unresolved exposure or notification concerns owned separately."
+    },
+    {
+      "action": "resume-receiving-review",
+      "from": [
+        "receiving-team-owns"
+      ],
+      "to": "precautions-active",
+      "role": "Receiving clinician or IPC practitioner",
+      "check": "Open the linked review in the new facility with the applicable local authority, preserved source decision and a named reviewer."
+    },
+    {
+      "action": "authorize-discontinuation",
+      "from": [
+        "precautions-active"
+      ],
+      "to": "discontinued",
+      "role": "Authorized clinician or IPC practitioner",
+      "check": "Record clinical authority, policy version, rationale, effective time and recipients. Confirm bedside and placement views reflect the signed decision. Standard precautions continue; incomplete cleaning or bed turnover remains a separate task."
+    },
+    {
+      "action": "revise-plan-in-transit",
+      "from": [
+        "handoff-open"
+      ],
+      "to": "handoff-open",
+      "role": "Current responsible clinician or IPC practitioner",
+      "check": "If new evidence changes requirements after notification, issue a new effective version under local IPC authority. Contact the transport and receiving teams via available channels, invalidate stale handoff receipts and record interim ownership and coverage. Necessary urgent care and safe transport can proceed under the facility contingency procedure."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Suspected infection, revised precautions, failed notification then receiving review",
+      "actions": [
+        "activate-precautions",
+        "review-new-information",
+        "notify-before-transfer",
+        "recover-notification",
+        "accept-precautions",
+        "resume-receiving-review",
+        "authorize-discontinuation"
+      ],
+      "outcome": "discontinued"
+    },
+    {
+      "name": "Cancelled move followed by an accepted handoff",
+      "actions": [
+        "activate-precautions",
+        "notify-before-transfer",
+        "cancel-move",
+        "notify-before-transfer",
+        "accept-precautions"
+      ],
+      "outcome": "receiving-team-owns"
+    },
+    {
+      "name": "Changed requirements after transport starts, prior receipt no longer current",
+      "actions": [
+        "activate-precautions",
+        "notify-before-transfer",
+        "revise-plan-in-transit",
+        "recover-notification",
+        "accept-precautions"
+      ],
+      "outcome": "receiving-team-owns"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A patient requires precautions on clinical suspicion while testing is pending and isolation capacity is constrained.",
+      "when": "The assigned clinician records the plan.",
+      "then": "The bedside team can see active requirements, the placement exception, interim measures and a responsible reviewer without waiting for a positive test."
+    },
+    {
+      "given": "The ADT feed arrives before the receiving team acknowledges the precaution plan.",
+      "when": "A transfer and a duplicate movement message are processed.",
+      "then": "The handoff remains outstanding, a fallback notifies the correct recipient and only one effective plan is active for the patient."
+    },
+    {
+      "given": "A new result is negative or attributed to the wrong encounter.",
+      "when": "The interface delivers it to the IPC view.",
+      "then": "The current plan remains active pending authorized reassessment. The scoped team can retrieve the signed discontinuation and the precise notifications after an approved review."
+    },
+    {
+      "given": "Transport acknowledged an earlier plan while the receiving unit is temporarily unreachable.",
+      "when": "An authorized reviewer changes the active precautions during the journey.",
+      "then": "The receiving team sees the latest version, fallback contact has an owner and the old receipt cannot complete the revised handoff. Clinical movement and notification evidence have distinct timestamps."
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "id": "diagnostic-order-to-followup",
+  "title": "Expected diagnostic result through clinical follow-up across a change of care",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "laboratory-information-system",
+      "radiology-information-system",
+      "outpatient-encounter",
+      "patient-discharge",
+      "clinical-referrals"
+    ],
+    "gap": "Late outpatient results, amendments, critical communications and pending orders already have local handling. The suite lacks an integrated trace for a test that never returns, explicit transfer of result responsibility or a missing or amended result reaching an off-service clinician after discharge."
+  },
+  "sources": [
+    {
+      "title": "ASTP/ONC, 2025 SAFER Guide: Test Results Reporting and Follow-Up",
+      "url": "https://healthit.gov/resources/2025-safer-guide-test-results-reporting-and-follow-up/",
+      "application": "US EHR safety practices support identified follow-up responsibility, monitoring, escalation, patient communication and handling amendments. Local clinical governance sets urgency, expected-return windows and communication channels."
+    }
+  ],
+  "initial": "order-recorded",
+  "outcomes": [
+    "followup-complete",
+    "order-discontinued"
+  ],
+  "steps": [
+    {
+      "action": "register-expectation",
+      "from": [
+        "order-recorded"
+      ],
+      "to": "result-expected",
+      "role": "Ordering clinician",
+      "check": "Track each test, order identity, performing service, expected completion, current follow-up clinician and backup independently of encounter status."
+    },
+    {
+      "action": "transfer-result-duty",
+      "from": [
+        "result-expected"
+      ],
+      "to": "result-expected",
+      "role": "Accepting clinician",
+      "check": "Record two-sided transfer of follow-up for the specific pending test. Retain the current accountable owner until the receiver accepts. Preserve shift and facility history."
+    },
+    {
+      "action": "investigate-overdue",
+      "from": [
+        "result-expected"
+      ],
+      "to": "tracking-exception",
+      "role": "Assigned follow-up clinician",
+      "check": "Compare the outstanding orders registry with the performing service. Check for a missing collection, rejected sample, failed transmission or incorrect routing. Assign investigation and escalation with due time."
+    },
+    {
+      "action": "recover-order",
+      "from": [
+        "tracking-exception"
+      ],
+      "to": "result-expected",
+      "role": "Performing service and follow-up clinician",
+      "check": "Link recollection, recovered transmission or a rescheduled test to the original obligation and expected date. Preserve identity checks for all replacement specimens and reports."
+    },
+    {
+      "action": "confirm-discontinuation",
+      "from": [
+        "tracking-exception"
+      ],
+      "to": "order-discontinued",
+      "role": "Authorized ordering or covering clinician",
+      "check": "Record supported clinical reason, actual performing service disposition, patient communication plan and any replacement order with its own owner. Resolve the tracker only against this evidence."
+    },
+    {
+      "action": "receive-version",
+      "from": [
+        "result-expected"
+      ],
+      "to": "awaiting-review",
+      "role": "Receiving diagnostic service",
+      "check": "Correlate patient, order, performing service, report version and preliminary/final status. Route to the accountable clinician and trigger the local urgent-contact procedure when applicable. Keep outstanding final results visible."
+    },
+    {
+      "action": "escalate-unreviewed",
+      "from": [
+        "awaiting-review"
+      ],
+      "to": "awaiting-review",
+      "role": "Results coordinator",
+      "check": "Record the unanswered contact and route to the actual covering clinician or urgent channel using local timeframes. Assign ownership without erasing prior communication attempts."
+    },
+    {
+      "action": "replace-pending-version",
+      "from": [
+        "awaiting-review"
+      ],
+      "to": "awaiting-review",
+      "role": "Results service",
+      "check": "Preserve the superseded version and any communication still owed. Send the replacement to the current accountable clinician, and apply the approved direct contact route for material changes."
+    },
+    {
+      "action": "amend-during-action",
+      "from": [
+        "action-due"
+      ],
+      "to": "awaiting-review",
+      "role": "Results service and follow-up clinician",
+      "check": "Open a review for the amended version and surface any action initiated on the previous report. Assign reconciliation of affected downstream decisions and notifications to their actual owners."
+    },
+    {
+      "action": "document-review",
+      "from": [
+        "awaiting-review"
+      ],
+      "to": "action-due",
+      "role": "Responsible clinician",
+      "check": "Sign review of the specific report version. Record clinical interpretation, decision, patient communication route, action owner and due time, including rationale when no further clinical action is indicated."
+    },
+    {
+      "action": "track-unreached",
+      "from": [
+        "action-due"
+      ],
+      "to": "action-due",
+      "role": "Follow-up coordinator",
+      "check": "Record unsuccessful attempts using authorized channels, retain responsibility, escalate under the approved policy and re-evaluate urgency with the clinician."
+    },
+    {
+      "action": "verify-disposition",
+      "from": [
+        "action-due"
+      ],
+      "to": "followup-complete",
+      "role": "Responsible clinician",
+      "check": "Verify patient communication or documented policy-approved disposition after escalation, plus completion or accepted handoff of each necessary follow-up. Link the intervention or receiving task, signer and timestamps."
+    },
+    {
+      "action": "receive-amendment",
+      "from": [
+        "followup-complete"
+      ],
+      "to": "awaiting-review",
+      "role": "Results service",
+      "check": "A material new version creates a linked review with fresh ownership, re-notifies prior responsible recipients and preserves the earlier interpretation and communication. Call directly when indicated by approved policy."
+    },
+    {
+      "action": "receive-during-investigation",
+      "from": [
+        "tracking-exception"
+      ],
+      "to": "awaiting-review",
+      "role": "Diagnostic service and follow-up coordinator",
+      "check": "A delayed verified report may arrive before recollection or reordering. Correlate it to the precise order and expected version, stop duplicate recovery work when appropriate and route it for clinical review."
+    },
+    {
+      "action": "escalate-wrong-or-unavailable-owner",
+      "from": [
+        "awaiting-review"
+      ],
+      "to": "routing-exception",
+      "role": "Results coordinator or releasing service",
+      "check": "Keep the verified report and urgency visible on an actively covered exception queue when direct routing fails, including when the named clinician is outside the practice or has left. Use the locally approved urgent communication route and preserve current accountable oversight."
+    },
+    {
+      "action": "confirm-covering-recipient",
+      "from": [
+        "routing-exception"
+      ],
+      "to": "awaiting-review",
+      "role": "Accepting clinician and results coordinator",
+      "check": "Verify the responsible recipient, care relationship, permitted channel and actual acceptance. Record who monitors the exception until then. For external recipients retain failed attempts and version-specific direct contact evidence."
+    },
+    {
+      "action": "record-post-death-review",
+      "from": [
+        "action-due"
+      ],
+      "to": "followup-complete",
+      "role": "Responsible clinician",
+      "check": "Verify the patient identity and independently documented death. Review the result and outstanding actions, disposition further work under approved local procedures, and use an authorized recipient only when indicated. Reconcile pending automated patient contact and preserve the result, decisions and any separately owned actions."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Overdue test recovered following discharge, covering clinician reviews an amended report",
+      "actions": [
+        "register-expectation",
+        "transfer-result-duty",
+        "investigate-overdue",
+        "recover-order",
+        "receive-version",
+        "escalate-unreviewed",
+        "document-review",
+        "track-unreached",
+        "verify-disposition",
+        "receive-amendment",
+        "document-review",
+        "verify-disposition"
+      ],
+      "outcome": "followup-complete"
+    },
+    {
+      "name": "Amendment during review and while a clinical action is in progress",
+      "actions": [
+        "register-expectation",
+        "receive-version",
+        "replace-pending-version",
+        "document-review",
+        "amend-during-action",
+        "document-review",
+        "verify-disposition"
+      ],
+      "outcome": "followup-complete"
+    },
+    {
+      "name": "Test not performed and formally discontinued by the care team",
+      "actions": [
+        "register-expectation",
+        "investigate-overdue",
+        "confirm-discontinuation"
+      ],
+      "outcome": "order-discontinued"
+    },
+    {
+      "name": "Late external report during a missing-result investigation, original clinician unavailable, death independently verified",
+      "actions": [
+        "register-expectation",
+        "investigate-overdue",
+        "receive-during-investigation",
+        "escalate-wrong-or-unavailable-owner",
+        "confirm-covering-recipient",
+        "document-review",
+        "record-post-death-review"
+      ],
+      "outcome": "followup-complete"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A synthetic inpatient leaves before collection, and no report arrives.",
+      "when": "The configured expected-return window passes.",
+      "then": "The order tracker identifies the unresolved test even though no message exists. The covering clinician can establish whether it was collected, cancelled or requires further action."
+    },
+    {
+      "given": "A preliminary report is released while a final report is still expected.",
+      "when": "A clinician reviews the preliminary findings.",
+      "then": "The review names its version. The final report obligation retains an owner and the final version creates its own review even if preliminary actions were completed."
+    },
+    {
+      "given": "The ordering clinician rotates off service and the old inbox records a read receipt.",
+      "when": "A clinically significant amendment arrives for a closed encounter.",
+      "then": "The amended version reaches the covering clinician; the receipt, review, communication attempts and action outcome are distinct. The old action cannot complete the amended review."
+    },
+    {
+      "given": "An unmatched report arrives from an outside laboratory.",
+      "when": "No patient-order combination can be verified.",
+      "then": "The report is quarantined to a reconciler and the real expected order stays open. No result or review appears in an unrelated chart."
+    },
+    {
+      "given": "The order crossed facilities; a final report arrives after the encounter closes and its original ordering clinician cannot be reached.",
+      "when": "A tracking investigation is open and an unverified death flag or contact suggestion also arrives.",
+      "then": "The result reaches a covered work queue. A clinician verifies identity and the recorded death before choosing the contact or post-death disposition. The system sends no automatic reminder to a shared account on the strength of an unverified status change."
+    }
+  ]
+}

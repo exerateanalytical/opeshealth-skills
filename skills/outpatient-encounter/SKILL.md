@@ -26,6 +26,18 @@ Inspect the existing Encounter model, its users and downstream systems. Map the 
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Expected diagnostic result through clinical follow-up across a change of care](references/pathways/diagnostic-order-to-followup.json)
+- [Chronic care from recall through an assessed outcome](references/pathways/chronic-care-recall.json)
+- [Organised screening from offer to diagnostic or programme disposition](references/pathways/preventive-screening-resolution.json)
+- [Immunization eligibility, delivery, recall and adverse-event reporting](references/pathways/immunization-delivery-recall.json)
+- [Child well-care, growth and developmental follow-up](references/pathways/child-growth-development.json)
+- [Palliative and home-care plan through delivered care and escalation](references/pathways/home-palliative-continuity.json)
+- [Rehabilitation goals, delivered interventions and functional reassessment](references/pathways/rehabilitation-functional-review.json)
+
 ## MEDICABRIA / Mobile Clinic
 
 Use the [product workflow profile](references/medicabria-mobile-clinic.json) for mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.

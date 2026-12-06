@@ -1,0 +1,209 @@
+{
+  "id": "chronic-care-recall",
+  "title": "Chronic care from recall through an assessed outcome",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "outpatient-encounter",
+      "clinical-referrals"
+    ],
+    "gap": "The Medicabria profile covers enrollment, missed visits and a signed review. It stops without verifying the outcome of recall, transfer of responsibility, or whether a clinical goal was actually assessed."
+  },
+  "sources": [
+    {
+      "title": "WHO package of essential noncommunicable disease interventions for primary health care (2020)",
+      "url": "https://www.who.int/publications/i/item/9789240009226",
+      "application": "Integrated primary-care NCD assessment and longitudinal management. The service chooses applicable national protocols, recall intervals and clinical outcomes."
+    }
+  ],
+  "initial": "registered",
+  "outcomes": [
+    "next-review-owned",
+    "recall-open",
+    "transfer-accepted",
+    "transfer-pending"
+  ],
+  "steps": [
+    {
+      "action": "publish-review-due",
+      "from": [
+        "registered"
+      ],
+      "to": "review-due",
+      "role": "care-coordinator",
+      "check": "Resolve patient and programme, current clinician, agreed goals, review date and local pathway version. Keep parallel conditions and goals distinguishable."
+    },
+    {
+      "action": "record-missed-contact",
+      "from": [
+        "review-due"
+      ],
+      "to": "recall-open",
+      "role": "care-coordinator",
+      "check": "Keep the original due date and named owner. Save the attempted contact, privacy-safe channel, result and agreed retry or escalation deadline."
+    },
+    {
+      "action": "record-unreached",
+      "from": [
+        "recall-open"
+      ],
+      "to": "recall-open",
+      "role": "outreach-worker",
+      "check": "Record a distinct attempt and barriers. Retried delivery of the same event cannot increment the attempts or restart the clinical review clock."
+    },
+    {
+      "action": "recover-contact",
+      "from": [
+        "recall-open"
+      ],
+      "to": "review-due",
+      "role": "care-coordinator",
+      "check": "Confirm contact and arrange an accessible review. The overdue item stays open until an actual review or accepted transfer."
+    },
+    {
+      "action": "conduct-review",
+      "from": [
+        "review-due"
+      ],
+      "to": "reviewed",
+      "role": "responsible-clinician",
+      "check": "Reconcile current problems, medicines, relevant observations, patient priorities and pending results. Attribute signed decisions and independently record each goal as met, unmet, or unknown with supporting evidence."
+    },
+    {
+      "action": "assign-next-review",
+      "from": [
+        "reviewed"
+      ],
+      "to": "next-review-owned",
+      "role": "care-coordinator",
+      "check": "Create an identified next owner and due date or documented clinician-authorised alternative. Retain independent pending result or referral tasks."
+    },
+    {
+      "action": "request-planned-transfer",
+      "from": [
+        "review-due"
+      ],
+      "to": "transfer-pending",
+      "role": "care-coordinator",
+      "check": "A patient moving to a new clinic can transfer before a review or missed visit. Record the receiving service and outstanding actions; the sending team remains responsible pending acceptance."
+    },
+    {
+      "action": "request-transfer",
+      "from": [
+        "recall-open"
+      ],
+      "to": "transfer-pending",
+      "role": "care-coordinator",
+      "check": "Document patient preference and authorised destination. Retain sending-team ownership and outstanding work until receiver acceptance."
+    },
+    {
+      "action": "record-transfer-declined",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "recall-open",
+      "role": "sending-coordinator",
+      "check": "A declined or unanswered request restores the recall work with a next action and original due history."
+    },
+    {
+      "action": "accept-transfer",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "transfer-accepted",
+      "role": "receiving-clinician",
+      "check": "Match patient, plan version, active risks and pending tasks. Capture receiving team, timestamp and agreed next contact."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "routine-review",
+      "actions": [
+        "publish-review-due",
+        "conduct-review",
+        "assign-next-review"
+      ],
+      "outcome": "next-review-owned"
+    },
+    {
+      "name": "unsuccessful-outreach",
+      "actions": [
+        "publish-review-due",
+        "record-missed-contact",
+        "record-unreached"
+      ],
+      "outcome": "recall-open"
+    },
+    {
+      "name": "return-after-missed-visit",
+      "actions": [
+        "publish-review-due",
+        "record-missed-contact",
+        "recover-contact",
+        "conduct-review",
+        "assign-next-review"
+      ],
+      "outcome": "next-review-owned"
+    },
+    {
+      "name": "relocating-before-review",
+      "actions": [
+        "publish-review-due",
+        "request-planned-transfer",
+        "accept-transfer"
+      ],
+      "outcome": "transfer-accepted"
+    },
+    {
+      "name": "awaiting-receiver",
+      "actions": [
+        "publish-review-due",
+        "record-missed-contact",
+        "request-transfer"
+      ],
+      "outcome": "transfer-pending"
+    },
+    {
+      "name": "transfer-declined",
+      "actions": [
+        "publish-review-due",
+        "record-missed-contact",
+        "request-transfer",
+        "record-transfer-declined"
+      ],
+      "outcome": "recall-open"
+    },
+    {
+      "name": "transfer-accepted",
+      "actions": [
+        "publish-review-due",
+        "record-missed-contact",
+        "request-transfer",
+        "accept-transfer"
+      ],
+      "outcome": "transfer-accepted"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A person has two active goals and all administrative tasks are complete.",
+      "when": "Submit the last task while one clinical goal has no measurement and the other is explicitly unmet.",
+      "then": "The audit shows separate unknown and unmet outcomes. No success measure or goal is marked achieved by task completion."
+    },
+    {
+      "given": "An overdue patient has only a refill, portal login or scheduling action.",
+      "when": "Rebuild the register after that event and after a service restart.",
+      "then": "Exactly one overdue review remains with its original date, owner and next action."
+    },
+    {
+      "given": "A patient transfers with a pending result.",
+      "when": "Replay a transfer request and then deliver one authenticated acceptance.",
+      "then": "One transfer exists. The result and its due date have an accountable named receiver or stay explicitly with the sender."
+    },
+    {
+      "given": "Two care workers attempt to update the same signed review.",
+      "when": "Submit the stale update after a newer version is saved.",
+      "then": "The conflict reaches a reviewer and the register retains the current clinical disposition and both version histories."
+    }
+  ]
+}
