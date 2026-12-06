@@ -29,6 +29,10 @@ Use the [workflow audit guide](references/audit-workflow.md) when reviewing an e
 Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
 
 - [Acute deterioration, rapid response and reassessment on the ward](references/pathways/ward-deterioration-and-rapid-response.json)
+- [Anaesthetic assessment, monitored recovery and onward transfer](references/pathways/anaesthesia-and-post-anaesthetic-recovery.json)
+- [Small or sick newborn admission, neonatal-unit care and transition](references/pathways/small-sick-newborn-unit.json)
+- [Dialysis prescription, delivered treatment and missed-session follow-up](references/pathways/dialysis-prescription-session-and-handover.json)
+- [Donor referral, independent authorization and traceable disposition](references/pathways/organ-donation-coordination.json)
 
 ## Example work
 

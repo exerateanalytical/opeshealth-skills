@@ -2,6 +2,12 @@
 
 Reviewed on 6 December 2026. This release qualifies the published engineering library within the scope below. The evidence includes independent specification validation, a clean native Claude Code installation, database and wire-level execution, and selected upstream MEDICURIA tests with synthetic records.
 
+## Clinical coverage in 3.3.0
+
+The sixteen specialty services listed as open in 3.2.0 now have dedicated source-mapped pathways. They add 276 distinct source-state/action transitions, 125 replay scenarios and 51 target acceptance probes. Combined with the first expansion, the 31 clinical reference pathways cover 447 transitions, 204 scenarios and 103 target checks. The publisher includes the applicable pathways in 23 individual domain skills. The library still has 40 installable skills. The [service index](skills/clinical-workflow-testing/references/clinical-coverage.md) identifies the initiating case, scope and responsible reviewers.
+
+The [OHN handoff evidence](skills/clinical-workflow-testing/references/ohn-triage-handoffs.md) distinguishes querying a recorded receipt from notifying the originating team, and calling a ticket from actual consultation. The [integration evidence](INTEGRATION-EVIDENCE.md) records tests in the owning products and links to proposed repairs. Target acceptance checks are specifications until the named behavior has been observed on the identified application revision.
+
 ## Clinical scope in 3.2.0
 
 The 3.1.0 package checks proved properties of the modeled workflows. They could all pass while an applicable clinical service had no model. A review of the actual actions, product profiles and independent clinical sources identified six missing end-to-end models and nine fragmented ones. The 15 new reference pathways carry explicit baseline findings, source applicability, expected owners and clinical exceptions. A replay checks that the scenarios can follow their declared transitions. Each acceptance probe names an observation to collect on the application. The [coverage assessment](skills/clinical-workflow-testing/references/clinical-coverage.md) records additional services still awaiting dedicated pathways and how to decide local applicability.

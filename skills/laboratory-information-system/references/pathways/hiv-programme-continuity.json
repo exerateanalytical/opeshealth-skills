@@ -1,0 +1,251 @@
+{
+  "id": "hiv-programme-continuity",
+  "title": "HIV programme linkage, retention and transfer",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "outpatient-encounter",
+      "clinical-referrals",
+      "pharmacy-management",
+      "laboratory-information-system"
+    ],
+    "gap": "Release 3.2 had generic chronic-care recall and referral. Neither established HIV status under a programme algorithm, a confidential linkage outcome, continuity of supply or a receiving clinic’s acceptance."
+  },
+  "sources": [
+    {
+      "title": "WHO digital adaptation kit for HIV, second edition (2024)",
+      "url": "https://www.who.int/publications/i/item/9789240085138",
+      "application": "Software-neutral HIV workflows and data requirements. The authorized national programme supplies diagnostic rules, monitoring schedule, prescribing and confidential outreach policy."
+    }
+  ],
+  "initial": "linked-contact",
+  "outcomes": [
+    "alternative-care-owned",
+    "next-contact-owned",
+    "receiving-care-owned",
+    "urgent-care-owned"
+  ],
+  "steps": [
+    {
+      "action": "arrange-private-review",
+      "from": [
+        "linked-contact"
+      ],
+      "to": "review",
+      "role": "programme-clinician",
+      "check": "Verify identity, consent for the encounter and safe communication preferences. A reactive screen or self-report enters clinician review with provenance. Previously confirmed diagnoses can enter with accepted prior evidence."
+    },
+    {
+      "action": "hold-uncertain-status",
+      "from": [
+        "review"
+      ],
+      "to": "confirmation-pending",
+      "role": "programme-clinician",
+      "check": "Record unresolved evidence and who obtains follow-up. Omit an unconfirmed diagnosis from confirmed-case counts and avoid exposing status in shared communications."
+    },
+    {
+      "action": "adjudicate-status",
+      "from": [
+        "confirmation-pending"
+      ],
+      "to": "review",
+      "role": "programme-clinician",
+      "check": "Reconcile identity, result version and locally approved algorithm. Document uncertainty or a corrected result, including affected tasks."
+    },
+    {
+      "action": "route-alternative",
+      "from": [
+        "review"
+      ],
+      "to": "alternative-care-owned",
+      "role": "programme-clinician",
+      "check": "For an excluded or unconfirmed diagnosis that leaves this service, document an explained disposition and assign any further testing, prevention or referral."
+    },
+    {
+      "action": "confirm-linkage",
+      "from": [
+        "review"
+      ],
+      "to": "care-planned",
+      "role": "programme-clinician",
+      "check": "Confirm programme eligibility, previously documented care and patient choice. Agree an individualized plan with the responsible clinic, medicine access, next review and pending tests. An unaccepted referral remains open."
+    },
+    {
+      "action": "review-continuity",
+      "from": [
+        "care-planned"
+      ],
+      "to": "next-contact-owned",
+      "role": "programme-clinician",
+      "check": "Review actual supply or access barriers and available clinical and monitoring results. Record signed disposition, patient preferences, next appointment and separate owner for outstanding results."
+    },
+    {
+      "action": "record-interruption",
+      "from": [
+        "care-planned",
+        "next-contact-owned"
+      ],
+      "to": "contact-pending",
+      "role": "programme-coordinator",
+      "check": "Record missed contact or reported treatment interruption, urgency, communication permissions and named follow-up. A failed contact confers no treatment outcome."
+    },
+    {
+      "action": "respect-contact-limit",
+      "from": [
+        "contact-pending"
+      ],
+      "to": "contact-pending",
+      "role": "programme-coordinator",
+      "check": "Remove prohibited channels immediately. Use the locally authorized safe alternative or document deferred outreach and review time without disclosing programme identity."
+    },
+    {
+      "action": "reengage",
+      "from": [
+        "contact-pending"
+      ],
+      "to": "care-planned",
+      "role": "programme-clinician",
+      "check": "On actual return reassess barriers, medication access and active tasks. Preserve the original enrollment and interruption history."
+    },
+    {
+      "action": "request-transfer",
+      "from": [
+        "care-planned",
+        "contact-pending"
+      ],
+      "to": "transfer-pending",
+      "role": "sending-clinic",
+      "check": "Share the minimum necessary handover lawfully, document continuity needs and retain work until acceptance."
+    },
+    {
+      "action": "recover-transfer",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "contact-pending",
+      "role": "sending-clinic",
+      "check": "An unreachable or declining receiver triggers a named alternate route, original due date and patient-safe contact plan."
+    },
+    {
+      "action": "accept-transfer",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "receiving-care-owned",
+      "role": "receiving-clinic",
+      "check": "Match person, programme plan, medication continuity and open results to a named receiving clinician and first contact. Distinguish acceptance from subsequent attendance."
+    },
+    {
+      "action": "activate-urgent-care",
+      "from": [
+        "review",
+        "confirmation-pending",
+        "care-planned",
+        "contact-pending"
+      ],
+      "to": "urgent-care-owned",
+      "role": "treating-clinician",
+      "check": "Activate the approved immediate clinical response without waiting for confirmation or transfer. Verify actual accepting clinician and maintain a linked programme follow-up owned by the sender until reconciled."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "uncertain-history-corrected",
+      "actions": [
+        "arrange-private-review",
+        "hold-uncertain-status",
+        "adjudicate-status",
+        "route-alternative"
+      ],
+      "outcome": "alternative-care-owned"
+    },
+    {
+      "name": "verified-care-and-monitoring",
+      "actions": [
+        "arrange-private-review",
+        "confirm-linkage",
+        "review-continuity"
+      ],
+      "outcome": "next-contact-owned"
+    },
+    {
+      "name": "safe-reengagement",
+      "actions": [
+        "arrange-private-review",
+        "confirm-linkage",
+        "review-continuity",
+        "record-interruption",
+        "respect-contact-limit",
+        "reengage",
+        "review-continuity"
+      ],
+      "outcome": "next-contact-owned"
+    },
+    {
+      "name": "declined-transfer-and-reroute",
+      "actions": [
+        "arrange-private-review",
+        "confirm-linkage",
+        "request-transfer",
+        "recover-transfer",
+        "request-transfer",
+        "accept-transfer"
+      ],
+      "outcome": "receiving-care-owned"
+    },
+    {
+      "name": "urgent-before-confirmation",
+      "actions": [
+        "arrange-private-review",
+        "activate-urgent-care"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "urgent-during-confirmation",
+      "actions": [
+        "arrange-private-review",
+        "hold-uncertain-status",
+        "activate-urgent-care"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "urgent-on-active-plan",
+      "actions": [
+        "arrange-private-review",
+        "confirm-linkage",
+        "activate-urgent-care"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "urgent-after-interruption",
+      "actions": [
+        "arrange-private-review",
+        "confirm-linkage",
+        "record-interruption",
+        "activate-urgent-care"
+      ],
+      "outcome": "urgent-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A shared phone is explicitly unsafe for HIV communications.",
+      "when": "A review becomes overdue and a worker retries outreach.",
+      "then": "The message feed contains zero prohibited sends. The confidential team queue still shows the original due item and safe contact disposition."
+    },
+    {
+      "given": "Two copies of a reactive screening message arrive for an unlinked episode.",
+      "when": "The service replays the second event.",
+      "then": "There is one identity-scoped confirmation task and zero new confirmed enrollments until an authorized decision is recorded."
+    },
+    {
+      "given": "A receiving site has acknowledged transport of a referral but has not accepted responsibility.",
+      "when": "The sending service discharges its encounter.",
+      "then": "The sender retains the outstanding programme work. Only a matching receiving acceptance changes its owner."
+    }
+  ]
+}

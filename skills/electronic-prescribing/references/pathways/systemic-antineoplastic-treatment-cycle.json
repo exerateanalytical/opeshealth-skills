@@ -1,0 +1,403 @@
+{
+  "id": "systemic-antineoplastic-treatment-cycle",
+  "title": "Systemic antineoplastic therapy from cycle authorization to toxicity follow-up",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "electronic-prescribing",
+      "pharmacy-management",
+      "medication-administration",
+      "outpatient-encounter"
+    ],
+    "gap": "Version 3.2 includes prescribing, dispensing and infusion actions. It lacks an oncology-specific patient, regimen, cycle, day and version trace across preparation, verification, administration, home treatment, hold and documented follow-up."
+  },
+  "sources": [
+    {
+      "title": "ASCO-ONS Antineoplastic Therapy Administration Safety Standards for Adult and Pediatric Oncology, 2024",
+      "url": "https://www.ons.org/publications-research/onf/51/4/antineoplastic-therapy-administration-safety-standards-adult-and",
+      "application": "Supports regimen-level orders, preparation, verification, administration, education and monitoring across settings. Obtain the adopted standards and approved local regimen. Clinical prerequisites, dose decisions, verifier privileges and emergency management belong to the oncology service."
+    }
+  ],
+  "initial": "cycle-due",
+  "outcomes": [
+    "followup-owned",
+    "held-with-owner",
+    "cancelled-with-disposition",
+    "urgent-care-owned"
+  ],
+  "steps": [
+    {
+      "action": "assess-cycle",
+      "from": [
+        "cycle-due"
+      ],
+      "to": "review-open",
+      "role": "Oncology prescriber",
+      "check": "Bind patient, indication, regimen version, cycle and day, consent, prior exposure, patient-reported concerns and required current findings. Identify an accountable prescriber and delegated reviewers."
+    },
+    {
+      "action": "authorize-cycle",
+      "from": [
+        "review-open"
+      ],
+      "to": "authorized",
+      "role": "Oncology prescriber",
+      "check": "Sign specific intended orders under the locally approved regimen. Check unresolved variation and required verification. Record authorized start window, a review plan and rationale for approved deviations."
+    },
+    {
+      "action": "record-hold",
+      "from": [
+        "cycle-due",
+        "review-open",
+        "authorized",
+        "prepared",
+        "released"
+      ],
+      "to": "held-with-owner",
+      "role": "Authorized oncology clinician",
+      "check": "Record hold reason, time and owner, identify every affected order, prepared product and receiving team, suspend downstream use and reconcile physical stock. Preserve unaffected patients and cycles."
+    },
+    {
+      "action": "resume-review",
+      "from": [
+        "held-with-owner"
+      ],
+      "to": "review-open",
+      "role": "Oncology prescriber",
+      "check": "Reassess against fresh prerequisites. Create and communicate a new order version where appropriate, reconcile prior products and require applicable verifications again."
+    },
+    {
+      "action": "cancel-cycle",
+      "from": [
+        "held-with-owner"
+      ],
+      "to": "cancelled-with-disposition",
+      "role": "Oncology prescriber and pharmacist",
+      "check": "Record authorized decision, communication, actual disposition of outstanding supply and parent treatment-plan follow-up. Reconcile every affected component."
+    },
+    {
+      "action": "verify-prepare",
+      "from": [
+        "authorized"
+      ],
+      "to": "prepared",
+      "role": "Oncology pharmacist or authorized preparer",
+      "check": "Verify signed order and appropriate checks before and during preparation or selection. Record component identity, preparation, expiry and version. Bind independent verification and custody when required."
+    },
+    {
+      "action": "release-product",
+      "from": [
+        "prepared"
+      ],
+      "to": "released",
+      "role": "Authorized oncology verifier",
+      "check": "Record required post-preparation and pre-administration verification, match product to the current order, patient, site and route, and confirm receipt at the intended setting."
+    },
+    {
+      "action": "begin-facility-treatment",
+      "from": [
+        "released"
+      ],
+      "to": "treatment-active",
+      "role": "Oncology administration clinician",
+      "check": "Check current release, hold status and required verification in the presence of the correct patient. Record actual route, start and identifiers for the component delivered."
+    },
+    {
+      "action": "begin-home-treatment",
+      "from": [
+        "released"
+      ],
+      "to": "home-followup-due",
+      "role": "Oncology team and patient or designated caregiver",
+      "check": "Verify actual collection or delivery, accessible education, safe contact route, person handling treatment and monitoring plan. Maintain reported intake separately from dispensing or courier receipt."
+    },
+    {
+      "action": "record-home-course",
+      "from": [
+        "home-followup-due"
+      ],
+      "to": "delivered-review",
+      "role": "Oncology follow-up clinician",
+      "check": "Confirm patient report or evidence of actual administrations, interruptions and unused supply. Distinguish missed, unknown and confirmed intake and arrange review of outstanding concerns."
+    },
+    {
+      "action": "retry-home-contact",
+      "from": [
+        "home-followup-due"
+      ],
+      "to": "home-followup-due",
+      "role": "Oncology follow-up service",
+      "check": "Record unsuccessful or unsafe contact, escalation and due review under local policy. Keep a named service responsible until a clinical disposition is recorded."
+    },
+    {
+      "action": "complete-administration",
+      "from": [
+        "treatment-active"
+      ],
+      "to": "delivered-review",
+      "role": "Oncology administration clinician",
+      "check": "Record what each component actually delivered, stop time, deviations, return or disposal and adverse events. Preserve the signed order and actual exposure separately."
+    },
+    {
+      "action": "interrupt-and-assess",
+      "from": [
+        "treatment-active"
+      ],
+      "to": "incident-review",
+      "role": "Responding oncology clinician",
+      "check": "For an interruption record the delivery status for each component, patient observations, attributed immediate action, return or isolation of supply and named clinician. Escalate urgent concerns immediately under local protocol."
+    },
+    {
+      "action": "assign-interruption-review",
+      "from": [
+        "incident-review"
+      ],
+      "to": "held-with-owner",
+      "role": "Responsible oncology clinician",
+      "check": "Record the clinical decision, actual exposure, patient communication and accountable reassessment. Any restart requires reconciliation and a fresh authorized decision with applicable verification."
+    },
+    {
+      "action": "urgent-review",
+      "from": [
+        "cycle-due",
+        "held-with-owner",
+        "review-open",
+        "incident-review",
+        "home-followup-due",
+        "delivered-review",
+        "followup-owned"
+      ],
+      "to": "escalation-open",
+      "role": "Responsible oncology clinician",
+      "check": "Activate the applicable urgent assessment route on suspected serious toxicity or other acute concern. Track actual exposure, patient and team contact and current ownership without delaying clinical response."
+    },
+    {
+      "action": "activate-fallback",
+      "from": [
+        "escalation-open"
+      ],
+      "to": "escalation-open",
+      "role": "Responsible oncology or emergency clinician",
+      "check": "Retain active monitoring and current coverage, log contact failures or transport delay and obtain an alternative receiving service."
+    },
+    {
+      "action": "acknowledge-acute-handover",
+      "from": [
+        "escalation-open"
+      ],
+      "to": "urgent-care-owned",
+      "role": "Receiving acute clinician",
+      "check": "Verify the actual patient, current cycle and exposure, acknowledge arrival or direct clinical contact, acute ownership and any oncology follow-up that remains due."
+    },
+    {
+      "action": "review-delivered-cycle",
+      "from": [
+        "delivered-review"
+      ],
+      "to": "followup-owned",
+      "role": "Oncology clinician",
+      "check": "Reconcile exposure, patient education, planned toxicity monitoring, pending results, safe out-of-hours contact, next review and a named owner. A prescription, completed infusion or supply receipt cannot auto-authorize the next cycle."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Complete facility cycle",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-facility-treatment",
+        "complete-administration",
+        "review-delivered-cycle"
+      ],
+      "outcome": "followup-owned"
+    },
+    {
+      "name": "Home course with delayed contact",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-home-treatment",
+        "retry-home-contact",
+        "record-home-course",
+        "review-delivered-cycle"
+      ],
+      "outcome": "followup-owned"
+    },
+    {
+      "name": "Missed appointment leads to documented hold",
+      "actions": [
+        "record-hold"
+      ],
+      "outcome": "held-with-owner"
+    },
+    {
+      "name": "Unmet review prerequisite leads to cancellation",
+      "actions": [
+        "assess-cycle",
+        "record-hold",
+        "cancel-cycle"
+      ],
+      "outcome": "cancelled-with-disposition"
+    },
+    {
+      "name": "New result after authorization, re-review and new verification",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "record-hold",
+        "resume-review",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-facility-treatment",
+        "complete-administration",
+        "review-delivered-cycle"
+      ],
+      "outcome": "followup-owned"
+    },
+    {
+      "name": "Hold after preparation",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "record-hold",
+        "cancel-cycle"
+      ],
+      "outcome": "cancelled-with-disposition"
+    },
+    {
+      "name": "Hold after release before patient receives treatment",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "record-hold"
+      ],
+      "outcome": "held-with-owner"
+    },
+    {
+      "name": "Interrupted facility administration awaiting authorized next decision",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-facility-treatment",
+        "interrupt-and-assess",
+        "assign-interruption-review"
+      ],
+      "outcome": "held-with-owner"
+    },
+    {
+      "name": "Urgent presentation before the planned cycle review",
+      "actions": [
+        "urgent-review",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "New acute concern while treatment remains on hold",
+      "actions": [
+        "record-hold",
+        "urgent-review",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "Serious concern before treatment",
+      "actions": [
+        "assess-cycle",
+        "urgent-review",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "Serious acute concern during administration",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-facility-treatment",
+        "interrupt-and-assess",
+        "urgent-review",
+        "activate-fallback",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "New concern during home therapy",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-home-treatment",
+        "urgent-review",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "Adverse event at final reconciliation",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-facility-treatment",
+        "complete-administration",
+        "urgent-review",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    },
+    {
+      "name": "Delayed toxicity after apparent completion",
+      "actions": [
+        "assess-cycle",
+        "authorize-cycle",
+        "verify-prepare",
+        "release-product",
+        "begin-facility-treatment",
+        "complete-administration",
+        "review-delivered-cycle",
+        "urgent-review",
+        "acknowledge-acute-handover"
+      ],
+      "outcome": "urgent-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "An oncology product is prepared and then the prescriber places its cycle on hold.",
+      "when": "An old barcode or offline worklist is used at administration.",
+      "then": "The stale version cannot release treatment. The pharmacy and administration lists agree on hold, physical product disposition and who must reconcile it."
+    },
+    {
+      "given": "A patient has two ordered components and only part of the first is delivered before an interruption.",
+      "when": "The team records the incident and a later reviewer reopens the plan.",
+      "then": "Actual delivered, withheld and remaining components have distinct status. Any future exposure requires documented review. No automatic replacement or next-cycle authorization is issued."
+    },
+    {
+      "given": "A home medicine is delivered but the patient cannot be reached to confirm use.",
+      "when": "The shipment receipt arrives twice.",
+      "then": "Deduplication preserves one supply record. Intake remains unknown and active outreach or review stays with a named team."
+    },
+    {
+      "given": "A concern arrives after the treatment record was closed.",
+      "when": "An out-of-hours clinician accepts the patient.",
+      "then": "Prior cycle and actual exposure are visible, urgent care receipt is documented and the next oncology review remains owned."
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "id": "clinical-nutrition-delivery",
+  "title": "Clinical nutrition from screening through delivered support and reassessment",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "nursing-workflows",
+      "inpatient-management",
+      "patient-discharge",
+      "outpatient-encounter"
+    ],
+    "gap": "The 3.2 generic observations, orders and discharge handoffs did not verify nutrition risk, the actual amount delivered, interrupted feeding, revised plans or continuing supply and monitoring."
+  },
+  "sources": [
+    {
+      "title": "NICE CG32, adult nutrition support, sections 1.2–1.5 and 1.10",
+      "url": "https://www.nice.org.uk/guidance/cg32/chapter/recommendations",
+      "application": "UK adult guidance for screening, skilled assessment, route, monitoring, consent and community continuity. Pediatric, neonatal and other specialist populations require their own approved protocols."
+    }
+  ],
+  "initial": "eligible-encounter",
+  "outcomes": [
+    "alternative-owned",
+    "community-care-owned",
+    "completion-reviewed",
+    "rescreen-owned",
+    "safety-review",
+    "urgent-assessment-owned"
+  ],
+  "steps": [
+    {
+      "action": "screen-risk",
+      "from": [
+        "eligible-encounter"
+      ],
+      "to": "screened",
+      "role": "trained-clinician",
+      "check": "Record actual findings, date and assessment method. If a required measurement is unavailable, document uncertainty and an owner rather than entering a normal default."
+    },
+    {
+      "action": "schedule-rescreen",
+      "from": [
+        "screened"
+      ],
+      "to": "rescreen-owned",
+      "role": "ward-clinician",
+      "check": "When appropriate, document the rationale and triggers or time for repeat screening. New concern can trigger assessment before that date."
+    },
+    {
+      "action": "assess-needs",
+      "from": [
+        "screened",
+        "rescreen-owned"
+      ],
+      "to": "assessed",
+      "role": "nutrition-clinician",
+      "check": "Review intake, swallowing and delivery safety, current clinical context and patient goals. Identify risks requiring specialist assessment and unresolved data."
+    },
+    {
+      "action": "agree-plan",
+      "from": [
+        "assessed"
+      ],
+      "to": "plan-active",
+      "role": "responsible-clinician",
+      "check": "Document the informed decision and capacity or lawful decision-making basis as appropriate. Sign the route, order version, goals, review schedule, monitoring responsibilities and safe contingencies."
+    },
+    {
+      "action": "record-declined-support",
+      "from": [
+        "assessed"
+      ],
+      "to": "alternative-owned",
+      "role": "responsible-clinician",
+      "check": "Document informed refusal or a lawful alternative decision, other suitable care, safety follow-up and re-entry route. Never record refused support as received."
+    },
+    {
+      "action": "record-delivery",
+      "from": [
+        "plan-active"
+      ],
+      "to": "delivery-reviewed",
+      "role": "bedside-nurse",
+      "check": "Record actual delivery against current order, method, time and any shortfall with a reason. Preserve ordered and delivered amounts independently."
+    },
+    {
+      "action": "review-response",
+      "from": [
+        "delivery-reviewed"
+      ],
+      "to": "plan-active",
+      "role": "nutrition-clinician",
+      "check": "Reconcile actual intake with assessed response and monitoring. Record the clinical decision to continue, change, or reassess and inform the bedside team of a new version."
+    },
+    {
+      "action": "interrupt-support",
+      "from": [
+        "plan-active",
+        "delivery-reviewed"
+      ],
+      "to": "safety-review",
+      "role": "bedside-clinician",
+      "check": "Record a delivery problem, missed access or safety concern and activate the local urgent response if indicated. Expose held work and the escalation owner."
+    },
+    {
+      "action": "authorize-restart",
+      "from": [
+        "safety-review"
+      ],
+      "to": "plan-active",
+      "role": "responsible-clinician",
+      "check": "Review the cause and current assessment. Require a current authorized plan and acknowledgment by the delivering team before recording a resumption."
+    },
+    {
+      "action": "request-community-care",
+      "from": [
+        "plan-active"
+      ],
+      "to": "handoff-pending",
+      "role": "discharge-coordinator",
+      "check": "Send the current plan, actual delivery history, equipment and supply needs, training and review assignments to the receiving team."
+    },
+    {
+      "action": "escalate-supply-gap",
+      "from": [
+        "handoff-pending"
+      ],
+      "to": "handoff-pending",
+      "role": "discharge-coordinator",
+      "check": "Flag missing supplies, inaccessible instructions, untrained carer or unavailable receiver. Document interim safe plan and owner, including escalation before an unsafe discharge."
+    },
+    {
+      "action": "accept-followup",
+      "from": [
+        "handoff-pending"
+      ],
+      "to": "community-care-owned",
+      "role": "receiving-clinician",
+      "check": "Check instructions are usable, verify supplies, monitoring access and training, record receiving owner and first review date. Receipt of a prescription alone cannot complete the handoff."
+    },
+    {
+      "action": "escalate-on-assessment",
+      "from": [
+        "screened",
+        "assessed"
+      ],
+      "to": "urgent-assessment-owned",
+      "role": "assessing-clinician",
+      "check": "Immediately activate local clinical review for an urgent safety concern. Capture the accepting clinician and current feeding restriction or interim plan with a review due time, without requiring a completed nutrition plan."
+    },
+    {
+      "action": "end-support",
+      "from": [
+        "delivery-reviewed"
+      ],
+      "to": "completion-reviewed",
+      "role": "responsible-clinician",
+      "check": "Record assessed reason for ending support and safe ongoing intake or alternative pathway. Reconcile active orders, devices, continuing monitoring and communication."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "routine-rescreen-and-later-concern",
+      "actions": [
+        "screen-risk",
+        "schedule-rescreen",
+        "assess-needs",
+        "record-declined-support"
+      ],
+      "outcome": "alternative-owned"
+    },
+    {
+      "name": "actual-delivery-versus-order",
+      "actions": [
+        "screen-risk",
+        "assess-needs",
+        "agree-plan",
+        "record-delivery",
+        "review-response",
+        "record-delivery",
+        "end-support"
+      ],
+      "outcome": "completion-reviewed"
+    },
+    {
+      "name": "urgent-at-screen",
+      "actions": [
+        "screen-risk",
+        "escalate-on-assessment"
+      ],
+      "outcome": "urgent-assessment-owned"
+    },
+    {
+      "name": "urgent-during-specialist-assessment",
+      "actions": [
+        "screen-risk",
+        "assess-needs",
+        "escalate-on-assessment"
+      ],
+      "outcome": "urgent-assessment-owned"
+    },
+    {
+      "name": "unsafe-before-delivery",
+      "actions": [
+        "screen-risk",
+        "assess-needs",
+        "agree-plan",
+        "interrupt-support",
+        "authorize-restart",
+        "record-delivery",
+        "end-support"
+      ],
+      "outcome": "completion-reviewed"
+    },
+    {
+      "name": "interruption-after-partial-delivery",
+      "actions": [
+        "screen-risk",
+        "assess-needs",
+        "agree-plan",
+        "record-delivery",
+        "interrupt-support"
+      ],
+      "outcome": "safety-review"
+    },
+    {
+      "name": "missing-home-supplies",
+      "actions": [
+        "screen-risk",
+        "assess-needs",
+        "agree-plan",
+        "request-community-care",
+        "escalate-supply-gap",
+        "accept-followup"
+      ],
+      "outcome": "community-care-owned"
+    },
+    {
+      "name": "low-risk-rescreen-owned",
+      "actions": [
+        "screen-risk",
+        "schedule-rescreen"
+      ],
+      "outcome": "rescreen-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two patients have similar nutrition orders but one has a newly held route.",
+      "when": "A cached worklist attempts to document delivery using the earlier plan.",
+      "then": "The held patient has zero new deliveries. The unaffected order remains usable and an authorized reviewer can see the outstanding safety decision."
+    },
+    {
+      "given": "Part of a scheduled feed was delivered before interruption.",
+      "when": "The team reconciles intake and revises the plan.",
+      "then": "Actual delivery is preserved once, the undelivered amount remains explicit, and the signed replacement order reaches the bedside."
+    },
+    {
+      "given": "A discharge order exists but home supplies and trained support have not been confirmed.",
+      "when": "The sender attempts to mark transition complete.",
+      "then": "The unresolved requirement and named interim owner remain visible until the receiving service establishes the safe plan."
+    }
+  ]
+}

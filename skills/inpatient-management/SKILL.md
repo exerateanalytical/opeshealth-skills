@@ -31,6 +31,9 @@ Use these source-mapped designs to test a patient journey across its responsible
 
 - [Acute deterioration, rapid response and reassessment on the ward](references/pathways/ward-deterioration-and-rapid-response.json)
 - [Healthcare-associated infection surveillance, validation and feedback](references/pathways/healthcare-associated-infection-surveillance.json)
+- [Dialysis prescription, delivered treatment and missed-session follow-up](references/pathways/dialysis-prescription-session-and-handover.json)
+- [Clinical nutrition from screening through delivered support and reassessment](references/pathways/clinical-nutrition-delivery.json)
+- [Wound identification, pressure-injury prevention and healing review](references/pathways/wound-and-pressure-injury-care.json)
 
 ## Example work
 

@@ -1,0 +1,253 @@
+{
+  "id": "tb-programme-continuity",
+  "title": "Tuberculosis evaluation, programme handover and outcome reconciliation",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "clinical-referrals",
+      "laboratory-information-system",
+      "outpatient-encounter",
+      "health-information-exchange"
+    ],
+    "gap": "The diagnostic and referral models in 3.2 did not join the TB programme episode, source-attributed decision, notification receipt, treatment interruption and assessed programme outcome."
+  },
+  "sources": [
+    {
+      "title": "WHO digital adaptation kit for tuberculosis (2024)",
+      "url": "https://www.who.int/publications/i/item/9789240086616",
+      "application": "TB prevention and care information workflows. Use the national programme definitions, authorized reporting, record-linkage policy and approved clinical algorithm."
+    }
+  ],
+  "initial": "evaluation",
+  "outcomes": [
+    "alternative-plan-owned",
+    "emergency-care-owned",
+    "outcome-reviewed",
+    "transfer-pending"
+  ],
+  "steps": [
+    {
+      "action": "assign-evaluation",
+      "from": [
+        "evaluation"
+      ],
+      "to": "decision-due",
+      "role": "tb-clinician",
+      "check": "Identify the patient, episode, assessment owner and expected evidence. Route clinically urgent findings immediately using the local emergency pathway."
+    },
+    {
+      "action": "recover-missing-evidence",
+      "from": [
+        "decision-due"
+      ],
+      "to": "decision-due",
+      "role": "diagnostic-coordinator",
+      "check": "Open a due task for missing external evidence. Record recall or alternate route, original date and test item; an absent result cannot exclude disease."
+    },
+    {
+      "action": "record-alternative",
+      "from": [
+        "decision-due"
+      ],
+      "to": "alternative-plan-owned",
+      "role": "tb-clinician",
+      "check": "Document authorized interpretation and next care, including remaining surveillance or preventive review where applicable. An inconclusive record needs an owned next decision."
+    },
+    {
+      "action": "open-programme",
+      "from": [
+        "decision-due"
+      ],
+      "to": "programme-active",
+      "role": "tb-clinician",
+      "check": "Accept diagnosis or transfer-in under current national criteria. Link prior episode and distinct source evidence, treatment decision, review date and any required notification. Track notification delivery separately."
+    },
+    {
+      "action": "track-notification",
+      "from": [
+        "programme-active"
+      ],
+      "to": "programme-active",
+      "role": "authorized-programme-reporter",
+      "check": "Correlate the programme case with the applicable reporting receipt. Log a rejected or unavailable channel with retry, owner and unchanged clinical status. Disclose only to authorized recipients."
+    },
+    {
+      "action": "review-interruption",
+      "from": [
+        "programme-active",
+        "receiver-active"
+      ],
+      "to": "continuity-open",
+      "role": "programme-coordinator",
+      "check": "Document missed follow-up or medication access issue with safe communication and a care owner. Apply current programme definitions before classifying an outcome."
+    },
+    {
+      "action": "resume-care",
+      "from": [
+        "continuity-open"
+      ],
+      "to": "programme-active",
+      "role": "tb-clinician",
+      "check": "Reassess the actual returning patient, reconcile the plan and preserve prior reporting, diagnostic and treatment history."
+    },
+    {
+      "action": "send-transfer",
+      "from": [
+        "programme-active",
+        "continuity-open"
+      ],
+      "to": "transfer-pending",
+      "role": "sending-programme",
+      "check": "Send a scoped episode summary, open observations and access needs. Retain ownership pending a clinical programme receipt."
+    },
+    {
+      "action": "trace-unanswered-transfer",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "transfer-pending",
+      "role": "sending-programme",
+      "check": "Escalate through an approved backup route. Preserve one open episode, its original due items and all contact attempts."
+    },
+    {
+      "action": "receive-transfer",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "receiver-active",
+      "role": "receiving-programme",
+      "check": "A named team accepts the matching episode and documents next contact. A message acknowledgement or departure alone cannot establish this state."
+    },
+    {
+      "action": "assess-programme-outcome",
+      "from": [
+        "programme-active",
+        "receiver-active"
+      ],
+      "to": "outcome-reviewed",
+      "role": "tb-clinician",
+      "check": "Record the outcome category permitted by national definitions, evidence, responsible clinician and effective date. Transfer, missed visits and completion of scheduled tasks cannot automatically establish cure."
+    },
+    {
+      "action": "correct-outcome",
+      "from": [
+        "outcome-reviewed"
+      ],
+      "to": "outcome-reviewed",
+      "role": "tb-programme-reviewer",
+      "check": "Create a linked correction with the original classification, effective version and authorized notification reconciliation."
+    },
+    {
+      "action": "activate-emergency-handoff",
+      "from": [
+        "decision-due",
+        "programme-active"
+      ],
+      "to": "emergency-care-owned",
+      "role": "treating-clinician",
+      "check": "Obtain actual acute-team acceptance without waiting for a diagnostic result or administrative notification. Preserve the programme duty and pending-result owner."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "uncertain-diagnosis-reviewed",
+      "actions": [
+        "assign-evaluation",
+        "recover-missing-evidence",
+        "record-alternative"
+      ],
+      "outcome": "alternative-plan-owned"
+    },
+    {
+      "name": "routine-assessed-outcome-and-correction",
+      "actions": [
+        "assign-evaluation",
+        "open-programme",
+        "track-notification",
+        "assess-programme-outcome",
+        "correct-outcome"
+      ],
+      "outcome": "outcome-reviewed"
+    },
+    {
+      "name": "return-after-interruption",
+      "actions": [
+        "assign-evaluation",
+        "open-programme",
+        "review-interruption",
+        "resume-care",
+        "assess-programme-outcome"
+      ],
+      "outcome": "outcome-reviewed"
+    },
+    {
+      "name": "transfer-without-reply",
+      "actions": [
+        "assign-evaluation",
+        "open-programme",
+        "send-transfer",
+        "trace-unanswered-transfer"
+      ],
+      "outcome": "transfer-pending"
+    },
+    {
+      "name": "transfer-following-interruption",
+      "actions": [
+        "assign-evaluation",
+        "open-programme",
+        "review-interruption",
+        "send-transfer",
+        "receive-transfer",
+        "assess-programme-outcome"
+      ],
+      "outcome": "outcome-reviewed"
+    },
+    {
+      "name": "interruption-after-transfer-in",
+      "actions": [
+        "assign-evaluation",
+        "open-programme",
+        "send-transfer",
+        "receive-transfer",
+        "review-interruption",
+        "resume-care",
+        "assess-programme-outcome"
+      ],
+      "outcome": "outcome-reviewed"
+    },
+    {
+      "name": "urgent-at-evaluation",
+      "actions": [
+        "assign-evaluation",
+        "activate-emergency-handoff"
+      ],
+      "outcome": "emergency-care-owned"
+    },
+    {
+      "name": "urgent-at-enrollment",
+      "actions": [
+        "assign-evaluation",
+        "open-programme",
+        "activate-emergency-handoff"
+      ],
+      "outcome": "emergency-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "An evaluation has an overdue external test and the patient changes facility.",
+      "when": "The sender closes the encounter.",
+      "then": "One owned outstanding test persists with patient, episode, deadline and an accepted handoff if assigned elsewhere."
+    },
+    {
+      "given": "Two facilities receive a transfer duplicate for one open TB episode.",
+      "when": "The same receiver retries acceptance.",
+      "then": "The programme reconciles the original and receiving identifiers. Transfer cannot double count the case or assign a successful treatment outcome."
+    },
+    {
+      "given": "A later signed assessment changes the reported outcome.",
+      "when": "The programme sends its corrected report.",
+      "then": "Original evidence is retained, the versioned correction is reconciled with the receiver, and a failed submission remains retryable."
+    }
+  ]
+}

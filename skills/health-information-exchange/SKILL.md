@@ -26,6 +26,13 @@ Inspect the existing ExchangeRequest model, its users and downstream systems. Ma
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Tuberculosis evaluation, programme handover and outcome reconciliation](references/pathways/tb-programme-continuity.json)
+- [Outbreak signal verification, incident coordination and closure](references/pathways/public-health-outbreak-investigation.json)
+
 ## OHN (OPES Health Network)
 
 Use the [product workflow profile](references/ohn.json) for patient identity, consent, referrals, clinical results and accountable exchange across facilities. Find a workflow by its ID below. Follow each action from its allowed starting state, identify the responsible role and apply its checks. Read the source labels to distinguish implementation, tests, design, owner policy and recommended corrections. An entry marked proposed is an acceptance target. Replay the scenarios on the target build with synthetic records and capture both ends of each handoff.

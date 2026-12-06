@@ -1,6 +1,6 @@
 ---
 name: clinical-workflow-testing
-description: "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass. Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention and diagnostic follow-up."
+description: "Design, implement or audit clinical workflow testing in hospital software. Use for TestScenario records, requirement and cohort, or tasks such as scope run, start run, collect pass. Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention, diagnostic follow-up, maternity and neonatal care, anaesthesia and recovery, oncology, dialysis, HIV/TB, outbreak management, nutrition, wounds, dental care, transport, transplantation and forensic care."
 ---
 
 # Clinical Workflow Testing
@@ -28,7 +28,9 @@ Use the [workflow audit guide](references/audit-workflow.md) when reviewing an e
 
 For a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.
 
-Start at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select the [hospital](references/hospital-safety-pathways.json) or [continuity](references/continuity-pathways.json) reference for the service, and run the [expected-result check](references/expected-results-check.md) when a diagnostic order can disappear.
+Start at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select a [hospital safety](references/hospital-safety-pathways.json), [continuity](references/continuity-pathways.json), [acute specialty](references/acute-specialty-pathways.json) or [programme and specialty](references/programme-specialty-pathways.json) pathway. For a missing diagnostic report, run the [expected-result check](references/expected-results-check.md). For cross-facility referral and triage, consult [OHN and standalone triage handoff evidence](references/ohn-triage-handoffs.md). For offline bedside administration and outpatient synchronization, use the [Mobile Clinic handoff checks](references/mobile-clinic-handoffs.md).
+
+For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.
 
 ## Example work
 

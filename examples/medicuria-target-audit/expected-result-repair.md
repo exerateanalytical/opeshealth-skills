@@ -1,0 +1,31 @@
+# Following a missing laboratory report across an inpatient transfer
+
+## What failed in the audited application
+
+An ordering clinician requested two tests for a synthetic patient during the same encounter. One order went through collection, receipt, verification and report release. The other remained requested. The application committed a transfer between two distinct inpatient wards. Under the receiving patient's scoped credentials the open order was visible in the order register, absent from the specimen bench, had zero reports and had generated zero critical alerts. The receiving ward's open nursing worklist contained zero tasks for the encounter. The recorded transfer supplied no evidence that a receiving clinician had accepted responsibility to chase the missing report. [Runnable baseline](AuditTransferredOrder.java)
+
+The bench accepts received specimens. The critical-result timer begins from a critical notification. M11 report release addresses the original ordering clinician. The M10 nursing worklist can hold explicitly assigned tasks. A bed change and the presence of an order in a searchable register each leave the responsible clinician and due time unresolved. [Order and bench service](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/laboratory/LabOrderService.java) · [Report release](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/laboratory/LabReportService.java) · [Ward transfer](https://github.com/opeshealth/medicuria/blob/7318e87a70b958aef6c0b5c2ebc947f5987ce04c/services/clinical-core/src/main/java/org/medicuria/facility/BedOccupancyJdbc.java)
+
+## Product repair and acceptance evidence
+
+The independent product change is published as a draft. Its candidate revision is `1556daf6c113e4b66cc6195be9a1e68163310c13`. [MEDICURIA pull request 539](https://github.com/opeshealth/medicuria/pull/539)
+
+The proposed MEDICURIA change derives each expected report from an ordered item. An existing open order immediately appears for its ordering clinician with `POLICY_REQUIRED` until the responsible clinician supplies a due instant and a versioned local policy reference. The audit preserves the original ordering clinician. An offer creates a visible item for a named authorized clinician and keeps the current owner responsible. Only the offered clinician can accept or decline. Following acceptance, that clinician can record contact, no response or escalation while the item stays open. The current M11 release process covers a complete order. A committed report or formal cancellation removes its items from the missing-report list. Actual report review and action on the result require their own evidence.
+
+| Target probe | Required observation |
+| --- | --- |
+| Ward A to B, same patient, two distinct orders for the same test | The released control disappears. The missing order stays with its sender across the move. No clinician at the destination inherits it from the bed assignment. |
+| Offer, decline, redirect, accept | The work is visible to its named recipient, the sender retains responsibility until acceptance, and a competing acceptance/redirection commits once. |
+| Two tests on one order with different authorized deadlines | Only the due item appears overdue. Unplanned work remains visible and distinguishable. Deadline equality is evaluated at the server clock. |
+| Wrong actor, patient, facility, tenant, capability or stale revision | Reads and commands respect the verified scope. A revoked patient's replay cannot restore access. A stale transition creates no second durable action. |
+| Receiving clinician records a failed contact, an escalation, or receives a late report | The contact ledger records the outcome. Failed contact leaves the item due. Verification by the bench still leaves it open until report release. |
+| Known HTTP entry and browser gateway | Command, worklist, response and pagination are exercised through bearer-authenticated loopback HTTP. The browser gateway accepts only the declared paths and methods. |
+
+The candidate ran 57 native M11 tests against disposable PostgreSQL 18.6 with 161 migrations and runtime overlays applied. All ran and passed. Five tests were added for this repair, including the HTTP scenario. Fourteen OpenAPI contract checks and five browser proxy tests also passed. The test times are synthetic. The application contains no assumed medical turnaround interval.
+
+## Decisions still needed before clinical use
+
+- The deadline is an attestation by a currently accountable, authorized clinician. A deployment should connect the approved local catalogue or policy registry if automated calculation, policy validation, business calendars or recalculation are required. Keep items awaiting policy visible in the assigned list. Never reconstruct a historical deadline from a policy that did not apply when the test was ordered.
+- The browser gateway supports these operations. The prescribing and ward screens still need a clinician-facing queue, a governed recipient picker and handoff prompts. Design with the receiving service, including out-of-hours, departed clinicians and loss of care permissions before acceptance. Assign a governed fallback service without disclosing the patient to an unrelated staff member.
+- A pollable accepted-work list establishes responsibility for obtaining the missing report. Push delivery, acknowledged escalation, team coverage, amended-result review, patient notification and downstream action each require a separate owner and receipt. A user entering a contact outcome attests to that contact. Its entry alone cannot establish delivery by an external partner.
+- Test legacy orders, transfer during downtime, restoration/reconciliation and workload at facility scale. Record overdue-item volume, items awaiting policy, unaccepted offers and time to first chase. Run acceptance in each intended role and service with the local clinical and laboratory owners. [SAFER Guide for Test Results Reporting and Follow-Up](https://healthit.gov/resources/2025-safer-guide-test-results-reporting-and-follow-up/)

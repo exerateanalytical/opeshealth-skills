@@ -1,0 +1,399 @@
+{
+  "base_revision": "7318e87a70b958aef6c0b5c2ebc947f5987ce04c",
+  "referral_candidate": "283fb8eaf8ccbbf43b77072b2bb56f5919b66fa9",
+  "triage_fixture_candidate": "736b0f851ad5d654c148abd1b327eede623b9652",
+  "java": "25.0.5.1",
+  "postgresql": "18.6",
+  "node": "24.22.3",
+  "scope": "Synthetic local execution. Clinical and pharmacy application sources unmodified. Referral service and its concurrency regression from the candidate. Tests include unit, state, protocol, database and loopback HTTP boundaries. The 18 candidate frontend checks overlap the baseline suites.",
+  "web_baseline": {
+    "clinical_identity_safety": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m01_s01_s03_web": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "consultation_check_in": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    },
+    "triage_stations": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    "triage_dashboard": {
+      "tests": 12,
+      "pass": 11,
+      "fail": 0,
+      "skipped": 1
+    },
+    "triage_acuity_policy_bff": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    "triage_audit_integration": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m03_consultation_flow_web": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m03_emergency_intake_web": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m03_emergency_intake_confirmation_web": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m03_ed_board": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m03_triage_assessment_web": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m03_reassess_handover_web": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m04_clinical_entry": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "adt_commands_bff": {
+      "tests": 14,
+      "pass": 14,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m04_bed_projection_status": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m04_encounter_screens_web": {
+      "tests": 9,
+      "pass": 9,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m05_note_start_visit": {
+      "tests": 3,
+      "pass": 3,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m05_to_m06_handoff": {
+      "tests": 7,
+      "pass": 7,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m08_medication_web": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m09_medication_web": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m10_nursing_web": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m11_lab_settings": {
+      "tests": 1,
+      "pass": 1,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m11_lab_web": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m12_imaging_web": {
+      "tests": 10,
+      "pass": 10,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m13_pharmacy_web": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m16_referrals_web": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "skipped": 0
+    },
+    "m16_referrals_openapi": {
+      "tests": 2,
+      "pass": 2,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "jvm_suites": {
+    "clinical-core": {
+      "AdtWorkflowHttpPgIntegrationTest": {
+        "executed": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "AdtWorkflowPgIntegrationTest": {
+        "executed": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "LabHttpPgIntegrationTest": {
+        "executed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "LabModuleGateTest": {
+        "executed": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "LabNotificationRelayPgIntegrationTest": {
+        "executed": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "LabOrderingDoctorPgIntegrationTest": {
+        "executed": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "LabPgIntegrationTest": {
+        "executed": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "LabProgrammeRelayTest": {
+        "executed": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "EncounterWorklistPgIntegrationTest": {
+        "executed": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "NoteDocumentationPgIntegrationTest": {
+        "executed": 6,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "EmergencyIntakeHttpPgIntegrationTest": {
+        "executed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "TriageSyntheticFlowPgIntegrationTest": {
+        "executed": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "pharmacy-core": {
+      "FacilityZonesTest": {
+        "executed": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "FeedRelayHttpPgIntegrationTest": {
+        "executed": 13,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "FeedRelayUnitTest": {
+        "executed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "PharmacyGateTest": {
+        "executed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "PharmacyHttpPgIntegrationTest": {
+        "executed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "PharmacyPgIntegrationTest": {
+        "executed": 15,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReleaseAuthorityRealM08PgIntegrationTest": {
+        "executed": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ServiceTokenExchangeCacheTest": {
+        "executed": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "referrals-core": {
+      "ReferralAdmissionTest": {
+        "executed": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReferralConcurrencyIsolationIntegrationTest": {
+        "executed": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReferralDetailWorklistIntegrationTest": {
+        "executed": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReferralEvidenceIssuancePgTest": {
+        "executed": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReferralJwtHttpIntegrationTest": {
+        "executed": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReferralLifecycleExtensionsIntegrationTest": {
+        "executed": 16,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "ReferralPgIntegrationTest": {
+        "executed": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "candidate_web_and_contract": {
+    "tests": 18,
+    "passed": 18,
+    "skipped": 0
+  },
+  "two_ward_probe": {
+    "expected_orders": 2,
+    "completed_control_reports": 1,
+    "missing_item_reports": 0,
+    "in_scoped_order_register": true,
+    "on_received_bench": false,
+    "open_critical_alerts": 0,
+    "open_receiving_ward_encounter_tasks": 0,
+    "accepted_timed_chase": "unverified"
+  },
+  "triage_dashboard_rerun_with_dependencies": {
+    "tests": 12,
+    "pass": 12,
+    "fail": 0,
+    "skipped": 0,
+    "note": "The original suite skipped the server-render case before dependencies were installed. The repeated suite includes the same 11 checks and the actual server-render assertion. This yields 181 distinct baseline checks passing across runs."
+  },
+  "triage_workflow_local": {
+    "entrypoints": 16,
+    "distinct_invocations": 272,
+    "parameterized_cases": 263,
+    "focused_runner_passed": true,
+    "corrected_journey": {
+      "checks": 13,
+      "events": 14,
+      "terminal": "CLOSED"
+    }
+  },
+  "hosted_ci": {
+    "referrals": {
+      "revision": "283fb8eaf8ccbbf43b77072b2bb56f5919b66fa9",
+      "referral_java_postgresql": "https://github.com/opeshealth/medicuria/actions/runs/47696481424",
+      "web_build": "https://github.com/opeshealth/medicuria/actions/runs/47696481351",
+      "module_matrix": "https://github.com/opeshealth/medicuria/actions/runs/47696481419",
+      "these_jobs": "passed",
+      "all_repository_checks_green": false
+    },
+    "triage": {
+      "revision": "736b0f851ad5d654c148abd1b327eede623b9652",
+      "full_discovery": "https://github.com/opeshealth/medicuria/actions/runs/47697300724",
+      "behavior": "https://github.com/opeshealth/medicuria/actions/runs/47697300757",
+      "module_matrix": "https://github.com/opeshealth/medicuria/actions/runs/47697300708",
+      "these_jobs": "passed"
+    }
+  }
+}

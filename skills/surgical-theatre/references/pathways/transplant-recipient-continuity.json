@@ -1,0 +1,235 @@
+{
+  "id": "transplant-recipient-continuity",
+  "title": "Transplant candidacy, offer verification, surgery and lifelong follow-up",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "surgical-theatre",
+      "patient-discharge",
+      "outpatient-encounter",
+      "clinical-referrals",
+      "pharmacy-management"
+    ],
+    "gap": "Release 3.2 did not establish authorized waitlist decisions, organ-specific offers, separate agreement and final identity verification, or ownership of long-term graft and medicine monitoring."
+  },
+  "sources": [
+    {
+      "title": "WHO guiding principles on human cell, tissue and organ transplantation (WHA63.22)",
+      "url": "https://www.who.int/publications/i/item/WHO-HTP-EHT-CPR-2010.01",
+      "application": "Principles for lawful authorization, independent determination of death, voluntary living donation, equitable allocation, quality, traceability and follow-up. Apply current national law and the authorized transplant network policy."
+    },
+    {
+      "title": "HRSA OPTN Policies, including organ offers, acceptance and verification",
+      "url": "https://www.hrsa.gov/optn/policies-bylaws/policies",
+      "application": "US programme comparator for candidate status, offer verification and reporting. The locally authorized network defines allocation, time limits, verification roles and reporting duties."
+    }
+  ],
+  "initial": "candidate-referred",
+  "outcomes": [
+    "followup-owned",
+    "listed",
+    "reassessment-owned"
+  ],
+  "steps": [
+    {
+      "action": "review-candidacy",
+      "from": [
+        "candidate-referred"
+      ],
+      "to": "candidate-assessed",
+      "role": "transplant-multidisciplinary-team",
+      "check": "Match candidate, organ and referral. Document clinical assessment, informed preferences, decision authority and local eligibility or deferral policy."
+    },
+    {
+      "action": "defer-listing",
+      "from": [
+        "candidate-assessed"
+      ],
+      "to": "reassessment-owned",
+      "role": "transplant-clinician",
+      "check": "Record the decision, review conditions, accessible explanation and due owner. A deferred or declined offer does not itself withdraw the candidate."
+    },
+    {
+      "action": "activate-listing",
+      "from": [
+        "candidate-assessed",
+        "reassessment-owned"
+      ],
+      "to": "listed",
+      "role": "authorized-programme-coordinator",
+      "check": "Confirm authorized eligibility and consent or preference, current organ-specific active status and responsible programme. Use the local network allocation process."
+    },
+    {
+      "action": "resolve-offer",
+      "from": [
+        "listed"
+      ],
+      "to": "offer-review",
+      "role": "transplant-coordinator",
+      "check": "Link the offer, organ, proposed recipient, source network and versions; use the current candidate status. An automated match is a proposal for review."
+    },
+    {
+      "action": "decline-offer",
+      "from": [
+        "offer-review"
+      ],
+      "to": "listed",
+      "role": "authorized-transplant-clinician",
+      "check": "Document reasons and patient communication; return the disposition to the network and explicitly review ongoing listing status."
+    },
+    {
+      "action": "accept-offer",
+      "from": [
+        "offer-review"
+      ],
+      "to": "verification",
+      "role": "transplant-team",
+      "check": "Document current authorized clinical and recipient decision or applicable decision-making authority, offer conditions and responsible teams. Acceptance alone cannot place an implant in the chart."
+    },
+    {
+      "action": "hold-verification",
+      "from": [
+        "verification"
+      ],
+      "to": "safety-hold",
+      "role": "verification-team",
+      "check": "Hold on mismatched identity, organ, documentation, current decision or new clinical concern. Inform the network and preserve the original offer and evidence."
+    },
+    {
+      "action": "release-hold",
+      "from": [
+        "safety-hold"
+      ],
+      "to": "verification",
+      "role": "authorized-verifiers",
+      "check": "Reconcile with independently verified authoritative records and obtain expected sign-offs. A timestamp override cannot release the discrepancy."
+    },
+    {
+      "action": "cancel-procedure",
+      "from": [
+        "verification",
+        "safety-hold"
+      ],
+      "to": "reassessment-owned",
+      "role": "transplant-team",
+      "check": "Abort on withdrawn agreement, unresolved mismatch or clinical change. Reconcile organ disposition with the network, confirm patient safety plan and review listing separately."
+    },
+    {
+      "action": "record-procedure",
+      "from": [
+        "verification"
+      ],
+      "to": "postoperative-care",
+      "role": "transplant-surgeon",
+      "check": "After locally required final checks, document actual procedure and organ-to-recipient link, or use the cancellation route. Record adverse events and postoperative responsibility."
+    },
+    {
+      "action": "transfer-followup",
+      "from": [
+        "postoperative-care"
+      ],
+      "to": "followup-owned",
+      "role": "transplant-and-receiving-team",
+      "check": "Reconcile medicines, access to ongoing supply, pending results, review schedule, urgent contact and patient understanding. Confirm the transplant programme and receiving team's respective ongoing responsibilities."
+    },
+    {
+      "action": "escalate-late-event",
+      "from": [
+        "followup-owned"
+      ],
+      "to": "safety-review",
+      "role": "transplant-clinician",
+      "check": "Record a new graft concern, complication, interruption to essential medicines or donor-linked alert. Route urgently under facility policy and retain outcome tasks and reportable obligations."
+    },
+    {
+      "action": "reconcile-event",
+      "from": [
+        "safety-review"
+      ],
+      "to": "followup-owned",
+      "role": "transplant-team",
+      "check": "Confirm actual clinical review, communicate only authorized safety information, and update the monitoring or transfer plan with due owners."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "deferred-candidate-reassessed",
+      "actions": [
+        "review-candidacy",
+        "defer-listing",
+        "activate-listing",
+        "resolve-offer",
+        "decline-offer"
+      ],
+      "outcome": "listed"
+    },
+    {
+      "name": "corrected-mismatch-and-postoperative-care",
+      "actions": [
+        "review-candidacy",
+        "activate-listing",
+        "resolve-offer",
+        "accept-offer",
+        "hold-verification",
+        "release-hold",
+        "record-procedure",
+        "transfer-followup"
+      ],
+      "outcome": "followup-owned"
+    },
+    {
+      "name": "withdrawal-after-acceptance",
+      "actions": [
+        "review-candidacy",
+        "activate-listing",
+        "resolve-offer",
+        "accept-offer",
+        "cancel-procedure"
+      ],
+      "outcome": "reassessment-owned"
+    },
+    {
+      "name": "unresolved-organ-mismatch",
+      "actions": [
+        "review-candidacy",
+        "activate-listing",
+        "resolve-offer",
+        "accept-offer",
+        "hold-verification",
+        "cancel-procedure"
+      ],
+      "outcome": "reassessment-owned"
+    },
+    {
+      "name": "late-donor-safety-notice",
+      "actions": [
+        "review-candidacy",
+        "activate-listing",
+        "resolve-offer",
+        "accept-offer",
+        "record-procedure",
+        "transfer-followup",
+        "escalate-late-event",
+        "reconcile-event"
+      ],
+      "outcome": "followup-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "The proposed recipient agrees to an offer, then withdraws before surgery.",
+      "when": "The coordinator attempts to record the scheduled procedure as performed.",
+      "then": "No implant is recorded. The offer disposition, patient plan and organ-specific network notice are reconciled."
+    },
+    {
+      "given": "Two recipients with the same name have separate organ offers.",
+      "when": "A final check receives the other recipient identifier.",
+      "then": "The verification hold is visible at theatre and network interfaces. Neither implant nor recipient link exists."
+    },
+    {
+      "given": "A discharged recipient reports loss of access to an essential medicine.",
+      "when": "The local clinic forwards a message but the transplant team does not acknowledge it.",
+      "then": "The sender retains an actionable escalation with backup coverage until a named clinician accepts and assesses it."
+    }
+  ]
+}

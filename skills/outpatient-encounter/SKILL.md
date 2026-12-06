@@ -1,6 +1,6 @@
 ---
 name: outpatient-encounter
-description: "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff."
+description: "Design, implement or audit outpatient encounter in hospital software. Use for Encounter records, consultation chart, or tasks such as begin visit, document assessment, record order. Use for outpatient consultation, clinician assessment, treatment planning and follow-up. Use for MEDICABRIA / Mobile Clinic workflows covering mobile patient and practitioner journeys, department worklists, offline replay and cross-device handoff."
 ---
 
 # Outpatient Encounter
@@ -26,6 +26,8 @@ Inspect the existing Encounter model, its users and downstream systems. Map the 
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.
+
 ## Additional clinical pathways to audit
 
 Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
@@ -37,6 +39,15 @@ Use these source-mapped designs to test a patient journey across its responsible
 - [Child well-care, growth and developmental follow-up](references/pathways/child-growth-development.json)
 - [Palliative and home-care plan through delivered care and escalation](references/pathways/home-palliative-continuity.json)
 - [Rehabilitation goals, delivered interventions and functional reassessment](references/pathways/rehabilitation-functional-review.json)
+- [Antenatal enrolment, time-bound investigations and pregnancy disposition](references/pathways/antenatal-programme-to-birth-handover.json)
+- [Postnatal maternal and newborn care with independent destinations](references/pathways/postnatal-dyad-and-separate-dispositions.json)
+- [Systemic antineoplastic therapy from cycle authorization to toxicity follow-up](references/pathways/systemic-antineoplastic-treatment-cycle.json)
+- [Dialysis prescription, delivered treatment and missed-session follow-up](references/pathways/dialysis-prescription-session-and-handover.json)
+- [HIV programme linkage, retention and transfer](references/pathways/hiv-programme-continuity.json)
+- [Tuberculosis evaluation, programme handover and outcome reconciliation](references/pathways/tb-programme-continuity.json)
+- [Clinical nutrition from screening through delivered support and reassessment](references/pathways/clinical-nutrition-delivery.json)
+- [Oral assessment, site-specific dental care and specialty referral](references/pathways/oral-and-dental-care.json)
+- [Transplant candidacy, offer verification, surgery and lifelong follow-up](references/pathways/transplant-recipient-continuity.json)
 
 ## MEDICABRIA / Mobile Clinic
 

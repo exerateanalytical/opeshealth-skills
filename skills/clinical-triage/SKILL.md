@@ -1,6 +1,6 @@
 ---
 name: clinical-triage
-description: "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for OPES Triage workflows covering department questionnaires, payment before routine vitals, emergency bypass and the doctor queue."
+description: "Design, implement or audit clinical triage in hospital software. Use for TriageAssessment records, triage queue and assessment, or tasks such as start assessment, record observation, assign priority. Use for triage intake, queue reassessment and handoff to consultation. Use for OPES Triage workflows covering department questionnaires, payment before routine vitals, emergency bypass and the doctor queue."
 ---
 
 # Clinical Triage
@@ -25,11 +25,15 @@ Inspect the existing TriageAssessment model, its users and downstream systems. M
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.
+
 ## Additional clinical pathways to audit
 
 Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
 
 - [Acute deterioration, rapid response and reassessment on the ward](references/pathways/ward-deterioration-and-rapid-response.json)
+- [Oral assessment, site-specific dental care and specialty referral](references/pathways/oral-and-dental-care.json)
+- [Emergency dispatch, prehospital disposition and receiving handover](references/pathways/prehospital-dispatch-and-handover.json)
 
 ## OPES Triage
 

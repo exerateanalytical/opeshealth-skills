@@ -1,0 +1,251 @@
+{
+  "id": "wound-and-pressure-injury-care",
+  "title": "Wound identification, pressure-injury prevention and healing review",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "nursing-workflows",
+      "inpatient-management",
+      "clinical-referrals",
+      "patient-discharge"
+    ],
+    "gap": "Release 3.2 included nursing observations and referrals. It did not track multiple individual wounds over time, a prevention plan when no wound is present, specialist escalation or evidence supporting healing."
+  },
+  "sources": [
+    {
+      "title": "NICE CG179, pressure ulcers: prevention and management",
+      "url": "https://www.nice.org.uk/guidance/cg179/chapter/recommendations",
+      "application": "UK guidance informs pressure-risk and skin assessment, prevention and serial wound documentation. Local age-appropriate policy governs classification and interventions."
+    },
+    {
+      "title": "NICE NG19, diabetic foot problems",
+      "url": "https://www.nice.org.uk/guidance/ng19/chapter/recommendations",
+      "application": "UK comparator for urgent and multidisciplinary routing of a diabetic foot problem. Other wound etiologies require an applicable local pathway."
+    }
+  ],
+  "initial": "skin-concern",
+  "outcomes": [
+    "community-care-owned",
+    "healing-reviewed",
+    "prevention-owned",
+    "specialist-owned",
+    "urgent-transfer"
+  ],
+  "steps": [
+    {
+      "action": "assess-skin",
+      "from": [
+        "skin-concern"
+      ],
+      "to": "assessed",
+      "role": "assessing-clinician",
+      "check": "Record person, risk, symptoms and actual examination including limitations. Use skin-tone-aware observations, patient preferences and authorized photo handling."
+    },
+    {
+      "action": "plan-prevention",
+      "from": [
+        "assessed"
+      ],
+      "to": "prevention-owned",
+      "role": "ward-nurse",
+      "check": "For intact skin at risk, agree prevention activities, accountable team and reassessment triggers. Completed tasks alone do not establish that the skin is intact."
+    },
+    {
+      "action": "reassess-skin",
+      "from": [
+        "prevention-owned"
+      ],
+      "to": "assessed",
+      "role": "ward-nurse",
+      "check": "Document fresh observation when due or condition changes. Retain baseline, previous prevention plan and missed care."
+    },
+    {
+      "action": "identify-wound",
+      "from": [
+        "assessed"
+      ],
+      "to": "wound-open",
+      "role": "wound-clinician",
+      "check": "Give each lesion its own site, laterality and identifier. Document cause if known, uncertainty, measured baseline and appropriate classification system. Route non-pressure causes for appropriate assessment."
+    },
+    {
+      "action": "plan-care",
+      "from": [
+        "wound-open"
+      ],
+      "to": "care-active",
+      "role": "wound-clinician",
+      "check": "Prescribe or document the approved site-specific plan, patient agreement, prevention measures and review due date. Optional images require permission and protected storage."
+    },
+    {
+      "action": "measure-course",
+      "from": [
+        "care-active"
+      ],
+      "to": "review-due",
+      "role": "wound-clinician",
+      "check": "Document fresh site-matched measurements, symptoms and response. Preserve assessment provenance, units and missing values without assuming healing."
+    },
+    {
+      "action": "revise-care",
+      "from": [
+        "review-due"
+      ],
+      "to": "care-active",
+      "role": "wound-clinician",
+      "check": "Address a non-improving course and record a revised plan or specialist referral. Keep unresolved issues on the responsible team's list."
+    },
+    {
+      "action": "verify-healing",
+      "from": [
+        "review-due"
+      ],
+      "to": "healing-reviewed",
+      "role": "responsible-clinician",
+      "check": "Close only the individual wound after documented clinical assessment. Preserve recurrence prevention and the status of other sites."
+    },
+    {
+      "action": "escalate-urgent",
+      "from": [
+        "assessed",
+        "wound-open",
+        "care-active",
+        "review-due"
+      ],
+      "to": "urgent-transfer",
+      "role": "treating-clinician",
+      "check": "Activate locally defined urgent review for a concerning wound or acute deterioration. A full measurement or photo is unnecessary before escalation."
+    },
+    {
+      "action": "escalate-no-reply",
+      "from": [
+        "urgent-transfer"
+      ],
+      "to": "urgent-transfer",
+      "role": "sending-clinician",
+      "check": "Use the approved backup or emergency route and retain responsibility while the specialist or acute team remains unavailable."
+    },
+    {
+      "action": "accept-urgent-case",
+      "from": [
+        "urgent-transfer"
+      ],
+      "to": "specialist-owned",
+      "role": "receiving-clinician",
+      "check": "Verify receipt and clinical acceptance for the named patient, wound site and urgency, and reconcile immediate work and pending results."
+    },
+    {
+      "action": "handover-care",
+      "from": [
+        "care-active"
+      ],
+      "to": "handoff-pending",
+      "role": "sending-clinician",
+      "check": "Transfer the wound map, current plan, supplies, prevention needs and latest assessments. Keep open work visible at the sending site."
+    },
+    {
+      "action": "accept-wound-care",
+      "from": [
+        "handoff-pending"
+      ],
+      "to": "community-care-owned",
+      "role": "receiving-clinician",
+      "check": "Accept each active site and review deadline, confirm supplies and contact plan. Record unresolved items explicitly."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "intact-skin-at-risk",
+      "actions": [
+        "assess-skin",
+        "plan-prevention"
+      ],
+      "outcome": "prevention-owned"
+    },
+    {
+      "name": "new-injury-and-serial-review",
+      "actions": [
+        "assess-skin",
+        "plan-prevention",
+        "reassess-skin",
+        "identify-wound",
+        "plan-care",
+        "measure-course",
+        "revise-care",
+        "measure-course",
+        "verify-healing"
+      ],
+      "outcome": "healing-reviewed"
+    },
+    {
+      "name": "urgent-before-full-measurement",
+      "actions": [
+        "assess-skin",
+        "escalate-urgent",
+        "escalate-no-reply",
+        "accept-urgent-case"
+      ],
+      "outcome": "specialist-owned"
+    },
+    {
+      "name": "urgent-on-identification",
+      "actions": [
+        "assess-skin",
+        "identify-wound",
+        "escalate-urgent"
+      ],
+      "outcome": "urgent-transfer"
+    },
+    {
+      "name": "urgent-during-care",
+      "actions": [
+        "assess-skin",
+        "identify-wound",
+        "plan-care",
+        "escalate-urgent",
+        "accept-urgent-case"
+      ],
+      "outcome": "specialist-owned"
+    },
+    {
+      "name": "urgent-on-review",
+      "actions": [
+        "assess-skin",
+        "identify-wound",
+        "plan-care",
+        "measure-course",
+        "escalate-urgent",
+        "accept-urgent-case"
+      ],
+      "outcome": "specialist-owned"
+    },
+    {
+      "name": "transfer-open-wound",
+      "actions": [
+        "assess-skin",
+        "identify-wound",
+        "plan-care",
+        "handover-care",
+        "accept-wound-care"
+      ],
+      "outcome": "community-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "One person has two wounds and a healed assessment identifies only the left heel.",
+      "when": "The nurse signs the assessment and reloads the community queue.",
+      "then": "Only that site can close; the other lesion retains its plan, status and review date."
+    },
+    {
+      "given": "The patient declines photography and the wound has concerning findings.",
+      "when": "The nurse initiates urgent review without an image.",
+      "then": "The clinical handoff is available with the site and findings. No image, false consent or completed transfer is recorded."
+    },
+    {
+      "given": "Routine repositioning was logged while a skin review was missed.",
+      "when": "The day summary is finalized.",
+      "then": "The completed interventions and overdue assessment remain distinct, and no healing status is inferred."
+    }
+  ]
+}

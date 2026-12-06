@@ -6,7 +6,10 @@ import re
 from .contracts import ROOT, load_json
 
 DIRECTORY = ROOT / "skills/clinical-workflow-testing/references"
-COLLECTIONS = ("hospital-safety-pathways.json", "continuity-pathways.json")
+COLLECTIONS = (
+    "hospital-safety-pathways.json", "continuity-pathways.json",
+    "acute-specialty-pathways.json", "programme-specialty-pathways.json",
+)
 # Adjacent entry points for pathways with no dedicated predecessor in 3.1.
 ADDITIONAL_ROUTES = {
     "immunization-delivery-recall": {"outpatient-encounter", "medication-administration", "nursing-workflows"},

@@ -6,6 +6,8 @@ Ask which services the facility actually delivers, which partners deliver the re
 
 For each journey record service and facility, initiating event, affected patient group, last clinically meaningful outcome, accountable owner, local authority and version, hazard if omitted, current evidence, next acceptance case, residual risk and next reviewer. Distinguish a missing path in the skill from a demonstrated fault on the target. Assign one of the following target dispositions: demonstrated on named build; failed on named build; partly evidenced; applicable and untested; outside this facility's scope with a reason. A successful happy-path demo does not settle an interrupted journey.
 
+For outpatient services, start with the [visit from intake to follow-up](ambulatory-visit.md). Follow one ordinary consultation without an order and one interrupted dispensing or diagnostic handoff.
+
 ## What the 3.1.0 inventory could actually support
 
 | Journey in the baseline | What was present | Where the evidence stopped |
@@ -21,20 +23,41 @@ For each journey record service and facility, initiating event, affected patient
 
 For the corrections added to the library, open the [hospital pathways](hospital-safety-pathways.json) and [continuity pathways](continuity-pathways.json). Each names the baseline gap, official sources, proposed transitions, accountable roles, exception scenarios and acceptance evidence. Select the path that fits the target's service model. A screening service, for example, needs an invitation denominator, informed choice, diagnostic resolution after an abnormal screen, and re-entry into recall. A generic lab inbox cannot demonstrate those outcomes.
 
-## Additional services needing a separate audit
+## Specialty pathways added after the 3.2.0 audit
 
-These priorities remain open in this release. Some underlying modules support individual steps. None of the rows below has a complete, specialty-specific pathway and validation package in this release. Rank them against the facility's actual services, severity of harm, volume, known incidents and ability to detect a failure. Document a receiving facility and escalation owner when a service is outsourced.
+All sixteen named gaps now have dedicated reference pathways. Use the IDs below in the two collections or open an individual pathway from a related domain skill. Each pathway records the 3.2.0 gap, sources and applicability, accountable roles, allowed transitions, interrupted journeys and target acceptance cases. An example passing in the reference model still needs a target implementation and institution-specific clinical acceptance.
 
-| Service or pathway | High-value case to trace | Review with |
-|---|---|---|
-| Antineoplastic therapy | A revised plan or cycle hold reaches ordering, pharmacy preparation, administration and the next cycle; reconcile prepared items and follow-up on toxicity. | Oncology, pharmacy and nursing. [ASCO/ONS administration safety standards](https://www.ons.org/ascoons-chemotherapy-administration-safety-standards) |
-| Dialysis | Access concern or missed/interrupted session; verify prescription version, access assessment, delivered session record and subsequent clinical review. | Dialysis team and infection prevention. CDC addresses infection prevention within this broader design. [CDC dialysis guidance](https://www.cdc.gov/dialysis-safety/hcp/clinical-safety/) |
-| Small or sick newborn; postnatal dyad | Reconcile twins and mother links, escalation, transport handover, separate infant discharge and continuing family follow-up. | Neonatal and maternity teams. [WHO newborn standards](https://www.who.int/publications/i/item/9789240010765) |
-| Antenatal and postnatal care programme detail | Follow a missed antenatal investigation into reviewed results, birth planning and separate postpartum obligations for mother and newborn. | Maternity team and programme owner. [WHO antenatal DAK](https://www.who.int/publications/i/item/9789240020306) |
-| HIV and tuberculosis programmes | A diagnostic referral, programme enrollment, transfer, interrupted follow-up and re-engagement with appropriate confidentiality. | Authorized programme teams and receiving clinic. [WHO HIV DAK](https://www.who.int/publications/i/item/9789240085138) · [WHO TB DAK](https://www.who.int/publications/i/item/9789240086616) |
-| Outbreak investigation and management | From an unresolved cluster, trace epidemiological review, actions for exposed patients, reporting where required and documented closure. The infection-surveillance pathway covers case review and feedback; it leaves this separate investigation open. | IPC, public health authority and laboratory. |
-| Anaesthesia and post-anaesthetic recovery | A changed plan, intraoperative handoff, recovery concern and documented fitness for onward transfer. | Anaesthesia, recovery and receiving ward. |
-| Other locally provided clinical services | Nutrition assessment through feeding-plan review; wounds and pressure-injury prevention; oral health; organ donation/transplant; emergency transport and prehospital handover; forensic or sexual-violence care through protected follow-up. Open separate reviews wherever the service exists. | Relevant specialty lead, patients or advocates, and receiving service. |
+### Acute specialties
+
+[Open the acute specialties collection](acute-specialty-pathways.json)
+
+| Pathway | Starting point in the target |
+|---|---|
+| Anaesthetic assessment, monitored recovery and onward transfer (`anaesthesia-and-post-anaesthetic-recovery`) | PACU signed for a patient who subsequently develops a new concern. An operator tries to reuse the earlier clearance for ward transfer. |
+| Small or sick newborn admission, neonatal-unit care and transition (`small-sick-newborn-unit`) | One twin is ready to leave while the other requires monitoring. The first infant is discharged to the caregiver. |
+| Antenatal enrolment, time-bound investigations and pregnancy disposition (`antenatal-programme-to-birth-handover`) | A result for the previous pregnancy and an outstanding order for the current pregnancy both belong to the same person. The birth team accepts the current handover. |
+| Postnatal maternal and newborn care with independent destinations (`postnatal-dyad-and-separate-dispositions`) | A mother is ready for discharge, one twin remains in neonatal care and one twin is home. Staff record the mother's departure and follow-up. |
+| Systemic antineoplastic therapy from cycle authorization to toxicity follow-up (`systemic-antineoplastic-treatment-cycle`) | An oncology product is prepared and then the prescriber places its cycle on hold. An old barcode or offline worklist is used at administration. |
+| Dialysis prescription, delivered treatment and missed-session follow-up (`dialysis-prescription-session-and-handover`) | A dialysis appointment was booked but no treatment was recorded. Billing or a schedule reconciliation marks the appointment attended. |
+
+### Programmes and other specialties
+
+[Open the programmes and other specialties collection](programme-specialty-pathways.json)
+
+| Pathway | Starting point in the target |
+|---|---|
+| HIV programme linkage, retention and transfer (`hiv-programme-continuity`) | A shared phone is explicitly unsafe for HIV communications. A review becomes overdue and a worker retries outreach. |
+| Tuberculosis evaluation, programme handover and outcome reconciliation (`tb-programme-continuity`) | An evaluation has an overdue external test and the patient changes facility. The sender closes the encounter. |
+| Outbreak signal verification, incident coordination and closure (`public-health-outbreak-investigation`) | Two submissions describe one clinical case and one report is later reclassified. The incident dashboard refreshes after both submissions and the correction. |
+| Clinical nutrition from screening through delivered support and reassessment (`clinical-nutrition-delivery`) | Two patients have similar nutrition orders but one has a newly held route. A cached worklist attempts to document delivery using the earlier plan. |
+| Wound identification, pressure-injury prevention and healing review (`wound-and-pressure-injury-care`) | One person has two wounds and a healed assessment identifies only the left heel. The nurse signs the assessment and reloads the community queue. |
+| Oral assessment, site-specific dental care and specialty referral (`oral-and-dental-care`) | Two tooth numbering systems give a distinct meaning to one number. An external plan is selected for a procedure without notation reconciliation. |
+| Emergency dispatch, prehospital disposition and receiving handover (`prehospital-dispatch-and-handover`) | Two victims share an incident number but only one is transported. The receiving clinician accepts the arriving patient. |
+| Donor referral, independent authorization and traceable disposition (`organ-donation-coordination`) | A living donor privately withdraws after scheduling and before the procedure. The recipient team opens its worklist. |
+| Transplant candidacy, offer verification, surgery and lifelong follow-up (`transplant-recipient-continuity`) | The proposed recipient agrees to an offer, then withdraws before surgery. The coordinator attempts to record the scheduled procedure as performed. |
+| Survivor-centred clinical care, optional forensic services and safe follow-up (`sexual-violence-care-and-forensic-continuity`) | A survivor accepts care and declines forensic collection and police contact. The clinician completes the visit. |
+
+For a whole-facility review, reconcile this index with services actually offered, including services provided by partners after hours. Where the facility refers out, verify that a named receiver accepts responsibility and that an unresolved referral returns to an owner. Keep unavailable equipment, staffing, policies, partner endpoints and untested application behaviors visible in the coverage register.
 
 ## What an industry-standard claim would require
 

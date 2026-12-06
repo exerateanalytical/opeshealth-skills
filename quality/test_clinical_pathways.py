@@ -22,6 +22,29 @@ class ClinicalPathwaysTest(unittest.TestCase):
         ]:
             self.assertIn(entry, entry_points(self.lookup[name]))
 
+    def test_specialty_gap_register_routes_each_requested_service(self):
+        expected = {
+            "anaesthesia-and-post-anaesthetic-recovery": "surgical-theatre",
+            "small-sick-newborn-unit": "intensive-care",
+            "antenatal-programme-to-birth-handover": "maternity-workflows",
+            "postnatal-dyad-and-separate-dispositions": "maternity-workflows",
+            "systemic-antineoplastic-treatment-cycle": "electronic-prescribing",
+            "dialysis-prescription-session-and-handover": "inpatient-management",
+            "hiv-programme-continuity": "outpatient-encounter",
+            "tb-programme-continuity": "clinical-referrals",
+            "public-health-outbreak-investigation": "hospital-quality-management",
+            "clinical-nutrition-delivery": "nursing-workflows",
+            "wound-and-pressure-injury-care": "nursing-workflows",
+            "oral-and-dental-care": "outpatient-encounter",
+            "prehospital-dispatch-and-handover": "emergency-department",
+            "organ-donation-coordination": "intensive-care",
+            "transplant-recipient-continuity": "surgical-theatre",
+            "sexual-violence-care-and-forensic-continuity": "healthcare-rbac",
+        }
+        for identifier, domain in expected.items():
+            with self.subTest(pathway=identifier):
+                self.assertIn(domain, entry_points(self.lookup[identifier]))
+
     def test_reference_path_needs_an_exception_scenario(self):
         p = deepcopy(self.lookup["medication-reconciliation-at-transitions"])
         p["scenarios"] = p["scenarios"][:1]

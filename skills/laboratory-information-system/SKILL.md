@@ -34,6 +34,10 @@ Use these source-mapped designs to test a patient journey across its responsible
 - [Healthcare-associated infection surveillance, validation and feedback](references/pathways/healthcare-associated-infection-surveillance.json)
 - [Inpatient antibiotic review through orders, administration and transfer](references/pathways/inpatient-antibiotic-stewardship-review.json)
 - [Organised screening from offer to diagnostic or programme disposition](references/pathways/preventive-screening-resolution.json)
+- [Antenatal enrolment, time-bound investigations and pregnancy disposition](references/pathways/antenatal-programme-to-birth-handover.json)
+- [HIV programme linkage, retention and transfer](references/pathways/hiv-programme-continuity.json)
+- [Tuberculosis evaluation, programme handover and outcome reconciliation](references/pathways/tb-programme-continuity.json)
+- [Outbreak signal verification, incident coordination and closure](references/pathways/public-health-outbreak-investigation.json)
 
 ## Example work
 

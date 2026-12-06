@@ -37,6 +37,18 @@ Use these source-mapped designs to test a patient journey across its responsible
 - [Mental-health crisis handover and continuity after the encounter](references/pathways/mental-health-crisis-continuity.json)
 - [Palliative and home-care plan through delivered care and escalation](references/pathways/home-palliative-continuity.json)
 - [Rehabilitation goals, delivered interventions and functional reassessment](references/pathways/rehabilitation-functional-review.json)
+- [Small or sick newborn admission, neonatal-unit care and transition](references/pathways/small-sick-newborn-unit.json)
+- [Antenatal enrolment, time-bound investigations and pregnancy disposition](references/pathways/antenatal-programme-to-birth-handover.json)
+- [Postnatal maternal and newborn care with independent destinations](references/pathways/postnatal-dyad-and-separate-dispositions.json)
+- [Dialysis prescription, delivered treatment and missed-session follow-up](references/pathways/dialysis-prescription-session-and-handover.json)
+- [HIV programme linkage, retention and transfer](references/pathways/hiv-programme-continuity.json)
+- [Tuberculosis evaluation, programme handover and outcome reconciliation](references/pathways/tb-programme-continuity.json)
+- [Wound identification, pressure-injury prevention and healing review](references/pathways/wound-and-pressure-injury-care.json)
+- [Oral assessment, site-specific dental care and specialty referral](references/pathways/oral-and-dental-care.json)
+- [Emergency dispatch, prehospital disposition and receiving handover](references/pathways/prehospital-dispatch-and-handover.json)
+- [Donor referral, independent authorization and traceable disposition](references/pathways/organ-donation-coordination.json)
+- [Transplant candidacy, offer verification, surgery and lifelong follow-up](references/pathways/transplant-recipient-continuity.json)
+- [Survivor-centred clinical care, optional forensic services and safe follow-up](references/pathways/sexual-violence-care-and-forensic-continuity.json)
 
 ## Example work
 

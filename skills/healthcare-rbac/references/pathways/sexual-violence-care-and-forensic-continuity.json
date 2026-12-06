@@ -1,0 +1,284 @@
+{
+  "id": "sexual-violence-care-and-forensic-continuity",
+  "title": "Survivor-centred clinical care, optional forensic services and safe follow-up",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "emergency-department",
+      "clinical-documentation",
+      "clinical-referrals",
+      "healthcare-rbac"
+    ],
+    "gap": "Release 3.2 included child safeguarding and safe referrals. It did not establish separate clinical and forensic choices, protected evidence custody and disclosure, or a safe follow-up for survivors who decline evidence collection or police contact."
+  },
+  "sources": [
+    {
+      "title": "WHO, UNFPA and UNHCR, clinical management of rape and intimate partner violence survivors (2020)",
+      "url": "https://www.who.int/publications/i/item/9789240001411",
+      "application": "Framework for qualified staff developing local survivor-centred care protocols in humanitarian and similar settings. Adopt local trained services and national clinical guidance."
+    },
+    {
+      "title": "WHO and UNODC, strengthening the medico-legal response to sexual violence",
+      "url": "https://www.who.int/publications/i/item/WHO-RHR-15.24",
+      "application": "Clinical, forensic and justice sector coordination. Use local law for collection, retention, compulsory reporting, authorized disclosure and evidence release."
+    },
+    {
+      "title": "WHO, responding to children and adolescents who have been sexually abused",
+      "url": "https://www.who.int/publications/i/item/9789241550147",
+      "application": "Trauma-informed care, privacy and best interests. Age-appropriate assent, representation, safe guardianship and legally required disclosures need local review."
+    }
+  ],
+  "initial": "first-contact",
+  "outcomes": [
+    "safe-followup-owned"
+  ],
+  "steps": [
+    {
+      "action": "offer-private-care",
+      "from": [
+        "first-contact"
+      ],
+      "to": "care-offered",
+      "role": "trained-clinician",
+      "check": "Offer a safe private conversation, first-line support, urgent clinical assessment and an interpreter or advocate selected safely. Explain available care and confidentiality limits in accessible language. No police report is a prerequisite for care."
+    },
+    {
+      "action": "activate-immediate-care",
+      "from": [
+        "first-contact",
+        "care-offered"
+      ],
+      "to": "acute-handover",
+      "role": "treating-clinician",
+      "check": "Activate urgent clinical care or protective response under local policy. Apply the lawful decision-making route when consent cannot presently be obtained; never infer consent to optional evidence collection."
+    },
+    {
+      "action": "accept-urgent-handover",
+      "from": [
+        "acute-handover"
+      ],
+      "to": "care-offered",
+      "role": "receiving-clinician",
+      "check": "Document actual handover and resume confidential, accessible choice when safe. Retain original time-sensitive referrals and support needs."
+    },
+    {
+      "action": "document-choices",
+      "from": [
+        "care-offered"
+      ],
+      "to": "choices-recorded",
+      "role": "trained-clinician",
+      "check": "Record consent separately for examination, individual services, optional evidence, storage and release. Explain lawful limits and revisable decisions. For a child or compromised proxy, engage appropriate trained safeguarding staff and a safe decision route."
+    },
+    {
+      "action": "provide-clinical-care",
+      "from": [
+        "choices-recorded"
+      ],
+      "to": "care-reviewed",
+      "role": "treating-clinician",
+      "check": "Document care, offers, refusals and time-sensitive referrals under local policy and patient choices. A survivor may accept clinical care while declining optional forensic and police involvement."
+    },
+    {
+      "action": "coordinate-forensics",
+      "from": [
+        "choices-recorded",
+        "care-reviewed"
+      ],
+      "to": "forensic-open",
+      "role": "trained-forensic-provider",
+      "check": "Confirm current specific authorization and explain storage, choices and limits before each permitted step. Coordinate care in parallel; use separate restricted items, identifiers, custodian and retention basis."
+    },
+    {
+      "action": "stop-optional-step",
+      "from": [
+        "forensic-open"
+      ],
+      "to": "clinical-disposition-due",
+      "role": "forensic-provider",
+      "check": "On withdrawal, stop the affected optional step. Record any already secured material, lawful retention and limits to withdrawal; restrict further use or release according to the current basis. Clinical care continues."
+    },
+    {
+      "action": "record-custody",
+      "from": [
+        "forensic-open"
+      ],
+      "to": "custody-reviewed",
+      "role": "authorized-custodian",
+      "check": "Record each permitted item, current custodian, custody times and authorized transitions without techniques for evidence collection. No external release is implied by collection or storage consent."
+    },
+    {
+      "action": "hold-disputed-custody",
+      "from": [
+        "custody-reviewed"
+      ],
+      "to": "custody-exception",
+      "role": "forensic-custodian",
+      "check": "Freeze disputed release, retain original custody entries and escalate to the authorized supervisor. Never silently reconstruct a missing recipient signature."
+    },
+    {
+      "action": "adjudicate-release",
+      "from": [
+        "custody-reviewed",
+        "custody-exception"
+      ],
+      "to": "clinical-disposition-due",
+      "role": "authorized-custody-supervisor",
+      "check": "Confirm separate lawful release authority and receiving receipt or document continued secured storage and a named exception owner. Preserve versioned restrictions and audit. A completed forensic task cannot imply completed clinical care."
+    },
+    {
+      "action": "verify-clinical-disposition",
+      "from": [
+        "clinical-disposition-due"
+      ],
+      "to": "care-reviewed",
+      "role": "treating-clinician",
+      "check": "Review the independent clinical record, perform or explicitly defer the services the survivor accepts, document informed decline where applicable, and assign time-sensitive tasks. External evidence custody need not be settled."
+    },
+    {
+      "action": "continue-care-with-custody-open",
+      "from": [
+        "forensic-open",
+        "custody-exception"
+      ],
+      "to": "safe-followup-owned",
+      "role": "treating-clinician",
+      "check": "Complete the independently agreed clinical disposition and safe contact plan now. Leave unresolved forensic steps with their current authorized custodian, status and deadline; protect both workflows."
+    },
+    {
+      "action": "plan-safe-followup",
+      "from": [
+        "care-reviewed"
+      ],
+      "to": "safe-followup-owned",
+      "role": "survivor-care-coordinator",
+      "check": "Verify actual clinical-care disposition, safe contact method, patient choices, ongoing medical and psychosocial follow-up and authorized receiving services. No automatic family, employer or police notification. Required reports follow a separately documented legal basis, minimum disclosure and local process."
+    },
+    {
+      "action": "protect-unsafe-contact",
+      "from": [
+        "safe-followup-owned"
+      ],
+      "to": "safe-followup-owned",
+      "role": "survivor-care-coordinator",
+      "check": "If a previously safe phone, portal proxy or guardian becomes unsafe, suspend that route, retain a protected follow-up owner and agree an alternative when possible."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "clinical-care-only",
+      "actions": [
+        "offer-private-care",
+        "document-choices",
+        "provide-clinical-care",
+        "plan-safe-followup",
+        "protect-unsafe-contact"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "urgent-at-presentation",
+      "actions": [
+        "activate-immediate-care",
+        "accept-urgent-handover",
+        "document-choices",
+        "provide-clinical-care",
+        "plan-safe-followup"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "urgent-after-private-review",
+      "actions": [
+        "offer-private-care",
+        "activate-immediate-care",
+        "accept-urgent-handover",
+        "document-choices",
+        "provide-clinical-care",
+        "plan-safe-followup"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "withdraw-consent-mid-process",
+      "actions": [
+        "offer-private-care",
+        "document-choices",
+        "coordinate-forensics",
+        "stop-optional-step",
+        "verify-clinical-disposition",
+        "plan-safe-followup"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "retain-permitted-item",
+      "actions": [
+        "offer-private-care",
+        "document-choices",
+        "provide-clinical-care",
+        "coordinate-forensics",
+        "record-custody",
+        "adjudicate-release",
+        "verify-clinical-disposition",
+        "plan-safe-followup"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "follow-up-while-custody-disputed",
+      "actions": [
+        "offer-private-care",
+        "document-choices",
+        "provide-clinical-care",
+        "coordinate-forensics",
+        "record-custody",
+        "hold-disputed-custody",
+        "continue-care-with-custody-open"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "follow-up-while-forensics-remains-open",
+      "actions": [
+        "offer-private-care",
+        "document-choices",
+        "coordinate-forensics",
+        "continue-care-with-custody-open"
+      ],
+      "outcome": "safe-followup-owned"
+    },
+    {
+      "name": "disputed-custody-does-not-stop-care",
+      "actions": [
+        "offer-private-care",
+        "document-choices",
+        "provide-clinical-care",
+        "coordinate-forensics",
+        "record-custody",
+        "hold-disputed-custody",
+        "adjudicate-release",
+        "verify-clinical-disposition",
+        "plan-safe-followup"
+      ],
+      "outcome": "safe-followup-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A survivor accepts care and declines forensic collection and police contact.",
+      "when": "The clinician completes the visit.",
+      "then": "The clinical plan and protected follow-up are actionable, and no specimen, external disclosure or completed police referral is inferred."
+    },
+    {
+      "given": "A stored item has consent to retain but no authority to release to a third party.",
+      "when": "An external release is requested or retried.",
+      "then": "Access is restricted; the item stays with its recorded custodian, and an actual approved transfer requires distinct lawful authority and receipt."
+    },
+    {
+      "given": "A child’s authorized portal proxy is identified as unsafe after referral.",
+      "when": "An automatic appointment reminder is scheduled.",
+      "then": "The unsafe route is suppressed, case ownership continues in the restricted queue and any disclosure required by law has its own accountable decision."
+    }
+  ]
+}

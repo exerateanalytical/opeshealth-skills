@@ -1,0 +1,1751 @@
+{
+  "pathways": [
+    {
+      "id": "anaesthesia-and-post-anaesthetic-recovery",
+      "title": "Anaesthetic assessment, monitored recovery and onward transfer",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "surgical-theatre",
+          "nursing-workflows",
+          "intensive-care",
+          "patient-discharge"
+        ],
+        "gap": "In 3.2 the theatre workflow includes sign-in, time-out, sign-out and acceptance to recovery. It ends before the post-anaesthetic care unit (PACU) documents ongoing monitoring, reassesses a complication or confirms a safe onward handover."
+      },
+      "sources": [
+        {
+          "title": "WHO-WFSA International Standards for a Safe Practice of Anesthesia, 2018",
+          "url": "https://resources.wfsahq.org/standards-and-guidelines/who-wfsa-international-standards-for-a-safe-practice-of-anesthesia/",
+          "application": "Informs provider responsibility, anaesthetic records, monitoring, transfer and recovery. The facility establishes authorized roles, assessment criteria, emergency exceptions and transfer destinations."
+        }
+      ],
+      "initial": "case-presented",
+      "outcomes": [
+        "onward-care-owned",
+        "deferred-with-plan"
+      ],
+      "steps": [
+        {
+          "action": "assess-case",
+          "from": [
+            "case-presented"
+          ],
+          "to": "assessment-open",
+          "role": "Anaesthesia clinician",
+          "check": "Bind the person, intended procedure and laterality when applicable, prior history, airway or other relevant concerns, consent or applicable emergency authority, resource readiness and planned recovery destination to this episode."
+        },
+        {
+          "action": "defer-case",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "deferred-with-plan",
+          "role": "Anaesthesia clinician",
+          "check": "Record the unresolved problem, discussion, named follow-up owner and reassessment arrangements. Preserve the ability to re-present the case on change."
+        },
+        {
+          "action": "release-plan",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "anaesthetic-in-progress",
+          "role": "Anaesthesia clinician",
+          "check": "Attest current plan, patient verification and responsible provider at the point care starts. Preserve the option for immediate clinician-led escalation."
+        },
+        {
+          "action": "start-emergency-record",
+          "from": [
+            "case-presented"
+          ],
+          "to": "anaesthetic-in-progress",
+          "role": "Responding anaesthesia clinician",
+          "check": "Allow urgent care without a complete elective assessment. Capture temporary identity where needed, reason, accountable team and later reconciliation of deferred checks."
+        },
+        {
+          "action": "record-provider-handover",
+          "from": [
+            "anaesthetic-in-progress"
+          ],
+          "to": "anaesthetic-in-progress",
+          "role": "Accepting anaesthesia clinician",
+          "check": "Record provider-to-provider acceptance, current status, plan changes, medication and monitoring history. Preserve who retained coverage during any delay."
+        },
+        {
+          "action": "record-monitoring-disruption",
+          "from": [
+            "anaesthetic-in-progress"
+          ],
+          "to": "anaesthetic-in-progress",
+          "role": "Responsible anaesthesia clinician",
+          "check": "Record the last reliable observation, actual interruption, clinically authorized fallback, continuity of provider coverage and verified restoration. Link any incident to the individual record, keep original timings and permit immediate escalation."
+        },
+        {
+          "action": "refer-before-procedure",
+          "from": [
+            "assessment-open"
+          ],
+          "to": "escalation-active",
+          "role": "Assessing anaesthesia clinician",
+          "check": "If the patient becomes acutely unwell, activate appropriate emergency coverage directly from assessment and record current care, responsible team and actual receiving location."
+        },
+        {
+          "action": "offer-recovery",
+          "from": [
+            "anaesthetic-in-progress"
+          ],
+          "to": "recovery-offered",
+          "role": "Sending anaesthesia clinician",
+          "check": "Record actual procedure, events, outstanding risks and orders, destination and transport arrangements. End of procedure time alone cannot transfer responsibility."
+        },
+        {
+          "action": "arrange-higher-care",
+          "from": [
+            "anaesthetic-in-progress",
+            "recovery-offered",
+            "recovery-active"
+          ],
+          "to": "escalation-active",
+          "role": "Anaesthesia or recovery clinician",
+          "check": "Activate the approved escalation route on immediate concern or direct transfer to critical care. Record reason, actual communication, current monitoring and accountable team during transport or a bed delay."
+        },
+        {
+          "action": "accept-recovery",
+          "from": [
+            "recovery-offered"
+          ],
+          "to": "recovery-active",
+          "role": "Receiving PACU clinician",
+          "check": "Acknowledge the patient physically received, current monitoring and unresolved items. Retain the arrival condition, responsible team, times and receipt independently of sign-out."
+        },
+        {
+          "action": "record-observation",
+          "from": [
+            "recovery-active"
+          ],
+          "to": "recovery-active",
+          "role": "Recovery clinician",
+          "check": "Enter timed findings, trend, actions and next review. Mark observation gaps and downtime explicitly and assign action to the responsible team."
+        },
+        {
+          "action": "activate-backup",
+          "from": [
+            "escalation-active"
+          ],
+          "to": "escalation-active",
+          "role": "Responsible clinician",
+          "check": "Record lack of response or capacity, alternative contacts and interim coverage until the receiving service explicitly accepts."
+        },
+        {
+          "action": "return-to-recovery",
+          "from": [
+            "escalation-active"
+          ],
+          "to": "recovery-active",
+          "role": "Reviewing anaesthesia clinician",
+          "check": "Document reassessment and authorized return to monitored recovery, with a named team, usable monitoring and next review."
+        },
+        {
+          "action": "accept-critical-care",
+          "from": [
+            "escalation-active"
+          ],
+          "to": "onward-care-owned",
+          "role": "Critical-care or transfer clinician",
+          "check": "Confirm patient identity, actual receipt and ownership of ongoing care, medication, monitoring and follow-up. A reserved bed cannot complete the transfer."
+        },
+        {
+          "action": "authorize-onward",
+          "from": [
+            "recovery-active"
+          ],
+          "to": "departure-pending",
+          "role": "Authorized recovery clinician",
+          "check": "Document individualized readiness against local criteria, actual destination, accompanying support where applicable, patient instructions and outstanding concerns."
+        },
+        {
+          "action": "withdraw-readiness",
+          "from": [
+            "departure-pending"
+          ],
+          "to": "recovery-active",
+          "role": "Recovery clinician",
+          "check": "A new concern or unavailable destination invalidates clearance. Re-open monitoring and retain a covering clinician."
+        },
+        {
+          "action": "receive-onward",
+          "from": [
+            "departure-pending"
+          ],
+          "to": "onward-care-owned",
+          "role": "Receiving ward clinician or ambulatory discharge clinician",
+          "check": "For inpatient transfer verify arrival and receiver acceptance. For home discharge verify actual departure, authorized decision, instructions, contact route, support and follow-up. Record the applicable disposition."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Elective case through PACU with a change of provider",
+          "actions": [
+            "assess-case",
+            "release-plan",
+            "record-provider-handover",
+            "record-monitoring-disruption",
+            "offer-recovery",
+            "accept-recovery",
+            "record-observation",
+            "authorize-onward",
+            "receive-onward"
+          ],
+          "outcome": "onward-care-owned"
+        },
+        {
+          "name": "Clinical emergency while assessment is incomplete",
+          "actions": [
+            "assess-case",
+            "refer-before-procedure",
+            "accept-critical-care"
+          ],
+          "outcome": "onward-care-owned"
+        },
+        {
+          "name": "Elective case deferred",
+          "actions": [
+            "assess-case",
+            "defer-case"
+          ],
+          "outcome": "deferred-with-plan"
+        },
+        {
+          "name": "Emergency case bypasses elective forms for direct critical transfer",
+          "actions": [
+            "start-emergency-record",
+            "arrange-higher-care",
+            "activate-backup",
+            "accept-critical-care"
+          ],
+          "outcome": "onward-care-owned"
+        },
+        {
+          "name": "Deterioration before PACU accepts",
+          "actions": [
+            "assess-case",
+            "release-plan",
+            "offer-recovery",
+            "arrange-higher-care",
+            "accept-critical-care"
+          ],
+          "outcome": "onward-care-owned"
+        },
+        {
+          "name": "Recovery patient deteriorates, returns to monitored care and later leaves",
+          "actions": [
+            "assess-case",
+            "release-plan",
+            "offer-recovery",
+            "accept-recovery",
+            "authorize-onward",
+            "withdraw-readiness",
+            "arrange-higher-care",
+            "return-to-recovery",
+            "authorize-onward",
+            "receive-onward"
+          ],
+          "outcome": "onward-care-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "PACU signed for a patient who subsequently develops a new concern.",
+          "when": "An operator tries to reuse the earlier clearance for ward transfer.",
+          "then": "The prior clearance is invalidated; timing, reassessment, accountable clinician and actual receipt can be retrieved."
+        },
+        {
+          "given": "The destination has reserved an ICU bed but cannot receive the patient yet.",
+          "when": "The transport team opens the handover.",
+          "then": "The sender retains identifiable coverage and monitoring obligations until the actual receiving team accepts."
+        },
+        {
+          "given": "An urgent case starts under a temporary identifier during downtime.",
+          "when": "The record is reconciled after service returns.",
+          "then": "The timeline preserves who provided care and which checks were deferred, reconciles identity once, and leaves unrelated cases unchanged."
+        }
+      ]
+    },
+    {
+      "id": "small-sick-newborn-unit",
+      "title": "Small or sick newborn admission, neonatal-unit care and transition",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "maternity-workflows",
+          "intensive-care",
+          "clinical-referrals",
+          "patient-discharge",
+          "master-patient-index"
+        ],
+        "gap": "The 3.2 maternity model links individual newborns to a delivery. Generic intensive care and transfer workflows do not trace distinct siblings through neonatal admission, family participation, feeding and monitoring plans, referral and separate discharge."
+      },
+      "sources": [
+        {
+          "title": "WHO standards for improving the quality of care for small and sick newborns in health facilities, 2020",
+          "url": "https://www.who.int/publications/i/item/9789240010765",
+          "application": "Informs coordinated neonatal care, referral, family participation and information continuity. This design leaves acuity, observations, treatment and transport capability to the locally authorized neonatal and referral services."
+        }
+      ],
+      "initial": "newborn-presented",
+      "outcomes": [
+        "receiving-care-owned",
+        "home-followup-owned",
+        "death-care-owned"
+      ],
+      "steps": [
+        {
+          "action": "identify-infant",
+          "from": [
+            "newborn-presented"
+          ],
+          "to": "neonatal-care-open",
+          "role": "Receiving neonatal clinician",
+          "check": "Verify infant-specific identity, source of birth or referral and family links where known. For urgent care issue a provisional unique identity and a reconciliation task. Distinguish each multiple-birth infant."
+        },
+        {
+          "action": "assess-and-plan",
+          "from": [
+            "neonatal-care-open"
+          ],
+          "to": "unit-care-active",
+          "role": "Neonatal clinician",
+          "check": "Record initial assessment, urgency, care location, signed monitoring and feeding plan, family communication needs and responsible team. Document reasons for unavailable information."
+        },
+        {
+          "action": "start-urgent-transfer",
+          "from": [
+            "neonatal-care-open",
+            "unit-care-active"
+          ],
+          "to": "transfer-pending",
+          "role": "Neonatal clinician",
+          "check": "Initiate the authorized emergency pathway. Identify current clinician, interim care, equipment and transport constraints, receiving unit and patient-specific handover. Do not wait for completion of clerical tasks."
+        },
+        {
+          "action": "record-unit-review",
+          "from": [
+            "unit-care-active"
+          ],
+          "to": "unit-care-active",
+          "role": "Neonatal team",
+          "check": "Record observed condition, prescribed versus delivered care including feeding, changes, outstanding results and family participation or barriers. Reassess and sign changes for this infant alone."
+        },
+        {
+          "action": "manage-identity-hold",
+          "from": [
+            "unit-care-active"
+          ],
+          "to": "unit-care-active",
+          "role": "Neonatal clinician and identity reviewer",
+          "check": "Retain separate infant records and bedside care when an identifier or family linkage conflicts. Hold nonurgent merges or disclosures, review source evidence and audit subsequent corrections across recipients."
+        },
+        {
+          "action": "record-referral-delay",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "transfer-pending",
+          "role": "Sending neonatal or transport clinician",
+          "check": "Record capacity or transport failure, fallback destination, interim monitoring and accountable person. Hand responsibility explicitly across every staffed leg."
+        },
+        {
+          "action": "accept-transfer",
+          "from": [
+            "transfer-pending"
+          ],
+          "to": "receiving-care-owned",
+          "role": "Receiving neonatal clinician",
+          "check": "Confirm actual infant arrival, matching handover, individualized risks, feeding and results to follow. Bind receipt to infant and episode; track separately the family's communication arrangements."
+        },
+        {
+          "action": "plan-home",
+          "from": [
+            "unit-care-active"
+          ],
+          "to": "home-pending",
+          "role": "Neonatal clinician",
+          "check": "Record infant-specific readiness, caregiver preparation and understanding, warning/contact route, available equipment, follow-up provider and outstanding reviews under local policy."
+        },
+        {
+          "action": "defer-discharge",
+          "from": [
+            "home-pending"
+          ],
+          "to": "unit-care-active",
+          "role": "Neonatal clinician",
+          "check": "New concern, unsafe arrangements or inaccessible follow-up returns this infant to active care. Update the plan without changing a sibling's disposition."
+        },
+        {
+          "action": "confirm-home",
+          "from": [
+            "home-pending"
+          ],
+          "to": "home-followup-owned",
+          "role": "Neonatal discharge coordinator",
+          "check": "Record actual discharge, caregiver contact preferences, receiving follow-up service and specific due work. Reconcile an unconfirmed handoff through an actively owned follow-up task."
+        },
+        {
+          "action": "record-death",
+          "from": [
+            "neonatal-care-open",
+            "unit-care-active",
+            "transfer-pending"
+          ],
+          "to": "death-care-owned",
+          "role": "Responsible neonatal or transport clinician",
+          "check": "Verify death under local authority, infant identity and occurrence time. Attribute episode, pending tests, family communication, bereavement and review tasks appropriately. Preserve every sibling's independent care."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Neonatal admission, twin identity discrepancy and home discharge",
+          "actions": [
+            "identify-infant",
+            "assess-and-plan",
+            "manage-identity-hold",
+            "record-unit-review",
+            "plan-home",
+            "defer-discharge",
+            "plan-home",
+            "confirm-home"
+          ],
+          "outcome": "home-followup-owned"
+        },
+        {
+          "name": "Outborn infant requires urgent onward transfer before complete unit assessment",
+          "actions": [
+            "identify-infant",
+            "start-urgent-transfer",
+            "record-referral-delay",
+            "accept-transfer"
+          ],
+          "outcome": "receiving-care-owned"
+        },
+        {
+          "name": "Infant deteriorates after admission",
+          "actions": [
+            "identify-infant",
+            "assess-and-plan",
+            "record-unit-review",
+            "start-urgent-transfer",
+            "accept-transfer"
+          ],
+          "outcome": "receiving-care-owned"
+        },
+        {
+          "name": "Verified death before admission plan",
+          "actions": [
+            "identify-infant",
+            "record-death"
+          ],
+          "outcome": "death-care-owned"
+        },
+        {
+          "name": "Death during neonatal admission",
+          "actions": [
+            "identify-infant",
+            "assess-and-plan",
+            "record-death"
+          ],
+          "outcome": "death-care-owned"
+        },
+        {
+          "name": "Death during a pending transfer",
+          "actions": [
+            "identify-infant",
+            "start-urgent-transfer",
+            "record-death"
+          ],
+          "outcome": "death-care-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "One twin is ready to leave while the other requires monitoring.",
+          "when": "The first infant is discharged to the caregiver.",
+          "then": "Only the first infant's episode ends. Its outstanding results and follow-up remain owned. The second infant remains visible on the neonatal team list."
+        },
+        {
+          "given": "An outborn infant requires transfer before birth documentation is available.",
+          "when": "The first unit declines and a second unit receives the infant under a provisional identifier.",
+          "then": "One infant has a traceable sequence of accountable teams with provisional identity, declined referral, transport and actual recipient receipt."
+        },
+        {
+          "given": "A newborn dies while an investigation is outstanding.",
+          "when": "The death is recorded on that infant's episode.",
+          "then": "Family communication and review have owners, the pending test is explicitly dispositioned and a sibling's care is unaffected."
+        }
+      ]
+    },
+    {
+      "id": "antenatal-programme-to-birth-handover",
+      "title": "Antenatal enrolment, time-bound investigations and pregnancy disposition",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "maternity-workflows",
+          "outpatient-encounter",
+          "laboratory-information-system",
+          "clinical-referrals"
+        ],
+        "gap": "The 3.2 maternity workflow records repeated antenatal visits and an urgent handover. The coverage assessment leaves longitudinal investigations, missed contacts, birth planning and direct transition to post-pregnancy care for a separate audit."
+      },
+      "sources": [
+        {
+          "title": "WHO Digital Adaptation Kit for Antenatal Care, 2021",
+          "url": "https://www.who.int/publications/i/item/9789240020306",
+          "application": "Provides a software-neutral antenatal service model with workflows, data and decision-support requirements. Adapt the contact schedule, clinical content and authorized referral rules to the national programme and facility."
+        }
+      ],
+      "initial": "pregnancy-presented",
+      "outcomes": [
+        "birth-team-owns",
+        "specialist-owns",
+        "post-pregnancy-owns",
+        "followup-outstanding"
+      ],
+      "steps": [
+        {
+          "action": "open-episode",
+          "from": [
+            "pregnancy-presented"
+          ],
+          "to": "contact-due",
+          "role": "Antenatal clinician",
+          "check": "Establish a distinct pregnancy episode, estimated dating and uncertainty, patient preferences, confidentiality, location and responsible care team. Record source and version of local schedule and the next expected contact."
+        },
+        {
+          "action": "assess-contact",
+          "from": [
+            "contact-due"
+          ],
+          "to": "work-open",
+          "role": "Antenatal clinician",
+          "check": "Record observed history, examination and risk assessment, patient priorities, offers, consent or declined items and individualized plan. Link investigations to the current pregnancy with owners and due dates."
+        },
+        {
+          "action": "record-missed-contact",
+          "from": [
+            "contact-due"
+          ],
+          "to": "outreach-active",
+          "role": "Programme coordinator",
+          "check": "Record attendance outcome and safe contact route; retain original due date, responsible service, escalation deadline and response to access barriers."
+        },
+        {
+          "action": "restore-contact",
+          "from": [
+            "outreach-active"
+          ],
+          "to": "contact-due",
+          "role": "Programme clinician",
+          "check": "Reconnect with the patient, check immediate concerns and arrange the next appropriate clinical assessment. Retain previously missed work."
+        },
+        {
+          "action": "assign-unreached-followup",
+          "from": [
+            "outreach-active"
+          ],
+          "to": "followup-outstanding",
+          "role": "Programme lead",
+          "check": "Distinguish unsuccessful contact from withdrawal or completed care. Retain a visible owner, next attempt and review date under approved outreach policy."
+        },
+        {
+          "action": "resume-outreach",
+          "from": [
+            "followup-outstanding"
+          ],
+          "to": "outreach-active",
+          "role": "Programme coordinator",
+          "check": "Reopen the active worklist on a new contact or due date and retain original urgency and privacy preferences."
+        },
+        {
+          "action": "review-investigation",
+          "from": [
+            "work-open"
+          ],
+          "to": "work-open",
+          "role": "Ordering or covering clinician",
+          "check": "Match result or correction to the exact test and pregnancy, document interpretation and communicate or escalate safely. Missing or declined work receives an explicit disposition and owner."
+        },
+        {
+          "action": "schedule-return",
+          "from": [
+            "work-open"
+          ],
+          "to": "contact-due",
+          "role": "Antenatal clinician",
+          "check": "Record next contact and update birth, referral and transport planning. Keep overdue investigations, declined services and warning signs assigned across contacts."
+        },
+        {
+          "action": "activate-referral",
+          "from": [
+            "pregnancy-presented",
+            "contact-due",
+            "work-open",
+            "outreach-active"
+          ],
+          "to": "urgent-handoff",
+          "role": "Antenatal or triage clinician",
+          "check": "A clinical concern can activate urgent care immediately, including before enrolment. Record patient-specific interim care, referral reason, destination and sending clinician. Track missing information independently."
+        },
+        {
+          "action": "escalate-no-receiver",
+          "from": [
+            "urgent-handoff"
+          ],
+          "to": "urgent-handoff",
+          "role": "Sending antenatal clinician",
+          "check": "Record unsuccessful contact, alternative destination, transport arrangements, current covering responsibility and next escalation until accepted."
+        },
+        {
+          "action": "accept-specialist",
+          "from": [
+            "urgent-handoff"
+          ],
+          "to": "specialist-owns",
+          "role": "Accepting clinical team",
+          "check": "Verify patient and pregnancy at actual transfer and acknowledge the immediate clinical issue and follow-up. Any longitudinal programme responsibilities that remain with the sender stay explicitly assigned."
+        },
+        {
+          "action": "offer-birth-handover",
+          "from": [
+            "contact-due",
+            "work-open"
+          ],
+          "to": "birth-handoff-pending",
+          "role": "Sending maternity clinician",
+          "check": "Record actual presentation or transfer indication, expected receiving service, latest assessment and gestational context, and each outstanding, corrected or missing result. Keep sender coverage in force through transfer."
+        },
+        {
+          "action": "re-route-birth-handover",
+          "from": [
+            "birth-handoff-pending"
+          ],
+          "to": "birth-handoff-pending",
+          "role": "Sending maternity clinician",
+          "check": "Record an unresponsive or unavailable destination; document active coverage, alternate maternity service and escalation. Avoid deferring urgent care pending formal acceptance."
+        },
+        {
+          "action": "transfer-to-birth-team",
+          "from": [
+            "birth-handoff-pending"
+          ],
+          "to": "birth-team-owns",
+          "role": "Receiving maternity clinician",
+          "check": "Confirm actual acceptance of patient and matched episode, gestational context and outstanding, corrected or missing results. Preserve antenatal data and name the responsible person for each continuing investigation."
+        },
+        {
+          "action": "record-pregnancy-ended",
+          "from": [
+            "contact-due",
+            "work-open"
+          ],
+          "to": "post-pregnancy-owns",
+          "role": "Responsible maternity clinician",
+          "check": "Verify the actual pregnancy outcome and privacy preferences, create appropriate follow-up or bereavement tasks, stop inapplicable reminders and assign outstanding clinically relevant work. Require documented outcome evidence."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Repeated contacts and birth handover with outstanding investigations",
+          "actions": [
+            "open-episode",
+            "assess-contact",
+            "review-investigation",
+            "schedule-return",
+            "assess-contact",
+            "offer-birth-handover",
+            "transfer-to-birth-team"
+          ],
+          "outcome": "birth-team-owns"
+        },
+        {
+          "name": "Labour before the next antenatal contact",
+          "actions": [
+            "open-episode",
+            "offer-birth-handover",
+            "re-route-birth-handover",
+            "transfer-to-birth-team"
+          ],
+          "outcome": "birth-team-owns"
+        },
+        {
+          "name": "Uncontactable patient remains due",
+          "actions": [
+            "open-episode",
+            "record-missed-contact",
+            "assign-unreached-followup"
+          ],
+          "outcome": "followup-outstanding"
+        },
+        {
+          "name": "Re-engagement and pregnancy outcome between scheduled contacts",
+          "actions": [
+            "open-episode",
+            "record-missed-contact",
+            "assign-unreached-followup",
+            "resume-outreach",
+            "restore-contact",
+            "record-pregnancy-ended"
+          ],
+          "outcome": "post-pregnancy-owns"
+        },
+        {
+          "name": "Pregnancy loss documented during a clinical contact",
+          "actions": [
+            "open-episode",
+            "assess-contact",
+            "record-pregnancy-ended"
+          ],
+          "outcome": "post-pregnancy-owns"
+        },
+        {
+          "name": "Immediate urgent referral before programme enrolment",
+          "actions": [
+            "activate-referral",
+            "escalate-no-receiver",
+            "accept-specialist"
+          ],
+          "outcome": "specialist-owns"
+        },
+        {
+          "name": "Concern before next contact",
+          "actions": [
+            "open-episode",
+            "activate-referral",
+            "accept-specialist"
+          ],
+          "outcome": "specialist-owns"
+        },
+        {
+          "name": "Clinical or investigation concern at a visit",
+          "actions": [
+            "open-episode",
+            "assess-contact",
+            "review-investigation",
+            "activate-referral",
+            "accept-specialist"
+          ],
+          "outcome": "specialist-owns"
+        },
+        {
+          "name": "Concern during outreach",
+          "actions": [
+            "open-episode",
+            "record-missed-contact",
+            "activate-referral",
+            "accept-specialist"
+          ],
+          "outcome": "specialist-owns"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A result for the previous pregnancy and an outstanding order for the current pregnancy both belong to the same person.",
+          "when": "The birth team accepts the current handover.",
+          "then": "The earlier result cannot settle this order. The current order has a visible owner after transfer, and a matched late report reopens review."
+        },
+        {
+          "given": "Safe contact is unavailable after a missed appointment.",
+          "when": "Staff attempts fail or an unsafe proxy offers to receive messages.",
+          "then": "Outreach remains owned with a due time, no unauthorized details are sent and the case retains its original due date."
+        },
+        {
+          "given": "The first recorded event is an urgent presentation before enrolment.",
+          "when": "Staff initiate transfer with incomplete dating or no formal antenatal booking.",
+          "then": "The urgent route is available, records a responsible clinician and tracks receiver acceptance without requiring completion of routine forms."
+        },
+        {
+          "given": "A verified pregnancy loss is entered.",
+          "when": "The system updates a scheduled contact due next week.",
+          "then": "Inapplicable routine reminders stop for this pregnancy while appropriately assigned follow-up, confidential communication and outstanding results remain traceable."
+        }
+      ]
+    },
+    {
+      "id": "postnatal-dyad-and-separate-dispositions",
+      "title": "Postnatal maternal and newborn care with independent destinations",
+      "baseline": {
+        "status": "fragmented",
+        "existing": [
+          "maternity-workflows",
+          "nursing-workflows",
+          "patient-discharge",
+          "clinical-referrals",
+          "outpatient-encounter"
+        ],
+        "gap": "The 3.2 maternity and discharge models include a linked newborn and follow-up plan. They do not trace distinct maternal and infant responsibilities through facility and home contacts, staggered discharges, loss and separate escalation."
+      },
+      "sources": [
+        {
+          "title": "WHO recommendations on maternal and newborn care for a positive postnatal experience, 2022",
+          "url": "https://www.who.int/publications/i/item/9789240045989",
+          "application": "Informs person-centred routine postnatal contacts, information and continuity for women and newborns. Each individual, including each twin, has their own episode and assessment. Apply local policy for referrals, contact windows, bereavement and confidentiality."
+        }
+      ],
+      "initial": "postnatal-entry",
+      "outcomes": [
+        "individual-followup-owned",
+        "acute-care-owned",
+        "loss-care-owned",
+        "outreach-owned"
+      ],
+      "steps": [
+        {
+          "action": "register-individual",
+          "from": [
+            "postnatal-entry"
+          ],
+          "to": "assessment-due",
+          "role": "Maternity or newborn clinician",
+          "check": "Create separate maternal and individual infant episodes with a family relationship where verified. Support out-of-facility birth, uncertain link and a surviving individual after loss. A related person can be receiving care elsewhere."
+        },
+        {
+          "action": "assess-individual",
+          "from": [
+            "assessment-due"
+          ],
+          "to": "plan-active",
+          "role": "Authorized postnatal clinician",
+          "check": "Record individual assessment and interests, relevant physical and emotional recovery or newborn feeding and wellbeing, support and safe contact preferences. Document consent, education, disability or language needs, referrals and outstanding investigations."
+        },
+        {
+          "action": "plan-separate-transition",
+          "from": [
+            "plan-active"
+          ],
+          "to": "transition-pending",
+          "role": "Responsible postnatal clinician",
+          "check": "Determine this individual's readiness and destination, receiving clinician, caregiver arrangements if applicable, pending tests, follow-up window and instructions. Communicate needed relationship context subject to consent."
+        },
+        {
+          "action": "accept-community-care",
+          "from": [
+            "transition-pending"
+          ],
+          "to": "individual-followup-owned",
+          "role": "Receiving community clinician or designated follow-up service",
+          "check": "Verify actual discharge or community transfer, recipient acceptance or an accountable service maintaining an active worklist. Record the individual's next review and confirm family access arrangements separately."
+        },
+        {
+          "action": "resume-next-contact",
+          "from": [
+            "individual-followup-owned"
+          ],
+          "to": "assessment-due",
+          "role": "Postnatal service",
+          "check": "Reopen this individual's due contact, check whether it was delivered and re-evaluate urgent concerns. A sibling's visit cannot fulfill it."
+        },
+        {
+          "action": "record-missed-visit",
+          "from": [
+            "assessment-due"
+          ],
+          "to": "outreach-owned",
+          "role": "Community postnatal clinician",
+          "check": "Record the affected individual's missed contact, privacy-safe re-engagement, risk review, named team and next due attempt. An appointment reminder alone cannot close follow-up."
+        },
+        {
+          "action": "reconnect",
+          "from": [
+            "outreach-owned"
+          ],
+          "to": "assessment-due",
+          "role": "Community postnatal clinician",
+          "check": "Confirm the correct person, contact suitability and new assessment arrangements. Keep the other family members' attendance independent."
+        },
+        {
+          "action": "activate-urgent-care",
+          "from": [
+            "postnatal-entry",
+            "assessment-due",
+            "plan-active",
+            "transition-pending",
+            "outreach-owned",
+            "individual-followup-owned"
+          ],
+          "to": "urgent-transfer",
+          "role": "Responding clinician",
+          "check": "Escalate a concern in the affected person without waiting for both family members, a scheduled contact or paired discharge. Document the current team, observations and transport. Assign care for any dependent infant or caregiver separately."
+        },
+        {
+          "action": "use-backup-receiver",
+          "from": [
+            "urgent-transfer"
+          ],
+          "to": "urgent-transfer",
+          "role": "Sending clinician",
+          "check": "Record delay or decline and alternate arrangements under local policy. Retain coverage and document a safe contact for the other family members."
+        },
+        {
+          "action": "accept-acute-care",
+          "from": [
+            "urgent-transfer"
+          ],
+          "to": "acute-care-owned",
+          "role": "Accepting acute-care clinician",
+          "check": "Confirm actual patient and current handover with receiving team and outstanding tasks. Keep linked maternal and infant follow-up work separately visible."
+        },
+        {
+          "action": "verify-individual-loss",
+          "from": [
+            "assessment-due",
+            "plan-active"
+          ],
+          "to": "loss-care-owned",
+          "role": "Authorized maternity or newborn clinician",
+          "check": "Confirm whose death occurred using the locally approved process. Route follow-up, outstanding findings, bereavement, safeguarding and family communications to responsible teams. Preserve the survivor's care under a separate episode."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Separate maternal and infant plans return for subsequent contacts",
+          "actions": [
+            "register-individual",
+            "assess-individual",
+            "plan-separate-transition",
+            "accept-community-care",
+            "resume-next-contact",
+            "assess-individual",
+            "plan-separate-transition",
+            "accept-community-care"
+          ],
+          "outcome": "individual-followup-owned"
+        },
+        {
+          "name": "A missed home visit remains on the responsible team's list",
+          "actions": [
+            "register-individual",
+            "record-missed-visit"
+          ],
+          "outcome": "outreach-owned"
+        },
+        {
+          "name": "Missed visit followed by assessment and bereavement care",
+          "actions": [
+            "register-individual",
+            "record-missed-visit",
+            "reconnect",
+            "assess-individual",
+            "verify-individual-loss"
+          ],
+          "outcome": "loss-care-owned"
+        },
+        {
+          "name": "Previously verified death reported ahead of assessment",
+          "actions": [
+            "register-individual",
+            "verify-individual-loss"
+          ],
+          "outcome": "loss-care-owned"
+        },
+        {
+          "name": "Immediate urgent presentation without enrollment",
+          "actions": [
+            "activate-urgent-care",
+            "use-backup-receiver",
+            "accept-acute-care"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Acute concern before a planned assessment",
+          "actions": [
+            "register-individual",
+            "activate-urgent-care",
+            "accept-acute-care"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Acute concern identified at a postnatal contact",
+          "actions": [
+            "register-individual",
+            "assess-individual",
+            "activate-urgent-care",
+            "accept-acute-care"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Concern after readiness but before transfer",
+          "actions": [
+            "register-individual",
+            "assess-individual",
+            "plan-separate-transition",
+            "activate-urgent-care",
+            "accept-acute-care"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Concern raised during outreach",
+          "actions": [
+            "register-individual",
+            "record-missed-visit",
+            "activate-urgent-care",
+            "accept-acute-care"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "New home concern between accepted scheduled contacts",
+          "actions": [
+            "register-individual",
+            "assess-individual",
+            "plan-separate-transition",
+            "accept-community-care",
+            "activate-urgent-care",
+            "accept-acute-care"
+          ],
+          "outcome": "acute-care-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A mother is ready for discharge, one twin remains in neonatal care and one twin is home.",
+          "when": "Staff record the mother's departure and follow-up.",
+          "then": "The mother, hospitalized infant and discharged infant retain separate status, teams, outstanding items and contact evidence."
+        },
+        {
+          "given": "A home worker cannot reach the patient and has an unapproved shared telephone number.",
+          "when": "A relative calls requesting clinical details.",
+          "then": "The assigned worker still owns follow-up. Disclosure and contact follow the recorded consent and safety plan, with an approved alternate route where available."
+        },
+        {
+          "given": "A newborn dies after its twin has transferred.",
+          "when": "Death is reconciled across maternity and community lists.",
+          "then": "Only the deceased infant's routine recalls are ended. Appropriate family support is offered and the surviving twin's contact, clinical records and pending tests remain open."
+        }
+      ]
+    },
+    {
+      "id": "systemic-antineoplastic-treatment-cycle",
+      "title": "Systemic antineoplastic therapy from cycle authorization to toxicity follow-up",
+      "baseline": {
+        "status": "missing",
+        "existing": [
+          "electronic-prescribing",
+          "pharmacy-management",
+          "medication-administration",
+          "outpatient-encounter"
+        ],
+        "gap": "Version 3.2 includes prescribing, dispensing and infusion actions. It lacks an oncology-specific patient, regimen, cycle, day and version trace across preparation, verification, administration, home treatment, hold and documented follow-up."
+      },
+      "sources": [
+        {
+          "title": "ASCO-ONS Antineoplastic Therapy Administration Safety Standards for Adult and Pediatric Oncology, 2024",
+          "url": "https://www.ons.org/publications-research/onf/51/4/antineoplastic-therapy-administration-safety-standards-adult-and",
+          "application": "Supports regimen-level orders, preparation, verification, administration, education and monitoring across settings. Obtain the adopted standards and approved local regimen. Clinical prerequisites, dose decisions, verifier privileges and emergency management belong to the oncology service."
+        }
+      ],
+      "initial": "cycle-due",
+      "outcomes": [
+        "followup-owned",
+        "held-with-owner",
+        "cancelled-with-disposition",
+        "urgent-care-owned"
+      ],
+      "steps": [
+        {
+          "action": "assess-cycle",
+          "from": [
+            "cycle-due"
+          ],
+          "to": "review-open",
+          "role": "Oncology prescriber",
+          "check": "Bind patient, indication, regimen version, cycle and day, consent, prior exposure, patient-reported concerns and required current findings. Identify an accountable prescriber and delegated reviewers."
+        },
+        {
+          "action": "authorize-cycle",
+          "from": [
+            "review-open"
+          ],
+          "to": "authorized",
+          "role": "Oncology prescriber",
+          "check": "Sign specific intended orders under the locally approved regimen. Check unresolved variation and required verification. Record authorized start window, a review plan and rationale for approved deviations."
+        },
+        {
+          "action": "record-hold",
+          "from": [
+            "cycle-due",
+            "review-open",
+            "authorized",
+            "prepared",
+            "released"
+          ],
+          "to": "held-with-owner",
+          "role": "Authorized oncology clinician",
+          "check": "Record hold reason, time and owner, identify every affected order, prepared product and receiving team, suspend downstream use and reconcile physical stock. Preserve unaffected patients and cycles."
+        },
+        {
+          "action": "resume-review",
+          "from": [
+            "held-with-owner"
+          ],
+          "to": "review-open",
+          "role": "Oncology prescriber",
+          "check": "Reassess against fresh prerequisites. Create and communicate a new order version where appropriate, reconcile prior products and require applicable verifications again."
+        },
+        {
+          "action": "cancel-cycle",
+          "from": [
+            "held-with-owner"
+          ],
+          "to": "cancelled-with-disposition",
+          "role": "Oncology prescriber and pharmacist",
+          "check": "Record authorized decision, communication, actual disposition of outstanding supply and parent treatment-plan follow-up. Reconcile every affected component."
+        },
+        {
+          "action": "verify-prepare",
+          "from": [
+            "authorized"
+          ],
+          "to": "prepared",
+          "role": "Oncology pharmacist or authorized preparer",
+          "check": "Verify signed order and appropriate checks before and during preparation or selection. Record component identity, preparation, expiry and version. Bind independent verification and custody when required."
+        },
+        {
+          "action": "release-product",
+          "from": [
+            "prepared"
+          ],
+          "to": "released",
+          "role": "Authorized oncology verifier",
+          "check": "Record required post-preparation and pre-administration verification, match product to the current order, patient, site and route, and confirm receipt at the intended setting."
+        },
+        {
+          "action": "begin-facility-treatment",
+          "from": [
+            "released"
+          ],
+          "to": "treatment-active",
+          "role": "Oncology administration clinician",
+          "check": "Check current release, hold status and required verification in the presence of the correct patient. Record actual route, start and identifiers for the component delivered."
+        },
+        {
+          "action": "begin-home-treatment",
+          "from": [
+            "released"
+          ],
+          "to": "home-followup-due",
+          "role": "Oncology team and patient or designated caregiver",
+          "check": "Verify actual collection or delivery, accessible education, safe contact route, person handling treatment and monitoring plan. Maintain reported intake separately from dispensing or courier receipt."
+        },
+        {
+          "action": "record-home-course",
+          "from": [
+            "home-followup-due"
+          ],
+          "to": "delivered-review",
+          "role": "Oncology follow-up clinician",
+          "check": "Confirm patient report or evidence of actual administrations, interruptions and unused supply. Distinguish missed, unknown and confirmed intake and arrange review of outstanding concerns."
+        },
+        {
+          "action": "retry-home-contact",
+          "from": [
+            "home-followup-due"
+          ],
+          "to": "home-followup-due",
+          "role": "Oncology follow-up service",
+          "check": "Record unsuccessful or unsafe contact, escalation and due review under local policy. Keep a named service responsible until a clinical disposition is recorded."
+        },
+        {
+          "action": "complete-administration",
+          "from": [
+            "treatment-active"
+          ],
+          "to": "delivered-review",
+          "role": "Oncology administration clinician",
+          "check": "Record what each component actually delivered, stop time, deviations, return or disposal and adverse events. Preserve the signed order and actual exposure separately."
+        },
+        {
+          "action": "interrupt-and-assess",
+          "from": [
+            "treatment-active"
+          ],
+          "to": "incident-review",
+          "role": "Responding oncology clinician",
+          "check": "For an interruption record the delivery status for each component, patient observations, attributed immediate action, return or isolation of supply and named clinician. Escalate urgent concerns immediately under local protocol."
+        },
+        {
+          "action": "assign-interruption-review",
+          "from": [
+            "incident-review"
+          ],
+          "to": "held-with-owner",
+          "role": "Responsible oncology clinician",
+          "check": "Record the clinical decision, actual exposure, patient communication and accountable reassessment. Any restart requires reconciliation and a fresh authorized decision with applicable verification."
+        },
+        {
+          "action": "urgent-review",
+          "from": [
+            "cycle-due",
+            "held-with-owner",
+            "review-open",
+            "incident-review",
+            "home-followup-due",
+            "delivered-review",
+            "followup-owned"
+          ],
+          "to": "escalation-open",
+          "role": "Responsible oncology clinician",
+          "check": "Activate the applicable urgent assessment route on suspected serious toxicity or other acute concern. Track actual exposure, patient and team contact and current ownership without delaying clinical response."
+        },
+        {
+          "action": "activate-fallback",
+          "from": [
+            "escalation-open"
+          ],
+          "to": "escalation-open",
+          "role": "Responsible oncology or emergency clinician",
+          "check": "Retain active monitoring and current coverage, log contact failures or transport delay and obtain an alternative receiving service."
+        },
+        {
+          "action": "acknowledge-acute-handover",
+          "from": [
+            "escalation-open"
+          ],
+          "to": "urgent-care-owned",
+          "role": "Receiving acute clinician",
+          "check": "Verify the actual patient, current cycle and exposure, acknowledge arrival or direct clinical contact, acute ownership and any oncology follow-up that remains due."
+        },
+        {
+          "action": "review-delivered-cycle",
+          "from": [
+            "delivered-review"
+          ],
+          "to": "followup-owned",
+          "role": "Oncology clinician",
+          "check": "Reconcile exposure, patient education, planned toxicity monitoring, pending results, safe out-of-hours contact, next review and a named owner. A prescription, completed infusion or supply receipt cannot auto-authorize the next cycle."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Complete facility cycle",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-facility-treatment",
+            "complete-administration",
+            "review-delivered-cycle"
+          ],
+          "outcome": "followup-owned"
+        },
+        {
+          "name": "Home course with delayed contact",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-home-treatment",
+            "retry-home-contact",
+            "record-home-course",
+            "review-delivered-cycle"
+          ],
+          "outcome": "followup-owned"
+        },
+        {
+          "name": "Missed appointment leads to documented hold",
+          "actions": [
+            "record-hold"
+          ],
+          "outcome": "held-with-owner"
+        },
+        {
+          "name": "Unmet review prerequisite leads to cancellation",
+          "actions": [
+            "assess-cycle",
+            "record-hold",
+            "cancel-cycle"
+          ],
+          "outcome": "cancelled-with-disposition"
+        },
+        {
+          "name": "New result after authorization, re-review and new verification",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "record-hold",
+            "resume-review",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-facility-treatment",
+            "complete-administration",
+            "review-delivered-cycle"
+          ],
+          "outcome": "followup-owned"
+        },
+        {
+          "name": "Hold after preparation",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "record-hold",
+            "cancel-cycle"
+          ],
+          "outcome": "cancelled-with-disposition"
+        },
+        {
+          "name": "Hold after release before patient receives treatment",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "record-hold"
+          ],
+          "outcome": "held-with-owner"
+        },
+        {
+          "name": "Interrupted facility administration awaiting authorized next decision",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-facility-treatment",
+            "interrupt-and-assess",
+            "assign-interruption-review"
+          ],
+          "outcome": "held-with-owner"
+        },
+        {
+          "name": "Urgent presentation before the planned cycle review",
+          "actions": [
+            "urgent-review",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        },
+        {
+          "name": "New acute concern while treatment remains on hold",
+          "actions": [
+            "record-hold",
+            "urgent-review",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        },
+        {
+          "name": "Serious concern before treatment",
+          "actions": [
+            "assess-cycle",
+            "urgent-review",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        },
+        {
+          "name": "Serious acute concern during administration",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-facility-treatment",
+            "interrupt-and-assess",
+            "urgent-review",
+            "activate-fallback",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        },
+        {
+          "name": "New concern during home therapy",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-home-treatment",
+            "urgent-review",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        },
+        {
+          "name": "Adverse event at final reconciliation",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-facility-treatment",
+            "complete-administration",
+            "urgent-review",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        },
+        {
+          "name": "Delayed toxicity after apparent completion",
+          "actions": [
+            "assess-cycle",
+            "authorize-cycle",
+            "verify-prepare",
+            "release-product",
+            "begin-facility-treatment",
+            "complete-administration",
+            "review-delivered-cycle",
+            "urgent-review",
+            "acknowledge-acute-handover"
+          ],
+          "outcome": "urgent-care-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "An oncology product is prepared and then the prescriber places its cycle on hold.",
+          "when": "An old barcode or offline worklist is used at administration.",
+          "then": "The stale version cannot release treatment. The pharmacy and administration lists agree on hold, physical product disposition and who must reconcile it."
+        },
+        {
+          "given": "A patient has two ordered components and only part of the first is delivered before an interruption.",
+          "when": "The team records the incident and a later reviewer reopens the plan.",
+          "then": "Actual delivered, withheld and remaining components have distinct status. Any future exposure requires documented review. No automatic replacement or next-cycle authorization is issued."
+        },
+        {
+          "given": "A home medicine is delivered but the patient cannot be reached to confirm use.",
+          "when": "The shipment receipt arrives twice.",
+          "then": "Deduplication preserves one supply record. Intake remains unknown and active outreach or review stays with a named team."
+        },
+        {
+          "given": "A concern arrives after the treatment record was closed.",
+          "when": "An out-of-hours clinician accepts the patient.",
+          "then": "Prior cycle and actual exposure are visible, urgent care receipt is documented and the next oncology review remains owned."
+        }
+      ]
+    },
+    {
+      "id": "dialysis-prescription-session-and-handover",
+      "title": "Dialysis prescription, delivered treatment and missed-session follow-up",
+      "baseline": {
+        "status": "missing",
+        "existing": [
+          "inpatient-management",
+          "intensive-care",
+          "outpatient-encounter",
+          "nursing-workflows",
+          "clinical-referrals"
+        ],
+        "gap": "Version 3.2 covers generic monitoring and referrals, with dialysis in the specialty gap register. No existing model distinguishes an ordered or booked dialysis treatment from actual delivery, missed sessions or recovery after interruption across modalities."
+      },
+      "sources": [
+        {
+          "title": "UK Kidney Association, haemodialysis clinical practice guidelines",
+          "url": "https://guidelines.ukkidney.org/haemodialysis/summary-of-clinical-practice-guidelines/",
+          "application": "Supports review of haemodialysis prescription and delivered treatment. Adapt to the facility, individual patient and authorized schedule; the skill does not specify prescription parameters."
+        },
+        {
+          "title": "International Society for Peritoneal Dialysis, practice guidance",
+          "url": "https://ispd.org/guidelines/",
+          "application": "The goal-directed peritoneal dialysis guidance informs individualized plans and review of patient-reported or recorded exchanges. Use the adopted modality and local infection and response procedures."
+        },
+        {
+          "title": "KDIGO acute kidney injury guideline, section 5.8",
+          "url": "https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf",
+          "application": "Supports comparison of prescribed and actually delivered acute renal replacement therapy, including continuous therapy. Clinical indications and settings use the current locally adopted nephrology and critical-care protocol."
+        }
+      ],
+      "initial": "treatment-due",
+      "outcomes": [
+        "renal-review-owned",
+        "acute-care-owned",
+        "awaiting-contact"
+      ],
+      "steps": [
+        {
+          "action": "verify-prescription",
+          "from": [
+            "treatment-due"
+          ],
+          "to": "preparation-open",
+          "role": "Renal prescriber and dialysis clinician",
+          "check": "Match patient, intended modality, current signed prescription, timing, access or catheter, pre-treatment assessment and setting. Record discrepancies, capability, observations and accountable clinician."
+        },
+        {
+          "action": "record-absence",
+          "from": [
+            "treatment-due"
+          ],
+          "to": "awaiting-contact",
+          "role": "Dialysis coordinator",
+          "check": "A booked session or expected home report can be missed. Record the correct patient, safe contact attempts, urgency review, next action and designated renal clinician. Preserve confirmed nonattendance separately from a missing device upload."
+        },
+        {
+          "action": "recover-contact",
+          "from": [
+            "awaiting-contact"
+          ],
+          "to": "preparation-open",
+          "role": "Dialysis clinician",
+          "check": "After contact, assess the patient, establish what was actually delivered elsewhere or at home, review prescription and access, and document a current clinical decision. Do not infer an extra treatment from a missing upload."
+        },
+        {
+          "action": "defer-for-review",
+          "from": [
+            "preparation-open"
+          ],
+          "to": "clinician-review",
+          "role": "Dialysis clinician",
+          "check": "Document access or prescription concern, unavailable machine or capacity, a declined session or other barrier; preserve urgency, patient preferences and coverage. Verify an alternate safe plan with the renal team."
+        },
+        {
+          "action": "approve-revised-plan",
+          "from": [
+            "clinician-review"
+          ],
+          "to": "preparation-open",
+          "role": "Renal prescriber",
+          "check": "Review the patient and updated prescription, document whether rescheduling or a modality change is authorized, communicate amendments and ensure that preparatory verification is repeated."
+        },
+        {
+          "action": "start-intermittent",
+          "from": [
+            "preparation-open"
+          ],
+          "to": "haemodialysis-active",
+          "role": "Authorized dialysis clinician",
+          "check": "Match identity, access, released equipment and patient-specific prescription, and record observed start. Link the actual treatment record to the correct facility and staffed location."
+        },
+        {
+          "action": "start-peritoneal",
+          "from": [
+            "preparation-open"
+          ],
+          "to": "pd-active",
+          "role": "Dialysis team with patient or trained caregiver",
+          "check": "Verify the specific plan, participant, training and supplies. Record actual reported exchanges, source and time, or mark evidence outstanding. Delivery of supplies alone cannot confirm an exchange."
+        },
+        {
+          "action": "start-continuous",
+          "from": [
+            "preparation-open"
+          ],
+          "to": "continuous-active",
+          "role": "Authorized ICU and renal team",
+          "check": "Confirm ICU and renal responsibility, current order version, access and device. Record actual start and intervals of delivery, interruptions, handovers and pending reassessment."
+        },
+        {
+          "action": "record-delivery",
+          "from": [
+            "haemodialysis-active",
+            "pd-active",
+            "continuous-active"
+          ],
+          "to": "review-delivery",
+          "role": "Dialysis clinician",
+          "check": "Reconcile actual duration or exchanges, delivered treatment against the signed prescription, observations and material deviations. Preserve patient reports and device evidence separately, with units and times."
+        },
+        {
+          "action": "record-interruption",
+          "from": [
+            "haemodialysis-active",
+            "pd-active",
+            "continuous-active"
+          ],
+          "to": "clinician-review",
+          "role": "Dialysis or responding clinician",
+          "check": "Record actual delivered portion, reason, observations and immediate actions. Preserve prior exposure, access concerns and the current team. Reconciliation or restart requires a renal decision."
+        },
+        {
+          "action": "refer-acutely",
+          "from": [
+            "treatment-due",
+            "awaiting-contact",
+            "preparation-open",
+            "clinician-review",
+            "review-delivery"
+          ],
+          "to": "acute-handoff",
+          "role": "Responsible dialysis or responding clinician",
+          "check": "Activate urgent care on clinical concern at any presentation. Document actual or uncertain exposure, current clinical information, interim responsibility and the transport or remote contact route."
+        },
+        {
+          "action": "resolve-handoff-delay",
+          "from": [
+            "acute-handoff"
+          ],
+          "to": "acute-handoff",
+          "role": "Sending team",
+          "check": "When transport, bed or initial recipient is unavailable, secure an alternative response, record continuing coverage and escalate according to the facility plan."
+        },
+        {
+          "action": "accept-acute",
+          "from": [
+            "acute-handoff"
+          ],
+          "to": "acute-care-owned",
+          "role": "Receiving acute or renal clinician",
+          "check": "Confirm direct clinical contact or actual arrival, current patient, dialysis status and responsibility for outstanding review including next treatment planning."
+        },
+        {
+          "action": "track-actual-followup",
+          "from": [
+            "review-delivery",
+            "clinician-review"
+          ],
+          "to": "renal-review-owned",
+          "role": "Renal clinician",
+          "check": "Document authorized assessment of delivered, partial or deferred treatment, access follow-up, unresolved results, communication and ownership of the next review. Keep an undelivered or unknown treatment recognizable on all downstream lists."
+        }
+      ],
+      "scenarios": [
+        {
+          "name": "Intermittent haemodialysis as prescribed",
+          "actions": [
+            "verify-prescription",
+            "start-intermittent",
+            "record-delivery",
+            "track-actual-followup"
+          ],
+          "outcome": "renal-review-owned"
+        },
+        {
+          "name": "Home peritoneal exchanges reviewed against a prescription",
+          "actions": [
+            "verify-prescription",
+            "start-peritoneal",
+            "record-delivery",
+            "track-actual-followup"
+          ],
+          "outcome": "renal-review-owned"
+        },
+        {
+          "name": "Delivered continuous treatment reviewed",
+          "actions": [
+            "verify-prescription",
+            "start-continuous",
+            "record-delivery",
+            "track-actual-followup"
+          ],
+          "outcome": "renal-review-owned"
+        },
+        {
+          "name": "Missing session or report triggers outreach",
+          "actions": [
+            "record-absence"
+          ],
+          "outcome": "awaiting-contact"
+        },
+        {
+          "name": "Recovered contact and authorized rescheduled treatment",
+          "actions": [
+            "record-absence",
+            "recover-contact",
+            "defer-for-review",
+            "approve-revised-plan",
+            "start-intermittent",
+            "record-delivery",
+            "track-actual-followup"
+          ],
+          "outcome": "renal-review-owned"
+        },
+        {
+          "name": "Interrupted intermittent treatment with partial exposure",
+          "actions": [
+            "verify-prescription",
+            "start-intermittent",
+            "record-interruption",
+            "track-actual-followup"
+          ],
+          "outcome": "renal-review-owned"
+        },
+        {
+          "name": "Interrupted peritoneal plan requires review",
+          "actions": [
+            "verify-prescription",
+            "start-peritoneal",
+            "record-interruption",
+            "track-actual-followup"
+          ],
+          "outcome": "renal-review-owned"
+        },
+        {
+          "name": "Continuous treatment interruption includes active clinical response",
+          "actions": [
+            "verify-prescription",
+            "start-continuous",
+            "record-interruption",
+            "refer-acutely",
+            "resolve-handoff-delay",
+            "accept-acute"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Immediate emergency before a complete order",
+          "actions": [
+            "refer-acutely",
+            "accept-acute"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Acute concern during outreach",
+          "actions": [
+            "record-absence",
+            "refer-acutely",
+            "accept-acute"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Acute access concern during preparation",
+          "actions": [
+            "verify-prescription",
+            "refer-acutely",
+            "accept-acute"
+          ],
+          "outcome": "acute-care-owned"
+        },
+        {
+          "name": "Concern after actual treatment",
+          "actions": [
+            "verify-prescription",
+            "start-intermittent",
+            "record-delivery",
+            "refer-acutely",
+            "accept-acute"
+          ],
+          "outcome": "acute-care-owned"
+        }
+      ],
+      "acceptance": [
+        {
+          "given": "A dialysis appointment was booked but no treatment was recorded.",
+          "when": "Billing or a schedule reconciliation marks the appointment attended.",
+          "then": "The treatment remains undelivered or unverified. Renal outreach retains a current owner and the scheduler cannot synthesize a completed session."
+        },
+        {
+          "given": "A machine stops mid-session and sends the same closing message twice.",
+          "when": "The ICU or dialysis team reconciles the interrupted course.",
+          "then": "One actual treatment has documented delivered intervals and a separately authorized continuation or disposition. A booked duration cannot overwrite it."
+        },
+        {
+          "given": "A home device is offline but a patient reports completing exchanges.",
+          "when": "The missing upload is later restored.",
+          "then": "The sources are reconciled for the correct patient and exchanges without duplicate treatments. Uncertain delivery remains identifiable to the renal team."
+        },
+        {
+          "given": "A patient with a concerning access finding is referred while transport is delayed.",
+          "when": "A dispatcher acknowledges the transfer request.",
+          "then": "The sending team still owns coverage until actual clinical acceptance. The destination receives the prescription revision, access concern and actual or uncertain delivered treatment."
+        }
+      ]
+    }
+  ]
+}

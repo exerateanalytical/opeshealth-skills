@@ -28,6 +28,7 @@ Use the [workflow audit guide](references/audit-workflow.md) when reviewing an e
 Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
 
 - [Healthcare-associated infection surveillance, validation and feedback](references/pathways/healthcare-associated-infection-surveillance.json)
+- [Outbreak signal verification, incident coordination and closure](references/pathways/public-health-outbreak-investigation.json)
 
 ## Example work
 

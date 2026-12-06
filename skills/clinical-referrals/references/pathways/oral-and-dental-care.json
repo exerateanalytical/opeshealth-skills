@@ -1,0 +1,249 @@
+{
+  "id": "oral-and-dental-care",
+  "title": "Oral assessment, site-specific dental care and specialty referral",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "outpatient-encounter",
+      "clinical-triage",
+      "clinical-referrals",
+      "clinical-documentation"
+    ],
+    "gap": "Release 3.2 covered consultation and generic referrals. It did not verify oral-site identity and notation, urgent dental routing, episode-specific treatment, specialist feedback or a risk-based recall owner."
+  },
+  "sources": [
+    {
+      "title": "WHO Regional Office for Africa, Promoting Oral Health in Africa",
+      "url": "https://www.afro.who.int/publications/promoting-oral-health-africa-prevention-and-control-oral-diseases-and-noma-part",
+      "application": "Regional primary-care context, prevention and recognition of oral disease."
+    },
+    {
+      "title": "Scottish Dental Clinical Effectiveness Programme, acute dental problems, second edition (2026)",
+      "url": "https://www.sdcep.org.uk/published-guidance/acute-dental-problems/",
+      "application": "UK clinical routing comparator for urgent oral presentations. Adopted local scope, triage and emergency policy govern the response."
+    },
+    {
+      "title": "NICE CG19, intervals between oral health reviews",
+      "url": "https://www.nice.org.uk/guidance/cg19",
+      "application": "UK comparator for recording individualized review intervals. The facility approves the applicable recall policy."
+    }
+  ],
+  "initial": "presented",
+  "outcomes": [
+    "acute-team-owned",
+    "informed-decision-owned",
+    "ongoing-care-owned",
+    "recall-owned",
+    "urgent-pending"
+  ],
+  "steps": [
+    {
+      "action": "assess-oral-complaint",
+      "from": [
+        "presented"
+      ],
+      "to": "assessment",
+      "role": "dental-team",
+      "check": "Record presenting complaint, immediate safety needs, current medical history, previous dental treatment and actual assessment. Use a provisional identifier in an emergency if needed."
+    },
+    {
+      "action": "send-urgent",
+      "from": [
+        "presented",
+        "assessment",
+        "active-plan"
+      ],
+      "to": "urgent-pending",
+      "role": "assessing-clinician",
+      "check": "Activate emergency or urgent dental care according to local triage. Provide interim responsibility without requiring a tooth chart, radiograph or payment first."
+    },
+    {
+      "action": "reroute-urgent",
+      "from": [
+        "urgent-pending"
+      ],
+      "to": "urgent-pending",
+      "role": "sending-team",
+      "check": "On decline, missed acknowledgement or lack of capacity, invoke the available escalation route while maintaining care and time-stamped ownership."
+    },
+    {
+      "action": "receive-urgent",
+      "from": [
+        "urgent-pending"
+      ],
+      "to": "acute-team-owned",
+      "role": "receiving-clinician",
+      "check": "Accept the patient and reasons for transfer, document actual handover and assign dental follow-up where indicated."
+    },
+    {
+      "action": "agree-dental-plan",
+      "from": [
+        "assessment"
+      ],
+      "to": "active-plan",
+      "role": "dentist",
+      "check": "Record findings per tooth, oral site or region using declared notation and dentition. Agree with the patient diagnosis, uncertainty, options, authorized treatment, sequence and preventive plan."
+    },
+    {
+      "action": "record-site-mismatch",
+      "from": [
+        "active-plan"
+      ],
+      "to": "site-hold",
+      "role": "dental-team",
+      "check": "Pause the proposed intervention when site, laterality, notation, consent or plan disagree. Keep the discrepancy visible without changing the record to force a match."
+    },
+    {
+      "action": "reconcile-site",
+      "from": [
+        "site-hold"
+      ],
+      "to": "active-plan",
+      "role": "responsible-dentist",
+      "check": "Re-examine the source and patient, correct with provenance, and obtain informed agreement to the corrected plan before proceeding."
+    },
+    {
+      "action": "record-treatment",
+      "from": [
+        "active-plan"
+      ],
+      "to": "post-care",
+      "role": "dentist",
+      "check": "Record treatment actually delivered, precise site, clinician and post-care instructions, including outstanding sites or stages. A proposed or paid item is insufficient."
+    },
+    {
+      "action": "arrange-review",
+      "from": [
+        "post-care"
+      ],
+      "to": "recall-owned",
+      "role": "dentist",
+      "check": "Agree a review or recall interval by risk, verify accessible instructions and distinguish incomplete treatment from completed course."
+    },
+    {
+      "action": "defer-treatment",
+      "from": [
+        "active-plan"
+      ],
+      "to": "informed-decision-owned",
+      "role": "dentist",
+      "check": "Record refusal or deferral, alternatives, warning advice and planned re-entry. Preserve care for services the patient accepts."
+    },
+    {
+      "action": "refer-lesion",
+      "from": [
+        "assessment",
+        "post-care"
+      ],
+      "to": "specialist-pending",
+      "role": "dentist",
+      "check": "Route an unresolved or concerning finding to the appropriate service with urgency and owner. Keep diagnostic responsibility visible pending clinical feedback."
+    },
+    {
+      "action": "chase-referral",
+      "from": [
+        "specialist-pending"
+      ],
+      "to": "specialist-pending",
+      "role": "referring-team",
+      "check": "Trace expired or declined referrals to an alternate service through approved channels. A booking or attendance alone cannot resolve a lesion."
+    },
+    {
+      "action": "review-specialist-outcome",
+      "from": [
+        "specialist-pending"
+      ],
+      "to": "ongoing-care-owned",
+      "role": "responsible-dentist",
+      "check": "Match the specialist decision to patient and lesion, communicate safely, and assign next care, recall or work-up."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "planned-care-with-site-discrepancy",
+      "actions": [
+        "assess-oral-complaint",
+        "agree-dental-plan",
+        "record-site-mismatch",
+        "reconcile-site",
+        "record-treatment",
+        "arrange-review"
+      ],
+      "outcome": "recall-owned"
+    },
+    {
+      "name": "declined-elective-care",
+      "actions": [
+        "assess-oral-complaint",
+        "agree-dental-plan",
+        "defer-treatment"
+      ],
+      "outcome": "informed-decision-owned"
+    },
+    {
+      "name": "urgent-at-presentation",
+      "actions": [
+        "send-urgent",
+        "reroute-urgent",
+        "receive-urgent"
+      ],
+      "outcome": "acute-team-owned"
+    },
+    {
+      "name": "urgent-on-exam",
+      "actions": [
+        "assess-oral-complaint",
+        "send-urgent",
+        "receive-urgent"
+      ],
+      "outcome": "acute-team-owned"
+    },
+    {
+      "name": "worsening-before-treatment",
+      "actions": [
+        "assess-oral-complaint",
+        "agree-dental-plan",
+        "send-urgent"
+      ],
+      "outcome": "urgent-pending"
+    },
+    {
+      "name": "concerning-lesion",
+      "actions": [
+        "assess-oral-complaint",
+        "refer-lesion",
+        "chase-referral",
+        "review-specialist-outcome"
+      ],
+      "outcome": "ongoing-care-owned"
+    },
+    {
+      "name": "post-care-lesion-followup",
+      "actions": [
+        "assess-oral-complaint",
+        "agree-dental-plan",
+        "record-treatment",
+        "refer-lesion",
+        "review-specialist-outcome"
+      ],
+      "outcome": "ongoing-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two tooth numbering systems give a distinct meaning to one number.",
+      "when": "An external plan is selected for a procedure without notation reconciliation.",
+      "then": "The procedure remains on site hold, the source survives, and the alternate site can receive no treatment record."
+    },
+    {
+      "given": "An urgent case needs a receiving facility that initially declines.",
+      "when": "The user sends a second referral.",
+      "then": "The original urgent obligation and elapsed time remain visible until actual clinical acceptance, with all attempted destinations retained."
+    },
+    {
+      "given": "An oral lesion referral has a booking and no specialist report.",
+      "when": "Scheduled review becomes due.",
+      "then": "A named clinician sees an unresolved diagnostic task until the lesion-specific decision and next action are documented."
+    }
+  ]
+}

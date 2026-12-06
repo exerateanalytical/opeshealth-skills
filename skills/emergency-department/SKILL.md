@@ -31,6 +31,8 @@ Use these source-mapped designs to test a patient journey across its responsible
 
 - [Acute deterioration, rapid response and reassessment on the ward](references/pathways/ward-deterioration-and-rapid-response.json)
 - [Mental-health crisis handover and continuity after the encounter](references/pathways/mental-health-crisis-continuity.json)
+- [Emergency dispatch, prehospital disposition and receiving handover](references/pathways/prehospital-dispatch-and-handover.json)
+- [Survivor-centred clinical care, optional forensic services and safe follow-up](references/pathways/sexual-violence-care-and-forensic-continuity.json)
 
 ## Example work
 

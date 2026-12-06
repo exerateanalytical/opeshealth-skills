@@ -1,0 +1,198 @@
+{
+  "id": "public-health-outbreak-investigation",
+  "title": "Outbreak signal verification, incident coordination and closure",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "hospital-quality-management",
+      "health-information-exchange",
+      "laboratory-information-system"
+    ],
+    "gap": "The 3.2 infection-surveillance pathway handled individual case classification and feedback. It did not assign responsibility for a cluster, track an authorized incident response, reconcile multiple reports or review reopening."
+  },
+  "sources": [
+    {
+      "title": "WHO outbreak toolkit and stages of an investigation",
+      "url": "https://www.who.int/emergencies/outbreak-toolkit/standardized-data-collection-tools/investigating-outbreak-of-unknown-disease",
+      "application": "Reference for signal verification, investigation, coordinated response and communication. Scope is the governance and information workflow. Public-health authorities choose definitions, response measures, recipients and thresholds."
+    }
+  ],
+  "initial": "signal-received",
+  "outcomes": [
+    "monitoring-owned",
+    "response-active",
+    "signal-reviewed"
+  ],
+  "steps": [
+    {
+      "action": "assign-signal",
+      "from": [
+        "signal-received"
+      ],
+      "to": "verification",
+      "role": "surveillance-duty-officer",
+      "check": "Give each report a source, event time, restricted access, geographic scope and review owner. Flag an urgent signal for authorized action before completing verification."
+    },
+    {
+      "action": "link-duplicate",
+      "from": [
+        "verification"
+      ],
+      "to": "verification",
+      "role": "surveillance-analyst",
+      "check": "Link duplicate reports to the same suspected event, retain each source and uncertainty, reconcile identifiers before aggregating counts."
+    },
+    {
+      "action": "dismiss-signal",
+      "from": [
+        "verification"
+      ],
+      "to": "signal-reviewed",
+      "role": "public-health-reviewer",
+      "check": "Record the reason, evidence and responsible reviewer. Preserve re-evaluation triggers and unresolved individual clinical referrals."
+    },
+    {
+      "action": "reopen-signal",
+      "from": [
+        "signal-reviewed"
+      ],
+      "to": "verification",
+      "role": "surveillance-duty-officer",
+      "check": "New independent evidence reopens the existing record with provenance and review deadline."
+    },
+    {
+      "action": "start-response",
+      "from": [
+        "verification"
+      ],
+      "to": "response-active",
+      "role": "authorized-incident-lead",
+      "check": "Record provisional or confirmed status and activation authority. Assign clinical and public-health tasks with deadlines and local response policy. Do not delay urgent authorized action for final confirmation."
+    },
+    {
+      "action": "reconcile-case-list",
+      "from": [
+        "response-active"
+      ],
+      "to": "response-active",
+      "role": "surveillance-lead",
+      "check": "Reconcile case identifiers and current classification against the versioned definition. Incorrect linkage and exclusions retain amendment history. Share only permitted aggregates or minimum necessary case data."
+    },
+    {
+      "action": "route-notice",
+      "from": [
+        "response-active"
+      ],
+      "to": "response-active",
+      "role": "incident-coordinator",
+      "check": "Track each required internal or external notice against recipient, legal basis, urgency, receipt and fallback if delivery fails. An accepted message does not settle the incident."
+    },
+    {
+      "action": "request-stand-down",
+      "from": [
+        "response-active"
+      ],
+      "to": "closure-review",
+      "role": "incident-lead",
+      "check": "Submit documented jurisdiction-specific closure criteria, unresolved tasks, linked clinical cases, affected teams and post-incident surveillance owner."
+    },
+    {
+      "action": "continue-response",
+      "from": [
+        "closure-review"
+      ],
+      "to": "response-active",
+      "role": "public-health-reviewer",
+      "check": "Retain incident responsibility when criteria are unmet or reports conflict. Reassign overdue actions without erasing their history."
+    },
+    {
+      "action": "close-incident",
+      "from": [
+        "closure-review"
+      ],
+      "to": "monitoring-owned",
+      "role": "authorized-public-health-lead",
+      "check": "Record formal closure decision, communication recipients, monitoring owner, review date and lessons or corrective actions. Outstanding clinical cases retain their owners."
+    },
+    {
+      "action": "reactivate-incident",
+      "from": [
+        "monitoring-owned"
+      ],
+      "to": "response-active",
+      "role": "public-health-lead",
+      "check": "New verified evidence after closure triggers a traceable reopening or a linked new incident per local policy. Preserve prior figures and notification history."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "unsubstantiated-signal",
+      "actions": [
+        "assign-signal",
+        "link-duplicate",
+        "dismiss-signal"
+      ],
+      "outcome": "signal-reviewed"
+    },
+    {
+      "name": "new-evidence-after-dismissal",
+      "actions": [
+        "assign-signal",
+        "dismiss-signal",
+        "reopen-signal",
+        "start-response"
+      ],
+      "outcome": "response-active"
+    },
+    {
+      "name": "urgent-provisional-activation",
+      "actions": [
+        "assign-signal",
+        "start-response",
+        "reconcile-case-list",
+        "route-notice"
+      ],
+      "outcome": "response-active"
+    },
+    {
+      "name": "criteria-not-met",
+      "actions": [
+        "assign-signal",
+        "start-response",
+        "request-stand-down",
+        "continue-response"
+      ],
+      "outcome": "response-active"
+    },
+    {
+      "name": "closure-and-later-reactivation",
+      "actions": [
+        "assign-signal",
+        "start-response",
+        "request-stand-down",
+        "close-incident",
+        "reactivate-incident",
+        "request-stand-down",
+        "close-incident"
+      ],
+      "outcome": "monitoring-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two submissions describe one clinical case and one report is later reclassified.",
+      "when": "The incident dashboard refreshes after both submissions and the correction.",
+      "then": "The case is counted once within the applicable definition. The revised aggregate exposes its reporting version and the original is auditable."
+    },
+    {
+      "given": "A required destination cannot receive a notice during a provisional response.",
+      "when": "A retry also fails.",
+      "then": "An alternate notification task, owner and due time remain visible. Clinical escalation can proceed independently."
+    },
+    {
+      "given": "An incident satisfies closure criteria while a patient still needs follow-up.",
+      "when": "The authorized lead stands down the incident.",
+      "then": "The post-incident surveillance and individual patient follow-up queues each retain their assigned work."
+    }
+  ]
+}

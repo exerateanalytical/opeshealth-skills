@@ -5,6 +5,15 @@ from .audit_guide import audit_files
 from .clinical_pathways import collections, entry_points
 from .contracts import ROOT, VERSION, DEFAULT_EVENT_VERSION, actions_schema, event_schema, field_schema, load_json, modules, openapi_path
 
+VISIT_TASKS = {
+    "patient-registration": "front-desk intake, patient registration and check-in",
+    "clinical-triage": "triage intake, queue reassessment and handoff to consultation",
+    "outpatient-encounter": "outpatient consultation, clinician assessment, treatment planning and follow-up",
+    "electronic-prescribing": "prescribing during a consultation and routing the signed order to pharmacy",
+    "pharmacy-management": "dispensing, partial fills, pharmacy pickup and uncollected medicines",
+}
+
+
 def as_json(value):
     return json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+"\n"
 
@@ -33,7 +42,9 @@ def skill_files(name, m, clinical_paths=()):
     description = f"Design, implement or audit {m['title'].lower()} in hospital software. Use for {m['entity']} records, {landing.lower()}, or tasks such as {sample}."
     profile = m.get("product_profile")
     if name == "clinical-workflow-testing":
-        description += " Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention and diagnostic follow-up."
+        description += " Use to lead a cross-module workflow audit of MEDICURIA or another hospital product, find missing clinical services, diagnose defects and verify repairs. Use for immunization, prevention, child development, mental health, rehabilitation, palliative care, medicine reconciliation, infection prevention, diagnostic follow-up, maternity and neonatal care, anaesthesia and recovery, oncology, dialysis, HIV/TB, outbreak management, nutrition, wounds, dental care, transport, transplantation and forensic care."
+    if name in VISIT_TASKS:
+        description += f" Use for {VISIT_TASKS[name]}."
     if profile:
         description += f" Use for {profile['name']} workflows covering {profile['topics']}."
     cmd = actions_schema(m)
@@ -111,7 +122,10 @@ def skill_files(name, m, clinical_paths=()):
     if name == "clinical-workflow-testing":
         body+="\nFor a whole-product review, use the [cross-module audit procedure](references/cross-module-audit.md). Start with one patient journey and follow it across the sender and receiver. Keep a coverage register of the areas still awaiting evidence.\n"
     if name == "clinical-workflow-testing":
-        body+="\nStart at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select the [hospital](references/hospital-safety-pathways.json) or [continuity](references/continuity-pathways.json) reference for the service, and run the [expected-result check](references/expected-results-check.md) when a diagnostic order can disappear.\n"
+        body+="\nStart at the [clinical coverage assessment](references/clinical-coverage.md) and [repository evidence](references/repository-evidence.md). Select a [hospital safety](references/hospital-safety-pathways.json), [continuity](references/continuity-pathways.json), [acute specialty](references/acute-specialty-pathways.json) or [programme and specialty](references/programme-specialty-pathways.json) pathway. For a missing diagnostic report, run the [expected-result check](references/expected-results-check.md). For cross-facility referral and triage, consult [OHN and standalone triage handoff evidence](references/ohn-triage-handoffs.md). For offline bedside administration and outpatient synchronization, use the [Mobile Clinic handoff checks](references/mobile-clinic-handoffs.md).\n"
+    if name in VISIT_TASKS or name == "clinical-workflow-testing":
+        files["references/ambulatory-visit.md"] = (ROOT / "quality/ambulatory-visit.md").read_text(encoding="utf-8")
+        body+="\nFor intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.\n"
     local_paths = [p for p in clinical_paths if name in entry_points(p)]
     if local_paths:
         body+="\n## Additional clinical pathways to audit\n\nUse these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.\n\n"

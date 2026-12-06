@@ -37,6 +37,12 @@ Use these source-mapped designs to test a patient journey across its responsible
 - [Mental-health crisis handover and continuity after the encounter](references/pathways/mental-health-crisis-continuity.json)
 - [Palliative and home-care plan through delivered care and escalation](references/pathways/home-palliative-continuity.json)
 - [Rehabilitation goals, delivered interventions and functional reassessment](references/pathways/rehabilitation-functional-review.json)
+- [Anaesthetic assessment, monitored recovery and onward transfer](references/pathways/anaesthesia-and-post-anaesthetic-recovery.json)
+- [Small or sick newborn admission, neonatal-unit care and transition](references/pathways/small-sick-newborn-unit.json)
+- [Postnatal maternal and newborn care with independent destinations](references/pathways/postnatal-dyad-and-separate-dispositions.json)
+- [Clinical nutrition from screening through delivered support and reassessment](references/pathways/clinical-nutrition-delivery.json)
+- [Wound identification, pressure-injury prevention and healing review](references/pathways/wound-and-pressure-injury-care.json)
+- [Transplant candidacy, offer verification, surgery and lifelong follow-up](references/pathways/transplant-recipient-continuity.json)
 
 ## Example work
 

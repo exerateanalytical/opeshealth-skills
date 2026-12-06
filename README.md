@@ -1,13 +1,26 @@
 # OPES Healthcare Engineering Skills
 
-Version **3.2.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+Version **3.3.0** contains 40 Claude Code skills for building and reviewing hospital software. Use them to trace a staff task from the screen and permission check through the committed record, handoff, acknowledgment and recovery path.
+
+## Find a skill for an ordinary clinic visit
+
+| When a staff member is… | Run this command | What the auditor follows |
+|---|---|---|
+| Checking in a returning or unidentified patient | `/opes-health:patient-registration` | Arrival, duplicate search, provisional identity and reconciliation. |
+| Doing triage intake or calling a waiting patient | `/opes-health:clinical-triage` | First safety look, reassessment, missed call, emergency bypass and confirmed start of care. |
+| Conducting the consultation | `/opes-health:outpatient-encounter` | History, findings, assessment, orders when indicated, signed plan, disposition and ownership of pending results. |
+| Sending a prescription | `/opes-health:electronic-prescribing` | Review, signature, pharmacy receipt, amendments, withdrawals and reconciliation. |
+| Dispensing medicines | `/opes-health:pharmacy-management` | Order verification, lot and quantity, partial fills, collection, outstanding balance and stock reconciliation. |
+
+To audit the whole visit, start with `/opes-health:clinical-workflow-testing`. The [outpatient visit audit](skills/clinical-workflow-testing/references/ambulatory-visit.md) ties these commands together with five target cases. It is also included inside each of the five individual skills.
 
 ## Clinical coverage
 
-Start with the services a facility delivers and the clinical outcome each one owes the patient. The library includes 15 proposed pathways for previously missing or fragmented journeys. They cover transitions of medication care, allergies, diagnostic follow-up, ward deterioration, infection prevention, antibiotic stewardship, child safeguarding, chronic care, screening, immunization, child development, mental-health crisis continuity, palliative home care and rehabilitation. Each path links its authority, local decisions, accountable roles, failure cases and observable acceptance criteria. The coverage assessment identifies specialty services still awaiting dedicated treatment.
+Start with the services a facility delivers and the clinical outcome each one owes the patient. The library includes 31 source-mapped clinical reference pathways. The first 15 cover previously missing or fragmented journeys. They include workflows for transitions of medication care, allergies, diagnostic follow-up, ward deterioration, infection prevention, antibiotic stewardship, child safeguarding, chronic care, screening, immunization, child development, mental-health crisis continuity, palliative home care and rehabilitation. Each path links its authority, local decisions, accountable roles, failure cases and observable acceptance criteria. The next 16 pathways cover anaesthesia and recovery, neonatal, antenatal and postnatal care, oncology, dialysis, HIV, TB, outbreak investigation, nutrition, wounds, dental care, prehospital transport, organ donation, transplant recipients, and sexual-violence care. Each adopting facility verifies its service scope, clinical policy, accountable staff and real application behavior.
 
-- [Clinical coverage and outstanding gaps](skills/clinical-workflow-testing/references/clinical-coverage.md)
+- [Clinical coverage and target audit cases](skills/clinical-workflow-testing/references/clinical-coverage.md)
 - [Hospital safety pathways](skills/clinical-workflow-testing/references/hospital-safety-pathways.json) and [continuity of care pathways](skills/clinical-workflow-testing/references/continuity-pathways.json)
+- [Acute specialties](skills/clinical-workflow-testing/references/acute-specialty-pathways.json) and [programme and specialty services](skills/clinical-workflow-testing/references/programme-specialty-pathways.json)
 - [Working patterns and counterexamples from health repositories](skills/clinical-workflow-testing/references/repository-evidence.md)
 - [Runnable audit for overdue diagnostic orders](skills/clinical-workflow-testing/references/expected-results-check.md)
 
@@ -25,7 +38,7 @@ For a narrower review, start with the matching domain skill. Every skill include
 python -m quality.audit_guide path/to/report.json
 ```
 
-[Cross-module audit procedure](skills/clinical-workflow-testing/references/cross-module-audit.md) · [Example finding reproduced against the MEDICURIA referral client](examples/medicuria-referral-retry/report.json)
+[Cross-module audit procedure](skills/clinical-workflow-testing/references/cross-module-audit.md) · [MEDICURIA target audit](examples/medicuria-target-audit/) · [Example finding reproduced against the MEDICURIA referral client](examples/medicuria-referral-retry/report.json)
 
 ## OPES product workflows
 
@@ -39,10 +52,10 @@ For example, ask `/opes-health:clinical-triage` to trace two same-priority OPES 
 
 ## Install
 
-Run these commands in the application repository where you use Claude Code. These commands pin the tested 3.2.0 release. Git commit pins require Claude Code 2.1.324 or later.
+Run these commands in the application repository where you use Claude Code. These commands follow the marketplace default branch. Git commit pins require Claude Code 2.1.324 or later.
 
 ```sh
-claude plugin marketplace add 'exerateanalytical/opeshealth-skills#753ef8f0d0d755e156a64af3ccd7a7ad84cb4039' --scope project
+claude plugin marketplace add 'exerateanalytical/opeshealth-skills' --scope project
 claude plugin install opes-health@opes-health-skills --scope project
 claude plugin details opes-health
 ```

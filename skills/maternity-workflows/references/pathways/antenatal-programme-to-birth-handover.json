@@ -1,0 +1,286 @@
+{
+  "id": "antenatal-programme-to-birth-handover",
+  "title": "Antenatal enrolment, time-bound investigations and pregnancy disposition",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "maternity-workflows",
+      "outpatient-encounter",
+      "laboratory-information-system",
+      "clinical-referrals"
+    ],
+    "gap": "The 3.2 maternity workflow records repeated antenatal visits and an urgent handover. The coverage assessment leaves longitudinal investigations, missed contacts, birth planning and direct transition to post-pregnancy care for a separate audit."
+  },
+  "sources": [
+    {
+      "title": "WHO Digital Adaptation Kit for Antenatal Care, 2021",
+      "url": "https://www.who.int/publications/i/item/9789240020306",
+      "application": "Provides a software-neutral antenatal service model with workflows, data and decision-support requirements. Adapt the contact schedule, clinical content and authorized referral rules to the national programme and facility."
+    }
+  ],
+  "initial": "pregnancy-presented",
+  "outcomes": [
+    "birth-team-owns",
+    "specialist-owns",
+    "post-pregnancy-owns",
+    "followup-outstanding"
+  ],
+  "steps": [
+    {
+      "action": "open-episode",
+      "from": [
+        "pregnancy-presented"
+      ],
+      "to": "contact-due",
+      "role": "Antenatal clinician",
+      "check": "Establish a distinct pregnancy episode, estimated dating and uncertainty, patient preferences, confidentiality, location and responsible care team. Record source and version of local schedule and the next expected contact."
+    },
+    {
+      "action": "assess-contact",
+      "from": [
+        "contact-due"
+      ],
+      "to": "work-open",
+      "role": "Antenatal clinician",
+      "check": "Record observed history, examination and risk assessment, patient priorities, offers, consent or declined items and individualized plan. Link investigations to the current pregnancy with owners and due dates."
+    },
+    {
+      "action": "record-missed-contact",
+      "from": [
+        "contact-due"
+      ],
+      "to": "outreach-active",
+      "role": "Programme coordinator",
+      "check": "Record attendance outcome and safe contact route; retain original due date, responsible service, escalation deadline and response to access barriers."
+    },
+    {
+      "action": "restore-contact",
+      "from": [
+        "outreach-active"
+      ],
+      "to": "contact-due",
+      "role": "Programme clinician",
+      "check": "Reconnect with the patient, check immediate concerns and arrange the next appropriate clinical assessment. Retain previously missed work."
+    },
+    {
+      "action": "assign-unreached-followup",
+      "from": [
+        "outreach-active"
+      ],
+      "to": "followup-outstanding",
+      "role": "Programme lead",
+      "check": "Distinguish unsuccessful contact from withdrawal or completed care. Retain a visible owner, next attempt and review date under approved outreach policy."
+    },
+    {
+      "action": "resume-outreach",
+      "from": [
+        "followup-outstanding"
+      ],
+      "to": "outreach-active",
+      "role": "Programme coordinator",
+      "check": "Reopen the active worklist on a new contact or due date and retain original urgency and privacy preferences."
+    },
+    {
+      "action": "review-investigation",
+      "from": [
+        "work-open"
+      ],
+      "to": "work-open",
+      "role": "Ordering or covering clinician",
+      "check": "Match result or correction to the exact test and pregnancy, document interpretation and communicate or escalate safely. Missing or declined work receives an explicit disposition and owner."
+    },
+    {
+      "action": "schedule-return",
+      "from": [
+        "work-open"
+      ],
+      "to": "contact-due",
+      "role": "Antenatal clinician",
+      "check": "Record next contact and update birth, referral and transport planning. Keep overdue investigations, declined services and warning signs assigned across contacts."
+    },
+    {
+      "action": "activate-referral",
+      "from": [
+        "pregnancy-presented",
+        "contact-due",
+        "work-open",
+        "outreach-active"
+      ],
+      "to": "urgent-handoff",
+      "role": "Antenatal or triage clinician",
+      "check": "A clinical concern can activate urgent care immediately, including before enrolment. Record patient-specific interim care, referral reason, destination and sending clinician. Track missing information independently."
+    },
+    {
+      "action": "escalate-no-receiver",
+      "from": [
+        "urgent-handoff"
+      ],
+      "to": "urgent-handoff",
+      "role": "Sending antenatal clinician",
+      "check": "Record unsuccessful contact, alternative destination, transport arrangements, current covering responsibility and next escalation until accepted."
+    },
+    {
+      "action": "accept-specialist",
+      "from": [
+        "urgent-handoff"
+      ],
+      "to": "specialist-owns",
+      "role": "Accepting clinical team",
+      "check": "Verify patient and pregnancy at actual transfer and acknowledge the immediate clinical issue and follow-up. Any longitudinal programme responsibilities that remain with the sender stay explicitly assigned."
+    },
+    {
+      "action": "offer-birth-handover",
+      "from": [
+        "contact-due",
+        "work-open"
+      ],
+      "to": "birth-handoff-pending",
+      "role": "Sending maternity clinician",
+      "check": "Record actual presentation or transfer indication, expected receiving service, latest assessment and gestational context, and each outstanding, corrected or missing result. Keep sender coverage in force through transfer."
+    },
+    {
+      "action": "re-route-birth-handover",
+      "from": [
+        "birth-handoff-pending"
+      ],
+      "to": "birth-handoff-pending",
+      "role": "Sending maternity clinician",
+      "check": "Record an unresponsive or unavailable destination; document active coverage, alternate maternity service and escalation. Avoid deferring urgent care pending formal acceptance."
+    },
+    {
+      "action": "transfer-to-birth-team",
+      "from": [
+        "birth-handoff-pending"
+      ],
+      "to": "birth-team-owns",
+      "role": "Receiving maternity clinician",
+      "check": "Confirm actual acceptance of patient and matched episode, gestational context and outstanding, corrected or missing results. Preserve antenatal data and name the responsible person for each continuing investigation."
+    },
+    {
+      "action": "record-pregnancy-ended",
+      "from": [
+        "contact-due",
+        "work-open"
+      ],
+      "to": "post-pregnancy-owns",
+      "role": "Responsible maternity clinician",
+      "check": "Verify the actual pregnancy outcome and privacy preferences, create appropriate follow-up or bereavement tasks, stop inapplicable reminders and assign outstanding clinically relevant work. Require documented outcome evidence."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Repeated contacts and birth handover with outstanding investigations",
+      "actions": [
+        "open-episode",
+        "assess-contact",
+        "review-investigation",
+        "schedule-return",
+        "assess-contact",
+        "offer-birth-handover",
+        "transfer-to-birth-team"
+      ],
+      "outcome": "birth-team-owns"
+    },
+    {
+      "name": "Labour before the next antenatal contact",
+      "actions": [
+        "open-episode",
+        "offer-birth-handover",
+        "re-route-birth-handover",
+        "transfer-to-birth-team"
+      ],
+      "outcome": "birth-team-owns"
+    },
+    {
+      "name": "Uncontactable patient remains due",
+      "actions": [
+        "open-episode",
+        "record-missed-contact",
+        "assign-unreached-followup"
+      ],
+      "outcome": "followup-outstanding"
+    },
+    {
+      "name": "Re-engagement and pregnancy outcome between scheduled contacts",
+      "actions": [
+        "open-episode",
+        "record-missed-contact",
+        "assign-unreached-followup",
+        "resume-outreach",
+        "restore-contact",
+        "record-pregnancy-ended"
+      ],
+      "outcome": "post-pregnancy-owns"
+    },
+    {
+      "name": "Pregnancy loss documented during a clinical contact",
+      "actions": [
+        "open-episode",
+        "assess-contact",
+        "record-pregnancy-ended"
+      ],
+      "outcome": "post-pregnancy-owns"
+    },
+    {
+      "name": "Immediate urgent referral before programme enrolment",
+      "actions": [
+        "activate-referral",
+        "escalate-no-receiver",
+        "accept-specialist"
+      ],
+      "outcome": "specialist-owns"
+    },
+    {
+      "name": "Concern before next contact",
+      "actions": [
+        "open-episode",
+        "activate-referral",
+        "accept-specialist"
+      ],
+      "outcome": "specialist-owns"
+    },
+    {
+      "name": "Clinical or investigation concern at a visit",
+      "actions": [
+        "open-episode",
+        "assess-contact",
+        "review-investigation",
+        "activate-referral",
+        "accept-specialist"
+      ],
+      "outcome": "specialist-owns"
+    },
+    {
+      "name": "Concern during outreach",
+      "actions": [
+        "open-episode",
+        "record-missed-contact",
+        "activate-referral",
+        "accept-specialist"
+      ],
+      "outcome": "specialist-owns"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A result for the previous pregnancy and an outstanding order for the current pregnancy both belong to the same person.",
+      "when": "The birth team accepts the current handover.",
+      "then": "The earlier result cannot settle this order. The current order has a visible owner after transfer, and a matched late report reopens review."
+    },
+    {
+      "given": "Safe contact is unavailable after a missed appointment.",
+      "when": "Staff attempts fail or an unsafe proxy offers to receive messages.",
+      "then": "Outreach remains owned with a due time, no unauthorized details are sent and the case retains its original due date."
+    },
+    {
+      "given": "The first recorded event is an urgent presentation before enrolment.",
+      "when": "Staff initiate transfer with incomplete dating or no formal antenatal booking.",
+      "then": "The urgent route is available, records a responsible clinician and tracks receiver acceptance without requiring completion of routine forms."
+    },
+    {
+      "given": "A verified pregnancy loss is entered.",
+      "when": "The system updates a scheduled contact due next week.",
+      "then": "Inapplicable routine reminders stop for this pregnancy while appropriately assigned follow-up, confidential communication and outstanding results remain traceable."
+    }
+  ]
+}

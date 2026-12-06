@@ -1,0 +1,318 @@
+{
+  "id": "dialysis-prescription-session-and-handover",
+  "title": "Dialysis prescription, delivered treatment and missed-session follow-up",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "inpatient-management",
+      "intensive-care",
+      "outpatient-encounter",
+      "nursing-workflows",
+      "clinical-referrals"
+    ],
+    "gap": "Version 3.2 covers generic monitoring and referrals, with dialysis in the specialty gap register. No existing model distinguishes an ordered or booked dialysis treatment from actual delivery, missed sessions or recovery after interruption across modalities."
+  },
+  "sources": [
+    {
+      "title": "UK Kidney Association, haemodialysis clinical practice guidelines",
+      "url": "https://guidelines.ukkidney.org/haemodialysis/summary-of-clinical-practice-guidelines/",
+      "application": "Supports review of haemodialysis prescription and delivered treatment. Adapt to the facility, individual patient and authorized schedule; the skill does not specify prescription parameters."
+    },
+    {
+      "title": "International Society for Peritoneal Dialysis, practice guidance",
+      "url": "https://ispd.org/guidelines/",
+      "application": "The goal-directed peritoneal dialysis guidance informs individualized plans and review of patient-reported or recorded exchanges. Use the adopted modality and local infection and response procedures."
+    },
+    {
+      "title": "KDIGO acute kidney injury guideline, section 5.8",
+      "url": "https://kdigo.org/wp-content/uploads/2016/10/KDIGO-2012-AKI-Guideline-English.pdf",
+      "application": "Supports comparison of prescribed and actually delivered acute renal replacement therapy, including continuous therapy. Clinical indications and settings use the current locally adopted nephrology and critical-care protocol."
+    }
+  ],
+  "initial": "treatment-due",
+  "outcomes": [
+    "renal-review-owned",
+    "acute-care-owned",
+    "awaiting-contact"
+  ],
+  "steps": [
+    {
+      "action": "verify-prescription",
+      "from": [
+        "treatment-due"
+      ],
+      "to": "preparation-open",
+      "role": "Renal prescriber and dialysis clinician",
+      "check": "Match patient, intended modality, current signed prescription, timing, access or catheter, pre-treatment assessment and setting. Record discrepancies, capability, observations and accountable clinician."
+    },
+    {
+      "action": "record-absence",
+      "from": [
+        "treatment-due"
+      ],
+      "to": "awaiting-contact",
+      "role": "Dialysis coordinator",
+      "check": "A booked session or expected home report can be missed. Record the correct patient, safe contact attempts, urgency review, next action and designated renal clinician. Preserve confirmed nonattendance separately from a missing device upload."
+    },
+    {
+      "action": "recover-contact",
+      "from": [
+        "awaiting-contact"
+      ],
+      "to": "preparation-open",
+      "role": "Dialysis clinician",
+      "check": "After contact, assess the patient, establish what was actually delivered elsewhere or at home, review prescription and access, and document a current clinical decision. Do not infer an extra treatment from a missing upload."
+    },
+    {
+      "action": "defer-for-review",
+      "from": [
+        "preparation-open"
+      ],
+      "to": "clinician-review",
+      "role": "Dialysis clinician",
+      "check": "Document access or prescription concern, unavailable machine or capacity, a declined session or other barrier; preserve urgency, patient preferences and coverage. Verify an alternate safe plan with the renal team."
+    },
+    {
+      "action": "approve-revised-plan",
+      "from": [
+        "clinician-review"
+      ],
+      "to": "preparation-open",
+      "role": "Renal prescriber",
+      "check": "Review the patient and updated prescription, document whether rescheduling or a modality change is authorized, communicate amendments and ensure that preparatory verification is repeated."
+    },
+    {
+      "action": "start-intermittent",
+      "from": [
+        "preparation-open"
+      ],
+      "to": "haemodialysis-active",
+      "role": "Authorized dialysis clinician",
+      "check": "Match identity, access, released equipment and patient-specific prescription, and record observed start. Link the actual treatment record to the correct facility and staffed location."
+    },
+    {
+      "action": "start-peritoneal",
+      "from": [
+        "preparation-open"
+      ],
+      "to": "pd-active",
+      "role": "Dialysis team with patient or trained caregiver",
+      "check": "Verify the specific plan, participant, training and supplies. Record actual reported exchanges, source and time, or mark evidence outstanding. Delivery of supplies alone cannot confirm an exchange."
+    },
+    {
+      "action": "start-continuous",
+      "from": [
+        "preparation-open"
+      ],
+      "to": "continuous-active",
+      "role": "Authorized ICU and renal team",
+      "check": "Confirm ICU and renal responsibility, current order version, access and device. Record actual start and intervals of delivery, interruptions, handovers and pending reassessment."
+    },
+    {
+      "action": "record-delivery",
+      "from": [
+        "haemodialysis-active",
+        "pd-active",
+        "continuous-active"
+      ],
+      "to": "review-delivery",
+      "role": "Dialysis clinician",
+      "check": "Reconcile actual duration or exchanges, delivered treatment against the signed prescription, observations and material deviations. Preserve patient reports and device evidence separately, with units and times."
+    },
+    {
+      "action": "record-interruption",
+      "from": [
+        "haemodialysis-active",
+        "pd-active",
+        "continuous-active"
+      ],
+      "to": "clinician-review",
+      "role": "Dialysis or responding clinician",
+      "check": "Record actual delivered portion, reason, observations and immediate actions. Preserve prior exposure, access concerns and the current team. Reconciliation or restart requires a renal decision."
+    },
+    {
+      "action": "refer-acutely",
+      "from": [
+        "treatment-due",
+        "awaiting-contact",
+        "preparation-open",
+        "clinician-review",
+        "review-delivery"
+      ],
+      "to": "acute-handoff",
+      "role": "Responsible dialysis or responding clinician",
+      "check": "Activate urgent care on clinical concern at any presentation. Document actual or uncertain exposure, current clinical information, interim responsibility and the transport or remote contact route."
+    },
+    {
+      "action": "resolve-handoff-delay",
+      "from": [
+        "acute-handoff"
+      ],
+      "to": "acute-handoff",
+      "role": "Sending team",
+      "check": "When transport, bed or initial recipient is unavailable, secure an alternative response, record continuing coverage and escalate according to the facility plan."
+    },
+    {
+      "action": "accept-acute",
+      "from": [
+        "acute-handoff"
+      ],
+      "to": "acute-care-owned",
+      "role": "Receiving acute or renal clinician",
+      "check": "Confirm direct clinical contact or actual arrival, current patient, dialysis status and responsibility for outstanding review including next treatment planning."
+    },
+    {
+      "action": "track-actual-followup",
+      "from": [
+        "review-delivery",
+        "clinician-review"
+      ],
+      "to": "renal-review-owned",
+      "role": "Renal clinician",
+      "check": "Document authorized assessment of delivered, partial or deferred treatment, access follow-up, unresolved results, communication and ownership of the next review. Keep an undelivered or unknown treatment recognizable on all downstream lists."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Intermittent haemodialysis as prescribed",
+      "actions": [
+        "verify-prescription",
+        "start-intermittent",
+        "record-delivery",
+        "track-actual-followup"
+      ],
+      "outcome": "renal-review-owned"
+    },
+    {
+      "name": "Home peritoneal exchanges reviewed against a prescription",
+      "actions": [
+        "verify-prescription",
+        "start-peritoneal",
+        "record-delivery",
+        "track-actual-followup"
+      ],
+      "outcome": "renal-review-owned"
+    },
+    {
+      "name": "Delivered continuous treatment reviewed",
+      "actions": [
+        "verify-prescription",
+        "start-continuous",
+        "record-delivery",
+        "track-actual-followup"
+      ],
+      "outcome": "renal-review-owned"
+    },
+    {
+      "name": "Missing session or report triggers outreach",
+      "actions": [
+        "record-absence"
+      ],
+      "outcome": "awaiting-contact"
+    },
+    {
+      "name": "Recovered contact and authorized rescheduled treatment",
+      "actions": [
+        "record-absence",
+        "recover-contact",
+        "defer-for-review",
+        "approve-revised-plan",
+        "start-intermittent",
+        "record-delivery",
+        "track-actual-followup"
+      ],
+      "outcome": "renal-review-owned"
+    },
+    {
+      "name": "Interrupted intermittent treatment with partial exposure",
+      "actions": [
+        "verify-prescription",
+        "start-intermittent",
+        "record-interruption",
+        "track-actual-followup"
+      ],
+      "outcome": "renal-review-owned"
+    },
+    {
+      "name": "Interrupted peritoneal plan requires review",
+      "actions": [
+        "verify-prescription",
+        "start-peritoneal",
+        "record-interruption",
+        "track-actual-followup"
+      ],
+      "outcome": "renal-review-owned"
+    },
+    {
+      "name": "Continuous treatment interruption includes active clinical response",
+      "actions": [
+        "verify-prescription",
+        "start-continuous",
+        "record-interruption",
+        "refer-acutely",
+        "resolve-handoff-delay",
+        "accept-acute"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Immediate emergency before a complete order",
+      "actions": [
+        "refer-acutely",
+        "accept-acute"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Acute concern during outreach",
+      "actions": [
+        "record-absence",
+        "refer-acutely",
+        "accept-acute"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Acute access concern during preparation",
+      "actions": [
+        "verify-prescription",
+        "refer-acutely",
+        "accept-acute"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Concern after actual treatment",
+      "actions": [
+        "verify-prescription",
+        "start-intermittent",
+        "record-delivery",
+        "refer-acutely",
+        "accept-acute"
+      ],
+      "outcome": "acute-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A dialysis appointment was booked but no treatment was recorded.",
+      "when": "Billing or a schedule reconciliation marks the appointment attended.",
+      "then": "The treatment remains undelivered or unverified. Renal outreach retains a current owner and the scheduler cannot synthesize a completed session."
+    },
+    {
+      "given": "A machine stops mid-session and sends the same closing message twice.",
+      "when": "The ICU or dialysis team reconciles the interrupted course.",
+      "then": "One actual treatment has documented delivered intervals and a separately authorized continuation or disposition. A booked duration cannot overwrite it."
+    },
+    {
+      "given": "A home device is offline but a patient reports completing exchanges.",
+      "when": "The missing upload is later restored.",
+      "then": "The sources are reconciled for the correct patient and exchanges without duplicate treatments. Uncertain delivery remains identifiable to the renal team."
+    },
+    {
+      "given": "A patient with a concerning access finding is referred while transport is delayed.",
+      "when": "A dispatcher acknowledges the transfer request.",
+      "then": "The sending team still owns coverage until actual clinical acceptance. The destination receives the prescription revision, access concern and actual or uncertain delivered treatment."
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 ---
 name: patient-registration
-description: "Design, implement or audit patient registration in hospital software. Use for Patient records, registration and identity search, or tasks such as search directory, open provisional, select verified existing."
+description: "Design, implement or audit patient registration in hospital software. Use for Patient records, registration and identity search, or tasks such as search directory, open provisional, select verified existing. Use for front-desk intake, patient registration and check-in."
 ---
 
 # Patient Registration
@@ -23,6 +23,8 @@ Inspect the existing Patient model, its users and downstream systems. Map the ac
 ## Audit and improve a workflow
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
+
+For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.
 
 ## Additional clinical pathways to audit
 

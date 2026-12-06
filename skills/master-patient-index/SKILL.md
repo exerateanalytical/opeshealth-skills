@@ -24,6 +24,12 @@ Inspect the existing IdentityLink model, its users and downstream systems. Map t
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+## Additional clinical pathways to audit
+
+Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
+
+- [Small or sick newborn admission, neonatal-unit care and transition](references/pathways/small-sick-newborn-unit.json)
+
 ## Example work
 
 - **Uncertain homonyms remain distinct.** compare evidence → request more evidence → supply evidence → retain distinct. Expected outcome: `distinct`.

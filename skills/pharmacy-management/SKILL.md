@@ -1,6 +1,6 @@
 ---
 name: pharmacy-management
-description: "Design, implement or audit pharmacy management in hospital software. Use for Dispense records, dispense verification and lot selection, or tasks such as review order, hold order, dispense partial."
+description: "Design, implement or audit pharmacy management in hospital software. Use for Dispense records, dispense verification and lot selection, or tasks such as review order, hold order, dispense partial. Use for dispensing, partial fills, pharmacy pickup and uncollected medicines."
 ---
 
 # Pharmacy Management
@@ -27,6 +27,8 @@ Inspect the existing Dispense model, its users and downstream systems. Map the a
 
 Use the [workflow audit guide](references/audit-workflow.md) when reviewing an existing implementation. Record the observed path and the proposed correction in the [audit report format](references/audit-report.schema.json). Include the responsible team, failure recovery and evidence needed to close the finding.
 
+For intake, consultation or dispensing, use the [outpatient visit audit](references/ambulatory-visit.md) to test the handoff to the next team, including missed calls, partial supply, late results and interrupted writes.
+
 ## Additional clinical pathways to audit
 
 Use these source-mapped designs to test a patient journey across its responsible teams. For each path, inspect the named gap, trace the actual application, and replay its interrupted cases before proposing or verifying a correction.
@@ -34,6 +36,9 @@ Use these source-mapped designs to test a patient journey across its responsible
 - [Medication reconciliation at admission, transfer and discharge](references/pathways/medication-reconciliation-at-transitions.json)
 - [Longitudinal drug allergy and adverse reaction record](references/pathways/drug-allergy-and-adverse-reaction-record.json)
 - [Inpatient antibiotic review through orders, administration and transfer](references/pathways/inpatient-antibiotic-stewardship-review.json)
+- [Systemic antineoplastic therapy from cycle authorization to toxicity follow-up](references/pathways/systemic-antineoplastic-treatment-cycle.json)
+- [HIV programme linkage, retention and transfer](references/pathways/hiv-programme-continuity.json)
+- [Transplant candidacy, offer verification, surgery and lifelong follow-up](references/pathways/transplant-recipient-continuity.json)
 
 ## Example work
 

@@ -34,6 +34,7 @@ Use these source-mapped designs to test a patient journey across its responsible
 - [Longitudinal drug allergy and adverse reaction record](references/pathways/drug-allergy-and-adverse-reaction-record.json)
 - [Inpatient antibiotic review through orders, administration and transfer](references/pathways/inpatient-antibiotic-stewardship-review.json)
 - [Immunization eligibility, delivery, recall and adverse-event reporting](references/pathways/immunization-delivery-recall.json)
+- [Systemic antineoplastic therapy from cycle authorization to toxicity follow-up](references/pathways/systemic-antineoplastic-treatment-cycle.json)
 
 ## Example work
 

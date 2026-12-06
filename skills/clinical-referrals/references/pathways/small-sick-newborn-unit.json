@@ -1,0 +1,212 @@
+{
+  "id": "small-sick-newborn-unit",
+  "title": "Small or sick newborn admission, neonatal-unit care and transition",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "maternity-workflows",
+      "intensive-care",
+      "clinical-referrals",
+      "patient-discharge",
+      "master-patient-index"
+    ],
+    "gap": "The 3.2 maternity model links individual newborns to a delivery. Generic intensive care and transfer workflows do not trace distinct siblings through neonatal admission, family participation, feeding and monitoring plans, referral and separate discharge."
+  },
+  "sources": [
+    {
+      "title": "WHO standards for improving the quality of care for small and sick newborns in health facilities, 2020",
+      "url": "https://www.who.int/publications/i/item/9789240010765",
+      "application": "Informs coordinated neonatal care, referral, family participation and information continuity. This design leaves acuity, observations, treatment and transport capability to the locally authorized neonatal and referral services."
+    }
+  ],
+  "initial": "newborn-presented",
+  "outcomes": [
+    "receiving-care-owned",
+    "home-followup-owned",
+    "death-care-owned"
+  ],
+  "steps": [
+    {
+      "action": "identify-infant",
+      "from": [
+        "newborn-presented"
+      ],
+      "to": "neonatal-care-open",
+      "role": "Receiving neonatal clinician",
+      "check": "Verify infant-specific identity, source of birth or referral and family links where known. For urgent care issue a provisional unique identity and a reconciliation task. Distinguish each multiple-birth infant."
+    },
+    {
+      "action": "assess-and-plan",
+      "from": [
+        "neonatal-care-open"
+      ],
+      "to": "unit-care-active",
+      "role": "Neonatal clinician",
+      "check": "Record initial assessment, urgency, care location, signed monitoring and feeding plan, family communication needs and responsible team. Document reasons for unavailable information."
+    },
+    {
+      "action": "start-urgent-transfer",
+      "from": [
+        "neonatal-care-open",
+        "unit-care-active"
+      ],
+      "to": "transfer-pending",
+      "role": "Neonatal clinician",
+      "check": "Initiate the authorized emergency pathway. Identify current clinician, interim care, equipment and transport constraints, receiving unit and patient-specific handover. Do not wait for completion of clerical tasks."
+    },
+    {
+      "action": "record-unit-review",
+      "from": [
+        "unit-care-active"
+      ],
+      "to": "unit-care-active",
+      "role": "Neonatal team",
+      "check": "Record observed condition, prescribed versus delivered care including feeding, changes, outstanding results and family participation or barriers. Reassess and sign changes for this infant alone."
+    },
+    {
+      "action": "manage-identity-hold",
+      "from": [
+        "unit-care-active"
+      ],
+      "to": "unit-care-active",
+      "role": "Neonatal clinician and identity reviewer",
+      "check": "Retain separate infant records and bedside care when an identifier or family linkage conflicts. Hold nonurgent merges or disclosures, review source evidence and audit subsequent corrections across recipients."
+    },
+    {
+      "action": "record-referral-delay",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "transfer-pending",
+      "role": "Sending neonatal or transport clinician",
+      "check": "Record capacity or transport failure, fallback destination, interim monitoring and accountable person. Hand responsibility explicitly across every staffed leg."
+    },
+    {
+      "action": "accept-transfer",
+      "from": [
+        "transfer-pending"
+      ],
+      "to": "receiving-care-owned",
+      "role": "Receiving neonatal clinician",
+      "check": "Confirm actual infant arrival, matching handover, individualized risks, feeding and results to follow. Bind receipt to infant and episode; track separately the family's communication arrangements."
+    },
+    {
+      "action": "plan-home",
+      "from": [
+        "unit-care-active"
+      ],
+      "to": "home-pending",
+      "role": "Neonatal clinician",
+      "check": "Record infant-specific readiness, caregiver preparation and understanding, warning/contact route, available equipment, follow-up provider and outstanding reviews under local policy."
+    },
+    {
+      "action": "defer-discharge",
+      "from": [
+        "home-pending"
+      ],
+      "to": "unit-care-active",
+      "role": "Neonatal clinician",
+      "check": "New concern, unsafe arrangements or inaccessible follow-up returns this infant to active care. Update the plan without changing a sibling's disposition."
+    },
+    {
+      "action": "confirm-home",
+      "from": [
+        "home-pending"
+      ],
+      "to": "home-followup-owned",
+      "role": "Neonatal discharge coordinator",
+      "check": "Record actual discharge, caregiver contact preferences, receiving follow-up service and specific due work. Reconcile an unconfirmed handoff through an actively owned follow-up task."
+    },
+    {
+      "action": "record-death",
+      "from": [
+        "neonatal-care-open",
+        "unit-care-active",
+        "transfer-pending"
+      ],
+      "to": "death-care-owned",
+      "role": "Responsible neonatal or transport clinician",
+      "check": "Verify death under local authority, infant identity and occurrence time. Attribute episode, pending tests, family communication, bereavement and review tasks appropriately. Preserve every sibling's independent care."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Neonatal admission, twin identity discrepancy and home discharge",
+      "actions": [
+        "identify-infant",
+        "assess-and-plan",
+        "manage-identity-hold",
+        "record-unit-review",
+        "plan-home",
+        "defer-discharge",
+        "plan-home",
+        "confirm-home"
+      ],
+      "outcome": "home-followup-owned"
+    },
+    {
+      "name": "Outborn infant requires urgent onward transfer before complete unit assessment",
+      "actions": [
+        "identify-infant",
+        "start-urgent-transfer",
+        "record-referral-delay",
+        "accept-transfer"
+      ],
+      "outcome": "receiving-care-owned"
+    },
+    {
+      "name": "Infant deteriorates after admission",
+      "actions": [
+        "identify-infant",
+        "assess-and-plan",
+        "record-unit-review",
+        "start-urgent-transfer",
+        "accept-transfer"
+      ],
+      "outcome": "receiving-care-owned"
+    },
+    {
+      "name": "Verified death before admission plan",
+      "actions": [
+        "identify-infant",
+        "record-death"
+      ],
+      "outcome": "death-care-owned"
+    },
+    {
+      "name": "Death during neonatal admission",
+      "actions": [
+        "identify-infant",
+        "assess-and-plan",
+        "record-death"
+      ],
+      "outcome": "death-care-owned"
+    },
+    {
+      "name": "Death during a pending transfer",
+      "actions": [
+        "identify-infant",
+        "start-urgent-transfer",
+        "record-death"
+      ],
+      "outcome": "death-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "One twin is ready to leave while the other requires monitoring.",
+      "when": "The first infant is discharged to the caregiver.",
+      "then": "Only the first infant's episode ends. Its outstanding results and follow-up remain owned. The second infant remains visible on the neonatal team list."
+    },
+    {
+      "given": "An outborn infant requires transfer before birth documentation is available.",
+      "when": "The first unit declines and a second unit receives the infant under a provisional identifier.",
+      "then": "One infant has a traceable sequence of accountable teams with provisional identity, declined referral, transport and actual recipient receipt."
+    },
+    {
+      "given": "A newborn dies while an investigation is outstanding.",
+      "when": "The death is recorded on that infant's episode.",
+      "then": "Family communication and review have owners, the pending test is explicitly dispositioned and a sibling's care is unaffected."
+    }
+  ]
+}

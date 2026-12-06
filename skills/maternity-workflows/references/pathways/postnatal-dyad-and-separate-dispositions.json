@@ -1,0 +1,257 @@
+{
+  "id": "postnatal-dyad-and-separate-dispositions",
+  "title": "Postnatal maternal and newborn care with independent destinations",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "maternity-workflows",
+      "nursing-workflows",
+      "patient-discharge",
+      "clinical-referrals",
+      "outpatient-encounter"
+    ],
+    "gap": "The 3.2 maternity and discharge models include a linked newborn and follow-up plan. They do not trace distinct maternal and infant responsibilities through facility and home contacts, staggered discharges, loss and separate escalation."
+  },
+  "sources": [
+    {
+      "title": "WHO recommendations on maternal and newborn care for a positive postnatal experience, 2022",
+      "url": "https://www.who.int/publications/i/item/9789240045989",
+      "application": "Informs person-centred routine postnatal contacts, information and continuity for women and newborns. Each individual, including each twin, has their own episode and assessment. Apply local policy for referrals, contact windows, bereavement and confidentiality."
+    }
+  ],
+  "initial": "postnatal-entry",
+  "outcomes": [
+    "individual-followup-owned",
+    "acute-care-owned",
+    "loss-care-owned",
+    "outreach-owned"
+  ],
+  "steps": [
+    {
+      "action": "register-individual",
+      "from": [
+        "postnatal-entry"
+      ],
+      "to": "assessment-due",
+      "role": "Maternity or newborn clinician",
+      "check": "Create separate maternal and individual infant episodes with a family relationship where verified. Support out-of-facility birth, uncertain link and a surviving individual after loss. A related person can be receiving care elsewhere."
+    },
+    {
+      "action": "assess-individual",
+      "from": [
+        "assessment-due"
+      ],
+      "to": "plan-active",
+      "role": "Authorized postnatal clinician",
+      "check": "Record individual assessment and interests, relevant physical and emotional recovery or newborn feeding and wellbeing, support and safe contact preferences. Document consent, education, disability or language needs, referrals and outstanding investigations."
+    },
+    {
+      "action": "plan-separate-transition",
+      "from": [
+        "plan-active"
+      ],
+      "to": "transition-pending",
+      "role": "Responsible postnatal clinician",
+      "check": "Determine this individual's readiness and destination, receiving clinician, caregiver arrangements if applicable, pending tests, follow-up window and instructions. Communicate needed relationship context subject to consent."
+    },
+    {
+      "action": "accept-community-care",
+      "from": [
+        "transition-pending"
+      ],
+      "to": "individual-followup-owned",
+      "role": "Receiving community clinician or designated follow-up service",
+      "check": "Verify actual discharge or community transfer, recipient acceptance or an accountable service maintaining an active worklist. Record the individual's next review and confirm family access arrangements separately."
+    },
+    {
+      "action": "resume-next-contact",
+      "from": [
+        "individual-followup-owned"
+      ],
+      "to": "assessment-due",
+      "role": "Postnatal service",
+      "check": "Reopen this individual's due contact, check whether it was delivered and re-evaluate urgent concerns. A sibling's visit cannot fulfill it."
+    },
+    {
+      "action": "record-missed-visit",
+      "from": [
+        "assessment-due"
+      ],
+      "to": "outreach-owned",
+      "role": "Community postnatal clinician",
+      "check": "Record the affected individual's missed contact, privacy-safe re-engagement, risk review, named team and next due attempt. An appointment reminder alone cannot close follow-up."
+    },
+    {
+      "action": "reconnect",
+      "from": [
+        "outreach-owned"
+      ],
+      "to": "assessment-due",
+      "role": "Community postnatal clinician",
+      "check": "Confirm the correct person, contact suitability and new assessment arrangements. Keep the other family members' attendance independent."
+    },
+    {
+      "action": "activate-urgent-care",
+      "from": [
+        "postnatal-entry",
+        "assessment-due",
+        "plan-active",
+        "transition-pending",
+        "outreach-owned",
+        "individual-followup-owned"
+      ],
+      "to": "urgent-transfer",
+      "role": "Responding clinician",
+      "check": "Escalate a concern in the affected person without waiting for both family members, a scheduled contact or paired discharge. Document the current team, observations and transport. Assign care for any dependent infant or caregiver separately."
+    },
+    {
+      "action": "use-backup-receiver",
+      "from": [
+        "urgent-transfer"
+      ],
+      "to": "urgent-transfer",
+      "role": "Sending clinician",
+      "check": "Record delay or decline and alternate arrangements under local policy. Retain coverage and document a safe contact for the other family members."
+    },
+    {
+      "action": "accept-acute-care",
+      "from": [
+        "urgent-transfer"
+      ],
+      "to": "acute-care-owned",
+      "role": "Accepting acute-care clinician",
+      "check": "Confirm actual patient and current handover with receiving team and outstanding tasks. Keep linked maternal and infant follow-up work separately visible."
+    },
+    {
+      "action": "verify-individual-loss",
+      "from": [
+        "assessment-due",
+        "plan-active"
+      ],
+      "to": "loss-care-owned",
+      "role": "Authorized maternity or newborn clinician",
+      "check": "Confirm whose death occurred using the locally approved process. Route follow-up, outstanding findings, bereavement, safeguarding and family communications to responsible teams. Preserve the survivor's care under a separate episode."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Separate maternal and infant plans return for subsequent contacts",
+      "actions": [
+        "register-individual",
+        "assess-individual",
+        "plan-separate-transition",
+        "accept-community-care",
+        "resume-next-contact",
+        "assess-individual",
+        "plan-separate-transition",
+        "accept-community-care"
+      ],
+      "outcome": "individual-followup-owned"
+    },
+    {
+      "name": "A missed home visit remains on the responsible team's list",
+      "actions": [
+        "register-individual",
+        "record-missed-visit"
+      ],
+      "outcome": "outreach-owned"
+    },
+    {
+      "name": "Missed visit followed by assessment and bereavement care",
+      "actions": [
+        "register-individual",
+        "record-missed-visit",
+        "reconnect",
+        "assess-individual",
+        "verify-individual-loss"
+      ],
+      "outcome": "loss-care-owned"
+    },
+    {
+      "name": "Previously verified death reported ahead of assessment",
+      "actions": [
+        "register-individual",
+        "verify-individual-loss"
+      ],
+      "outcome": "loss-care-owned"
+    },
+    {
+      "name": "Immediate urgent presentation without enrollment",
+      "actions": [
+        "activate-urgent-care",
+        "use-backup-receiver",
+        "accept-acute-care"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Acute concern before a planned assessment",
+      "actions": [
+        "register-individual",
+        "activate-urgent-care",
+        "accept-acute-care"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Acute concern identified at a postnatal contact",
+      "actions": [
+        "register-individual",
+        "assess-individual",
+        "activate-urgent-care",
+        "accept-acute-care"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Concern after readiness but before transfer",
+      "actions": [
+        "register-individual",
+        "assess-individual",
+        "plan-separate-transition",
+        "activate-urgent-care",
+        "accept-acute-care"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "Concern raised during outreach",
+      "actions": [
+        "register-individual",
+        "record-missed-visit",
+        "activate-urgent-care",
+        "accept-acute-care"
+      ],
+      "outcome": "acute-care-owned"
+    },
+    {
+      "name": "New home concern between accepted scheduled contacts",
+      "actions": [
+        "register-individual",
+        "assess-individual",
+        "plan-separate-transition",
+        "accept-community-care",
+        "activate-urgent-care",
+        "accept-acute-care"
+      ],
+      "outcome": "acute-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A mother is ready for discharge, one twin remains in neonatal care and one twin is home.",
+      "when": "Staff record the mother's departure and follow-up.",
+      "then": "The mother, hospitalized infant and discharged infant retain separate status, teams, outstanding items and contact evidence."
+    },
+    {
+      "given": "A home worker cannot reach the patient and has an unapproved shared telephone number.",
+      "when": "A relative calls requesting clinical details.",
+      "then": "The assigned worker still owns follow-up. Disclosure and contact follow the recorded consent and safety plan, with an approved alternate route where available."
+    },
+    {
+      "given": "A newborn dies after its twin has transferred.",
+      "when": "Death is reconciled across maternity and community lists.",
+      "then": "Only the deceased infant's routine recalls are ended. Appropriate family support is offered and the surviving twin's contact, clinical records and pending tests remain open."
+    }
+  ]
+}

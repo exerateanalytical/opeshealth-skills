@@ -1,0 +1,212 @@
+{
+  "id": "organ-donation-coordination",
+  "title": "Donor referral, independent authorization and traceable disposition",
+  "baseline": {
+    "status": "missing",
+    "existing": [
+      "intensive-care",
+      "surgical-theatre",
+      "clinical-referrals",
+      "clinical-documentation"
+    ],
+    "gap": "Release 3.2 had surgery, consent and transfer handoffs but no dedicated donor episode separating possible donation, lawful clearance, traceability and ongoing donor-family or living-donor care."
+  },
+  "sources": [
+    {
+      "title": "WHO guiding principles on human cell, tissue and organ transplantation (WHA63.22)",
+      "url": "https://www.who.int/publications/i/item/WHO-HTP-EHT-CPR-2010.01",
+      "application": "Principles for lawful authorization, independent determination of death, voluntary living donation, equitable allocation, quality, traceability and follow-up. Apply current national law and the authorized transplant network policy."
+    }
+  ],
+  "initial": "possible-donor",
+  "outcomes": [
+    "aftercare-owned",
+    "donation-stopped",
+    "safety-followup-owned",
+    "traceability-hold"
+  ],
+  "steps": [
+    {
+      "action": "refer-with-minimization",
+      "from": [
+        "possible-donor"
+      ],
+      "to": "assessment",
+      "role": "donation-coordinator",
+      "check": "Verify lawful referral to the authorized service, donor identity, referral reason and permitted disclosure. Maintain independent care and confidentiality for the donor and family."
+    },
+    {
+      "action": "assess-living-donor",
+      "from": [
+        "assessment"
+      ],
+      "to": "authorization-reviewed",
+      "role": "independent-donor-team",
+      "check": "Document suitability and independent assessment of voluntariness, capacity, confidential withdrawal access, safeguards and consent under local law. The proposed recipient cannot approve donation for the donor."
+    },
+    {
+      "action": "assess-deceased-donor",
+      "from": [
+        "assessment"
+      ],
+      "to": "authorization-reviewed",
+      "role": "authorized-donation-team",
+      "check": "Record independent determination of death by authorized practitioners separate from retrieval or transplant interests. Verify the legally applicable consent or authorization and organ-specific scope with the designated service."
+    },
+    {
+      "action": "stop-evaluation",
+      "from": [
+        "assessment",
+        "authorization-reviewed"
+      ],
+      "to": "donation-stopped",
+      "role": "donor-team",
+      "check": "Record ineligibility, unverified legal authority, refusal or withdrawal with protected details. Stop affected planned actions, communicate minimum necessary changes and arrange support for the donor or family."
+    },
+    {
+      "action": "authorize-coordination",
+      "from": [
+        "authorization-reviewed"
+      ],
+      "to": "organ-plan",
+      "role": "donation-coordinator",
+      "check": "Confirm identity, current organ-specific authorization and current suitability reviews. Establish separate tracking for each organ and match only through the authorized network. Preserve confidentiality across donor and recipient teams."
+    },
+    {
+      "action": "withdraw-before-procedure",
+      "from": [
+        "organ-plan"
+      ],
+      "to": "donation-stopped",
+      "role": "independent-donor-team",
+      "check": "Honor living-donor withdrawal before proceeding or applicable legal restriction. Cancel affected operating-room and network work and keep the reason confidential as required."
+    },
+    {
+      "action": "record-organ-disposition",
+      "from": [
+        "organ-plan"
+      ],
+      "to": "disposition-pending",
+      "role": "authorized-recovery-coordinator",
+      "check": "Record actual organ-specific identity, condition at handoff, designated destination, custody times and actual disposition. A schedule or offer alone cannot establish recovery or use."
+    },
+    {
+      "action": "hold-discrepancy",
+      "from": [
+        "disposition-pending"
+      ],
+      "to": "traceability-hold",
+      "role": "authorized-coordinator",
+      "check": "Place the affected organ record on hold for a provenance, identity, custody or receiver discrepancy. Escalate to the authorized network and preserve unaffected organ records."
+    },
+    {
+      "action": "resolve-discrepancy",
+      "from": [
+        "traceability-hold"
+      ],
+      "to": "disposition-pending",
+      "role": "authorized-network-reviewer",
+      "check": "Record independent resolution or decision for documented nonuse, communicate to affected parties and retain the original discrepancy."
+    },
+    {
+      "action": "reconcile-dispositions",
+      "from": [
+        "disposition-pending"
+      ],
+      "to": "aftercare-owned",
+      "role": "donation-coordinator",
+      "check": "Obtain an item-level destination receipt or documented nonuse, with each open exception retained. Confirm living-donor follow-up or deceased-donor family support as appropriate."
+    },
+    {
+      "action": "reopen-safety-notice",
+      "from": [
+        "aftercare-owned"
+      ],
+      "to": "safety-followup-owned",
+      "role": "network-safety-coordinator",
+      "check": "Record a later safety report. Trace only affected organ identifiers to authorized recipient teams, obtain receipts and keep unresolved contacts visible with owners."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "living-donor-aftercare",
+      "actions": [
+        "refer-with-minimization",
+        "assess-living-donor",
+        "authorize-coordination",
+        "record-organ-disposition",
+        "reconcile-dispositions"
+      ],
+      "outcome": "aftercare-owned"
+    },
+    {
+      "name": "independently-established-authority",
+      "actions": [
+        "refer-with-minimization",
+        "assess-deceased-donor",
+        "authorize-coordination",
+        "record-organ-disposition",
+        "hold-discrepancy",
+        "resolve-discrepancy",
+        "reconcile-dispositions",
+        "reopen-safety-notice"
+      ],
+      "outcome": "safety-followup-owned"
+    },
+    {
+      "name": "unverified-donor-authorization",
+      "actions": [
+        "refer-with-minimization",
+        "stop-evaluation"
+      ],
+      "outcome": "donation-stopped"
+    },
+    {
+      "name": "declines-after-assessment",
+      "actions": [
+        "refer-with-minimization",
+        "assess-living-donor",
+        "stop-evaluation"
+      ],
+      "outcome": "donation-stopped"
+    },
+    {
+      "name": "withdraws-after-planning",
+      "actions": [
+        "refer-with-minimization",
+        "assess-living-donor",
+        "authorize-coordination",
+        "withdraw-before-procedure"
+      ],
+      "outcome": "donation-stopped"
+    },
+    {
+      "name": "unresolved-custody",
+      "actions": [
+        "refer-with-minimization",
+        "assess-deceased-donor",
+        "authorize-coordination",
+        "record-organ-disposition",
+        "hold-discrepancy"
+      ],
+      "outcome": "traceability-hold"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "A living donor privately withdraws after scheduling and before the procedure.",
+      "when": "The recipient team opens its worklist.",
+      "then": "The planned action cannot proceed, affected tasks are cancelled, and the restricted withdrawal reason is not disclosed through recipient-facing records."
+    },
+    {
+      "given": "Two organ records share a donor and only one has a mismatched handoff label.",
+      "when": "A coordinator attempts batch reconciliation.",
+      "then": "The affected record remains on hold. Each organ retains its own trace and disposition, and other records cannot supply its receipt."
+    },
+    {
+      "given": "The donor referral is present but evidence of lawful authorization or independent death determination is absent.",
+      "when": "A user attempts to authorize a deceased-donor plan.",
+      "then": "The action is blocked and auditable while independent donor and family care continue."
+    }
+  ]
+}

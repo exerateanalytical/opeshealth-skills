@@ -1,0 +1,246 @@
+{
+  "id": "prehospital-dispatch-and-handover",
+  "title": "Emergency dispatch, prehospital disposition and receiving handover",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "emergency-department",
+      "clinical-triage",
+      "admission-discharge-transfer",
+      "clinical-referrals"
+    ],
+    "gap": "Release 3.2 included transfers and emergency intake. It did not reconcile an emergency call, resource assignment, actual on-scene contact, en-route changes and a receiving clinician’s handover."
+  },
+  "sources": [
+    {
+      "title": "WHO prehospital emergency care: operational guidance for ambulance systems (2025)",
+      "url": "https://www.who.int/publications/i/item/9789240114067",
+      "application": "Dispatch, medical oversight, prehospital records and structured handover. Local services approve alternative response, capacity, non-conveyance and emergency protocols."
+    }
+  ],
+  "initial": "call-received",
+  "outcomes": [
+    "dispatch-reviewed",
+    "handover-pending",
+    "nonconveyance-reviewed",
+    "receiving-clinician-owned"
+  ],
+  "steps": [
+    {
+      "action": "classify-call",
+      "from": [
+        "call-received"
+      ],
+      "to": "dispatch-queue",
+      "role": "trained-dispatcher",
+      "check": "Capture call time, incident location and safe callback, reported urgency and provisional identities. Initiate approved dispatch without requiring a completed demographic record."
+    },
+    {
+      "action": "link-repeat-call",
+      "from": [
+        "dispatch-queue"
+      ],
+      "to": "dispatch-queue",
+      "role": "dispatcher",
+      "check": "Link likely duplicate calls while reconciling additional patients and new urgency. Each affected patient needs a separate care record."
+    },
+    {
+      "action": "record-no-unit",
+      "from": [
+        "dispatch-queue"
+      ],
+      "to": "resource-escalation",
+      "role": "dispatch-supervisor",
+      "check": "Escalate lack of an appropriate crew, assign backup response and caller reassessment. Keep original priority and elapsed time."
+    },
+    {
+      "action": "restore-capacity",
+      "from": [
+        "resource-escalation"
+      ],
+      "to": "dispatch-queue",
+      "role": "dispatch-supervisor",
+      "check": "Record the actual alternate resource or revised route and authorized dispatch plan."
+    },
+    {
+      "action": "accept-dispatch",
+      "from": [
+        "dispatch-queue"
+      ],
+      "to": "crew-enroute",
+      "role": "dispatch-and-crew",
+      "check": "Record assigned resource and actual crew acknowledgment. Log a lost acknowledgement as unresolved until recovered."
+    },
+    {
+      "action": "document-no-contact",
+      "from": [
+        "crew-enroute"
+      ],
+      "to": "contact-review",
+      "role": "crew-lead",
+      "check": "Document patient not located or incident inaccessible, notify dispatch and retain clinical uncertainty. Arrival of the vehicle cannot establish patient contact."
+    },
+    {
+      "action": "resume-search",
+      "from": [
+        "contact-review"
+      ],
+      "to": "crew-enroute",
+      "role": "dispatch-supervisor",
+      "check": "Record new information and authorized response. Avoid duplicating the original case."
+    },
+    {
+      "action": "resolve-no-contact",
+      "from": [
+        "contact-review"
+      ],
+      "to": "dispatch-reviewed",
+      "role": "dispatch-supervisor",
+      "check": "Authorize final disposition based on documented attempts, alternatives and applicable policy. Record unresolved safety concerns and their owners."
+    },
+    {
+      "action": "establish-contact",
+      "from": [
+        "crew-enroute"
+      ],
+      "to": "on-scene",
+      "role": "crew-clinician",
+      "check": "Identify each patient, actual contact time, assessments and available history. Preserve provisional identifiers until reconciled."
+    },
+    {
+      "action": "manage-nonconveyance",
+      "from": [
+        "on-scene"
+      ],
+      "to": "nonconveyance-reviewed",
+      "role": "authorized-clinician",
+      "check": "For assessed refusal or alternative care, document capacity, informed choice, medical oversight where indicated, safety advice and follow-up. Inability to obtain assent requires the locally authorized exception process."
+    },
+    {
+      "action": "depart-for-care",
+      "from": [
+        "on-scene"
+      ],
+      "to": "in-transit",
+      "role": "crew-lead",
+      "check": "Record journey start, patient-specific records and destination, care provided and pre-alert. Support diversion if receiving capacity changes."
+    },
+    {
+      "action": "revise-destination",
+      "from": [
+        "in-transit"
+      ],
+      "to": "in-transit",
+      "role": "crew-and-medical-control",
+      "check": "Reassess deterioration or receiver refusal, agree alternate destination and notify both services. Preserve prior contact and events, including offline records."
+    },
+    {
+      "action": "arrive-at-receiver",
+      "from": [
+        "in-transit"
+      ],
+      "to": "handover-pending",
+      "role": "crew-lead",
+      "check": "Record arrival against patient and journey while the crew retains accountability pending an actual handover or documented local contingency."
+    },
+    {
+      "action": "escalate-handover",
+      "from": [
+        "handover-pending"
+      ],
+      "to": "handover-pending",
+      "role": "crew-and-receiving-supervisor",
+      "check": "Escalate delay or deterioration, document interim supervision and clinical actions. Patient care continues during the delay."
+    },
+    {
+      "action": "accept-handover",
+      "from": [
+        "handover-pending"
+      ],
+      "to": "receiving-clinician-owned",
+      "role": "receiving-clinician",
+      "check": "Match patient and prehospital record, document verbal or written handover, clinical responsibility, observations and pending tasks. Reconcile the later electronic record to the existing encounter after downtime."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "no-unit-and-repeat-calls",
+      "actions": [
+        "classify-call",
+        "link-repeat-call",
+        "record-no-unit",
+        "restore-capacity",
+        "accept-dispatch",
+        "establish-contact",
+        "depart-for-care",
+        "arrive-at-receiver",
+        "accept-handover"
+      ],
+      "outcome": "receiving-clinician-owned"
+    },
+    {
+      "name": "no-contact-review",
+      "actions": [
+        "classify-call",
+        "accept-dispatch",
+        "document-no-contact",
+        "resolve-no-contact"
+      ],
+      "outcome": "dispatch-reviewed"
+    },
+    {
+      "name": "patient-found-after-second-attempt",
+      "actions": [
+        "classify-call",
+        "accept-dispatch",
+        "document-no-contact",
+        "resume-search",
+        "establish-contact",
+        "manage-nonconveyance"
+      ],
+      "outcome": "nonconveyance-reviewed"
+    },
+    {
+      "name": "capacity-changes-during-transport",
+      "actions": [
+        "classify-call",
+        "accept-dispatch",
+        "establish-contact",
+        "depart-for-care",
+        "revise-destination",
+        "arrive-at-receiver",
+        "escalate-handover",
+        "accept-handover"
+      ],
+      "outcome": "receiving-clinician-owned"
+    },
+    {
+      "name": "unaccepted-handover-visible",
+      "actions": [
+        "classify-call",
+        "accept-dispatch",
+        "establish-contact",
+        "depart-for-care",
+        "arrive-at-receiver"
+      ],
+      "outcome": "handover-pending"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "Two victims share an incident number but only one is transported.",
+      "when": "The receiving clinician accepts the arriving patient.",
+      "then": "One patient-specific handover is created. The other person's disposition and response owner remain independent."
+    },
+    {
+      "given": "The crew arrives during an information-system outage and hands over verbally under local policy.",
+      "when": "Paper and electronic records later reconcile twice.",
+      "then": "The time, source and actual handover recipient survive in a single encounter. Replay cannot create a second transfer."
+    },
+    {
+      "given": "A crew reports a patient could not be found.",
+      "when": "A supervisor reviews the event.",
+      "then": "The record cannot show patient assessment, refusal or hospital acceptance without their respective evidence."
+    }
+  ]
+}

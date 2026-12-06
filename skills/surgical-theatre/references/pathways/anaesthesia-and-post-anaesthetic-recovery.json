@@ -1,0 +1,271 @@
+{
+  "id": "anaesthesia-and-post-anaesthetic-recovery",
+  "title": "Anaesthetic assessment, monitored recovery and onward transfer",
+  "baseline": {
+    "status": "fragmented",
+    "existing": [
+      "surgical-theatre",
+      "nursing-workflows",
+      "intensive-care",
+      "patient-discharge"
+    ],
+    "gap": "In 3.2 the theatre workflow includes sign-in, time-out, sign-out and acceptance to recovery. It ends before the post-anaesthetic care unit (PACU) documents ongoing monitoring, reassesses a complication or confirms a safe onward handover."
+  },
+  "sources": [
+    {
+      "title": "WHO-WFSA International Standards for a Safe Practice of Anesthesia, 2018",
+      "url": "https://resources.wfsahq.org/standards-and-guidelines/who-wfsa-international-standards-for-a-safe-practice-of-anesthesia/",
+      "application": "Informs provider responsibility, anaesthetic records, monitoring, transfer and recovery. The facility establishes authorized roles, assessment criteria, emergency exceptions and transfer destinations."
+    }
+  ],
+  "initial": "case-presented",
+  "outcomes": [
+    "onward-care-owned",
+    "deferred-with-plan"
+  ],
+  "steps": [
+    {
+      "action": "assess-case",
+      "from": [
+        "case-presented"
+      ],
+      "to": "assessment-open",
+      "role": "Anaesthesia clinician",
+      "check": "Bind the person, intended procedure and laterality when applicable, prior history, airway or other relevant concerns, consent or applicable emergency authority, resource readiness and planned recovery destination to this episode."
+    },
+    {
+      "action": "defer-case",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "deferred-with-plan",
+      "role": "Anaesthesia clinician",
+      "check": "Record the unresolved problem, discussion, named follow-up owner and reassessment arrangements. Preserve the ability to re-present the case on change."
+    },
+    {
+      "action": "release-plan",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "anaesthetic-in-progress",
+      "role": "Anaesthesia clinician",
+      "check": "Attest current plan, patient verification and responsible provider at the point care starts. Preserve the option for immediate clinician-led escalation."
+    },
+    {
+      "action": "start-emergency-record",
+      "from": [
+        "case-presented"
+      ],
+      "to": "anaesthetic-in-progress",
+      "role": "Responding anaesthesia clinician",
+      "check": "Allow urgent care without a complete elective assessment. Capture temporary identity where needed, reason, accountable team and later reconciliation of deferred checks."
+    },
+    {
+      "action": "record-provider-handover",
+      "from": [
+        "anaesthetic-in-progress"
+      ],
+      "to": "anaesthetic-in-progress",
+      "role": "Accepting anaesthesia clinician",
+      "check": "Record provider-to-provider acceptance, current status, plan changes, medication and monitoring history. Preserve who retained coverage during any delay."
+    },
+    {
+      "action": "record-monitoring-disruption",
+      "from": [
+        "anaesthetic-in-progress"
+      ],
+      "to": "anaesthetic-in-progress",
+      "role": "Responsible anaesthesia clinician",
+      "check": "Record the last reliable observation, actual interruption, clinically authorized fallback, continuity of provider coverage and verified restoration. Link any incident to the individual record, keep original timings and permit immediate escalation."
+    },
+    {
+      "action": "refer-before-procedure",
+      "from": [
+        "assessment-open"
+      ],
+      "to": "escalation-active",
+      "role": "Assessing anaesthesia clinician",
+      "check": "If the patient becomes acutely unwell, activate appropriate emergency coverage directly from assessment and record current care, responsible team and actual receiving location."
+    },
+    {
+      "action": "offer-recovery",
+      "from": [
+        "anaesthetic-in-progress"
+      ],
+      "to": "recovery-offered",
+      "role": "Sending anaesthesia clinician",
+      "check": "Record actual procedure, events, outstanding risks and orders, destination and transport arrangements. End of procedure time alone cannot transfer responsibility."
+    },
+    {
+      "action": "arrange-higher-care",
+      "from": [
+        "anaesthetic-in-progress",
+        "recovery-offered",
+        "recovery-active"
+      ],
+      "to": "escalation-active",
+      "role": "Anaesthesia or recovery clinician",
+      "check": "Activate the approved escalation route on immediate concern or direct transfer to critical care. Record reason, actual communication, current monitoring and accountable team during transport or a bed delay."
+    },
+    {
+      "action": "accept-recovery",
+      "from": [
+        "recovery-offered"
+      ],
+      "to": "recovery-active",
+      "role": "Receiving PACU clinician",
+      "check": "Acknowledge the patient physically received, current monitoring and unresolved items. Retain the arrival condition, responsible team, times and receipt independently of sign-out."
+    },
+    {
+      "action": "record-observation",
+      "from": [
+        "recovery-active"
+      ],
+      "to": "recovery-active",
+      "role": "Recovery clinician",
+      "check": "Enter timed findings, trend, actions and next review. Mark observation gaps and downtime explicitly and assign action to the responsible team."
+    },
+    {
+      "action": "activate-backup",
+      "from": [
+        "escalation-active"
+      ],
+      "to": "escalation-active",
+      "role": "Responsible clinician",
+      "check": "Record lack of response or capacity, alternative contacts and interim coverage until the receiving service explicitly accepts."
+    },
+    {
+      "action": "return-to-recovery",
+      "from": [
+        "escalation-active"
+      ],
+      "to": "recovery-active",
+      "role": "Reviewing anaesthesia clinician",
+      "check": "Document reassessment and authorized return to monitored recovery, with a named team, usable monitoring and next review."
+    },
+    {
+      "action": "accept-critical-care",
+      "from": [
+        "escalation-active"
+      ],
+      "to": "onward-care-owned",
+      "role": "Critical-care or transfer clinician",
+      "check": "Confirm patient identity, actual receipt and ownership of ongoing care, medication, monitoring and follow-up. A reserved bed cannot complete the transfer."
+    },
+    {
+      "action": "authorize-onward",
+      "from": [
+        "recovery-active"
+      ],
+      "to": "departure-pending",
+      "role": "Authorized recovery clinician",
+      "check": "Document individualized readiness against local criteria, actual destination, accompanying support where applicable, patient instructions and outstanding concerns."
+    },
+    {
+      "action": "withdraw-readiness",
+      "from": [
+        "departure-pending"
+      ],
+      "to": "recovery-active",
+      "role": "Recovery clinician",
+      "check": "A new concern or unavailable destination invalidates clearance. Re-open monitoring and retain a covering clinician."
+    },
+    {
+      "action": "receive-onward",
+      "from": [
+        "departure-pending"
+      ],
+      "to": "onward-care-owned",
+      "role": "Receiving ward clinician or ambulatory discharge clinician",
+      "check": "For inpatient transfer verify arrival and receiver acceptance. For home discharge verify actual departure, authorized decision, instructions, contact route, support and follow-up. Record the applicable disposition."
+    }
+  ],
+  "scenarios": [
+    {
+      "name": "Elective case through PACU with a change of provider",
+      "actions": [
+        "assess-case",
+        "release-plan",
+        "record-provider-handover",
+        "record-monitoring-disruption",
+        "offer-recovery",
+        "accept-recovery",
+        "record-observation",
+        "authorize-onward",
+        "receive-onward"
+      ],
+      "outcome": "onward-care-owned"
+    },
+    {
+      "name": "Clinical emergency while assessment is incomplete",
+      "actions": [
+        "assess-case",
+        "refer-before-procedure",
+        "accept-critical-care"
+      ],
+      "outcome": "onward-care-owned"
+    },
+    {
+      "name": "Elective case deferred",
+      "actions": [
+        "assess-case",
+        "defer-case"
+      ],
+      "outcome": "deferred-with-plan"
+    },
+    {
+      "name": "Emergency case bypasses elective forms for direct critical transfer",
+      "actions": [
+        "start-emergency-record",
+        "arrange-higher-care",
+        "activate-backup",
+        "accept-critical-care"
+      ],
+      "outcome": "onward-care-owned"
+    },
+    {
+      "name": "Deterioration before PACU accepts",
+      "actions": [
+        "assess-case",
+        "release-plan",
+        "offer-recovery",
+        "arrange-higher-care",
+        "accept-critical-care"
+      ],
+      "outcome": "onward-care-owned"
+    },
+    {
+      "name": "Recovery patient deteriorates, returns to monitored care and later leaves",
+      "actions": [
+        "assess-case",
+        "release-plan",
+        "offer-recovery",
+        "accept-recovery",
+        "authorize-onward",
+        "withdraw-readiness",
+        "arrange-higher-care",
+        "return-to-recovery",
+        "authorize-onward",
+        "receive-onward"
+      ],
+      "outcome": "onward-care-owned"
+    }
+  ],
+  "acceptance": [
+    {
+      "given": "PACU signed for a patient who subsequently develops a new concern.",
+      "when": "An operator tries to reuse the earlier clearance for ward transfer.",
+      "then": "The prior clearance is invalidated; timing, reassessment, accountable clinician and actual receipt can be retrieved."
+    },
+    {
+      "given": "The destination has reserved an ICU bed but cannot receive the patient yet.",
+      "when": "The transport team opens the handover.",
+      "then": "The sender retains identifiable coverage and monitoring obligations until the actual receiving team accepts."
+    },
+    {
+      "given": "An urgent case starts under a temporary identifier during downtime.",
+      "when": "The record is reconciled after service returns.",
+      "then": "The timeline preserves who provided care and which checks were deferred, reconciles identity once, and leaves unrelated cases unchanged."
+    }
+  ]
+}

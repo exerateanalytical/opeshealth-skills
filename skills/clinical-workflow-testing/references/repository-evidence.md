@@ -48,3 +48,12 @@ An independent diabetes fixture exercised the same service on four synthetic pat
 Both runs exercised in-memory Java service logic with compile-time substitutes for external framework types and the optional audit sink disabled. The candidate demonstrates a specific correction. To accept a product repair, verify how an authorized clinician records a goal-specific assessment, how a correction propagates, and what survives a real database restart. HTTP, audit delivery, clinical sign-off and deployment remain outside the scope of these runs.
 
 For every proposed fix, preserve the baseline failure and the passing counterexample in the target audit. A target result with missing infrastructure or an unobserved receiver stays open or unverified with a specific owner and retest condition.
+
+## Use a product repair as an audit case
+
+Keep a baseline revision and an independently identifiable candidate. Reproduce the same synthetic inputs on both. Record whether the test reached the application client, service, database, receiving queue or clinical user. An approved pull request, a successful database write and a clinician's confirmed action each support different conclusions.
+
+- For referral, simulate a committed request whose reply never returns. Recover the same submission after reload and establish one durable referral. Exercise a distinct, deliberately created referral as a control. [MEDICURIA referral repair](https://github.com/opeshealth/medicuria/pull/537)
+- For a vaccine recorded after the visit, verify the actual administration time and facility-approved schedule version. During a schedule outage retain the administration with an explicit review status. After migration keep legacy dates identifiable. [HealthCore forecast repair and PostgreSQL tests](https://github.com/exerateanalytical/resuseable-emr-ehr-hie-features/pull/47)
+- For local procurement, refuse a device write after ordering. The UI must show the failed save, the stored order must retain its previous state, and a retry must produce one receipt. Independently check inventory posting on the facility system if the software claims integration. [Mobile Clinic repair](https://github.com/Opesware-Technologies/mobileclinic/pull/403)
+- For interfacility handoffs, inspect the receiving database, sender-visible status and outgoing notification independently. Follow the event through to the clinician who owns the outstanding action. [OHN synthetic service tests](ohn-triage-handoffs.md)

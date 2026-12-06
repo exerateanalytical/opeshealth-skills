@@ -1,5 +1,13 @@
 # Changes
 
+## 3.3.0
+
+Added dedicated pathways for all sixteen services identified in the 3.2.0 specialty gap register. Publish the appropriate paths with each relevant domain skill and check that all declared edges and outcomes are exercised. The existing 40 domain commands, exchange contracts and product profiles retain their prior versions.
+
+Added a portable outpatient visit audit to the central testing skill and the five commands covering check-in, triage intake, consultation, prescribing and dispensing. Five cases follow the receiving team and the remaining clinical or stock obligation.
+
+Application repair evidence includes draft changes in MEDICURIA, Mobile Clinic and HealthCore, with distinct results for source inspection, synthetic service tests, database acceptance and model-only checks. See [integration evidence](INTEGRATION-EVIDENCE.md).
+
 ## 3.2.0
 
 - Added 15 source-mapped clinical reference pathways with baseline gaps, alternative routes, named owners and target acceptance probes. The central audit skill and relevant individual domain skills include the designs.
